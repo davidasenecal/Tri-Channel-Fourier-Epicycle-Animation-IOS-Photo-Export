@@ -1,0 +1,241 @@
+<div id="epicycle-widget" style="background:#141311; color:#e8e2d5; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; padding:16px; border-radius:8px; max-width:820px; margin:0 auto; text-align:center;">
+  <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; padding-bottom:12px; border-bottom:1px solid #2e2b26; margin-bottom:14px;">
+    <div style="font-weight:600; font-size:15px;">
+      Tri-Channel Epicycles
+      <span style="font-size:11px; color:#b5ae9e; margin-left:8px;">
+        <span style="color:#ff6b6b;">●</span> 0°
+        <span style="color:#4dabf7; margin-left:4px;">●</span> 120°
+        <span style="color:#51cf66; margin-left:4px;">●</span> 240°
+      </span>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:12px;">
+      <label style="background:#24211d; padding:4px 8px; border-radius:5px; border:1px solid #36322c;">
+        Harmonics: <input id="sq-harmonics" type="range" min="5" max="450" value="260" style="width:70px; vertical-align:middle;" />
+        <span id="sq-harmonicsVal">260</span>
+      </label>
+      <label style="background:#24211d; padding:4px 8px; border-radius:5px; border:1px solid #36322c;">
+        Speed: <input id="sq-speed" type="range" min="1" max="10" value="3" style="width:60px; vertical-align:middle;" />
+      </label>
+      <label style="background:#24211d; padding:4px 8px; border-radius:5px; border:1px solid #36322c;">
+        <input id="sq-showCircles" type="checkbox" checked /> Circles
+      </label>
+      <button id="sq-pauseBtn" style="background:#2b2823; color:#f4f1e8; border:1px solid #4a453c; padding:6px 11px; border-radius:5px; cursor:pointer;">Pause</button>
+      <button id="sq-resetBtn" style="background:#2b2823; color:#f4f1e8; border:1px solid #4a453c; padding:6px 11px; border-radius:5px; cursor:pointer;">Reset</button>
+      <button id="sq-saveBtn" style="background:#2f5e41; color:#fff; border:1px solid #46875f; padding:6px 11px; border-radius:5px; cursor:pointer;">Save Image</button>
+    </div>
+  </div>
+
+  <canvas id="sq-canvas" width="750" height="1035" style="background:#f4f1e8; max-width:100%; height:auto; border-radius:4px; box-shadow:0 8px 28px rgba(0,0,0,0.5);"></canvas>
+
+  <div id="sq-modal" style="display:none; position:fixed; inset:0; background:rgba(10,9,8,0.92); z-index:9999; flex-direction:column; align-items:center; justify-content:center; padding:20px;">
+    <img id="sq-preview" style="max-width:85vw; max-height:60vh; border:2px solid #4a453c; border-radius:6px; margin-bottom:12px;" />
+    <p style="font-size:13px; color:#cfc8b8; margin:0 0 12px;">Tap <strong>Share to Photos</strong> or press and hold the image to save.</p>
+    <div style="display:flex; gap:10px;">
+      <button id="sq-shareBtn" style="background:#2f5e41; color:#fff; border:1px solid #46875f; padding:8px 14px; border-radius:6px; cursor:pointer;">Share to Photos</button>
+      <button id="sq-closeBtn" style="background:#2b2823; color:#f4f1e8; border:1px solid #4a453c; padding:8px 14px; border-radius:6px; cursor:pointer;">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const primitives = [
+    { type: 'line', x1: 432, y1: 52, x2: 185, y2: 735 },
+    { type: 'line', x1: 185, y1: 735, x2: 328, y2: 350 },
+    { type: 'line', x1: 328, y1: 350, x2: 425, y2: 626 },
+    { type: 'line', x1: 432, y1: 52, x2: 925, y2: 415 },
+    { type: 'line', x1: 925, y1: 415, x2: 624, y2: 528 },
+    { type: 'circle', cx: 520, cy: 360, r: 185 },
+    { type: 'circle', cx: 520, cy: 360, r: 150 },
+    { type: 'circle', cx: 520, cy: 305, r: 58 },
+    { type: 'circle', cx: 482, cy: 355, r: 58 },
+    { type: 'circle', cx: 558, cy: 355, r: 58 },
+    { type: 'circle', cx: 520, cy: 330, r: 24 },
+    { type: 'line', x1: 465, y1: 305, x2: 338, y2: 862 },
+    { type: 'line', x1: 465, y1: 305, x2: 425, y2: 626 },
+    { type: 'line', x1: 465, y1: 305, x2: 530, y2: 982 },
+    { type: 'line', x1: 465, y1: 305, x2: 624, y2: 528 },
+    { type: 'line', x1: 520, y1: 300, x2: 338, y2: 862 },
+    { type: 'line', x1: 520, y1: 300, x2: 530, y2: 982 },
+    { type: 'line', x1: 522, y1: 40,  x2: 522, y2: 1350 },
+    { type: 'line', x1: 575, y1: 305, x2: 530, y2: 982 },
+    { type: 'line', x1: 575, y1: 305, x2: 624, y2: 528 },
+    { type: 'line', x1: 575, y1: 305, x2: 785, y2: 930 },
+    { type: 'circle', cx: 532, cy: 855, r: 375 },
+    { type: 'circle', cx: 535, cy: 835, r: 236 },
+    { type: 'circle', cx: 535, cy: 835, r: 212 },
+    { type: 'circle', cx: 535, cy: 835, r: 172 },
+    { type: 'circle', cx: 535, cy: 835, r: 146 },
+    { type: 'circle', cx: 535, cy: 835, r: 118 },
+    { type: 'circle', cx: 535, cy: 795, r: 46 },
+    { type: 'circle', cx: 535, cy: 855, r: 46 },
+    { type: 'circle', cx: 496, cy: 825, r: 46 },
+    { type: 'circle', cx: 574, cy: 825, r: 46 },
+    { type: 'circle', cx: 252, cy: 914, r: 23 },
+    { type: 'circle', cx: 436, cy: 996, r: 9 },
+    { type: 'line', x1: 425, y1: 626, x2: 624, y2: 528 },
+    { type: 'line', x1: 624, y1: 528, x2: 762, y2: 616 },
+    { type: 'line', x1: 762, y1: 616, x2: 785, y2: 930 },
+    { type: 'line', x1: 785, y1: 930, x2: 530, y2: 982 },
+    { type: 'line', x1: 530, y1: 982, x2: 338, y2: 862 },
+    { type: 'line', x1: 338, y1: 862, x2: 425, y2: 626 },
+    { type: 'line', x1: 425, y1: 626, x2: 762, y2: 616 },
+    { type: 'line', x1: 338, y1: 862, x2: 785, y2: 930 },
+    { type: 'line', x1: 328, y1: 695, x2: 995, y2: 705 },
+    { type: 'line', x1: 995, y1: 705, x2: 762, y2: 616 },
+    { type: 'line', x1: 995, y1: 705, x2: 785, y2: 930 },
+    { type: 'line', x1: 785, y1: 930, x2: 965, y2: 1025 },
+    { type: 'line', x1: 328, y1: 1025, x2: 965, y2: 1025 },
+    { type: 'line', x1: 782, y1: 1025, x2: 522, y2: 1350 },
+    { type: 'line', x1: 522, y1: 1350, x2: 328, y2: 1025 }
+  ];
+
+  const TOTAL_SAMPLES = 2048;
+  const rawPoints = [];
+  const scale = 0.75;
+
+  primitives.forEach(p => {
+    if (p.type === 'line') {
+      const dist = Math.hypot(p.x2 - p.x1, p.y2 - p.y1);
+      const steps = Math.max(8, Math.round(dist / 8));
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        rawPoints.push({ x: (p.x1 + (p.x2 - p.x1) * t) * scale, y: (p.y1 + (p.y2 - p.y1) * t) * scale });
+      }
+    } else if (p.type === 'circle') {
+      const circ = 2 * Math.PI * p.r;
+      const steps = Math.max(24, Math.round(circ / 10));
+      for (let s = 0; s <= steps; s++) {
+        const a = (s / steps) * 2 * Math.PI;
+        rawPoints.push({ x: (p.cx + p.r * Math.cos(a)) * scale, y: (p.cy + p.r * Math.sin(a)) * scale });
+      }
+    }
+  });
+
+  const samples = [];
+  for (let i = 0; i < TOTAL_SAMPLES; i++) {
+    samples.push(rawPoints[Math.floor((i / TOTAL_SAMPLES) * rawPoints.length)]);
+  }
+
+  const N = samples.length;
+  const epicycles = [];
+  const half = Math.floor(N / 2);
+  for (let k = -half; k < half; k++) {
+    let re = 0, im = 0;
+    for (let n = 0; n < N; n++) {
+      const phi = (2 * Math.PI * k * n) / N;
+      re += samples[n].x * Math.cos(phi) + samples[n].y * Math.sin(phi);
+      im += samples[n].y * Math.cos(phi) - samples[n].x * Math.sin(phi);
+    }
+    epicycles.push({ freq: k, amp: Math.hypot(re / N, im / N), phase: Math.atan2(im / N, re / N) });
+  }
+  epicycles.sort((a, b) => b.amp - a.amp);
+
+  const canvas = document.getElementById('sq-canvas');
+  const ctx = canvas.getContext('2d');
+  const harmonicsSlider = document.getElementById('sq-harmonics');
+  const harmonicsVal = document.getElementById('sq-harmonicsVal');
+  const speedSlider = document.getElementById('sq-speed');
+  const showCirclesBox = document.getElementById('sq-showCircles');
+  const pauseBtn = document.getElementById('sq-pauseBtn');
+
+  const channels = [
+    { offset: 0, color: '#c92a2a', ring: 'rgba(201,42,42,0.20)', trace: [] },
+    { offset: (2 * Math.PI) / 3, color: '#1864ab', ring: 'rgba(24,100,171,0.20)', trace: [] },
+    { offset: (4 * Math.PI) / 3, color: '#2b8a3e', ring: 'rgba(43,138,62,0.20)', trace: [] }
+  ];
+
+  const MAX_SECTOR_POINTS = Math.ceil(TOTAL_SAMPLES / 3) + 12;
+  let time = 0, isPaused = false, currentBlob = null;
+
+  harmonicsSlider.oninput = () => {
+    harmonicsVal.textContent = harmonicsSlider.value;
+    channels.forEach(c => c.trace = []);
+    if (isPaused) renderFrame(false);
+  };
+
+  pauseBtn.onclick = () => {
+    isPaused = !isPaused;
+    pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+    pauseBtn.style.background = isPaused ? '#8c3b2b' : '#2b2823';
+  };
+
+  document.getElementById('sq-resetBtn').onclick = () => {
+    time = 0;
+    channels.forEach(c => c.trace = []);
+    if (isPaused) renderFrame(true);
+  };
+
+  function renderFrame(advance) {
+    ctx.fillStyle = '#f4f1e8';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = 'rgba(26,23,20,0.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    samples.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+    ctx.stroke();
+
+    const count = Math.min(parseInt(harmonicsSlider.value, 10), epicycles.length);
+    channels.forEach(ch => {
+      let x = 0, y = 0, tPhase = time + ch.offset;
+      for (let i = 0; i < count; i++) {
+        const px = x, py = y, { freq, amp, phase } = epicycles[i];
+        x += amp * Math.cos(freq * tPhase + phase);
+        y += amp * Math.sin(freq * tPhase + phase);
+        if (showCirclesBox.checked && i > 0 && amp > 1.5) {
+          ctx.strokeStyle = ch.ring;
+          ctx.lineWidth = 0.75;
+          ctx.beginPath(); ctx.arc(px, py, amp, 0, 2 * Math.PI); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+        }
+      }
+      if (advance) {
+        ch.trace.unshift({ x, y });
+        if (ch.trace.length > MAX_SECTOR_POINTS) ch.trace.pop();
+      }
+      ctx.strokeStyle = ch.color;
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      for (let i = 0; i < ch.trace.length; i++) {
+        if (i === 0) ctx.moveTo(ch.trace[i].x, ch.trace[i].y);
+        else if (Math.hypot(ch.trace[i].x - ch.trace[i - 1].x, ch.trace[i].y - ch.trace[i - 1].y) < 22) ctx.lineTo(ch.trace[i].x, ch.trace[i].y);
+        else ctx.moveTo(ch.trace[i].x, ch.trace[i].y);
+      }
+      ctx.stroke();
+      ctx.fillStyle = ch.color;
+      ctx.beginPath(); ctx.arc(x, y, 3.6, 0, 2 * Math.PI); ctx.fill();
+    });
+  }
+
+  function loop() {
+    if (!isPaused) {
+      renderFrame(true);
+      time += ((2 * Math.PI) / TOTAL_SAMPLES) * parseInt(speedSlider.value, 10);
+      if (time >= 2 * Math.PI) time -= 2 * Math.PI;
+    }
+    requestAnimationFrame(loop);
+  }
+
+  const modal = document.getElementById('sq-modal');
+  const preview = document.getElementById('sq-preview');
+  document.getElementById('sq-saveBtn').onclick = () => {
+    if (!isPaused) pauseBtn.click();
+    preview.src = canvas.toDataURL('image/png');
+    canvas.toBlob(b => currentBlob = b, 'image/png');
+    modal.style.display = 'flex';
+  };
+  document.getElementById('sq-shareBtn').onclick = async () => {
+    if (!currentBlob) return;
+    const file = new File([currentBlob], 'epicycle_schematic.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Epicycle Schematic' }); } catch (e) {}
+    } else {
+      alert('Press and hold the image above and tap "Save to Photos".');
+    }
+  };
+  document.getElementById('sq-closeBtn').onclick = () => modal.style.display = 'none';
+
+  loop();
+})();
+</script>
