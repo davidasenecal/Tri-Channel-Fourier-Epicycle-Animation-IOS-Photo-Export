@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sigil Engine" />
+  <title>Interactive Schematic Sigil Generator — David A. Senecal</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: #141311;
+      color: #e8e2d5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom);
+      overscroll-behavior: none;
+    }
+    header {
+      width: 100%;
+      max-width: 1080px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #2e2b26;
+      background: #1a1815;
+    }
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .title-main {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .title-sub {
+      font-size: 11px;
+      color: #a89f8e;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+    }
+    label, select {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #24211d;
+      color: #e8e2d5;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #36322c;
+      font-size: 13px;
+    }
+    select {
+      max-width: 245px;
+      cursor: pointer;
+    }
+    input[type="range"] {
+      width: 72px;
+      accent-color: #9e2a2b;
+    }
+    button {
+      background: #2b2823;
+      color: #f4f1e8;
+      border: 1px solid #4a453c;
+      padding: 7px 11px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.97); }
+    button.primary {
+      background: #2f5e41;
+      border-color: #46875f;
+      color: #ffffff;
+    }
+    button.accent {
+      background: #6e2c23;
+      border-color: #9e3f32;
+      color: #ffffff;
+    }
+    canvas {
+      background: #f4f1e8;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+      margin: 12px auto;
+      max-width: 95vw;
+      max-height: 74vh;
+      width: auto;
+      height: auto;
+      border-radius: 4px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    #exportModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 9, 8, 0.92);
+      z-index: 1000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    #exportModal.open { display: flex; }
+    #exportPreview {
+      max-width: 88vw;
+      max-height: 64vh;
+      border: 2px solid #4a453c;
+      border-radius: 6px;
+      background: #f4f1e8;
+      margin-bottom: 12px;
+    }
+    .modal-hint {
+      font-size: 13px;
+      color: #cfc8b8;
+      margin-bottom: 12px;
+      max-width: 380px;
+      line-height: 1.4;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <span class="title-main">Schematic Sigil Engine</span>
+      <span class="title-sub">Press &amp; drag across plate to bend vector paths</span>
+    </div>
+    <div class="controls">
+      <select id="plateSelect" aria-label="Select Schematic Basis"></select>
+      <label>Pull:
+        <input id="forceSlider" type="range" min="10" max="100" value="55" />
+      </label>
+      <label>Ink:
+        <select id="inkMode">
+          <option value="tri">Tri-Channel</option>
+          <option value="crimson">Crimson &amp; Iron</option>
+          <option value="graphite">Archival Graphite</option>
+        </select>
+      </label>
+      <label>
+        <input id="showBlueprint" type="checkbox" checked /> Plate
+      </label>
+      <button id="permuteBtn" class="accent">New Sigil</button>
+      <button id="clearDragBtn">Straighten</button>
+      <button id="saveBtn" class="primary">Save Image</button>
+    </div>
+  </header>
+
+  <canvas id="canvas" width="750" height="1035"></canvas>
+
+  <div id="exportModal">
+    <img id="exportPreview" alt="Exported Sigil Plate with Magick Square" />
+    <div class="modal-hint">
+      Includes the plate's custom Magick Square stamp. Tap <strong>Share to Photos</strong> or press and hold the image to save.
+    </div>
+    <div class="modal-actions">
+      <button id="sharePhotosBtn" class="primary">Share to Photos</button>
+      <button id="downloadPngBtn">Download PNG</button>
+      <button id="closeModalBtn">Close</button>
+    </div>
+  </div>
+
+<script>
+function regularPolygon(cx, cy, r, sides, startAngle = -Math.PI / 2) {
+  const lines = [];
+  for (let i = 0; i < sides; i++) {
+    const a1 = startAngle + (i * 2 * Math.PI) / sides;
+    const a2 = startAngle + ((i + 1) * 2 * Math.PI) / sides;
+    lines.push({
+      type: 'line',
+      x1: cx + r * Math.cos(a1),
+      y1: cy + r * Math.sin(a1),
+      x2: cx + r * Math.cos(a2),
+      y2: cy + r * Math.sin(a2)
+    });
+  }
+  return lines;
+}
+
+// 1. Six Schematic Plates + Magick Square Metadata
+const PLATES = [
+  {
+    id: 'sigil-plate-1',
+    title: 'Plate I — Dual-Register Projection',
+    width: 750,
+    height: 1035,
+    squareTitle: 'AMOR · MOLI · OLIM · RIMA',
+    squareRows: ['A M O R', 'M O L I', 'O L I M', 'R I M A'],
+    translation: 'Latin: Love · With Effort · Once/In Time · Verse/Fissure',
+    caption: 'Upper seed circles project descending harmonic rays into a nested polyhedral sanctuary.',
+    primitives: [
+      { type: 'line', x1: 324, y1: 39, x2: 139, y2: 551 },
+      { type: 'line', x1: 139, y1: 551, x2: 246, y2: 263 },
+      { type: 'line', x1: 246, y1: 263, x2: 319, y2: 470 },
+      { type: 'line', x1: 324, y1: 39, x2: 694, y2: 311 },
+      { type: 'line', x1: 694, y1: 311, x2: 468, y2: 396 },
+      { type: 'circle', cx: 390, cy: 270, r: 139 },
+      { type: 'circle', cx: 390, cy: 270, r: 112 },
+      { type: 'circle', cx: 390, cy: 229, r: 44 },
+      { type: 'circle', cx: 362, cy: 266, r: 44 },
+      { type: 'circle', cx: 419, cy: 266, r: 44 },
+      { type: 'circle', cx: 390, cy: 248, r: 18 },
+      { type: 'line', x1: 349, y1: 229, x2: 254, y2: 647 },
+      { type: 'line', x1: 349, y1: 229, x2: 319, y2: 470 },
+      { type: 'line', x1: 349, y1: 229, x2: 398, y2: 737 },
+      { type: 'line', x1: 349, y1: 229, x2: 468, y2: 396 },
+      { type: 'line', x1: 390, y1: 225, x2: 254, y2: 647 },
+      { type: 'line', x1: 390, y1: 225, x2: 398, y2: 737 },
+      { type: 'line', x1: 392, y1: 30,  x2: 392, y2: 1012 },
+      { type: 'line', x1: 431, y1: 229, x2: 398, y2: 737 },
+      { type: 'line', x1: 431, y1: 229, x2: 468, y2: 396 },
+      { type: 'line', x1: 431, y1: 229, x2: 589, y2: 698 },
+      { type: 'circle', cx: 399, cy: 641, r: 281 },
+      { type: 'circle', cx: 401, cy: 626, r: 177 },
+      { type: 'circle', cx: 401, cy: 626, r: 129 },
+      { type: 'circle', cx: 401, cy: 626, r: 89 },
+      { type: 'circle', cx: 401, cy: 596, r: 35 },
+      { type: 'circle', cx: 401, cy: 641, r: 35 },
+      { type: 'circle', cx: 372, cy: 619, r: 35 },
+      { type: 'circle', cx: 431, cy: 619, r: 35 },
+      { type: 'line', x1: 319, y1: 470, x2: 468, y2: 396 },
+      { type: 'line', x1: 468, y1: 396, x2: 572, y2: 462 },
+      { type: 'line', x1: 572, y1: 462, x2: 589, y2: 698 },
+      { type: 'line', x1: 589, y1: 698, x2: 398, y2: 737 },
+      { type: 'line', x1: 398, y1: 737, x2: 254, y2: 647 },
+      { type: 'line', x1: 254, y1: 647, x2: 319, y2: 470 },
+      { type: 'line', x1: 246, y1: 769, x2: 724, y2: 769 },
+      { type: 'line', x1: 587, y1: 769, x2: 392, y2: 1012 },
+      { type: 'line', x1: 392, y1: 1012, x2: 246, y2: 769 }
+    ]
+  },
+  {
+    id: 'sigil-plate-2',
+    title: 'Plate II — Twin Orbital Apex',
+    width: 1040,
+    height: 760,
+    squareTitle: 'OPUS · PARU · URAP · SUPO',
+    squareRows: ['O P U S', 'P A R U', 'U R A P', 'S U P O'],
+    translation: 'Latin: Work · Too Little · Boundary · Under',
+    caption: 'Asymmetric dual circles anchor an elevated apex triangulation and internal harmonic chord cone.',
+    primitives: [
+      { type: 'circle', cx: 315, cy: 405, r: 205 },
+      { type: 'circle', cx: 315, cy: 405, r: 148 },
+      { type: 'circle', cx: 315, cy: 405, r: 112 },
+      { type: 'circle', cx: 282, cy: 372, r: 52 },
+      { type: 'circle', cx: 348, cy: 372, r: 52 },
+      { type: 'circle', cx: 282, cy: 438, r: 52 },
+      { type: 'circle', cx: 348, cy: 438, r: 52 },
+      { type: 'circle', cx: 315, cy: 295, r: 90 },
+      { type: 'circle', cx: 315, cy: 515, r: 90 },
+      { type: 'circle', cx: 205, cy: 405, r: 90 },
+      { type: 'circle', cx: 425, cy: 405, r: 90 },
+      { type: 'line', x1: 222, y1: 312, x2: 408, y2: 312 },
+      { type: 'line', x1: 408, y1: 312, x2: 408, y2: 498 },
+      { type: 'line', x1: 408, y1: 498, x2: 222, y2: 498 },
+      { type: 'line', x1: 222, y1: 498, x2: 222, y2: 312 },
+      { type: 'circle', cx: 785, cy: 410, r: 135 },
+      { type: 'circle', cx: 655, cy: 410, r: 88 },
+      { type: 'circle', cx: 694, cy: 410, r: 58 },
+      { type: 'circle', cx: 795, cy: 410, r: 34 },
+      { type: 'circle', cx: 838, cy: 410, r: 34 },
+      { type: 'line', x1: 625, y1: 410, x2: 885, y2: 320 },
+      { type: 'line', x1: 885, y1: 320, x2: 885, y2: 500 },
+      { type: 'line', x1: 885, y1: 500, x2: 625, y2: 410 },
+      { type: 'line', x1: 692, y1: 35, x2: 305, y2: 200 },
+      { type: 'line', x1: 692, y1: 35, x2: 698, y2: 306 },
+      { type: 'line', x1: 692, y1: 35, x2: 410, y2: 668 },
+      { type: 'line', x1: 692, y1: 35, x2: 110, y2: 595 },
+      { type: 'line', x1: 458, y1: 272, x2: 658, y2: 325 },
+      { type: 'line', x1: 95, y1: 405, x2: 960, y2: 410 }
+    ]
+  },
+  {
+    id: 'sigil-plate-3',
+    title: 'Plate III — Enclosed Hexagonal Tension',
+    width: 1040,
+    height: 760,
+    squareTitle: 'AMOR · MODO · ODOM · ROMA',
+    squareRows: ['A M O R', 'M O D O', 'O D O M', 'R O M A'],
+    translation: 'Latin: Love · By Measure · Threshold · Rome/Axis',
+    caption: 'A rectangular frame bounds an irregular hexagram, lunar arc, and crowned apex triangle.',
+    primitives: [
+      { type: 'line', x1: 48, y1: 82, x2: 880, y2: 82 },
+      { type: 'line', x1: 880, y1: 82, x2: 880, y2: 465 },
+      { type: 'line', x1: 880, y1: 465, x2: 48, y2: 465 },
+      { type: 'line', x1: 48, y1: 465, x2: 48, y2: 82 },
+      { type: 'circle', cx: 452, cy: 368, r: 205 },
+      { type: 'circle', cx: 238, cy: 298, r: 112 },
+      { type: 'circle', cx: 618, cy: 312, r: 115 },
+      { type: 'circle', cx: 595, cy: 318, r: 62 },
+      { type: 'line', x1: 450, y1: 162, x2: 274, y2: 278 },
+      { type: 'line', x1: 274, y1: 278, x2: 270, y2: 465 },
+      { type: 'line', x1: 270, y1: 465, x2: 442, y2: 575 },
+      { type: 'line', x1: 442, y1: 575, x2: 635, y2: 472 },
+      { type: 'line', x1: 635, y1: 472, x2: 635, y2: 268 },
+      { type: 'line', x1: 635, y1: 268, x2: 450, y2: 162 },
+      { type: 'line', x1: 450, y1: 162, x2: 270, y2: 465 },
+      { type: 'line', x1: 270, y1: 465, x2: 635, y2: 472 },
+      { type: 'line', x1: 270, y1: 465, x2: 635, y2: 268 },
+      { type: 'line', x1: 456, y1: 82, x2: 392, y2: 174 },
+      { type: 'line', x1: 456, y1: 82, x2: 552, y2: 205 },
+      { type: 'line', x1: 392, y1: 174, x2: 552, y2: 205 },
+      { type: 'line', x1: 275, y1: 442, x2: 965, y2: 442 },
+      { type: 'line', x1: 615, y1: 300, x2: 965, y2: 300 }
+    ]
+  },
+  {
+    id: 'sigil-plate-4',
+    title: 'Plate IV — Dual-System Geometric Interlock',
+    width: 820,
+    height: 1020,
+    squareTitle: 'A R A · R E S · A S A',
+    squareRows: ['A R A', 'R E S', 'A S A'],
+    translation: 'Latin: Altar/Sanctuary · Matter/Thing · Handle/Anchor',
+    caption: 'A bounded hexagonal threshold interlocks with a triangulated polyhedral network under temporal drift.',
+    primitives: [
+      { type: 'line', x1: 112, y1: 118, x2: 708, y2: 118 },
+      { type: 'line', x1: 708, y1: 118, x2: 708, y2: 715 },
+      { type: 'line', x1: 708, y1: 715, x2: 112, y2: 715 },
+      { type: 'line', x1: 112, y1: 715, x2: 112, y2: 118 },
+      ...regularPolygon(538, 480, 168, 6, -Math.PI / 2),
+      { type: 'circle', cx: 538, cy: 480, r: 152 },
+      { type: 'circle', cx: 538, cy: 480, r: 118 },
+      { type: 'circle', cx: 538, cy: 480, r: 78 },
+      { type: 'circle', cx: 365, cy: 365, r: 165 },
+      { type: 'line', x1: 312, y1: 196, x2: 438, y2: 192 },
+      { type: 'line', x1: 438, y1: 192, x2: 522, y2: 215 },
+      { type: 'line', x1: 522, y1: 215, x2: 536, y2: 336 },
+      { type: 'line', x1: 536, y1: 336, x2: 428, y2: 522 },
+      { type: 'line', x1: 428, y1: 522, x2: 352, y2: 545 },
+      { type: 'line', x1: 352, y1: 545, x2: 248, y2: 512 },
+      { type: 'line', x1: 248, y1: 512, x2: 202, y2: 425 },
+      { type: 'line', x1: 202, y1: 425, x2: 200, y2: 338 },
+      { type: 'line', x1: 200, y1: 338, x2: 236, y2: 252 },
+      { type: 'line', x1: 236, y1: 252, x2: 312, y2: 196 },
+      { type: 'line', x1: 522, y1: 215, x2: 436, y2: 315 },
+      { type: 'line', x1: 436, y1: 315, x2: 312, y2: 196 },
+      { type: 'line', x1: 436, y1: 315, x2: 200, y2: 338 },
+      { type: 'line', x1: 436, y1: 315, x2: 248, y2: 512 },
+      { type: 'line', x1: 436, y1: 315, x2: 428, y2: 522 },
+      { type: 'line', x1: 138, y1: 632, x2: 312, y2: 196 },
+      { type: 'line', x1: 138, y1: 632, x2: 522, y2: 215 },
+      { type: 'line', x1: 138, y1: 632, x2: 536, y2: 336 },
+      { type: 'line', x1: 138, y1: 632, x2: 428, y2: 522 }
+    ]
+  },
+  {
+    id: 'sigil-plate-5',
+    title: 'Plate V — Bilateral Horizon Projection',
+    width: 1080,
+    height: 680,
+    squareTitle: 'S T E T S (5×5)',
+    squareRows: ['S T E T S', 'T E N E T', 'E N O N E', 'T E N E T', 'S T E T S'],
+    translation: 'Latin: Let It Stand · Holds · Center Pivot',
+    caption: 'A central hexagonal sanctuary projects bilateral vanishing rays toward four horizon convergence points.',
+    primitives: [
+      { type: 'line', x1: 36, y1: 32, x2: 1044, y2: 32 },
+      { type: 'line', x1: 1044, y1: 32, x2: 1044, y2: 648 },
+      { type: 'line', x1: 1044, y1: 648, x2: 36, y2: 648 },
+      { type: 'line', x1: 36, y1: 648, x2: 36, y2: 32 },
+      ...regularPolygon(540, 340, 188, 6, -Math.PI / 2),
+      { type: 'circle', cx: 540, cy: 340, r: 162 },
+      { type: 'circle', cx: 540, cy: 340, r: 122 },
+      { type: 'circle', cx: 540, cy: 340, r: 86 },
+      { type: 'circle', cx: 540, cy: 340, r: 44 },
+      { type: 'circle', cx: 540, cy: 222, r: 48 },
+      { type: 'circle', cx: 540, cy: 458, r: 48 },
+      { type: 'line', x1: 540, y1: 152, x2: 540, y2: 528 },
+      { type: 'line', x1: 377, y1: 434, x2: 703, y2: 246 },
+      { type: 'line', x1: 377, y1: 246, x2: 703, y2: 434 },
+      { type: 'line', x1: 65, y1: 312, x2: 540, y2: 152 },
+      { type: 'line', x1: 65, y1: 312, x2: 377, y2: 246 },
+      { type: 'line', x1: 65, y1: 312, x2: 377, y2: 434 },
+      { type: 'line', x1: 65, y1: 312, x2: 540, y2: 528 },
+      { type: 'line', x1: 65, y1: 368, x2: 540, y2: 152 },
+      { type: 'line', x1: 65, y1: 368, x2: 540, y2: 528 },
+      { type: 'line', x1: 1015, y1: 312, x2: 540, y2: 152 },
+      { type: 'line', x1: 1015, y1: 312, x2: 703, y2: 246 },
+      { type: 'line', x1: 1015, y1: 312, x2: 703, y2: 434 },
+      { type: 'line', x1: 1015, y1: 312, x2: 540, y2: 528 },
+      { type: 'line', x1: 1015, y1: 368, x2: 540, y2: 152 },
+      { type: 'line', x1: 1015, y1: 368, x2: 540, y2: 528 }
+    ]
+  },
+  {
+    id: 'sigil-plate-6',
+    title: 'Plate VI — Heptagonal Enclosure',
+    width: 960,
+    height: 820,
+    squareTitle: 'VOLO · ORIL · LIRO · OLOV',
+    squareRows: ['V O L O', 'O R I L', 'L I R O', 'O L O V'],
+    translation: 'Latin: I Will · Edge/Rim · Furrow · Harmonic Turn',
+    caption: 'A circumscribing circle encloses a seven-fold star web flanked by asymmetric orbital margin rings.',
+    primitives: [
+      { type: 'circle', cx: 480, cy: 410, r: 218 },
+      { type: 'circle', cx: 480, cy: 410, r: 164 },
+      { type: 'circle', cx: 480, cy: 410, r: 108 },
+      ...regularPolygon(480, 410, 218, 7, -Math.PI / 2),
+      { type: 'line', x1: 480, y1: 192, x2: 693, y2: 458 },
+      { type: 'line', x1: 693, y1: 458, x2: 310, y2: 274 },
+      { type: 'line', x1: 310, y1: 274, x2: 575, y2: 606 },
+      { type: 'line', x1: 575, y1: 606, x2: 480, y2: 192 },
+      { type: 'line', x1: 480, y1: 192, x2: 385, y2: 606 },
+      { type: 'line', x1: 385, y1: 606, x2: 650, y2: 274 },
+      { type: 'line', x1: 650, y1: 274, x2: 267, y2: 458 },
+      { type: 'line', x1: 267, y1: 458, x2: 693, y2: 458 },
+      { type: 'line', x1: 310, y1: 274, x2: 650, y2: 274 },
+      { type: 'line', x1: 480, y1: 192, x2: 480, y2: 628 },
+      { type: 'circle', cx: 232, cy: 312, r: 78 },
+      { type: 'circle', cx: 265, cy: 528, r: 128 },
+      { type: 'circle', cx: 745, cy: 405, r: 78 },
+      { type: 'circle', cx: 785, cy: 425, r: 46 }
+    ]
+  }
+];
+
+// 2. Node Extraction & Sigil Compression Engine
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const plateSelect = document.getElementById('plateSelect');
+const forceSlider = document.getElementById('forceSlider');
+const inkModeSelect = document.getElementById('inkMode');
+const showBlueprintBox = document.getElementById('showBlueprint');
+
+PLATES.forEach((p, idx) => {
+  const opt = document.createElement('option');
+  opt.value = idx;
+  opt.textContent = p.title;
+  plateSelect.appendChild(opt);
+});
+
+let currentPlate = PLATES[0];
+let anchorNodes = [];
+let sigilSegments = [];
+let flowImpulses = []; // Stores user press-and-drag vector strokes
+let animProgress = 0;
+
+function extractPlateNodes(plate) {
+  const candidates = [];
+  const addNode = (x, y) => {
+    for (let i = 0; i < candidates.length; i++) {
+      if (Math.hypot(candidates[i].x - x, candidates[i].y - y) < 18) return;
+    }
+    candidates.push({ x, y });
+  };
+
+  plate.primitives.forEach(p => {
+    if (p.type === 'line') {
+      addNode(p.x1, p.y1);
+      addNode(p.x2, p.y2);
+      addNode((p.x1 + p.x2) * 0.5, (p.y1 + p.y2) * 0.5);
+    } else if (p.type === 'circle') {
+      addNode(p.cx, p.cy);
+      for (let k = 0; k < 6; k++) {
+        const a = (k * Math.PI) / 3;
+        addNode(p.cx + p.r * Math.cos(a), p.cy + p.r * Math.sin(a));
+      }
+    }
+  });
+  return candidates;
+}
+
+function generateSigilCircuit() {
+  if (anchorNodes.length < 4) return;
+  const count = Math.min(13, Math.max(7, Math.floor(anchorNodes.length * 0.35)));
+  const pool = [...anchorNodes];
+  // Shuffle pool
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const chosen = pool.slice(0, count);
+
+  // Order by angular sweep around centroid with slight stochastic jump
+  const cx = chosen.reduce((s, p) => s + p.x, 0) / chosen.length;
+  const cy = chosen.reduce((s, p) => s + p.y, 0) / chosen.length;
+  chosen.sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+
+  sigilSegments = [];
+  for (let i = 0; i < chosen.length - 1; i++) {
+    const p1 = chosen[i];
+    const p2 = chosen[i + 1];
+    // Subdivide segment into 28 control points so touch/drag warps curves smoothly
+    const pts = [];
+    const steps = 28;
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      pts.push({
+        bx: p1.x + (p2.x - p1.x) * t,
+        by: p1.y + (p2.y - p1.y) * t
+      });
+    }
+    sigilSegments.push({
+      start: p1,
+      end: p2,
+      pts,
+      channel: i % 3,
+      hasLoop: i % 3 === 1
+    });
+  }
+  animProgress = 0;
+}
+
+function getDisplacedPoint(bx, by) {
+  let dx = 0;
+  let dy = 0;
+  const strength = parseInt(forceSlider.value, 10) / 55;
+  for (let i = 0; i < flowImpulses.length; i++) {
+    const imp = flowImpulses[i];
+    const dist = Math.hypot(bx - imp.x, by - imp.y);
+    const radius = 165;
+    if (dist < radius) {
+      const falloff = Math.pow(1 - dist / radius, 2) * strength;
+      dx += imp.vx * falloff;
+      dy += imp.vy * falloff;
+    }
+  }
+  return { x: bx + dx, y: by + dy };
+}
+
+function getSegmentColor(channel) {
+  const mode = inkModeSelect.value;
+  if (mode === 'crimson') return channel === 0 ? '#9e2a2b' : '#1a1714';
+  if (mode === 'graphite') return '#22201d';
+  if (channel === 0) return '#c92a2a';
+  if (channel === 1) return '#1864ab';
+  return '#2b8a3e';
+}
+
+// 3. Pointer / Touch Press-and-Drag Vector Steering
+let isDragging = false;
+let lastPtr = null;
+
+function canvasCoords(evt) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+  const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+  return {
+    x: ((clientX - rect.left) / rect.width) * canvas.width,
+    y: ((clientY - rect.top) / rect.height) * canvas.height
+  };
+}
+
+function onPointerDown(evt) {
+  isDragging = true;
+  lastPtr = canvasCoords(evt);
+}
+
+function onPointerMove(evt) {
+  if (!isDragging || !lastPtr) return;
+  evt.preventDefault();
+  const cur = canvasCoords(evt);
+  const vx = (cur.x - lastPtr.x) * 0.85;
+  const vy = (cur.y - lastPtr.y) * 0.85;
+  if (Math.hypot(vx, vy) > 0.5) {
+    flowImpulses.push({ x: cur.x, y: cur.y, vx, vy });
+    if (flowImpulses.length > 140) flowImpulses.shift();
+  }
+  lastPtr = cur;
+}
+
+function onPointerUp() {
+  isDragging = false;
+  lastPtr = null;
+}
+
+canvas.addEventListener('mousedown', onPointerDown);
+window.addEventListener('mousemove', onPointerMove);
+window.addEventListener('mouseup', onPointerUp);
+
+canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+canvas.addEventListener('touchmove', onPointerMove, { passive: false });
+canvas.addEventListener('touchend', onPointerUp);
+
+// 4. Render Loop
+function render() {
+  ctx.fillStyle = '#f4f1e8';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Underlying architectural blueprint plate
+  if (showBlueprintBox.checked) {
+    ctx.strokeStyle = 'rgba(26, 23, 20, 0.14)';
+    ctx.lineWidth = 1;
+    currentPlate.primitives.forEach(p => {
+      ctx.beginPath();
+      if (p.type === 'line') {
+        ctx.moveTo(p.x1, p.y1);
+        ctx.lineTo(p.x2, p.y2);
+      } else if (p.type === 'circle') {
+        ctx.arc(p.cx, p.cy, p.r, 0, 2 * Math.PI);
+      }
+      ctx.stroke();
+    });
+  }
+
+  // Subtle flow-field indicator when actively dragging
+  if (isDragging && lastPtr) {
+    ctx.strokeStyle = 'rgba(158, 42, 43, 0.25)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(lastPtr.x, lastPtr.y, 42, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
+
+  // Draw progressive sigil strokes
+  const totalSegs = sigilSegments.length;
+  const activeLimit = animProgress * totalSegs;
+
+  sigilSegments.forEach((seg, idx) => {
+    if (idx > activeLimit) return;
+    const localFrac = Math.min(1, activeLimit - idx);
+    const maxPtIdx = Math.max(1, Math.floor(localFrac * (seg.pts.length - 1)));
+
+    const color = getSegmentColor(seg.channel);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    ctx.beginPath();
+    const mapped = [];
+    for (let i = 0; i <= maxPtIdx; i++) {
+      const pt = getDisplacedPoint(seg.pts[i].bx, seg.pts[i].by);
+      mapped.push(pt);
+      if (i === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    }
+    ctx.stroke();
+
+    // Terminal invocation glyph at the start of the sigil (open circle)
+    if (idx === 0 && mapped.length > 0) {
+      ctx.fillStyle = '#f4f1e8';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(mapped[0].x, mapped[0].y, 7, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Mid-segment harmonic node ring
+    if (seg.hasLoop && localFrac > 0.55) {
+      const mid = mapped[Math.floor(mapped.length * 0.5)];
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(mid.x, mid.y, 5.5, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+
+    // Perpendicular crossbar glyph at the final terminal vertex
+    if (idx === totalSegs - 1 && localFrac >= 0.98 && mapped.length >= 2) {
+      const tip = mapped[mapped.length - 1];
+      const prev = mapped[mapped.length - 2];
+      const angle = Math.atan2(tip.y - prev.y, tip.x - prev.x) + Math.PI / 2;
+      const barLen = 11;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(tip.x - Math.cos(angle) * barLen, tip.y - Math.sin(angle) * barLen);
+      ctx.lineTo(tip.x + Math.cos(angle) * barLen, tip.y + Math.sin(angle) * barLen);
+      ctx.stroke();
+    }
+  });
+
+  if (animProgress < 1) {
+    animProgress = Math.min(1, animProgress + 0.025);
+  }
+  requestAnimationFrame(render);
+}
+
+function loadPlate(index) {
+  currentPlate = PLATES[index];
+  canvas.width = currentPlate.width;
+  canvas.height = currentPlate.height;
+  flowImpulses = [];
+  anchorNodes = extractPlateNodes(currentPlate);
+  generateSigilCircuit();
+}
+
+plateSelect.onchange = () => loadPlate(parseInt(plateSelect.value, 10));
+document.getElementById('permuteBtn').onclick = () => generateSigilCircuit();
+document.getElementById('clearDragBtn').onclick = () => { flowImpulses = []; };
+
+// 5. Archival Export with Magick Square & One-Sentence Caption
+function buildCompositeExport() {
+  const footerHeight = 168;
+  const out = document.createElement('canvas');
+  out.width = canvas.width;
+  out.height = canvas.height + footerHeight;
+  const octx = out.getContext('2d');
+
+  octx.fillStyle = '#f4f1e8';
+  octx.fillRect(0, 0, out.width, out.height);
+  octx.drawImage(canvas, 0, 0);
+
+  octx.strokeStyle = '#2b2823';
+  octx.lineWidth = 2;
+  octx.strokeRect(14, 14, out.width - 28, out.height - 28);
+
+  const topY = canvas.height;
+  octx.strokeStyle = '#8c8374';
+  octx.lineWidth = 1;
+  octx.beginPath();
+  octx.moveTo(28, topY);
+  octx.lineTo(out.width - 28, topY);
+  octx.stroke();
+
+  const boxX = 34;
+  const boxY = topY + 14;
+  const boxW = 132;
+  const boxH = 128;
+  octx.fillStyle = '#ebe6d8';
+  octx.fillRect(boxX, boxY, boxW, boxH);
+  octx.strokeStyle = '#2b2823';
+  octx.lineWidth = 1.5;
+  octx.strokeRect(boxX, boxY, boxW, boxH);
+
+  octx.fillStyle = '#1a1714';
+  octx.textAlign = 'center';
+  const rows = currentPlate.squareRows;
+  const fontSize = rows.length >= 5 ? 15 : 18;
+  octx.font = `bold ${fontSize}px "Courier New", Courier, monospace`;
+  const stepY = (boxH - 20) / rows.length;
+  rows.forEach((row, idx) => {
+    octx.fillText(row, boxX + boxW / 2, boxY + 22 + idx * stepY);
+  });
+
+  const textX = boxX + boxW + 22;
+  const maxTextW = out.width - textX - 34;
+  octx.textAlign = 'left';
+
+  octx.fillStyle = '#1a1714';
+  octx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  octx.fillText(`${currentPlate.title.toUpperCase()} — COMPRESSED SIGIL`, textX, boxY + 22);
+
+  octx.fillStyle = '#6e2c23';
+  octx.font = '600 12px "Courier New", Courier, monospace';
+  octx.fillText(`${currentPlate.squareTitle}  |  ${currentPlate.translation}`, textX, boxY + 44);
+
+  octx.fillStyle = '#2b2823';
+  octx.font = 'italic 14px Georgia, "Times New Roman", serif';
+  const words = currentPlate.caption.split(' ');
+  let line = '';
+  let lineY = boxY + 72;
+  for (let i = 0; i < words.length; i++) {
+    const test = line + words[i] + ' ';
+    if (octx.measureText(test).width > maxTextW && i > 0) {
+      octx.fillText(line.trim(), textX, lineY);
+      line = words[i] + ' ';
+      lineY += 20;
+    } else {
+      line = test;
+    }
+  }
+  octx.fillText(line.trim(), textX, lineY);
+
+  octx.fillStyle = '#756e61';
+  octx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  octx.fillText('ELEMENTAL COLLABORATIVISM & THE HIDDEN ARCHITECTURE (2026) — DAVID A. SENECAL', textX, boxY + boxH - 4);
+
+  return out;
+}
+
+const exportModal = document.getElementById('exportModal');
+const exportPreview = document.getElementById('exportPreview');
+let currentBlob = null;
+
+document.getElementById('saveBtn').onclick = () => {
+  const compositeCanvas = buildCompositeExport();
+  exportPreview.src = compositeCanvas.toDataURL('image/png');
+  compositeCanvas.toBlob(blob => { currentBlob = blob; }, 'image/png');
+  exportModal.classList.add('open');
+};
+
+document.getElementById('sharePhotosBtn').onclick = async () => {
+  if (!currentBlob) return;
+  const file = new File([currentBlob], `${currentPlate.id}.png`, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: `${currentPlate.title} — Compressed Sigil`
+      });
+    } catch (err) {}
+  } else {
+    alert('Press and hold the preview image above, then tap "Save to Photos".');
+  }
+};
+
+document.getElementById('downloadPngBtn').onclick = () => {
+  const link = document.createElement('a');
+  link.download = `${currentPlate.id}.png`;
+  link.href = exportPreview.src;
+  link.click();
+};
+
+document.getElementById('closeModalBtn').onclick = () => {
+  exportModal.classList.remove('open');
+};
+
+loadPlate(0);
+render();
+</script>
+</body>
+</html>
