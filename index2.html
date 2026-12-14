@@ -124,4 +124,693 @@
     #exportPreview {
       max-width: 88vw;
       max-height: 64vh;
-      border: 2px solid #4a
+      border: 2px solid #4a453c;
+      border-radius: 6px;
+      background: #f4f1e8;
+      margin-bottom: 12px;
+    }
+    .modal-hint {
+      font-size: 13px;
+      color: #cfc8b8;
+      margin-bottom: 12px;
+      max-width: 380px;
+      line-height: 1.4;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <span>Tri-Channel Epicycles</span>
+      <div class="legend">
+        <span><i class="dot-ind" style="background:#c92a2a;"></i>0°</span>
+        <span><i class="dot-ind" style="background:#1864ab;"></i>120°</span>
+        <span><i class="dot-ind" style="background:#2b8a3e;"></i>240°</span>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="plateSelect" aria-label="Select Schematic Basis"></select>
+      <label>Harmonics:
+        <input id="harmonics" type="range" min="10" max="500" value="280" />
+        <span id="harmonicsVal">280</span>
+      </label>
+      <label>Speed:
+        <input id="speed" type="range" min="1" max="10" value="3" />
+      </label>
+      <label>
+        <input id="showCircles" type="checkbox" checked /> Circles
+      </label>
+      <button id="pauseBtn">Pause</button>
+      <button id="resetBtn">Reset</button>
+      <button id="saveBtn" class="primary">Save Image</button>
+    </div>
+  </header>
+
+  <canvas id="canvas" width="750" height="1035"></canvas>
+
+  <div id="exportModal">
+    <img id="exportPreview" alt="Exported Epicycle Plate with Magick Square" />
+    <div class="modal-hint">
+      Includes the plate's custom Magick Square stamp. Tap <strong>Share to Photos</strong> or press and hold the image to save.
+    </div>
+    <div class="modal-actions">
+      <button id="sharePhotosBtn" class="primary">Share to Photos</button>
+      <button id="downloadPngBtn">Download PNG</button>
+      <button id="closeModalBtn">Close</button>
+    </div>
+  </div>
+
+<script>
+// Helper generators for geometric plates
+function regularPolygon(cx, cy, r, sides, startAngle = -Math.PI / 2) {
+  const lines = [];
+  for (let i = 0; i < sides; i++) {
+    const a1 = startAngle + (i * 2 * Math.PI) / sides;
+    const a2 = startAngle + ((i + 1) * 2 * Math.PI) / sides;
+    lines.push({
+      type: 'line',
+      x1: cx + r * Math.cos(a1),
+      y1: cy + r * Math.sin(a1),
+      x2: cx + r * Math.cos(a2),
+      y2: cy + r * Math.sin(a2)
+    });
+  }
+  return lines;
+}
+
+// 1. Library of 6 Schematic Drawings + Custom Magick Squares & Captions
+const PLATES = [
+  {
+    id: 'plate-0',
+    title: 'Plate I — Dual-Register Projection',
+    width: 750,
+    height: 1035,
+    squareTitle: 'AMOR · MOLI · OLIM · RIMA',
+    squareRows: ['A M O R', 'M O L I', 'O L I M', 'R I M A'],
+    translation: 'Latin: Love · With Effort · Once/In Time · Verse/Fissure',
+    caption: 'Upper seed circles project descending harmonic rays into a nested polyhedral sanctuary.',
+    primitives: [
+      { type: 'line', x1: 324, y1: 39, x2: 139, y2: 551 },
+      { type: 'line', x1: 139, y1: 551, x2: 246, y2: 263 },
+      { type: 'line', x1: 246, y1: 263, x2: 319, y2: 470 },
+      { type: 'line', x1: 324, y1: 39, x2: 694, y2: 311 },
+      { type: 'line', x1: 694, y1: 311, x2: 468, y2: 396 },
+      { type: 'circle', cx: 390, cy: 270, r: 139 },
+      { type: 'circle', cx: 390, cy: 270, r: 112 },
+      { type: 'circle', cx: 390, cy: 229, r: 44 },
+      { type: 'circle', cx: 362, cy: 266, r: 44 },
+      { type: 'circle', cx: 419, cy: 266, r: 44 },
+      { type: 'circle', cx: 390, cy: 248, r: 18 },
+      { type: 'line', x1: 349, y1: 229, x2: 254, y2: 647 },
+      { type: 'line', x1: 349, y1: 229, x2: 319, y2: 470 },
+      { type: 'line', x1: 349, y1: 229, x2: 398, y2: 737 },
+      { type: 'line', x1: 349, y1: 229, x2: 468, y2: 396 },
+      { type: 'line', x1: 390, y1: 225, x2: 254, y2: 647 },
+      { type: 'line', x1: 390, y1: 225, x2: 398, y2: 737 },
+      { type: 'line', x1: 392, y1: 30,  x2: 392, y2: 1012 },
+      { type: 'line', x1: 431, y1: 229, x2: 398, y2: 737 },
+      { type: 'line', x1: 431, y1: 229, x2: 468, y2: 396 },
+      { type: 'line', x1: 431, y1: 229, x2: 589, y2: 698 },
+      { type: 'circle', cx: 399, cy: 641, r: 281 },
+      { type: 'circle', cx: 401, cy: 626, r: 177 },
+      { type: 'circle', cx: 401, cy: 626, r: 159 },
+      { type: 'circle', cx: 401, cy: 626, r: 129 },
+      { type: 'circle', cx: 401, cy: 626, r: 110 },
+      { type: 'circle', cx: 401, cy: 626, r: 89 },
+      { type: 'circle', cx: 401, cy: 596, r: 35 },
+      { type: 'circle', cx: 401, cy: 641, r: 35 },
+      { type: 'circle', cx: 372, cy: 619, r: 35 },
+      { type: 'circle', cx: 431, cy: 619, r: 35 },
+      { type: 'line', x1: 319, y1: 470, x2: 468, y2: 396 },
+      { type: 'line', x1: 468, y1: 396, x2: 572, y2: 462 },
+      { type: 'line', x1: 572, y1: 462, x2: 589, y2: 698 },
+      { type: 'line', x1: 589, y1: 698, x2: 398, y2: 737 },
+      { type: 'line', x1: 398, y1: 737, x2: 254, y2: 647 },
+      { type: 'line', x1: 254, y1: 647, x2: 319, y2: 470 },
+      { type: 'line', x1: 246, y1: 769, x2: 724, y2: 769 },
+      { type: 'line', x1: 587, y1: 769, x2: 392, y2: 1012 },
+      { type: 'line', x1: 392, y1: 1012, x2: 246, y2: 769 }
+    ]
+  },
+  {
+    id: 'plate-8439',
+    title: 'Plate II — Twin Orbital Apex',
+    width: 1040,
+    height: 760,
+    squareTitle: 'OPUS · PARU · URAP · SUPO',
+    squareRows: ['O P U S', 'P A R U', 'U R A P', 'S U P O'],
+    translation: 'Latin: Work · Too Little · Boundary · Under',
+    caption: 'Asymmetric dual circles anchor an elevated apex triangulation and internal harmonic chord cone.',
+    primitives: [
+      // Left concentric rosette assembly
+      { type: 'circle', cx: 315, cy: 405, r: 205 },
+      { type: 'circle', cx: 315, cy: 405, r: 148 },
+      { type: 'circle', cx: 315, cy: 405, r: 136 },
+      { type: 'circle', cx: 315, cy: 405, r: 124 },
+      { type: 'circle', cx: 315, cy: 405, r: 112 },
+      { type: 'circle', cx: 315, cy: 405, r: 100 },
+      // Inner 4-petal rosette & cardinal lobes
+      { type: 'circle', cx: 282, cy: 372, r: 52 },
+      { type: 'circle', cx: 348, cy: 372, r: 52 },
+      { type: 'circle', cx: 282, cy: 438, r: 52 },
+      { type: 'circle', cx: 348, cy: 438, r: 52 },
+      { type: 'circle', cx: 315, cy: 295, r: 90 },
+      { type: 'circle', cx: 315, cy: 515, r: 90 },
+      { type: 'circle', cx: 205, cy: 405, r: 90 },
+      { type: 'circle', cx: 425, cy: 405, r: 90 },
+      // Inscribed square
+      { type: 'line', x1: 222, y1: 312, x2: 408, y2: 312 },
+      { type: 'line', x1: 408, y1: 312, x2: 408, y2: 498 },
+      { type: 'line', x1: 408, y1: 498, x2: 222, y2: 498 },
+      { type: 'line', x1: 222, y1: 498, x2: 222, y2: 312 },
+      // Right nested wave circles & triangular wedge
+      { type: 'circle', cx: 785, cy: 410, r: 135 },
+      { type: 'circle', cx: 655, cy: 410, r: 88 },
+      { type: 'circle', cx: 668, cy: 410, r: 78 },
+      { type: 'circle', cx: 681, cy: 410, r: 68 },
+      { type: 'circle', cx: 694, cy: 410, r: 58 },
+      { type: 'circle', cx: 707, cy: 410, r: 48 },
+      { type: 'circle', cx: 795, cy: 410, r: 34 },
+      { type: 'circle', cx: 838, cy: 410, r: 34 },
+      { type: 'line', x1: 625, y1: 410, x2: 885, y2: 320 },
+      { type: 'line', x1: 885, y1: 320, x2: 885, y2: 500 },
+      { type: 'line', x1: 885, y1: 500, x2: 625, y2: 410 },
+      // Apex rays & bridge
+      { type: 'line', x1: 692, y1: 35, x2: 305, y2: 200 },
+      { type: 'line', x1: 692, y1: 35, x2: 698, y2: 306 },
+      { type: 'line', x1: 692, y1: 35, x2: 410, y2: 668 },
+      { type: 'line', x1: 692, y1: 35, x2: 110, y2: 595 },
+      { type: 'line', x1: 458, y1: 272, x2: 658, y2: 325 },
+      { type: 'line', x1: 95, y1: 405, x2: 960, y2: 410 }
+    ]
+  },
+  {
+    id: 'plate-8415',
+    title: 'Plate III — Enclosed Hexagonal Tension',
+    width: 1040,
+    height: 760,
+    squareTitle: 'AMOR · MODO · ODOM · ROMA',
+    squareRows: ['A M O R', 'M O D O', 'O D O M', 'R O M A'],
+    translation: 'Latin: Love · By Measure · Threshold · Rome/Axis',
+    caption: 'A rectangular frame bounds an irregular hexagram, lunar arc, and crowned apex triangle.',
+    primitives: [
+      // Outer bounding frame
+      { type: 'line', x1: 48, y1: 82, x2: 880, y2: 82 },
+      { type: 'line', x1: 880, y1: 82, x2: 880, y2: 465 },
+      { type: 'line', x1: 880, y1: 465, x2: 48, y2: 465 },
+      { type: 'line', x1: 48, y1: 465, x2: 48, y2: 82 },
+      // Primary rings & lateral orbital circles
+      { type: 'circle', cx: 452, cy: 368, r: 205 },
+      { type: 'circle', cx: 452, cy: 368, r: 192 },
+      { type: 'circle', cx: 238, cy: 298, r: 112 },
+      { type: 'circle', cx: 618, cy: 312, r: 115 },
+      { type: 'circle', cx: 605, cy: 315, r: 85 },
+      { type: 'circle', cx: 595, cy: 318, r: 62 },
+      // Irregular hexagonal figure
+      { type: 'line', x1: 450, y1: 162, x2: 274, y2: 278 },
+      { type: 'line', x1: 274, y1: 278, x2: 270, y2: 465 },
+      { type: 'line', x1: 270, y1: 465, x2: 442, y2: 575 },
+      { type: 'line', x1: 442, y1: 575, x2: 635, y2: 472 },
+      { type: 'line', x1: 635, y1: 472, x2: 635, y2: 268 },
+      { type: 'line', x1: 635, y1: 268, x2: 450, y2: 162 },
+      // Internal chord diagonals & crown triangle
+      { type: 'line', x1: 450, y1: 162, x2: 270, y2: 465 },
+      { type: 'line', x1: 270, y1: 465, x2: 635, y2: 472 },
+      { type: 'line', x1: 270, y1: 465, x2: 635, y2: 268 },
+      { type: 'line', x1: 456, y1: 82, x2: 392, y2: 174 },
+      { type: 'line', x1: 456, y1: 82, x2: 552, y2: 205 },
+      { type: 'line', x1: 392, y1: 174, x2: 552, y2: 205 },
+      // Horizontal staff lines
+      { type: 'line', x1: 275, y1: 442, x2: 965, y2: 442 },
+      { type: 'line', x1: 275, y1: 418, x2: 965, y2: 418 },
+      { type: 'line', x1: 615, y1: 350, x2: 965, y2: 350 },
+      { type: 'line', x1: 615, y1: 325, x2: 965, y2: 325 },
+      { type: 'line', x1: 615, y1: 300, x2: 965, y2: 300 }
+    ]
+  },
+  {
+    id: 'plate-8370',
+    title: 'Plate V — Bilateral Horizon Projection',
+    width: 1080,
+    height: 680,
+    squareTitle: 'S T E T S (5×5)',
+    squareRows: ['S T E T S', 'T E N E T', 'E N O N E', 'T E N E T', 'S T E T S'],
+    translation: 'Latin: Let It Stand · Holds · Center Pivot',
+    caption: 'A central hexagonal sanctuary projects bilateral vanishing rays toward four horizon convergence points.',
+    primitives: [
+      // Outer architectural border
+      { type: 'line', x1: 36, y1: 32, x2: 1044, y2: 32 },
+      { type: 'line', x1: 1044, y1: 32, x2: 1044, y2: 648 },
+      { type: 'line', x1: 1044, y1: 648, x2: 36, y2: 648 },
+      { type: 'line', x1: 36, y1: 648, x2: 36, y2: 32 },
+      // Primary central hexagon & concentric rings
+      ...regularPolygon(540, 340, 188, 6, -Math.PI / 2),
+      { type: 'circle', cx: 540, cy: 340, r: 162 },
+      { type: 'circle', cx: 540, cy: 340, r: 122 },
+      { type: 'circle', cx: 540, cy: 340, r: 86 },
+      { type: 'circle', cx: 540, cy: 340, r: 44 },
+      { type: 'circle', cx: 540, cy: 222, r: 48 },
+      { type: 'circle', cx: 540, cy: 458, r: 48 },
+      // Axial crossbars & diagonals
+      { type: 'line', x1: 540, y1: 152, x2: 540, y2: 528 },
+      { type: 'line', x1: 377, y1: 434, x2: 703, y2: 246 },
+      { type: 'line', x1: 377, y1: 246, x2: 703, y2: 434 },
+      // Left dual vanishing points (x=65, y=312 & y=368)
+      { type: 'line', x1: 65, y1: 312, x2: 540, y2: 152 },
+      { type: 'line', x1: 65, y1: 312, x2: 377, y2: 246 },
+      { type: 'line', x1: 65, y1: 312, x2: 377, y2: 434 },
+      { type: 'line', x1: 65, y1: 312, x2: 540, y2: 528 },
+      { type: 'line', x1: 65, y1: 368, x2: 540, y2: 152 },
+      { type: 'line', x1: 65, y1: 368, x2: 377, y2: 246 },
+      { type: 'line', x1: 65, y1: 368, x2: 377, y2: 434 },
+      { type: 'line', x1: 65, y1: 368, x2: 540, y2: 528 },
+      // Right dual vanishing points (x=1015, y=312 & y=368)
+      { type: 'line', x1: 1015, y1: 312, x2: 540, y2: 152 },
+      { type: 'line', x1: 1015, y1: 312, x2: 703, y2: 246 },
+      { type: 'line', x1: 1015, y1: 312, x2: 703, y2: 434 },
+      { type: 'line', x1: 1015, y1: 312, x2: 540, y2: 528 },
+      { type: 'line', x1: 1015, y1: 368, x2: 540, y2: 152 },
+      { type: 'line', x1: 1015, y1: 368, x2: 703, y2: 246 },
+      { type: 'line', x1: 1015, y1: 368, x2: 703, y2: 434 },
+      { type: 'line', x1: 1015, y1: 368, x2: 540, y2: 528 }
+    ]
+  },
+  {
+    id: 'plate-8380',
+    title: 'Plate VI — Heptagonal Enclosure',
+    width: 960,
+    height: 820,
+    squareTitle: 'VOLO · ORIL · LIRO · OLOV',
+    squareRows: ['V O L O', 'O R I L', 'L I R O', 'O L O V'],
+    translation: 'Latin: I Will · Edge/Rim · Furrow · Harmonic Turn',
+    caption: 'A circumscribing circle encloses a seven-fold star web flanked by asymmetric orbital margin rings.',
+    primitives: [
+      { type: 'circle', cx: 480, cy: 410, r: 218 },
+      { type: 'circle', cx: 480, cy: 410, r: 164 },
+      { type: 'circle', cx: 480, cy: 410, r: 108 },
+      ...regularPolygon(480, 410, 218, 7, -Math.PI / 2),
+      // Internal 7-pointed star chords
+      { type: 'line', x1: 480, y1: 192, x2: 693, y2: 458 },
+      { type: 'line', x1: 693, y1: 458, x2: 310, y2: 274 },
+      { type: 'line', x1: 310, y1: 274, x2: 575, y2: 606 },
+      { type: 'line', x1: 575, y1: 606, x2: 480, y2: 192 },
+      { type: 'line', x1: 480, y1: 192, x2: 385, y2: 606 },
+      { type: 'line', x1: 385, y1: 606, x2: 650, y2: 274 },
+      { type: 'line', x1: 650, y1: 274, x2: 267, y2: 458 },
+      { type: 'line', x1: 267, y1: 458, x2: 693, y2: 458 },
+      { type: 'line', x1: 310, y1: 274, x2: 650, y2: 274 },
+      { type: 'line', x1: 480, y1: 192, x2: 480, y2: 628 },
+      // Left & right asymmetric orbital margin rings
+      { type: 'circle', cx: 232, cy: 312, r: 78 },
+      { type: 'circle', cx: 265, cy: 528, r: 128 },
+      { type: 'circle', cx: 265, cy: 528, r: 62 },
+      { type: 'circle', cx: 745, cy: 405, r: 78 },
+      { type: 'circle', cx: 785, cy: 425, r: 46 }
+    ]
+  },
+  {
+    id: 'plate-8353',
+    title: 'Plate IV — Dual-System Geometric Interlock',
+    width: 820,
+    height: 1020,
+    squareTitle: 'A R A · R E S · A S A',
+    squareRows: ['A R A', 'R E S', 'A S A'],
+    translation: 'Latin: Altar/Sanctuary · Matter/Thing · Handle/Anchor',
+    caption: 'A bounded hexagonal threshold interlocks with a triangulated polyhedral network under temporal drift.',
+    primitives: [
+      // Inner frame
+      { type: 'line', x1: 112, y1: 118, x2: 708, y2: 118 },
+      { type: 'line', x1: 708, y1: 118, x2: 708, y2: 715 },
+      { type: 'line', x1: 708, y1: 715, x2: 112, y2: 715 },
+      { type: 'line', x1: 112, y1: 715, x2: 112, y2: 118 },
+      // Lower-right Hexagonal Threshold & concentric rings
+      ...regularPolygon(538, 480, 168, 6, -Math.PI / 2),
+      { type: 'circle', cx: 538, cy: 480, r: 152 },
+      { type: 'circle', cx: 538, cy: 480, r: 118 },
+      { type: 'circle', cx: 538, cy: 480, r: 78 },
+      { type: 'circle', cx: 538, cy: 480, r: 38 },
+      // Upper-left Polyhedral Network
+      { type: 'circle', cx: 365, cy: 365, r: 165 },
+      { type: 'line', x1: 312, y1: 196, x2: 438, y2: 192 },
+      { type: 'line', x1: 438, y1: 192, x2: 522, y2: 215 },
+      { type: 'line', x1: 522, y1: 215, x2: 536, y2: 336 },
+      { type: 'line', x1: 536, y1: 336, x2: 428, y2: 522 },
+      { type: 'line', x1: 428, y1: 522, x2: 352, y2: 545 },
+      { type: 'line', x1: 352, y1: 545, x2: 248, y2: 512 },
+      { type: 'line', x1: 248, y1: 512, x2: 202, y2: 425 },
+      { type: 'line', x1: 202, y1: 425, x2: 200, y2: 338 },
+      { type: 'line', x1: 200, y1: 338, x2: 236, y2: 252 },
+      { type: 'line', x1: 236, y1: 252, x2: 312, y2: 196 },
+      // Triangulated internal web
+      { type: 'line', x1: 522, y1: 215, x2: 436, y2: 315 },
+      { type: 'line', x1: 436, y1: 315, x2: 438, y2: 192 },
+      { type: 'line', x1: 436, y1: 315, x2: 312, y2: 196 },
+      { type: 'line', x1: 436, y1: 315, x2: 200, y2: 338 },
+      { type: 'line', x1: 436, y1: 315, x2: 248, y2: 512 },
+      { type: 'line', x1: 436, y1: 315, x2: 352, y2: 545 },
+      { type: 'line', x1: 436, y1: 315, x2: 428, y2: 522 },
+      { type: 'line', x1: 436, y1: 315, x2: 536, y2: 336 },
+      // Lower-left perspective rays
+      { type: 'line', x1: 138, y1: 632, x2: 312, y2: 196 },
+      { type: 'line', x1: 138, y1: 632, x2: 522, y2: 215 },
+      { type: 'line', x1: 138, y1: 632, x2: 536, y2: 336 },
+      { type: 'line', x1: 138, y1: 632, x2: 428, y2: 522 }
+    ]
+  }
+];
+
+// 2. Sampling & DFT Engine
+const TOTAL_SAMPLES = 2048;
+let currentPlate = PLATES[0];
+let samples = [];
+let epicycles = [];
+
+function buildPlateData(plate) {
+  const rawPoints = [];
+  plate.primitives.forEach(p => {
+    if (p.type === 'line') {
+      const dist = Math.hypot(p.x2 - p.x1, p.y2 - p.y1);
+      const steps = Math.max(8, Math.round(dist / 7));
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        rawPoints.push({
+          x: p.x1 + (p.x2 - p.x1) * t,
+          y: p.y1 + (p.y2 - p.y1) * t
+        });
+      }
+    } else if (p.type === 'circle') {
+      const circ = 2 * Math.PI * p.r;
+      const steps = Math.max(24, Math.round(circ / 9));
+      for (let s = 0; s <= steps; s++) {
+        const a = (s / steps) * 2 * Math.PI;
+        rawPoints.push({
+          x: p.cx + p.r * Math.cos(a),
+          y: p.cy + p.r * Math.sin(a)
+        });
+      }
+    }
+  });
+
+  samples = [];
+  for (let i = 0; i < TOTAL_SAMPLES; i++) {
+    const idx = Math.floor((i / TOTAL_SAMPLES) * rawPoints.length);
+    samples.push(rawPoints[idx]);
+  }
+
+  const N = samples.length;
+  const fourier = [];
+  const half = Math.floor(N / 2);
+  for (let k = -half; k < half; k++) {
+    let re = 0, im = 0;
+    for (let n = 0; n < N; n++) {
+      const phi = (2 * Math.PI * k * n) / N;
+      re += samples[n].x * Math.cos(phi) + samples[n].y * Math.sin(phi);
+      im += samples[n].y * Math.cos(phi) - samples[n].x * Math.sin(phi);
+    }
+    re /= N;
+    im /= N;
+    fourier.push({
+      freq: k,
+      amp: Math.hypot(re, im),
+      phase: Math.atan2(im, re)
+    });
+  }
+  epicycles = fourier.sort((a, b) => b.amp - a.amp);
+}
+
+// 3. UI & Tri-Channel Animation Setup
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const plateSelect = document.getElementById('plateSelect');
+const harmonicsSlider = document.getElementById('harmonics');
+const harmonicsVal = document.getElementById('harmonicsVal');
+const speedSlider = document.getElementById('speed');
+const showCirclesBox = document.getElementById('showCircles');
+const pauseBtn = document.getElementById('pauseBtn');
+
+PLATES.forEach((p, idx) => {
+  const opt = document.createElement('option');
+  opt.value = idx;
+  opt.textContent = p.title;
+  plateSelect.appendChild(opt);
+});
+
+const channels = [
+  { offset: 0,                   color: '#c92a2a', ring: 'rgba(201, 42, 42, 0.20)',  trace: [] },
+  { offset: (2 * Math.PI) / 3,   color: '#1864ab', ring: 'rgba(24, 100, 171, 0.20)', trace: [] },
+  { offset: (4 * Math.PI) / 3,   color: '#2b8a3e', ring: 'rgba(43, 138, 62, 0.20)',  trace: [] }
+];
+
+const MAX_SECTOR_POINTS = Math.ceil(TOTAL_SAMPLES / 3) + 12;
+let time = 0;
+let isPaused = false;
+
+function clearTraces() {
+  channels.forEach(ch => { ch.trace = []; });
+}
+
+function loadPlate(index) {
+  currentPlate = PLATES[index];
+  canvas.width = currentPlate.width;
+  canvas.height = currentPlate.height;
+  time = 0;
+  clearTraces();
+  buildPlateData(currentPlate);
+  if (isPaused) renderFrame(true);
+}
+
+plateSelect.onchange = () => loadPlate(parseInt(plateSelect.value, 10));
+
+harmonicsSlider.oninput = () => {
+  harmonicsVal.textContent = harmonicsSlider.value;
+  clearTraces();
+  if (isPaused) renderFrame(false);
+};
+
+pauseBtn.onclick = () => {
+  isPaused = !isPaused;
+  pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+  pauseBtn.classList.toggle('paused', isPaused);
+};
+
+document.getElementById('resetBtn').onclick = () => {
+  time = 0;
+  clearTraces();
+  if (isPaused) renderFrame(true);
+};
+
+function renderFrame(advance = true) {
+  ctx.fillStyle = '#f4f1e8';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Faint blueprint guide
+  ctx.strokeStyle = 'rgba(26, 23, 20, 0.08)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  samples.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+  ctx.stroke();
+
+  const count = Math.min(parseInt(harmonicsSlider.value, 10), epicycles.length);
+
+  channels.forEach(ch => {
+    let x = 0, y = 0;
+    const tPhase = time + ch.offset;
+
+    for (let i = 0; i < count; i++) {
+      const prevX = x;
+      const prevY = y;
+      const { freq, amp, phase } = epicycles[i];
+
+      x += amp * Math.cos(freq * tPhase + phase);
+      y += amp * Math.sin(freq * tPhase + phase);
+
+      if (showCirclesBox.checked && i > 0 && amp > 1.5) {
+        ctx.strokeStyle = ch.ring;
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.arc(prevX, prevY, amp, 0, 2 * Math.PI);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(prevX, prevY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
+    }
+
+    if (advance) {
+      ch.trace.unshift({ x, y });
+      if (ch.trace.length > MAX_SECTOR_POINTS) ch.trace.pop();
+    }
+
+    ctx.strokeStyle = ch.color;
+    ctx.lineWidth = 1.65;
+    ctx.beginPath();
+    for (let i = 0; i < ch.trace.length; i++) {
+      if (i === 0) {
+        ctx.moveTo(ch.trace[i].x, ch.trace[i].y);
+      } else {
+        const jump = Math.hypot(ch.trace[i].x - ch.trace[i - 1].x, ch.trace[i].y - ch.trace[i - 1].y);
+        if (jump < 22) ctx.lineTo(ch.trace[i].x, ch.trace[i].y);
+        else ctx.moveTo(ch.trace[i].x, ch.trace[i].y);
+      }
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = ch.color;
+    ctx.beginPath();
+    ctx.arc(x, y, 3.6, 0, 2 * Math.PI);
+    ctx.fill();
+  });
+}
+
+function loop() {
+  if (!isPaused) {
+    renderFrame(true);
+    const dt = ((2 * Math.PI) / TOTAL_SAMPLES) * parseInt(speedSlider.value, 10);
+    time += dt;
+    if (time >= 2 * Math.PI) time -= 2 * Math.PI;
+  }
+  requestAnimationFrame(loop);
+}
+
+// 4. Composite Export with Custom Magick Square & One-Sentence Caption
+function buildCompositeExport() {
+  const footerHeight = 168;
+  const out = document.createElement('canvas');
+  out.width = canvas.width;
+  out.height = canvas.height + footerHeight;
+  const octx = out.getContext('2d');
+
+  // Paper base & outer archival border
+  octx.fillStyle = '#f4f1e8';
+  octx.fillRect(0, 0, out.width, out.height);
+  octx.drawImage(canvas, 0, 0);
+
+  octx.strokeStyle = '#2b2823';
+  octx.lineWidth = 2;
+  octx.strokeRect(14, 14, out.width - 28, out.height - 28);
+
+  // Divider rule above Magick Square footer
+  const topY = canvas.height;
+  octx.strokeStyle = '#8c8374';
+  octx.lineWidth = 1;
+  octx.beginPath();
+  octx.moveTo(28, topY);
+  octx.lineTo(out.width - 28, topY);
+  octx.stroke();
+
+  // Left: Framed Magick Square Matrix
+  const boxX = 34;
+  const boxY = topY + 14;
+  const boxW = 132;
+  const boxH = 128;
+  octx.fillStyle = '#ebe6d8';
+  octx.fillRect(boxX, boxY, boxW, boxH);
+  octx.strokeStyle = '#2b2823';
+  octx.lineWidth = 1.5;
+  octx.strokeRect(boxX, boxY, boxW, boxH);
+
+  octx.fillStyle = '#1a1714';
+  octx.textAlign = 'center';
+  const rows = currentPlate.squareRows;
+  const fontSize = rows.length >= 5 ? 15 : 18;
+  octx.font = `bold ${fontSize}px "Courier New", Courier, monospace`;
+  const stepY = (boxH - 20) / rows.length;
+  rows.forEach((row, idx) => {
+    octx.fillText(row, boxX + boxW / 2, boxY + 22 + idx * stepY);
+  });
+
+  // Right: Plate Title, Translation & One-Sentence Description
+  const textX = boxX + boxW + 22;
+  const maxTextW = out.width - textX - 34;
+  octx.textAlign = 'left';
+
+  octx.fillStyle = '#1a1714';
+  octx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  octx.fillText(currentPlate.title.toUpperCase(), textX, boxY + 22);
+
+  octx.fillStyle = '#6e2c23';
+  octx.font = '600 12px "Courier New", Courier, monospace';
+  octx.fillText(`${currentPlate.squareTitle}  |  ${currentPlate.translation}`, textX, boxY + 44);
+
+  // Word-wrap the one-sentence description
+  octx.fillStyle = '#2b2823';
+  octx.font = 'italic 14px Georgia, "Times New Roman", serif';
+  const words = currentPlate.caption.split(' ');
+  let line = '';
+  let lineY = boxY + 72;
+  for (let i = 0; i < words.length; i++) {
+    const test = line + words[i] + ' ';
+    if (octx.measureText(test).width > maxTextW && i > 0) {
+      octx.fillText(line.trim(), textX, lineY);
+      line = words[i] + ' ';
+      lineY += 20;
+    } else {
+      line = test;
+    }
+  }
+  octx.fillText(line.trim(), textX, lineY);
+
+  octx.fillStyle = '#756e61';
+  octx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  octx.fillText('ELEMENTAL COLLABORATIVISM & THE HIDDEN ARCHITECTURE (2026) — DAVID A. SENECAL', textX, boxY + boxH - 4);
+
+  return out;
+}
+
+const exportModal = document.getElementById('exportModal');
+const exportPreview = document.getElementById('exportPreview');
+let currentBlob = null;
+
+document.getElementById('saveBtn').onclick = () => {
+  if (!isPaused) {
+    isPaused = true;
+    pauseBtn.textContent = 'Resume';
+    pauseBtn.classList.add('paused');
+    renderFrame(false);
+  }
+  const compositeCanvas = buildCompositeExport();
+  exportPreview.src = compositeCanvas.toDataURL('image/png');
+  compositeCanvas.toBlob(blob => { currentBlob = blob; }, 'image/png');
+  exportModal.classList.add('open');
+};
+
+document.getElementById('sharePhotosBtn').onclick = async () => {
+  if (!currentBlob) return;
+  const file = new File([currentBlob], `${currentPlate.id}_epicycle.png`, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: currentPlate.title
+      });
+    } catch (err) {}
+  } else {
+    alert('Press and hold the preview image above, then tap "Save to Photos".');
+  }
+};
+
+document.getElementById('downloadPngBtn').onclick = () => {
+  const link = document.createElement('a');
+  link.download = `${currentPlate.id}_epicycle.png`;
+  link.href = exportPreview.src;
+  link.click();
+};
+
+document.getElementById('closeModalBtn').onclick = () => {
+  exportModal.classList.remove('open');
+};
+
+// Initialize first plate and start animation
+loadPlate(0);
+loop();
+</script>
+</body>
+</html>
