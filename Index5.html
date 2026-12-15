@@ -1,0 +1,4530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Celestial Sigil" />
+  <title>Celestial Schematic Sigil Engine — David A Senecal</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: #141311;
+      color: #e8e2d5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom);
+      overscroll-behavior: none;
+    }
+    header {
+      width: 100%;
+      max-width: 1320px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      border-bottom: 1px solid #2e2b26;
+      background: #1a1815;
+      transition: opacity 0.25s ease;
+    }
+    body.exhibition-mode header {
+      display: none;
+    }
+    body.exhibition-mode canvas#canvas {
+      max-height: 94vh;
+      max-width: 96vw;
+      margin: auto;
+    }
+    #exitExhibitionBtn {
+      display: none;
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      right: 16px;
+      z-index: 950;
+      background: rgba(26, 24, 21, 0.84);
+      color: #f4f1e8;
+      border: 1px solid rgba(244, 241, 232, 0.35);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      padding: 7px 13px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+    body.exhibition-mode #exitExhibitionBtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .title-main {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .title-sub {
+      font-size: 11px;
+      color: #a89f8e;
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 12px;
+    }
+    label, select {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #24211d;
+      color: #e8e2d5;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #36322c;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    select {
+      cursor: pointer;
+      max-width: 245px;
+    }
+    input[type="range"] {
+      width: 58px;
+      accent-color: #9e2a2b;
+      cursor: pointer;
+    }
+    input[type="color"] {
+      width: 22px;
+      height: 20px;
+      border: 1px solid #5a5347;
+      border-radius: 4px;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+    .val-readout {
+      font-variant-numeric: tabular-nums;
+      color: #cfc8b8;
+      min-width: 32px;
+      text-align: right;
+      font-size: 11px;
+    }
+    button {
+      background: #2b2823;
+      color: #f4f1e8;
+      border: 1px solid #4a453c;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button.primary {
+      background: #2f5e41;
+      border-color: #46875f;
+      color: #ffffff;
+    }
+    button.accent {
+      background: #6e2c23;
+      border-color: #9e3f32;
+      color: #ffffff;
+    }
+    button.paused-state {
+      background: #9e2a2b;
+      border-color: #d94848;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    button.active-toggle {
+      background: #1864ab;
+      border-color: #339af0;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    button.audio-active {
+      background: #8c5a19;
+      border-color: #d99b38;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .preset-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #24211d;
+      border: 1px solid #36322c;
+      padding: 3px 6px;
+      border-radius: 6px;
+    }
+    .preset-label {
+      font-size: 11px;
+      color: #a89f8e;
+      margin-right: 2px;
+    }
+    .preset-slot {
+      padding: 3px 7px;
+      font-size: 11px;
+      min-width: 24px;
+      background: #1c1916;
+      border-color: #3f3a32;
+      color: #9e9587;
+    }
+    .preset-slot.occupied,
+    .preset-slot.saved-slot {
+      background: #2f5e41;
+      border-color: #46875f;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .preset-slot.selected-slot {
+      outline: 1.5px solid #e8e2d5;
+    }
+    @keyframes recPulse {
+      0%, 100% { background-color: #b01e22; border-color: #ff6b6b; }
+      50% { background-color: #701013; border-color: #d94848; }
+    }
+    button.recording-active {
+      animation: recPulse 1.1s infinite ease-in-out;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    canvas#canvas {
+      background: #f4f1e8;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+      margin: 10px auto;
+      max-width: 96vw;
+      max-height: 65vh;
+      width: auto;
+      height: auto;
+      border-radius: 4px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 9, 8, 0.92);
+      z-index: 1000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+    #exportPreview, #videoPreview, #svgPreview {
+      max-width: 88vw;
+      max-height: 62vh;
+      border: 2px solid #4a453c;
+      border-radius: 6px;
+      background: #f4f1e8;
+      margin-bottom: 12px;
+    }
+    .modal-hint {
+      font-size: 13px;
+      color: #cfc8b8;
+      margin-bottom: 12px;
+      max-width: 460px;
+      line-height: 1.4;
+      text-align: center;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .importer-card {
+      width: 100%;
+      max-width: 680px;
+      background: #1a1815;
+      border: 1px solid #3f3a32;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.78);
+    }
+    .importer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #2e2b26;
+      padding-bottom: 8px;
+    }
+    .importer-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #f4f1e8;
+    }
+    .importer-sub {
+      font-size: 11.5px;
+      color: #a89f8e;
+      line-height: 1.4;
+    }
+    .file-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      background: #24211d;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #36322c;
+    }
+    .file-row input[type="file"] {
+      font-size: 12px;
+      color: #cfc8b8;
+      max-width: 100%;
+    }
+    textarea.studio-textarea, input.studio-input {
+      width: 100%;
+      background: #12110f;
+      color: #e8e2d5;
+      border: 1px solid #3f3a32;
+      border-radius: 6px;
+      padding: 10px;
+      font-family: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    textarea.studio-textarea {
+      min-height: 145px;
+      resize: vertical;
+    }
+    textarea.studio-textarea:focus, input.studio-input:focus {
+      outline: none;
+      border-color: #339af0;
+    }
+    .qr-preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: #ebe6d8;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid #4a453c;
+    }
+    #qrCanvas {
+      width: 240px;
+      height: 240px;
+      image-rendering: pixelated;
+      background: #ffffff;
+      border-radius: 4px;
+    }
+    #toastNotice {
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #24211d;
+      color: #f4f1e8;
+      border: 1px solid #5a5347;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      z-index: 1200;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72);
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+    /* Hidden 1x1 DOM mount container so WebKit/iOS captureStream emits live frames reliably */
+    #videoRecordMount {
+      position: fixed;
+      left: -10px;
+      top: -10px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0.01;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <button id="exitExhibitionBtn" aria-label="Exit Exhibition Mode">✕ Exit Exhibition</button>
+
+  <header>
+    <!-- Row 1: Primary Playback, Plate/Pulsar Selection, Importers & Archival Image/SVG/Video/QR Export -->
+    <div class="header-top">
+      <div class="title-group">
+        <span class="title-main">Celestial Schematic Sigil Engine — David A Senecal</span>
+        <span class="title-sub">ATNF/HEASARC Pulsars · Custom Magick Square · Layered SVG · Exhibition Mode &amp; QR Permalinks</span>
+      </div>
+      <div class="controls-row">
+        <button id="pauseBtn" class="primary">Pause</button>
+        <select id="plateSelect" aria-label="Select Schematic Plate"></select>
+        <select id="pulsarSelect" aria-label="Select Radio Pulsar"></select>
+        <button id="importBtn" class="active-toggle">Import Pulsar</button>
+        <button id="squareEditorBtn">Magick Square</button>
+        <button id="randomizeBtn" class="accent">Randomize Sigil</button>
+        <button id="fitBtn">Fit</button>
+        <button id="straightenBtn">Straighten</button>
+        <button id="centerAllBtn">Center All</button>
+        <button id="resetColorsBtn">Reset Colors</button>
+        <button id="saveBtn" class="primary">Save Image</button>
+        <button id="saveSvgBtn">Save SVG</button>
+        <label>Clip:
+          <select id="videoDurationSelect" aria-label="Video Clip Duration">
+            <option value="5">5s</option>
+            <option value="10" selected>10s</option>
+            <option value="15">15s</option>
+            <option value="0">Manual Stop</option>
+          </select>
+        </label>
+        <button id="recordBtn" class="accent">Record Clip</button>
+        <button id="shareQrBtn" class="active-toggle">Share / QR</button>
+        <button id="exhibitionBtn">Exhibition Mode</button>
+        <button id="scopeToggleBtn" class="active-toggle">Scope: On</button>
+        <button id="audioToggleBtn">Audio: Off</button>
+      </div>
+    </div>
+
+    <!-- Row 2: Interaction Mode, Plate Opacity, Sigil Transforms, Ink & Dispersion Lag -->
+    <div class="controls-row">
+      <label>Drag:
+        <select id="dragMode">
+          <option value="bend">Bend Lines</option>
+          <option value="moveSigil">Move Sigil</option>
+          <option value="moveBound">Move Bound</option>
+        </select>
+      </label>
+
+      <label>Plate:
+        <input id="plateOpacitySlider" type="range" min="0" max="100" value="22" />
+        <span id="plateOpacityVal" class="val-readout">22%</span>
+      </label>
+
+      <label>Sigil Size:
+        <input id="sigilScaleSlider" type="range" min="30" max="160" value="100" />
+        <span id="sigilScaleVal" class="val-readout">100%</span>
+      </label>
+
+      <label>Sigil Rot:
+        <input id="sigilRotSlider" type="range" min="0" max="360" value="0" />
+        <span id="sigilRotVal" class="val-readout">0°</span>
+      </label>
+
+      <label>Sigil Ink:
+        <select id="sigilInkSelect">
+          <option value="dispersion">Pulsar Dispersion RGB</option>
+          <option value="tri">Tri-Channel RGB</option>
+          <option value="crimson">Crimson &amp; Iron</option>
+          <option value="graphite">Archival Graphite</option>
+          <option value="custom">Custom Color</option>
+        </select>
+        <input id="sigilColorPicker" type="color" value="#9e2a2b" title="Custom Sigil Color" />
+      </label>
+
+      <label>Dispersion:
+        <input id="dispersionSlider" type="range" min="0" max="200" value="100" />
+        <span id="dispersionVal" class="val-readout">100%</span>
+      </label>
+
+      <label>Pull:
+        <input id="forceSlider" type="range" min="10" max="100" value="55" />
+      </label>
+    </div>
+
+    <!-- Row 3: Enclosing Geometric Frame, Tempo & 6-Slot Studio Snapshot Bank -->
+    <div class="controls-row">
+      <label>Bound:
+        <select id="boundShapeSelect">
+          <option value="circle">Circle</option>
+          <option value="triangleUp">Triangle (Upright)</option>
+          <option value="triangleDown">Triangle (Inverted)</option>
+          <option value="square">Square Frame</option>
+          <option value="diamond">Diamond</option>
+          <option value="pentagon">Pentagon</option>
+          <option value="hexagon">Hexagon</option>
+          <option value="heptagon">Heptagon</option>
+          <option value="octagon">Octagon</option>
+          <option value="vesica">Vesica Piscis</option>
+          <option value="none">None</option>
+        </select>
+      </label>
+
+      <label>Bound Size:
+        <input id="boundScaleSlider" type="range" min="40" max="135" value="88" />
+        <span id="boundScaleVal" class="val-readout">88%</span>
+      </label>
+
+      <label>Bound Rot:
+        <input id="boundRotSlider" type="range" min="0" max="360" value="0" />
+        <span id="boundRotVal" class="val-readout">0°</span>
+      </label>
+
+      <label>Bound Width:
+        <input id="boundWidthSlider" type="range" min="10" max="120" value="28" />
+        <span id="boundWidthVal" class="val-readout">2.8px</span>
+      </label>
+
+      <label>Bound Color:
+        <select id="boundColorSelect">
+          <option value="#1864ab">Prussian Cobalt</option>
+          <option value="#8c5a19">Alchemical Ochre</option>
+          <option value="#2b8a3e">Verdigris</option>
+          <option value="#9e2a2b">Vermilion</option>
+          <option value="#22201d">Iron Charcoal</option>
+          <option value="custom">Custom Color</option>
+        </select>
+        <input id="boundColorPicker" type="color" value="#1864ab" title="Custom Boundary Color" />
+      </label>
+
+      <label>Tempo:
+        <input id="speedSlider" type="range" min="0" max="100" value="42" />
+        <span id="speedVal" class="val-readout">42%</span>
+      </label>
+
+      <div class="preset-group" aria-label="6-Slot Studio Snapshot Bank">
+        <span class="preset-label">Presets:</span>
+        <button class="preset-slot" data-slot="0" title="Save or Recall Snapshot 1">1</button>
+        <button class="preset-slot" data-slot="1" title="Save or Recall Snapshot 2">2</button>
+        <button class="preset-slot" data-slot="2" title="Save or Recall Snapshot 3">3</button>
+        <button class="preset-slot" data-slot="3" title="Save or Recall Snapshot 4">4</button>
+        <button class="preset-slot" data-slot="4" title="Save or Recall Snapshot 5">5</button>
+        <button class="preset-slot" data-slot="5" title="Save or Recall Snapshot 6">6</button>
+        <button id="savePresetSlotBtn" class="preset-slot primary" style="color:#fff;" title="Save or Overwrite Selected Snapshot Slot">Save #1</button>
+        <button id="clearPresetSlotBtn" class="preset-slot" title="Clear Selected Snapshot Slot">Clear</button>
+      </div>
+    </div>
+  </header>
+
+  <canvas id="canvas" width="750" height="1035"></canvas>
+  <div id="videoRecordMount" aria-hidden="true"></div>
+
+  <!-- Custom CSV / JSON Pulsar Data Importer Modal -->
+  <div id="importModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="importerModalTitle">
+    <div class="importer-card">
+      <div class="importer-header">
+        <span id="importerModalTitle" class="importer-title">Import Custom Pulsar Data (ATNF CSV / JSON)</span>
+        <button id="closeImportModalBtn" aria-label="Close Importer">Close</button>
+      </div>
+      <div class="importer-sub">
+        Upload a local <strong>.csv</strong>, <strong>.json</strong>, or ATNF/HEASARC delimited <strong>.txt</strong> file or paste catalog rows below. Supports <code>NAME, JNAME, P0, F0, DM, W50, W10, S400, S1400, DIST, ASSOC</code> (parsing <code>*</code> null tokens and uncertainty parentheses) or JSON objects with <code>profile</code> (<code>single</code>, <code>double</code>, <code>triple</code>, <code>millisecond</code>, <code>giant</code>) or explicit <code>waveform</code> arrays.
+      </div>
+      <div class="file-row">
+        <input id="pulsarFileInput" type="file" accept=".csv,.json,.txt" aria-label="Upload Pulsar CSV or JSON File" />
+        <div class="controls-row">
+          <button id="loadSampleCsvBtn">Sample ATNF CSV</button>
+          <button id="loadSampleJsonBtn">Sample JSON Array</button>
+        </div>
+      </div>
+      <textarea id="importTextarea" class="studio-textarea" spellcheck="false" placeholder="NAME,JNAME,P0,F0,DM,W50,W10,S400,S1400,DIST,ASSOC
+B1133+16,J1136+1551,1.187913,*,4.84,31.7,42.0,257,32,0.37,*
+B0950+08,J0953+0755,0.253065,*,2.97,8.6,21.4,400,100,0.26,*"></textarea>
+      <div class="modal-actions" style="justify-content: space-between;">
+        <button id="resetCustomPulsarsBtn" class="accent">Reset Custom</button>
+        <div class="controls-row">
+          <button id="importActivateBtn" class="primary">Import &amp; Activate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Magick Square & Poetic Stamp Editor Modal -->
+  <div id="squareModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="squareModalTitle">
+    <div class="importer-card">
+      <div class="importer-header">
+        <span id="squareModalTitle" class="importer-title">Custom Magick Square &amp; Poetic Stamp Editor</span>
+        <button id="closeSquareModalBtn" aria-label="Close Magick Square Editor">Close</button>
+      </div>
+      <div class="importer-sub">
+        Enter a 3×3, 4×4, or 5×5 letter square (one row per line) and a poetic summary sentence for archival PNG, Video, and QR Card exports. Leave on <strong>Use Plate Default</strong> to keep the active schematic plate's built-in Latin square.
+      </div>
+      <div class="controls-row">
+        <button id="presetSatorBtn">Preset: SATOR (5×5)</button>
+        <button id="presetSolisBtn">Preset: SOLIS (5×5)</button>
+        <button id="presetAmorBtn">Preset: AMOR (4×4)</button>
+        <button id="presetLuxBtn">Preset: LUX (3×3)</button>
+      </div>
+      <textarea id="squareGridTextarea" class="studio-textarea" style="min-height: 112px; font-size: 14px; letter-spacing: 2px;" spellcheck="false" placeholder="S A T O R
+A R E P O
+T E N E T
+O P E R A
+R O T A S"></textarea>
+      <input id="squareTranslationInput" class="studio-input" type="text" placeholder="Enter poetic English summary sentence for the crimson stamp..." />
+      <div class="modal-actions" style="justify-content: space-between;">
+        <button id="usePlateDefaultSquareBtn">Use Plate Default</button>
+        <button id="applyCustomSquareBtn" class="primary">Apply Custom Square</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- URL Permalink & Offline QR Code Generator Modal -->
+  <div id="qrModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="importer-card" style="max-width: 520px; align-items: center;">
+      <div class="importer-header" style="width: 100%;">
+        <span id="qrModalTitle" class="importer-title">Permalink &amp; Exhibition Show-Card QR Code</span>
+        <button id="closeQrModalBtn" aria-label="Close QR Modal">Close</button>
+      </div>
+      <div class="importer-sub" style="text-align: center;">
+        Scan this QR code with any phone camera to open this exact plate, pulsar, sigil geometry, framing boundary, and Magick Square state on your live GitHub Pages site.
+      </div>
+      <div class="qr-preview-wrap">
+        <canvas id="qrCanvas" width="240" height="240"></canvas>
+        <img id="qrBadgePreview" alt="Archival QR Show Card" style="display:none; max-width: 240px; border-radius: 4px; border: 1px solid #2b2823;" />
+        <span id="qrLabelText" style="color: #1a1714; font-family: 'Courier New', monospace; font-size: 11px; font-weight: 700; text-align: center;"></span>
+      </div>
+      <input id="permalinkInput" class="studio-input" type="text" readonly aria-label="State Permalink URL" />
+      <div class="modal-actions">
+        <button id="copyPermalinkBtn" class="primary">Copy Link</button>
+        <button id="shareQrBtn2" class="active-toggle">Share QR Card</button>
+        <button id="downloadQrBtn">Download QR PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layered Vector SVG Export Modal -->
+  <div id="svgModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="svgModalTitle">
+    <img id="svgPreview" alt="Layered Vector SVG Sigil Preview" />
+    <div id="svgModalTitle" class="modal-hint">
+      Clean multi-layer vector SVG (<code>layer-boundary-frame</code>, <code>layer-sigil-edges</code>, <code>layer-sigil-nodes</code>, <code>layer-centroid-seal</code>) ready for <strong>Concepts</strong> or stencil cutting.
+    </div>
+    <div class="modal-actions">
+      <button id="shareSvgBtn" class="primary">Share SVG File</button>
+      <button id="copySvgCodeBtn">Copy SVG Code</button>
+      <button id="downloadSvgFileBtn">Download SVG</button>
+      <button id="closeSvgModalBtn">Close</button>
+    </div>
+  </div>
+
+  <!-- Archival PNG Export Modal -->
+  <div id="exportModal" class="modal-overlay">
+    <img id="exportPreview" alt="Exported Celestial Sigil Plate with Magick Square" />
+    <div class="modal-hint">
+      Stamped with the Latin Magick Square, folded pulse waveform, and ATNF/HEASARC Telemetry. Tap <strong>Share to Photos</strong> or press and hold the image to save.
+    </div>
+    <div class="modal-actions">
+      <button id="sharePhotosBtn" class="primary">Share to Photos</button>
+      <button id="downloadPngBtn">Download PNG</button>
+      <button id="closeModalBtn">Close</button>
+    </div>
+  </div>
+
+  <!-- Archival Video Clip Export Modal -->
+  <div id="videoModal" class="modal-overlay">
+    <video id="videoPreview" playsinline loop controls muted></video>
+    <div id="videoModalHint" class="modal-hint">
+      Composite archival video stamped with the Latin Magick Square &amp; Pulsar Telemetry. Tap <strong>Share to Photos</strong> or <strong>Download Video</strong>.
+    </div>
+    <div class="modal-actions">
+      <button id="shareVideoBtn" class="primary">Share to Photos</button>
+      <button id="downloadVideoBtn">Download Video</button>
+      <button id="closeVideoModalBtn">Close</button>
+    </div>
+  </div>
+
+  <div id="toastNotice"></div>
+
+<script>
+(function () {
+  // =========================================================================
+  // 1. STORAGE KEYS, CANONICAL DEPLOYMENT URL & BUILT-IN ATNF/HEASARC CATALOG
+  // =========================================================================
+  const CANONICAL_DEPLOY_URL = 'https://davidasenecal.github.io/Tri-Channel-Fourier-Epicycle-Animation-IOS-Photo-Export/index5.html';
+  const STORAGE_KEY_PULSARS = 'celestial_sigil_custom_pulsars_v1';
+  const STORAGE_KEY_PRESETS = 'celestial_sigil_studio_presets_v5';
+  const STORAGE_KEY_SQUARE = 'celestial_sigil_custom_square_v5';
+
+  let activeSigilSeed = 0;
+
+  function createSeededRng(seed) {
+    let s = (Number(seed) || 1) >>> 0;
+    return function () {
+      s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const BUILTIN_PULSARS = [
+    {
+      id: 'crab',
+      shortName: 'CRAB PULSAR',
+      bName: 'PSR B0531+21',
+      jName: 'PSR J0534+2200',
+      p0: 0.03339,
+      f0: 29.95,
+      dm: 56.77,
+      s400: 550,
+      s1400: 14,
+      w50: 3.0,
+      dutyCycle: 0.09,
+      profileType: 'giant',
+      visualHz: 1.55,
+      audioBaseHz: 220,
+      profileNote: 'Main Pulse + 0.40-phase Interpulse + Precursor + Giant Pulses',
+      isCustom: false
+    },
+    {
+      id: 'vela',
+      shortName: 'VELA PULSAR',
+      bName: 'PSR B0833-45',
+      jName: 'PSR J0835-4510',
+      p0: 0.08933,
+      f0: 11.19,
+      dm: 67.77,
+      s400: 5000,
+      s1400: 1100,
+      w50: 1.8,
+      dutyCycle: 0.02,
+      profileType: 'single',
+      visualHz: 1.05,
+      audioBaseHz: 196,
+      profileNote: 'Ultra-sharp 2% duty needle peak + 400 MHz scattering tail',
+      isCustom: false
+    },
+    {
+      id: 'b1919',
+      shortName: 'PSR B1919+21 (1ST)',
+      bName: 'PSR B1919+21',
+      jName: 'PSR J1921+2153',
+      p0: 1.33730,
+      f0: 0.748,
+      dm: 12.44,
+      s400: 57,
+      s1400: 10,
+      w50: 34.0,
+      dutyCycle: 0.028,
+      profileType: 'double',
+      visualHz: 0.42,
+      audioBaseHz: 146.83,
+      profileNote: 'Double-horned conal saddle profile + subpulse phase drift',
+      isCustom: false
+    },
+    {
+      id: 'b0329',
+      shortName: 'PSR B0329+54',
+      bName: 'PSR B0329+54',
+      jName: 'PSR J0332+5434',
+      p0: 0.71452,
+      f0: 1.400,
+      dm: 26.76,
+      s400: 1500,
+      s1400: 203,
+      w50: 6.6,
+      dutyCycle: 0.009,
+      profileType: 'triple',
+      visualHz: 0.64,
+      audioBaseHz: 174.61,
+      profileNote: 'Triple-peaked core spire + symmetric conal shoulder outriders',
+      isCustom: false
+    },
+    {
+      id: 'j0437',
+      shortName: 'PSR J0437-4715 (MSP)',
+      bName: 'PSR J0437-4715',
+      jName: 'PSR J0437-4715',
+      p0: 0.005757,
+      f0: 173.69,
+      dm: 2.64,
+      s400: 550,
+      s1400: 142,
+      w50: 0.14,
+      dutyCycle: 0.025,
+      profileType: 'millisecond',
+      visualHz: 2.35,
+      audioBaseHz: 261.63,
+      profileNote: 'Millisecond central spike atop broad stepped leading/trailing wings',
+      isCustom: false
+    }
+  ];
+
+  let customPulsars = [];
+  let allPulsars = [...BUILTIN_PULSARS];
+
+  // =========================================================================
+  // 2. CSV / JSON PULSAR PARSER & PROFILE SYNTHESIZER
+  // =========================================================================
+  function parseNullableNumber(raw) {
+    if (raw === null || raw === undefined) return null;
+    if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
+    const cleaned = String(raw).trim().replace(/^["']|["']$/g, '');
+    if (!cleaned || cleaned === '*' || cleaned.toLowerCase() === 'null' || cleaned.toLowerCase() === 'nan' || cleaned === '-') {
+      return null;
+    }
+    const noErr = cleaned.replace(/\([^)]*\)/g, '');
+    const num = parseFloat(noErr);
+    return Number.isFinite(num) ? num : null;
+  }
+
+  function cleanStringToken(raw) {
+    if (raw === null || raw === undefined) return '';
+    const s = String(raw).trim().replace(/^["']|["']$/g, '');
+    return s === '*' ? '' : s;
+  }
+
+  function normalizePulsarRecord(rawObj, fallbackIndex) {
+    const map = {};
+    Object.keys(rawObj || {}).forEach(k => {
+      map[k.trim().toLowerCase()] = rawObj[k];
+    });
+
+    const nameVal = cleanStringToken(map.name || map.bname || map.psr || map.id);
+    const jnameVal = cleanStringToken(map.jname || map.designation || map.j_name);
+    const displayBase = nameVal || jnameVal || `CUSTOM PSR #${fallbackIndex + 1}`;
+    const bName = displayBase.toUpperCase().startsWith('PSR') ? displayBase : `PSR ${displayBase}`;
+    const jName = jnameVal
+      ? (jnameVal.toUpperCase().startsWith('PSR') ? jnameVal : `PSR ${jnameVal}`)
+      : bName;
+
+    let p0 = parseNullableNumber(map.p0 !== undefined ? map.p0 : (map.period !== undefined ? map.period : map.p));
+    let f0 = parseNullableNumber(map.f0 !== undefined ? map.f0 : (map.freq !== undefined ? map.freq : map.frequency));
+
+    if (p0 !== null && p0 > 0 && (f0 === null || f0 <= 0)) {
+      f0 = 1 / p0;
+    } else if (f0 !== null && f0 > 0 && (p0 === null || p0 <= 0)) {
+      p0 = 1 / f0;
+    } else if ((p0 === null || p0 <= 0) && (f0 === null || f0 <= 0)) {
+      return null;
+    }
+
+    const dmRaw = parseNullableNumber(map.dm);
+    const dm = dmRaw !== null && dmRaw >= 0 ? dmRaw : 25.0;
+
+    let w50 = parseNullableNumber(map.w50);
+    const w10 = parseNullableNumber(map.w10);
+    if (w50 === null || w50 <= 0) {
+      w50 = w10 !== null && w10 > 0 ? w10 * 0.45 : Math.max(0.08, p0 * 1000 * 0.03);
+    }
+
+    const dutyCycle = Math.min(0.65, Math.max(0.004, w50 / (p0 * 1000)));
+
+    let s400 = parseNullableNumber(map.s400);
+    let s1400 = parseNullableNumber(map.s1400);
+    if (s400 === null && s1400 !== null) {
+      s400 = Math.round(s1400 * 7.4 * 10) / 10;
+    } else if (s1400 === null && s400 !== null) {
+      s1400 = Math.round((s400 / 7.4) * 10) / 10;
+    } else if (s400 === null && s1400 === null) {
+      s400 = 120;
+      s1400 = 18;
+    }
+
+    let waveform = null;
+    if (Array.isArray(map.waveform) && map.waveform.length >= 8) {
+      const numericSamples = map.waveform.map(v => Number(v)).filter(v => Number.isFinite(v));
+      if (numericSamples.length >= 8) {
+        const maxVal = Math.max(0.0001, ...numericSamples.map(v => Math.abs(v)));
+        waveform = numericSamples.map(v => Math.max(0, v / maxVal));
+      }
+    }
+
+    let profileType = cleanStringToken(map.profile || map.profiletype || map.type).toLowerCase();
+    const validTypes = ['single', 'double', 'triple', 'millisecond', 'giant'];
+    if (!validTypes.includes(profileType)) {
+      if (p0 < 0.03) profileType = 'millisecond';
+      else if (dutyCycle > 0.075) profileType = 'double';
+      else if (w10 !== null && w50 !== null && w10 / w50 > 2.6) profileType = 'triple';
+      else profileType = 'single';
+    }
+
+    const logF = Math.log10(Math.max(0.1, Math.min(1000, f0)));
+    const visualHz = Math.max(0.35, Math.min(2.6, 0.52 + (logF + 0.3) * 0.58));
+
+    let audioBaseHz = f0;
+    while (audioBaseHz < 130) audioBaseHz *= 2;
+    while (audioBaseHz > 330) audioBaseHz /= 2;
+
+    const assoc = cleanStringToken(map.assoc);
+    const dist = parseNullableNumber(map.dist);
+    const userNote = cleanStringToken(map.notes || map.caption || map.description);
+    const metaParts = [];
+    if (assoc) metaParts.push(`Assoc: ${assoc}`);
+    if (dist !== null) metaParts.push(`Dist: ${dist} kpc`);
+    const autoSummary = `Custom ${profileType} profile · W50=${w50.toFixed(2)}ms (${(dutyCycle * 100).toFixed(1)}% duty)`;
+    const profileNote = userNote || (metaParts.length ? `${autoSummary} · ${metaParts.join(' · ')}` : autoSummary);
+
+    const shortName = displayBase.replace(/^PSR\s+/i, '').toUpperCase();
+
+    return {
+      id: `custom-${Date.now()}-${fallbackIndex}-${Math.random().toString(36).slice(2, 6)}`,
+      shortName,
+      bName,
+      jName,
+      p0: Number(p0.toPrecision(6)),
+      f0: Number(f0.toPrecision(5)),
+      dm: Number(dm.toPrecision(5)),
+      s400,
+      s1400,
+      w50: Number(w50.toPrecision(4)),
+      dutyCycle,
+      profileType,
+      waveform,
+      visualHz,
+      audioBaseHz: Math.round(audioBaseHz * 100) / 100,
+      profileNote,
+      isCustom: true
+    };
+  }
+
+  function splitDelimitedLine(line, delimiter) {
+    if (delimiter === 'whitespace') {
+      return line.trim().split(/\s+/);
+    }
+    const result = [];
+    let current = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        inQuotes = !inQuotes;
+      } else if (ch === delimiter && !inQuotes) {
+        result.push(current.trim());
+        current = '';
+      } else {
+        current += ch;
+      }
+    }
+    result.push(current.trim());
+    return result;
+  }
+
+  function parsePulsarInputText(rawText) {
+    const trimmed = (rawText || '').trim();
+    if (!trimmed) {
+      throw new Error('Paste CSV/JSON pulsar data or select a file first.');
+    }
+
+    const imported = [];
+
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      let parsed;
+      try {
+        parsed = JSON.parse(trimmed);
+      } catch (err) {
+        throw new Error(`Invalid JSON syntax: ${err.message}`);
+      }
+      const list = Array.isArray(parsed)
+        ? parsed
+        : (Array.isArray(parsed.pulsars) ? parsed.pulsars : [parsed]);
+
+      list.forEach((item, idx) => {
+        if (item && typeof item === 'object') {
+          const norm = normalizePulsarRecord(item, idx);
+          if (norm) imported.push(norm);
+        }
+      });
+
+      if (imported.length === 0) {
+        throw new Error('JSON parsed, but no valid pulsar objects with P0/period or F0/freq were found.');
+      }
+      return imported;
+    }
+
+    const lines = trimmed
+      .split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(l => l.length > 0 && !l.startsWith('#') && !/^[-=]+$/.test(l));
+
+    if (lines.length < 2) {
+      throw new Error('CSV/Table input needs a header row (e.g. NAME,P0,DM) and at least one data row.');
+    }
+
+    const headerLine = lines[0];
+    let delimiter = ',';
+    if (headerLine.includes(';')) delimiter = ';';
+    else if (headerLine.includes('\t')) delimiter = '\t';
+    else if (!headerLine.includes(',')) delimiter = 'whitespace';
+
+    const headers = splitDelimitedLine(headerLine, delimiter).map(h => h.replace(/^["']|["']$/g, '').trim());
+    const upperHeaders = headers.map(h => h.toUpperCase());
+    const hasKnownKey = upperHeaders.some(h => ['NAME', 'JNAME', 'BNAME', 'PSR', 'P0', 'PERIOD', 'F0', 'FREQ', 'DM'].includes(h));
+
+    if (!hasKnownKey) {
+      throw new Error('Could not recognize ATNF/CSV column headers (expected NAME, JNAME, P0, F0, DM, W50, S400, S1400).');
+    }
+
+    for (let r = 1; r < lines.length; r++) {
+      if (/^\(s\)|^\(ms\)|^\(MHz\)|^\(mJy\)/i.test(lines[r])) continue;
+      const cells = splitDelimitedLine(lines[r], delimiter);
+      const rowObj = {};
+      headers.forEach((h, idx) => {
+        if (h) rowObj[h] = cells[idx] !== undefined ? cells[idx] : '';
+      });
+      const norm = normalizePulsarRecord(rowObj, imported.length);
+      if (norm) imported.push(norm);
+    }
+
+    if (imported.length === 0) {
+      throw new Error('No valid pulsar rows with numeric P0 or F0 were found.');
+    }
+
+    return imported;
+  }
+
+  function loadStoredCustomPulsars() {
+    try {
+      const raw = window.localStorage && window.localStorage.getItem(STORAGE_KEY_PULSARS);
+      if (!raw) return;
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        customPulsars = arr.filter(p => p && typeof p.p0 === 'number' && p.p0 > 0);
+      }
+    } catch (e) {
+      customPulsars = [];
+    }
+  }
+
+  function saveStoredCustomPulsars() {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(STORAGE_KEY_PULSARS, JSON.stringify(customPulsars));
+      }
+    } catch (e) {}
+  }
+
+  // =========================================================================
+  // 3. DISPERSION PHYSICS & MULTI-BAND FOLDED PULSE PROFILE EVALUATOR
+  // =========================================================================
+  function wrappedPhaseDist(p, center) {
+    let d = p - center;
+    while (d > 0.5) d -= 1.0;
+    while (d < -0.5) d += 1.0;
+    return d;
+  }
+
+  function gaussianPeak(phase, center, sigma) {
+    const d = wrappedPhaseDist(phase, center);
+    return Math.exp(-0.5 * (d * d) / (sigma * sigma));
+  }
+
+  function getBandDispersionLag(pulsar, channel, dispersionScale) {
+    const freqMHz = channel === 1 ? 1400 : (channel === 2 ? 800 : 400);
+    if (freqMHz === 1400) return 0;
+    const invFreqDiff = (1 / (freqMHz * freqMHz)) - (1 / (1400 * 1400));
+    return pulsar.dm * invFreqDiff * 89000 * dispersionScale;
+  }
+
+  function getBandSpectralWeight(pulsar, channel) {
+    const ratio = Math.log10(Math.max(1.2, pulsar.s400 / Math.max(1, pulsar.s1400)));
+    if (channel === 0) return Math.min(1.25, 0.92 + ratio * 0.16);
+    if (channel === 2) return 1.0;
+    return Math.max(0.78, 1.05 - ratio * 0.12);
+  }
+
+  function sampleCustomWaveform(waveform, phase) {
+    const n = waveform.length;
+    const pos = (((phase % 1) + 1) % 1) * n;
+    const idx0 = Math.floor(pos) % n;
+    const idx1 = (idx0 + 1) % n;
+    const frac = pos - Math.floor(pos);
+    return waveform[idx0] * (1 - frac) + waveform[idx1] * frac;
+  }
+
+  function evalPulseProfile(pulsar, rawPhase, channel, dispersionScale, rotationCycleCount, enableGiantPulse) {
+    const lag = getBandDispersionLag(pulsar, channel, dispersionScale);
+    const p = (((rawPhase - lag) % 1) + 1) % 1;
+    let val = 0;
+
+    if (Array.isArray(pulsar.waveform) && pulsar.waveform.length >= 8) {
+      val = sampleCustomWaveform(pulsar.waveform, p);
+      return Math.min(1.25, val * getBandSpectralWeight(pulsar, channel));
+    }
+
+    if (pulsar.id === 'crab') {
+      const precursorWeight = channel === 0 ? 0.28 : (channel === 2 ? 0.14 : 0.04);
+      const precursor = precursorWeight * gaussianPeak(p, 0.16, 0.022);
+      const mainPulse = 1.0 * gaussianPeak(p, 0.25, 0.024);
+      const interPulse = 0.68 * gaussianPeak(p, 0.65, 0.028);
+      val = precursor + mainPulse + interPulse;
+      if (enableGiantPulse && Math.floor(rotationCycleCount) % 7 === 3) {
+        val += 0.35 * gaussianPeak(p, 0.25, 0.015);
+      }
+    } else if (pulsar.id === 'vela') {
+      const core = 1.0 * gaussianPeak(p, 0.30, 0.014);
+      let scatterTail = 0;
+      const dt = (p - 0.30 + 1) % 1;
+      if (dt > 0 && dt < 0.35) {
+        const tau = channel === 0 ? 0.055 : (channel === 2 ? 0.022 : 0.006);
+        const tailAmp = channel === 0 ? 0.52 : (channel === 2 ? 0.24 : 0.06);
+        scatterTail = tailAmp * Math.exp(-dt / tau) * Math.min(1, dt / 0.012);
+      }
+      val = Math.max(core, scatterTail * 0.92 + core * 0.55);
+    } else if (pulsar.id === 'b1919') {
+      const drift = Math.sin(rotationCycleCount * 0.85) * 0.012;
+      const horn1 = 0.92 * gaussianPeak(p, 0.315 + drift, 0.016);
+      const saddle = 0.44 * gaussianPeak(p, 0.342 + drift, 0.018);
+      const horn2 = 1.0 * gaussianPeak(p, 0.368 + drift, 0.016);
+      val = Math.min(1.05, horn1 + saddle * 0.45 + horn2);
+    } else if (pulsar.id === 'b0329') {
+      const leadingShoulder = 0.42 * gaussianPeak(p, 0.295, 0.015);
+      const coreSpire = 1.0 * gaussianPeak(p, 0.350, 0.013);
+      const trailingShoulder = 0.50 * gaussianPeak(p, 0.405, 0.016);
+      val = leadingShoulder + coreSpire + trailingShoulder;
+    } else if (pulsar.id === 'j0437') {
+      const broadWing = 0.26 * gaussianPeak(p, 0.44, 0.115);
+      const leftStep = 0.32 * gaussianPeak(p, 0.36, 0.036);
+      const rightStep = 0.28 * gaussianPeak(p, 0.54, 0.042);
+      const centralSpike = 0.88 * gaussianPeak(p, 0.45, 0.016);
+      val = Math.min(1.1, broadWing + leftStep + rightStep + centralSpike);
+    } else {
+      const sigma = Math.max(0.010, Math.min(0.085, (pulsar.dutyCycle || 0.025) / 2.355));
+      const pType = pulsar.profileType || 'single';
+
+      if (pType === 'giant') {
+        const precursorWeight = channel === 0 ? 0.24 : (channel === 2 ? 0.12 : 0.04);
+        val = precursorWeight * gaussianPeak(p, 0.18, sigma * 0.9)
+            + 1.0 * gaussianPeak(p, 0.28, sigma)
+            + 0.62 * gaussianPeak(p, 0.68, sigma * 1.15);
+        if (enableGiantPulse && Math.floor(rotationCycleCount) % 6 === 2) {
+          val += 0.36 * gaussianPeak(p, 0.28, sigma * 0.65);
+        }
+      } else if (pType === 'double') {
+        const sep = Math.max(0.022, sigma * 1.55);
+        val = 0.92 * gaussianPeak(p, 0.35 - sep, sigma * 0.85)
+            + 0.35 * gaussianPeak(p, 0.35, sigma)
+            + 1.0 * gaussianPeak(p, 0.35 + sep, sigma * 0.85);
+      } else if (pType === 'triple') {
+        const sep = Math.max(0.036, sigma * 2.3);
+        val = 0.45 * gaussianPeak(p, 0.38 - sep, sigma * 0.9)
+            + 1.0 * gaussianPeak(p, 0.38, sigma * 0.85)
+            + 0.48 * gaussianPeak(p, 0.38 + sep, sigma * 0.9);
+      } else if (pType === 'millisecond') {
+        val = Math.min(
+          1.1,
+          0.26 * gaussianPeak(p, 0.45, Math.max(0.09, sigma * 4.5))
+          + 0.30 * gaussianPeak(p, 0.36, Math.max(0.03, sigma * 1.6))
+          + 0.88 * gaussianPeak(p, 0.45, Math.max(0.014, sigma))
+        );
+      } else {
+        const core = 1.0 * gaussianPeak(p, 0.32, sigma);
+        let scatterTail = 0;
+        const dt = (p - 0.32 + 1) % 1;
+        if (dt > 0 && dt < 0.35 && pulsar.dm > 20) {
+          const dmFactor = Math.min(1.5, pulsar.dm / 65);
+          const tau = (channel === 0 ? 0.045 : (channel === 2 ? 0.018 : 0.005)) * dmFactor;
+          const tailAmp = (channel === 0 ? 0.42 : (channel === 2 ? 0.18 : 0.04)) * Math.min(1.2, dmFactor);
+          scatterTail = tailAmp * Math.exp(-dt / Math.max(0.004, tau)) * Math.min(1, dt / 0.012);
+        }
+        val = Math.max(core, scatterTail * 0.88 + core * 0.55);
+      }
+    }
+
+    return Math.min(1.25, val * getBandSpectralWeight(pulsar, channel));
+  }
+
+  // =========================================================================
+  // 4. SIX SCHEMATIC PLATES & RANDOMIZED LATIN MAGICK SQUARE SUMMARIES
+  // =========================================================================
+  function regularPolygon(cx, cy, r, sides, startAngle) {
+    const lines = [];
+    const base = startAngle !== undefined ? startAngle : -Math.PI / 2;
+    for (let i = 0; i < sides; i++) {
+      const a1 = base + (i * 2 * Math.PI) / sides;
+      const a2 = base + ((i + 1) * 2 * Math.PI) / sides;
+      lines.push({
+        type: 'line',
+        x1: cx + r * Math.cos(a1),
+        y1: cy + r * Math.sin(a1),
+        x2: cx + r * Math.cos(a2),
+        y2: cy + r * Math.sin(a2)
+      });
+    }
+    return lines;
+  }
+
+  const PLATES = [
+    {
+      id: 'sigil-plate-1',
+      title: 'Plate I — Dual-Register Projection',
+      width: 750,
+      height: 1035,
+      squareTitle: 'AMOR · MOLI · OLIM · RIMA',
+      squareRows: ['A M O R', 'M O L I', 'O L I M', 'R I M A'],
+      translations: [
+        'Love shaped with patient effort opens a fissure through time itself.',
+        'Through steady labor, devotion carves a bright seam across forgotten ages.',
+        'What is built in quiet affection will one day part the veil of memory.',
+        'Even the narrowest cleft in time widens where patient love is laid.',
+        'Effort borne of devotion leaves an unerasable verse in the stone of days.',
+        'Beyond the rifts of ancient hours, steadfast love still holds its thread.'
+      ],
+      caption: 'Upper seed circles project descending harmonic rays into a nested polyhedral sanctuary.',
+      primitives: [
+        { type: 'line', x1: 324, y1: 39, x2: 139, y2: 551 },
+        { type: 'line', x1: 139, y1: 551, x2: 246, y2: 263 },
+        { type: 'line', x1: 246, y1: 263, x2: 319, y2: 470 },
+        { type: 'line', x1: 324, y1: 39, x2: 694, y2: 311 },
+        { type: 'line', x1: 694, y1: 311, x2: 468, y2: 396 },
+        { type: 'circle', cx: 390, cy: 270, r: 139 },
+        { type: 'circle', cx: 390, cy: 270, r: 112 },
+        { type: 'circle', cx: 390, cy: 229, r: 44 },
+        { type: 'circle', cx: 362, cy: 266, r: 44 },
+        { type: 'circle', cx: 419, cy: 266, r: 44 },
+        { type: 'circle', cx: 390, cy: 248, r: 18 },
+        { type: 'line', x1: 349, y1: 229, x2: 254, y2: 647 },
+        { type: 'line', x1: 349, y1: 229, x2: 319, y2: 470 },
+        { type: 'line', x1: 349, y1: 229, x2: 398, y2: 737 },
+        { type: 'line', x1: 349, y1: 229, x2: 468, y2: 396 },
+        { type: 'line', x1: 390, y1: 225, x2: 254, y2: 647 },
+        { type: 'line', x1: 390, y1: 225, x2: 398, y2: 737 },
+        { type: 'line', x1: 392, y1: 30,  x2: 392, y2: 1012 },
+        { type: 'line', x1: 431, y1: 229, x2: 398, y2: 737 },
+        { type: 'line', x1: 431, y1: 229, x2: 468, y2: 396 },
+        { type: 'line', x1: 431, y1: 229, x2: 589, y2: 698 },
+        { type: 'circle', cx: 399, cy: 641, r: 281 },
+        { type: 'circle', cx: 401, cy: 626, r: 177 },
+        { type: 'circle', cx: 401, cy: 626, r: 129 },
+        { type: 'circle', cx: 401, cy: 626, r: 89 },
+        { type: 'circle', cx: 401, cy: 596, r: 35 },
+        { type: 'circle', cx: 401, cy: 641, r: 35 },
+        { type: 'circle', cx: 372, cy: 619, r: 35 },
+        { type: 'circle', cx: 431, cy: 619, r: 35 },
+        { type: 'line', x1: 319, y1: 470, x2: 468, y2: 396 },
+        { type: 'line', x1: 468, y1: 396, x2: 572, y2: 462 },
+        { type: 'line', x1: 572, y1: 462, x2: 589, y2: 698 },
+        { type: 'line', x1: 589, y1: 698, x2: 398, y2: 737 },
+        { type: 'line', x1: 398, y1: 737, x2: 254, y2: 647 },
+        { type: 'line', x1: 254, y1: 647, x2: 319, y2: 470 },
+        { type: 'line', x1: 246, y1: 769, x2: 724, y2: 769 },
+        { type: 'line', x1: 587, y1: 769, x2: 392, y2: 1012 },
+        { type: 'line', x1: 392, y1: 1012, x2: 246, y2: 769 }
+      ]
+    },
+    {
+      id: 'sigil-plate-2',
+      title: 'Plate II — Twin Orbital Apex',
+      width: 1040,
+      height: 760,
+      squareTitle: 'OPUS · PARU · URAP · SUPO',
+      squareRows: ['O P U S', 'P A R U', 'U R A P', 'S U P O'],
+      translations: [
+        'From the smallest spark of work, a vast boundary takes root beneath.',
+        'Measure not the modest seed of labor; it anchors the horizon below.',
+        'Beneath every visible threshold lies the quiet foundation of patient craft.',
+        'A humble beginning in work draws the sacred border of what endures.',
+        'What seems too little at dawn becomes the cornerstone under nightfall.',
+        'Out of minimal means, deliberate work establishes an unyielding bound.'
+      ],
+      caption: 'Asymmetric dual circles anchor an elevated apex triangulation and internal harmonic chord cone.',
+      primitives: [
+        { type: 'circle', cx: 315, cy: 405, r: 205 },
+        { type: 'circle', cx: 315, cy: 405, r: 148 },
+        { type: 'circle', cx: 315, cy: 405, r: 112 },
+        { type: 'circle', cx: 282, cy: 372, r: 52 },
+        { type: 'circle', cx: 348, cy: 372, r: 52 },
+        { type: 'circle', cx: 282, cy: 438, r: 52 },
+        { type: 'circle', cx: 348, cy: 438, r: 52 },
+        { type: 'circle', cx: 315, cy: 295, r: 90 },
+        { type: 'circle', cx: 315, cy: 515, r: 90 },
+        { type: 'circle', cx: 205, cy: 405, r: 90 },
+        { type: 'circle', cx: 425, cy: 405, r: 90 },
+        { type: 'line', x1: 222, y1: 312, x2: 408, y2: 312 },
+        { type: 'line', x1: 408, y1: 312, x2: 408, y2: 498 },
+        { type: 'line', x1: 408, y1: 498, x2: 222, y2: 498 },
+        { type: 'line', x1: 222, y1: 498, x2: 222, y2: 312 },
+        { type: 'circle', cx: 785, cy: 410, r: 135 },
+        { type: 'circle', cx: 655, cy: 410, r: 88 },
+        { type: 'circle', cx: 694, cy: 410, r: 58 },
+        { type: 'circle', cx: 795, cy: 410, r: 34 },
+        { type: 'circle', cx: 838, cy: 410, r: 34 },
+        { type: 'line', x1: 625, y1: 410, x2: 885, y2: 320 },
+        { type: 'line', x1: 885, y1: 320, x2: 885, y2: 500 },
+        { type: 'line', x1: 885, y1: 500, x2: 625, y2: 410 },
+        { type: 'line', x1: 692, y1: 35, x2: 305, y2: 200 },
+        { type: 'line', x1: 692, y1: 35, x2: 698, y2: 306 },
+        { type: 'line', x1: 692, y1: 35, x2: 410, y2: 668 },
+        { type: 'line', x1: 692, y1: 35, x2: 110, y2: 595 },
+        { type: 'line', x1: 458, y1: 272, x2: 658, y2: 325 },
+        { type: 'line', x1: 95, y1: 405, x2: 960, y2: 410 }
+      ]
+    },
+    {
+      id: 'sigil-plate-3',
+      title: 'Plate III — Enclosed Hexagonal Tension',
+      width: 1040,
+      height: 760,
+      squareTitle: 'AMOR · MODO · ODOM · ROMA',
+      squareRows: ['A M O R', 'M O D O', 'O D O M', 'R O M A'],
+      translations: [
+        'Love held in true measure becomes the silent axis of every threshold.',
+        'Where affection keeps its proportion, all wandering paths return to center.',
+        'Grace governed by quiet measure unlocks the gate to the eternal city.',
+        'A balanced heart is the fixed compass around which every doorway turns.',
+        'At the threshold of every journey, measured love stands as the true axis.',
+        'Harmony of feeling and proportion turns a simple chamber into Rome.'
+      ],
+      caption: 'A rectangular frame bounds an irregular hexagram, lunar arc, and crowned apex triangle.',
+      primitives: [
+        { type: 'line', x1: 48, y1: 82, x2: 880, y2: 82 },
+        { type: 'line', x1: 880, y1: 82, x2: 880, y2: 465 },
+        { type: 'line', x1: 880, y1: 465, x2: 48, y2: 465 },
+        { type: 'line', x1: 48, y1: 465, x2: 48, y2: 82 },
+        { type: 'circle', cx: 452, cy: 368, r: 205 },
+        { type: 'circle', cx: 238, cy: 298, r: 112 },
+        { type: 'circle', cx: 618, cy: 312, r: 115 },
+        { type: 'circle', cx: 595, cy: 318, r: 62 },
+        { type: 'line', x1: 450, y1: 162, x2: 274, y2: 278 },
+        { type: 'line', x1: 274, y1: 278, x2: 270, y2: 465 },
+        { type: 'line', x1: 270, y1: 465, x2: 442, y2: 575 },
+        { type: 'line', x1: 442, y1: 575, x2: 635, y2: 472 },
+        { type: 'line', x1: 635, y1: 472, x2: 635, y2: 268 },
+        { type: 'line', x1: 635, y1: 268, x2: 450, y2: 162 },
+        { type: 'line', x1: 450, y1: 162, x2: 270, y2: 465 },
+        { type: 'line', x1: 270, y1: 465, x2: 635, y2: 472 },
+        { type: 'line', x1: 270, y1: 465, x2: 635, y2: 268 },
+        { type: 'line', x1: 456, y1: 82, x2: 392, y2: 174 },
+        { type: 'line', x1: 456, y1: 82, x2: 552, y2: 205 },
+        { type: 'line', x1: 392, y1: 174, x2: 552, y2: 205 },
+        { type: 'line', x1: 275, y1: 442, x2: 965, y2: 442 },
+        { type: 'line', x1: 615, y1: 300, x2: 965, y2: 300 }
+      ]
+    },
+    {
+      id: 'sigil-plate-4',
+      title: 'Plate IV — Dual-System Geometric Interlock',
+      width: 820,
+      height: 1020,
+      squareTitle: 'A R A · R E S · A S A',
+      squareRows: ['A R A', 'R E S', 'A S A'],
+      translations: [
+        'Upon the inner altar, raw matter finds its enduring anchor.',
+        'When substance is laid upon a sacred center, it gains a handle to hold.',
+        'Every earthly thing discovers its stillness once bound to an inner sanctuary.',
+        'Between altar and anchor, fleeting matter is steadied into form.',
+        'What you consecrate at the core becomes the grip by which you stand.',
+        'A true sanctuary turns scattered matter into an unmovable point.'
+      ],
+      caption: 'A bounded hexagonal threshold interlocks with a triangulated polyhedral network under temporal drift.',
+      primitives: [
+        { type: 'line', x1: 112, y1: 118, x2: 708, y2: 118 },
+        { type: 'line', x1: 708, y1: 118, x2: 708, y2: 715 },
+        { type: 'line', x1: 708, y1: 715, x2: 112, y2: 715 },
+        { type: 'line', x1: 112, y1: 715, x2: 112, y2: 118 },
+        ...regularPolygon(538, 480, 168, 6, -Math.PI / 2),
+        { type: 'circle', cx: 538, cy: 480, r: 152 },
+        { type: 'circle', cx: 538, cy: 480, r: 118 },
+        { type: 'circle', cx: 538, cy: 480, r: 78 },
+        { type: 'circle', cx: 365, cy: 365, r: 165 },
+        { type: 'line', x1: 312, y1: 196, x2: 438, y2: 192 },
+        { type: 'line', x1: 438, y1: 192, x2: 522, y2: 215 },
+        { type: 'line', x1: 522, y1: 215, x2: 536, y2: 336 },
+        { type: 'line', x1: 536, y1: 336, x2: 428, y2: 522 },
+        { type: 'line', x1: 428, y1: 522, x2: 352, y2: 545 },
+        { type: 'line', x1: 352, y1: 545, x2: 248, y2: 512 },
+        { type: 'line', x1: 248, y1: 512, x2: 202, y2: 425 },
+        { type: 'line', x1: 202, y1: 425, x2: 200, y2: 338 },
+        { type: 'line', x1: 200, y1: 338, x2: 236, y2: 252 },
+        { type: 'line', x1: 236, y1: 252, x2: 312, y2: 196 },
+        { type: 'line', x1: 522, y1: 215, x2: 436, y2: 315 },
+        { type: 'line', x1: 436, y1: 315, x2: 312, y2: 196 },
+        { type: 'line', x1: 436, y1: 315, x2: 200, y2: 338 },
+        { type: 'line', x1: 436, y1: 315, x2: 248, y2: 512 },
+        { type: 'line', x1: 436, y1: 315, x2: 428, y2: 522 },
+        { type: 'line', x1: 138, y1: 632, x2: 312, y2: 196 },
+        { type: 'line', x1: 138, y1: 632, x2: 522, y2: 215 },
+        { type: 'line', x1: 138, y1: 632, x2: 536, y2: 336 },
+        { type: 'line', x1: 138, y1: 632, x2: 428, y2: 522 }
+      ]
+    },
+    {
+      id: 'sigil-plate-5',
+      title: 'Plate V — Bilateral Horizon Projection',
+      width: 1080,
+      height: 680,
+      squareTitle: 'S T E T S (5×5)',
+      squareRows: ['S T E T S', 'T E N E T', 'E N O N E', 'T E N E T', 'S T E T S'],
+      translations: [
+        'What stands in quiet balance holds the center where all horizons turn.',
+        'Remain poised at the still pivot, and the four winds will hold you steady.',
+        'In the symmetry of things, what endures is anchored at the unmoving core.',
+        'Let the outer rays converge; a calm center keeps the whole frame upright.',
+        'Where opposing horizons meet, stillness becomes the strongest pillar.',
+        'Stand firm at the crossroads of symmetry, and nothing can unseat the design.'
+      ],
+      caption: 'A central hexagonal sanctuary projects bilateral vanishing rays toward four horizon convergence points.',
+      primitives: [
+        { type: 'line', x1: 36, y1: 32, x2: 1044, y2: 32 },
+        { type: 'line', x1: 1044, y1: 32, x2: 1044, y2: 648 },
+        { type: 'line', x1: 1044, y1: 648, x2: 36, y2: 648 },
+        { type: 'line', x1: 36, y1: 648, x2: 36, y2: 32 },
+        ...regularPolygon(540, 340, 188, 6, -Math.PI / 2),
+        { type: 'circle', cx: 540, cy: 340, r: 162 },
+        { type: 'circle', cx: 540, cy: 340, r: 122 },
+        { type: 'circle', cx: 540, cy: 340, r: 86 },
+        { type: 'circle', cx: 540, cy: 340, r: 44 },
+        { type: 'circle', cx: 540, cy: 222, r: 48 },
+        { type: 'circle', cx: 540, cy: 458, r: 48 },
+        { type: 'line', x1: 540, y1: 152, x2: 540, y2: 528 },
+        { type: 'line', x1: 377, y1: 434, x2: 703, y2: 246 },
+        { type: 'line', x1: 377, y1: 246, x2: 703, y2: 434 },
+        { type: 'line', x1: 65, y1: 312, x2: 540, y2: 152 },
+        { type: 'line', x1: 65, y1: 312, x2: 377, y2: 246 },
+        { type: 'line', x1: 65, y1: 312, x2: 377, y2: 434 },
+        { type: 'line', x1: 65, y1: 312, x2: 540, y2: 528 },
+        { type: 'line', x1: 65, y1: 368, x2: 540, y2: 152 },
+        { type: 'line', x1: 65, y1: 368, x2: 540, y2: 528 },
+        { type: 'line', x1: 1015, y1: 312, x2: 540, y2: 152 },
+        { type: 'line', x1: 1015, y1: 312, x2: 703, y2: 246 },
+        { type: 'line', x1: 1015, y1: 312, x2: 703, y2: 434 },
+        { type: 'line', x1: 1015, y1: 312, x2: 540, y2: 528 },
+        { type: 'line', x1: 1015, y1: 368, x2: 540, y2: 152 },
+        { type: 'line', x1: 1015, y1: 368, x2: 540, y2: 528 }
+      ]
+    },
+    {
+      id: 'sigil-plate-6',
+      title: 'Plate VI — Heptagonal Enclosure',
+      width: 960,
+      height: 820,
+      squareTitle: 'VOLO · ORIL · LIRO · OLOV',
+      squareRows: ['V O L O', 'O R I L', 'L I R O', 'O L O V'],
+      translations: [
+        'A steady will carves its furrow along the rim of a returning wheel.',
+        'What you resolve in earnest traces an orbit that always comes home.',
+        'Every furrow plowed with clear intention bends gracefully back to its rim.',
+        'Resolve sets the circle in motion; patience completes the harmonic turn.',
+        'Along the outer edge of becoming, a clear wish guides the wheel’s return.',
+        'To will with clarity is to draw a path whose ending meets its source.'
+      ],
+      caption: 'A circumscribing circle encloses a seven-fold star web flanked by asymmetric orbital margin rings.',
+      primitives: [
+        { type: 'circle', cx: 480, cy: 410, r: 218 },
+        { type: 'circle', cx: 480, cy: 410, r: 164 },
+        { type: 'circle', cx: 480, cy: 410, r: 108 },
+        ...regularPolygon(480, 410, 218, 7, -Math.PI / 2),
+        { type: 'line', x1: 480, y1: 192, x2: 693, y2: 458 },
+        { type: 'line', x1: 693, y1: 458, x2: 310, y2: 274 },
+        { type: 'line', x1: 310, y1: 274, x2: 575, y2: 606 },
+        { type: 'line', x1: 575, y1: 606, x2: 480, y2: 192 },
+        { type: 'line', x1: 480, y1: 192, x2: 385, y2: 606 },
+        { type: 'line', x1: 385, y1: 606, x2: 650, y2: 274 },
+        { type: 'line', x1: 650, y1: 274, x2: 267, y2: 458 },
+        { type: 'line', x1: 267, y1: 458, x2: 693, y2: 458 },
+        { type: 'line', x1: 310, y1: 274, x2: 650, y2: 274 },
+        { type: 'line', x1: 480, y1: 192, x2: 480, y2: 628 },
+        { type: 'circle', cx: 232, cy: 312, r: 78 },
+        { type: 'circle', cx: 265, cy: 528, r: 128 },
+        { type: 'circle', cx: 745, cy: 405, r: 78 },
+        { type: 'circle', cx: 785, cy: 425, r: 46 }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 5. DOM REFERENCES & POPULATE SELECTORS
+  // =========================================================================
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const videoRecordMount = document.getElementById('videoRecordMount');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const plateSelect = document.getElementById('plateSelect');
+  const pulsarSelect = document.getElementById('pulsarSelect');
+  const importBtn = document.getElementById('importBtn');
+  const squareEditorBtn = document.getElementById('squareEditorBtn');
+  const randomizeBtn = document.getElementById('randomizeBtn');
+  const fitBtn = document.getElementById('fitBtn');
+  const straightenBtn = document.getElementById('straightenBtn');
+  const centerAllBtn = document.getElementById('centerAllBtn');
+  const resetColorsBtn = document.getElementById('resetColorsBtn');
+  const saveBtn = document.getElementById('saveBtn');
+  const saveSvgBtn = document.getElementById('saveSvgBtn');
+  const videoDurationSelect = document.getElementById('videoDurationSelect');
+  const recordBtn = document.getElementById('recordBtn');
+  const shareQrBtn = document.getElementById('shareQrBtn');
+  const exhibitionBtn = document.getElementById('exhibitionBtn');
+  const exitExhibitionBtn = document.getElementById('exitExhibitionBtn');
+  const scopeToggleBtn = document.getElementById('scopeToggleBtn');
+  const audioToggleBtn = document.getElementById('audioToggleBtn');
+
+  const dragModeSelect = document.getElementById('dragMode');
+  const plateOpacitySlider = document.getElementById('plateOpacitySlider');
+  const plateOpacityVal = document.getElementById('plateOpacityVal');
+  const sigilScaleSlider = document.getElementById('sigilScaleSlider');
+  const sigilScaleVal = document.getElementById('sigilScaleVal');
+  const sigilRotSlider = document.getElementById('sigilRotSlider');
+  const sigilRotVal = document.getElementById('sigilRotVal');
+  const sigilInkSelect = document.getElementById('sigilInkSelect');
+  const sigilColorPicker = document.getElementById('sigilColorPicker');
+  const dispersionSlider = document.getElementById('dispersionSlider');
+  const dispersionVal = document.getElementById('dispersionVal');
+  const forceSlider = document.getElementById('forceSlider');
+
+  const boundShapeSelect = document.getElementById('boundShapeSelect');
+  const boundScaleSlider = document.getElementById('boundScaleSlider');
+  const boundScaleVal = document.getElementById('boundScaleVal');
+  const boundRotSlider = document.getElementById('boundRotSlider');
+  const boundRotVal = document.getElementById('boundRotVal');
+  const boundWidthSlider = document.getElementById('boundWidthSlider');
+  const boundWidthVal = document.getElementById('boundWidthVal');
+  const boundColorSelect = document.getElementById('boundColorSelect');
+  const boundColorPicker = document.getElementById('boundColorPicker');
+  const speedSlider = document.getElementById('speedSlider');
+  const speedVal = document.getElementById('speedVal');
+  const toastNotice = document.getElementById('toastNotice');
+
+  function showToast(msg) {
+    toastNotice.textContent = msg;
+    toastNotice.style.display = 'block';
+    clearTimeout(toastNotice._timer);
+    toastNotice._timer = setTimeout(() => {
+      toastNotice.style.display = 'none';
+    }, 3400);
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const parts = dataUrl.split(',');
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+    const raw = atob(parts[1]);
+    const u8 = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  }
+
+  function triggerSafeDataDownload(dataUrl, filename, fallbackLabel) {
+    try {
+      const blob = dataUrlToBlob(dataUrl);
+      const objUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.style.display = 'none';
+      link.download = filename;
+      link.href = objUrl;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(() => {
+        if (link.parentNode) link.parentNode.removeChild(link);
+        URL.revokeObjectURL(objUrl);
+      }, 4000);
+      showToast(`Exported ${filename}`);
+    } catch (err) {
+      try {
+        const link = document.createElement('a');
+        link.style.display = 'none';
+        link.download = filename;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+          if (link.parentNode) link.parentNode.removeChild(link);
+        }, 1500);
+        showToast(`Exported ${filename}`);
+      } catch (e2) {
+        showToast(fallbackLabel || 'Use Share button or press and hold preview to save.');
+      }
+    }
+  }
+
+  PLATES.forEach((p, idx) => {
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = p.title;
+    plateSelect.appendChild(opt);
+  });
+
+  let currentPlate = PLATES[0];
+  let currentPulsar = BUILTIN_PULSARS[0];
+  let currentTranslation = PLATES[0].translations[0];
+  let customMagickSquare = null;
+
+  function pickRandomTranslation(plate, rngFn) {
+    const rand = rngFn || Math.random;
+    const pool = Array.isArray(plate.translations) && plate.translations.length > 0
+      ? plate.translations
+      : ['Geometry reveals the hidden harmony within every cycle.'];
+    if (pool.length === 1) {
+      currentTranslation = pool[0];
+      return currentTranslation;
+    }
+    let next = pool[Math.floor(rand() * pool.length)];
+    let guard = 0;
+    while (next === currentTranslation && guard < 12) {
+      next = pool[Math.floor(rand() * pool.length)];
+      guard++;
+    }
+    currentTranslation = next;
+    return currentTranslation;
+  }
+
+  function getActiveSquareRows() {
+    if (customMagickSquare && Array.isArray(customMagickSquare.rows) && customMagickSquare.rows.length > 0) {
+      return customMagickSquare.rows;
+    }
+    return currentPlate.squareRows;
+  }
+
+  function getActiveTranslation() {
+    if (customMagickSquare && customMagickSquare.translation && customMagickSquare.translation.trim().length > 0) {
+      return customMagickSquare.translation.trim();
+    }
+    return currentTranslation;
+  }
+
+  function rebuildPulsarDropdown(selectIdToActivate) {
+    allPulsars = [...BUILTIN_PULSARS, ...customPulsars];
+    pulsarSelect.innerHTML = '';
+
+    const builtinGroup = document.createElement('optgroup');
+    builtinGroup.label = 'ATNF / NASA HEASARC Catalog';
+    BUILTIN_PULSARS.forEach((psr, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = `${psr.bName} — ${psr.shortName} (DM ${psr.dm})`;
+      builtinGroup.appendChild(opt);
+    });
+    pulsarSelect.appendChild(builtinGroup);
+
+    if (customPulsars.length > 0) {
+      const customGroup = document.createElement('optgroup');
+      customGroup.label = 'Imported Catalog';
+      customPulsars.forEach((psr, cIdx) => {
+        const globalIdx = BUILTIN_PULSARS.length + cIdx;
+        const opt = document.createElement('option');
+        opt.value = globalIdx;
+        opt.textContent = `${psr.bName} (P0=${psr.p0}s · DM ${psr.dm})`;
+        customGroup.appendChild(opt);
+      });
+      pulsarSelect.appendChild(customGroup);
+    }
+
+    let targetIdx = 0;
+    if (selectIdToActivate) {
+      const found = allPulsars.findIndex(p => p.id === selectIdToActivate);
+      if (found >= 0) targetIdx = found;
+    } else if (currentPulsar) {
+      const found = allPulsars.findIndex(p => p.id === currentPulsar.id);
+      if (found >= 0) targetIdx = found;
+    }
+
+    pulsarSelect.value = String(targetIdx);
+    currentPulsar = allPulsars[targetIdx] || BUILTIN_PULSARS[0];
+  }
+
+  loadStoredCustomPulsars();
+  rebuildPulsarDropdown(null);
+
+  // =========================================================================
+  // 6. CUSTOM MAGICK SQUARE & POETIC STAMP EDITOR
+  // =========================================================================
+  const squareModal = document.getElementById('squareModal');
+  const closeSquareModalBtn = document.getElementById('closeSquareModalBtn');
+  const squareGridTextarea = document.getElementById('squareGridTextarea');
+  const squareTranslationInput = document.getElementById('squareTranslationInput');
+
+  function loadStoredCustomSquare() {
+    try {
+      const raw = window.localStorage && window.localStorage.getItem(STORAGE_KEY_SQUARE);
+      if (!raw) return;
+      const obj = JSON.parse(raw);
+      if (obj && Array.isArray(obj.rows) && obj.rows.length >= 2) {
+        customMagickSquare = obj;
+      }
+    } catch (e) {}
+  }
+
+  function saveStoredCustomSquare() {
+    try {
+      if (!window.localStorage) return;
+      if (customMagickSquare) {
+        window.localStorage.setItem(STORAGE_KEY_SQUARE, JSON.stringify(customMagickSquare));
+      } else {
+        window.localStorage.removeItem(STORAGE_KEY_SQUARE);
+      }
+    } catch (e) {}
+  }
+
+  function updateSquareButtonBadge() {
+    if (customMagickSquare) {
+      squareEditorBtn.textContent = 'Magick Square: Custom';
+      squareEditorBtn.classList.add('active-toggle');
+    } else {
+      squareEditorBtn.textContent = 'Magick Square';
+      squareEditorBtn.classList.remove('active-toggle');
+    }
+  }
+
+  loadStoredCustomSquare();
+  updateSquareButtonBadge();
+
+  function formatSquareRow(line) {
+    const clean = line.trim().toUpperCase();
+    if (!clean) return '';
+    if (clean.includes(' ')) return clean.replace(/\s+/g, ' ');
+    return clean.split('').join(' ');
+  }
+
+  squareEditorBtn.addEventListener('click', () => {
+    const activeRows = getActiveSquareRows();
+    squareGridTextarea.value = activeRows.join('\n');
+    squareTranslationInput.value = getActiveTranslation();
+    squareModal.classList.add('open');
+  });
+
+  closeSquareModalBtn.addEventListener('click', () => squareModal.classList.remove('open'));
+  squareModal.addEventListener('click', (evt) => {
+    if (evt.target === squareModal) squareModal.classList.remove('open');
+  });
+
+  document.getElementById('presetSatorBtn').addEventListener('click', () => {
+    squareGridTextarea.value = 'S A T O R\nA R E P O\nT E N E T\nO P E R A\nR O T A S';
+    squareTranslationInput.value = 'The sower at the plow holds the wheel of every turning season.';
+  });
+
+  document.getElementById('presetSolisBtn').addEventListener('click', () => {
+    squareGridTextarea.value = 'S O L I S\nO R I G O\nL I B E R\nI G N I S\nS O L I S';
+    squareTranslationInput.value = 'From the origin of solar fire, a free spark returns to the sun.';
+  });
+
+  document.getElementById('presetAmorBtn').addEventListener('click', () => {
+    squareGridTextarea.value = 'A M O R\nM O D O\nO D O M\nR O M A';
+    squareTranslationInput.value = 'Love held in true measure becomes the silent axis of every threshold.';
+  });
+
+  document.getElementById('presetLuxBtn').addEventListener('click', () => {
+    squareGridTextarea.value = 'L U X\nU N A\nX A L';
+    squareTranslationInput.value = 'One clear light binds the upper and lower chambers into harmony.';
+  });
+
+  document.getElementById('applyCustomSquareBtn').addEventListener('click', () => {
+    const rawLines = squareGridTextarea.value
+      .split(/\r?\n/)
+      .map(formatSquareRow)
+      .filter(Boolean)
+      .slice(0, 6);
+    if (rawLines.length < 2) {
+      showToast('Enter at least 2 rows for your Magick Square grid.');
+      return;
+    }
+    const trans = squareTranslationInput.value.trim() || getActiveTranslation();
+    customMagickSquare = {
+      rows: rawLines,
+      translation: trans
+    };
+    saveStoredCustomSquare();
+    updateSquareButtonBadge();
+    squareModal.classList.remove('open');
+    showToast('Custom Magick Square & poetic stamp applied.');
+  });
+
+  document.getElementById('usePlateDefaultSquareBtn').addEventListener('click', () => {
+    customMagickSquare = null;
+    saveStoredCustomSquare();
+    updateSquareButtonBadge();
+    squareModal.classList.remove('open');
+    showToast('Restored plate default Latin Magick Square.');
+  });
+
+  // =========================================================================
+  // 7. PULSAR IMPORTER MODAL INTERACTIONS
+  // =========================================================================
+  const importModal = document.getElementById('importModal');
+  const closeImportModalBtn = document.getElementById('closeImportModalBtn');
+  const pulsarFileInput = document.getElementById('pulsarFileInput');
+  const loadSampleCsvBtn = document.getElementById('loadSampleCsvBtn');
+  const loadSampleJsonBtn = document.getElementById('loadSampleJsonBtn');
+  const importTextarea = document.getElementById('importTextarea');
+  const resetCustomPulsarsBtn = document.getElementById('resetCustomPulsarsBtn');
+  const importActivateBtn = document.getElementById('importActivateBtn');
+
+  const SAMPLE_ATNF_CSV = `NAME,JNAME,P0,F0,DM,W50,W10,S400,S1400,DIST,ASSOC
+B1133+16,J1136+1551,1.187913,*,4.84,31.7,42.0,257,32,0.37,*
+B0950+08,J0953+0755,0.253065,*,2.97,8.6,21.4,400,100,0.26,*
+B1937+21,J1939+2134,0.0015578,641.928,71.02,0.06,0.14,240,15,3.50,*
+B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
+
+  const SAMPLE_JSON_ARRAY = JSON.stringify([
+    {
+      name: 'PSR J1748-2446ad',
+      jname: 'PSR J1748-2446ad',
+      f0: 716.35556,
+      dm: 235.6,
+      w50: 0.12,
+      s400: 18,
+      s1400: 2.4,
+      profile: 'millisecond',
+      notes: 'Fastest known spinning radio pulsar (716 Hz) in globular cluster Terzan 5'
+    },
+    {
+      name: 'PSR B1237+25',
+      jname: 'PSR J1239+2453',
+      p0: 1.382449,
+      dm: 9.25,
+      w50: 51.0,
+      s400: 110,
+      s1400: 20,
+      profile: 'triple',
+      notes: 'Classic five-component / triple core-conal pulsar with nulling modes'
+    },
+    {
+      name: 'Harmonic Custom Beacon',
+      jname: 'PSR J2026+4200',
+      p0: 0.420,
+      dm: 44.5,
+      s400: 320,
+      s1400: 48,
+      waveform: [0.02, 0.03, 0.08, 0.35, 0.95, 0.42, 0.18, 0.78, 0.25, 0.06, 0.03, 0.02, 0.02, 0.12, 0.52, 0.14, 0.04, 0.02, 0.02, 0.02],
+      notes: 'Custom explicit 20-sample folded waveform array'
+    }
+  ], null, 2);
+
+  importBtn.addEventListener('click', () => importModal.classList.add('open'));
+  closeImportModalBtn.addEventListener('click', () => importModal.classList.remove('open'));
+  importModal.addEventListener('click', (evt) => {
+    if (evt.target === importModal) importModal.classList.remove('open');
+  });
+
+  pulsarFileInput.addEventListener('change', (evt) => {
+    const file = evt.target.files && evt.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      importTextarea.value = String(e.target.result || '');
+      showToast(`Loaded "${file.name}" — tap Import & Activate.`);
+    };
+    reader.onerror = () => showToast('Unable to read the selected file.');
+    reader.readAsText(file);
+  });
+
+  loadSampleCsvBtn.addEventListener('click', () => { importTextarea.value = SAMPLE_ATNF_CSV; });
+  loadSampleJsonBtn.addEventListener('click', () => { importTextarea.value = SAMPLE_JSON_ARRAY; });
+
+  importActivateBtn.addEventListener('click', () => {
+    try {
+      const newlyParsed = parsePulsarInputText(importTextarea.value);
+      customPulsars = [...customPulsars, ...newlyParsed];
+      saveStoredCustomPulsars();
+      const firstNewId = newlyParsed[0].id;
+      rebuildPulsarDropdown(firstNewId);
+      prevBandIntensities = [0, 0, 0];
+      importModal.classList.remove('open');
+      showToast(`Imported ${newlyParsed.length} pulsar${newlyParsed.length > 1 ? 's' : ''} — active: ${newlyParsed[0].bName}`);
+    } catch (err) {
+      showToast(err.message || 'Could not parse pulsar data.');
+    }
+  });
+
+  resetCustomPulsarsBtn.addEventListener('click', () => {
+    customPulsars = [];
+    saveStoredCustomPulsars();
+    rebuildPulsarDropdown(BUILTIN_PULSARS[0].id);
+    prevBandIntensities = [0, 0, 0];
+    importTextarea.value = '';
+    pulsarFileInput.value = '';
+    showToast('Cleared all custom imported pulsars.');
+  });
+
+  // =========================================================================
+  // 8. APPLICATION STATE & WEB AUDIO API SONIFIER (WITH VIDEO RECORDING KEEP-ALIVE)
+  // =========================================================================
+  let anchorNodes = [];
+  let sigilSegments = [];
+  let sigilCentroid = { x: 375, y: 517 };
+  let flowImpulses = [];
+  let isPaused = false;
+  let isFitted = false;
+  let showScope = true;
+  let isExhibitionMode = false;
+  let lastExhibitionCycleTime = performance.now();
+  let lastExhibitionDriftTime = performance.now();
+  let fitBlend = 0;
+  let rotationPhase = 0;
+  let rotationCycles = 0;
+  let lastFrameTime = performance.now();
+  let drawReveal = 0;
+  let currentSigilStyle = 'star-spokes';
+  let hideGuidesForExport = false;
+
+  // Interactive Transform State
+  let sigilOffset = { x: 0, y: 0 };
+  let sigilUserScale = 1.0;
+  let sigilAngleDeg = 0;
+  let boundOffset = { x: 0, y: 0 };
+  let boundAngleDeg = 0;
+
+  // Web Audio API Sonification Engine routed to speakers & MediaStreamDestination
+  let audioEnabled = false;
+  let audioCtx = null;
+  let noiseGainNode = null;
+  let mediaAudioDest = null;
+  let prevBandIntensities = [0, 0, 0];
+
+  function ensureAudioContext() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) {
+      audioCtx = new AudioContextClass();
+      mediaAudioDest = audioCtx.createMediaStreamDestination();
+
+      // Silent keep-alive oscillator so WebKit/Safari MediaRecorder receives continuous audio frames
+      const keepAliveOsc = audioCtx.createOscillator();
+      const keepAliveGain = audioCtx.createGain();
+      keepAliveOsc.frequency.value = 30;
+      keepAliveGain.gain.value = 0.00001;
+      keepAliveOsc.connect(keepAliveGain);
+      keepAliveGain.connect(mediaAudioDest);
+      keepAliveOsc.start();
+
+      const bufferSize = audioCtx.sampleRate * 2;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.25;
+      }
+      const whiteNoise = audioCtx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+      whiteNoise.loop = true;
+
+      const bandpass = audioCtx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.value = 680;
+      bandpass.Q.value = 1.4;
+
+      noiseGainNode = audioCtx.createGain();
+      noiseGainNode.gain.value = 0.008;
+
+      whiteNoise.connect(bandpass);
+      bandpass.connect(noiseGainNode);
+      noiseGainNode.connect(audioCtx.destination);
+      noiseGainNode.connect(mediaAudioDest);
+      whiteNoise.start();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function initOrToggleAudio() {
+    if (!audioEnabled) {
+      try {
+        ensureAudioContext();
+        if (noiseGainNode) noiseGainNode.gain.setTargetAtTime(0.008, audioCtx.currentTime, 0.05);
+        audioEnabled = true;
+        audioToggleBtn.textContent = 'Audio: On';
+        audioToggleBtn.classList.add('audio-active');
+      } catch (e) {
+        showToast('Web Audio is unavailable in this browser context.');
+      }
+    } else {
+      audioEnabled = false;
+      audioToggleBtn.textContent = 'Audio: Off';
+      audioToggleBtn.classList.remove('audio-active');
+      if (noiseGainNode && audioCtx) {
+        noiseGainNode.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.04);
+      }
+    }
+  }
+
+  function triggerBandAudioPing(channel, peakAmplitude) {
+    if (!audioEnabled || !audioCtx || isPaused || audioCtx.state !== 'running') return;
+    const now = audioCtx.currentTime;
+    const root = currentPulsar.audioBaseHz;
+    const freq = channel === 1 ? root * 3.0 : (channel === 2 ? root * 2.0 : root * 1.0);
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = channel === 0 ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    if (channel === 0 && (currentPulsar.id === 'vela' || currentPulsar.dm > 50)) {
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.84, now + 0.16);
+    }
+
+    const vol = Math.min(0.18, Math.max(0.02, peakAmplitude * 0.13));
+    const decay = channel === 0 ? 0.16 : (channel === 2 ? 0.11 : 0.075);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    if (mediaAudioDest) gain.connect(mediaAudioDest);
+    osc.start(now);
+    osc.stop(now + decay + 0.02);
+  }
+
+  audioToggleBtn.addEventListener('click', initOrToggleAudio);
+
+  scopeToggleBtn.addEventListener('click', () => {
+    showScope = !showScope;
+    if (showScope) {
+      scopeToggleBtn.textContent = 'Scope: On';
+      scopeToggleBtn.classList.add('active-toggle');
+    } else {
+      scopeToggleBtn.textContent = 'Scope: Off';
+      scopeToggleBtn.classList.remove('active-toggle');
+    }
+  });
+
+  // =========================================================================
+  // 9. EXHIBITION KIOSK / ATTRACT MODE
+  // =========================================================================
+  function setExhibitionMode(enabled) {
+    isExhibitionMode = enabled;
+    if (enabled) {
+      if (isPaused) pauseBtn.click();
+      document.body.classList.add('exhibition-mode');
+      lastExhibitionCycleTime = performance.now();
+      lastExhibitionDriftTime = performance.now();
+      showToast('Exhibition Kiosk Mode — auto-cycling pulsars & sigils every 35s.');
+    } else {
+      document.body.classList.remove('exhibition-mode');
+    }
+  }
+
+  exhibitionBtn.addEventListener('click', () => setExhibitionMode(true));
+  exitExhibitionBtn.addEventListener('click', () => setExhibitionMode(false));
+
+  // =========================================================================
+  // 10. 6-SLOT STUDIO SNAPSHOT BANK (IN-MEMORY + LOCALSTORAGE SYNC)
+  // =========================================================================
+  let studioPresets = [null, null, null, null, null, null];
+  let selectedPresetSlot = 0;
+  const presetSlotButtons = Array.from(document.querySelectorAll('.preset-slot[data-slot]'));
+  const savePresetSlotBtn = document.getElementById('savePresetSlotBtn');
+  const clearPresetSlotBtn = document.getElementById('clearPresetSlotBtn');
+
+  function loadStoredPresets() {
+    try {
+      const raw = window.localStorage && window.localStorage.getItem(STORAGE_KEY_PRESETS);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length === 6) {
+        studioPresets = parsed;
+      }
+    } catch (e) {}
+  }
+
+  function saveStoredPresets() {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(STORAGE_KEY_PRESETS, JSON.stringify(studioPresets));
+      }
+    } catch (e) {}
+  }
+
+  function refreshPresetButtonsUI() {
+    presetSlotButtons.forEach((btn, idx) => {
+      const hasData = Boolean(studioPresets[idx]);
+      btn.classList.toggle('occupied', hasData);
+      btn.classList.toggle('saved-slot', hasData);
+      btn.classList.toggle('selected-slot', idx === selectedPresetSlot);
+      btn.title = hasData
+        ? `Slot ${idx + 1} (Saved) — Click to load, or click Overwrite to update`
+        : `Slot ${idx + 1} (Empty) — Click to save current state`;
+    });
+    if (savePresetSlotBtn) {
+      savePresetSlotBtn.textContent = studioPresets[selectedPresetSlot]
+        ? `Overwrite #${selectedPresetSlot + 1}`
+        : `Save #${selectedPresetSlot + 1}`;
+    }
+  }
+
+  function captureCurrentStateObject() {
+    return {
+      plateIdx: parseInt(plateSelect.value, 10) || 0,
+      pulsarId: currentPulsar.id,
+      seed: activeSigilSeed,
+      isRandomized: currentSigilStyle !== 'star-spokes' || activeSigilSeed !== 0,
+      isFitted,
+      plateOpacity: parseInt(plateOpacitySlider.value, 10),
+      sigilScale: parseInt(sigilScaleSlider.value, 10),
+      sigilRot: sigilAngleDeg,
+      sigilOffset: { x: Number(sigilOffset.x) || 0, y: Number(sigilOffset.y) || 0 },
+      sigilInk: sigilInkSelect.value,
+      sigilColor: sigilColorPicker.value,
+      dispersion: parseInt(dispersionSlider.value, 10),
+      force: parseInt(forceSlider.value, 10),
+      boundShape: boundShapeSelect.value,
+      boundScale: parseInt(boundScaleSlider.value, 10),
+      boundRot: boundAngleDeg,
+      boundOffset: { x: Number(boundOffset.x) || 0, y: Number(boundOffset.y) || 0 },
+      boundWidth: parseInt(boundWidthSlider.value, 10),
+      boundColorSelect: boundColorSelect.value,
+      boundColor: boundColorPicker.value,
+      speed: parseInt(speedSlider.value, 10),
+      customSquare: customMagickSquare ? { ...customMagickSquare } : null
+    };
+  }
+
+  function applyStateObject(st) {
+    if (!st || typeof st !== 'object') return;
+    const pIdx = Math.max(0, Math.min(PLATES.length - 1, Number(st.plateIdx) || 0));
+    plateSelect.value = String(pIdx);
+    currentPlate = PLATES[pIdx];
+    canvas.width = currentPlate.width;
+    canvas.height = currentPlate.height;
+    flowImpulses = [];
+    anchorNodes = extractPlateNodes(currentPlate);
+
+    if (st.pulsarId) {
+      rebuildPulsarDropdown(st.pulsarId);
+    }
+
+    if (st.customSquare && Array.isArray(st.customSquare.rows)) {
+      customMagickSquare = {
+        rows: st.customSquare.rows,
+        translation: String(st.customSquare.translation || '')
+      };
+      updateSquareButtonBadge();
+    } else if (st.customSquare === null) {
+      customMagickSquare = null;
+      updateSquareButtonBadge();
+    }
+
+    const useRand = st.isRandomized !== undefined ? Boolean(st.isRandomized) : true;
+    generateClosedGeometricSigil(useRand, Number(st.seed) || 1);
+
+    isFitted = Boolean(st.isFitted);
+    fitBlend = isFitted ? 1 : 0;
+    if (isFitted) {
+      fitBtn.textContent = 'Fitted';
+      fitBtn.classList.add('active-toggle');
+    } else {
+      fitBtn.textContent = 'Fit';
+      fitBtn.classList.remove('active-toggle');
+    }
+
+    if (st.plateOpacity !== undefined) {
+      plateOpacitySlider.value = st.plateOpacity;
+      plateOpacityVal.textContent = `${st.plateOpacity}%`;
+    }
+    if (st.sigilScale !== undefined) {
+      sigilScaleSlider.value = st.sigilScale;
+      sigilUserScale = st.sigilScale / 100;
+      sigilScaleVal.textContent = `${st.sigilScale}%`;
+    }
+    if (st.sigilRot !== undefined) {
+      sigilAngleDeg = Number(st.sigilRot) || 0;
+      sigilRotSlider.value = sigilAngleDeg;
+      sigilRotVal.textContent = `${sigilAngleDeg}°`;
+    }
+    if (st.sigilOffset) {
+      sigilOffset = { x: Number(st.sigilOffset.x) || 0, y: Number(st.sigilOffset.y) || 0 };
+    }
+    if (st.sigilInk) sigilInkSelect.value = st.sigilInk;
+    if (st.sigilColor) sigilColorPicker.value = st.sigilColor;
+
+    if (st.dispersion !== undefined) {
+      dispersionSlider.value = st.dispersion;
+      dispersionVal.textContent = `${st.dispersion}%`;
+    }
+    if (st.force !== undefined) forceSlider.value = st.force;
+
+    if (st.boundShape) boundShapeSelect.value = st.boundShape;
+    if (st.boundScale !== undefined) {
+      boundScaleSlider.value = st.boundScale;
+      boundScaleVal.textContent = `${st.boundScale}%`;
+    }
+    if (st.boundRot !== undefined) {
+      boundAngleDeg = Number(st.boundRot) || 0;
+      boundRotSlider.value = boundAngleDeg;
+      boundRotVal.textContent = `${boundAngleDeg}°`;
+    }
+    if (st.boundOffset) {
+      boundOffset = { x: Number(st.boundOffset.x) || 0, y: Number(st.boundOffset.y) || 0 };
+    }
+    if (st.boundWidth !== undefined) {
+      boundWidthSlider.value = st.boundWidth;
+      boundWidthVal.textContent = `${(st.boundWidth / 10).toFixed(1)}px`;
+    }
+    if (st.boundColorSelect) boundColorSelect.value = st.boundColorSelect;
+    if (st.boundColor) boundColorPicker.value = st.boundColor;
+
+    if (st.speed !== undefined) {
+      speedSlider.value = st.speed;
+      speedVal.textContent = `${st.speed}%`;
+    }
+  }
+
+  loadStoredPresets();
+  refreshPresetButtonsUI();
+
+  presetSlotButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const slot = parseInt(btn.dataset.slot, 10);
+      selectedPresetSlot = slot;
+      if (!studioPresets[slot]) {
+        studioPresets[slot] = captureCurrentStateObject();
+        saveStoredPresets();
+        refreshPresetButtonsUI();
+        showToast(`Saved studio snapshot to Preset #${slot + 1}.`);
+      } else {
+        applyStateObject(studioPresets[slot]);
+        refreshPresetButtonsUI();
+        showToast(`Loaded Preset #${slot + 1}.`);
+      }
+    });
+  });
+
+  savePresetSlotBtn.addEventListener('click', () => {
+    studioPresets[selectedPresetSlot] = captureCurrentStateObject();
+    saveStoredPresets();
+    refreshPresetButtonsUI();
+    showToast(`Saved current state to Preset #${selectedPresetSlot + 1}.`);
+  });
+
+  clearPresetSlotBtn.addEventListener('click', () => {
+    studioPresets[selectedPresetSlot] = null;
+    saveStoredPresets();
+    refreshPresetButtonsUI();
+    showToast(`Cleared Preset #${selectedPresetSlot + 1}.`);
+  });
+
+  // =========================================================================
+  // 11. UI CONTROL EVENT BINDINGS
+  // =========================================================================
+  pulsarSelect.addEventListener('change', () => {
+    const idx = parseInt(pulsarSelect.value, 10);
+    currentPulsar = allPulsars[idx] || BUILTIN_PULSARS[0];
+    prevBandIntensities = [0, 0, 0];
+  });
+
+  dispersionSlider.addEventListener('input', () => {
+    dispersionVal.textContent = `${dispersionSlider.value}%`;
+  });
+
+  speedSlider.addEventListener('input', () => {
+    speedVal.textContent = `${speedSlider.value}%`;
+  });
+
+  sigilColorPicker.addEventListener('input', () => { sigilInkSelect.value = 'custom'; });
+  sigilInkSelect.addEventListener('change', () => {
+    if (sigilInkSelect.value === 'crimson') sigilColorPicker.value = '#9e2a2b';
+    else if (sigilInkSelect.value === 'graphite') sigilColorPicker.value = '#22201d';
+  });
+
+  boundColorPicker.addEventListener('input', () => { boundColorSelect.value = 'custom'; });
+  boundColorSelect.addEventListener('change', () => {
+    if (boundColorSelect.value !== 'custom') boundColorPicker.value = boundColorSelect.value;
+  });
+
+  plateOpacitySlider.addEventListener('input', () => {
+    plateOpacityVal.textContent = `${plateOpacitySlider.value}%`;
+  });
+
+  sigilScaleSlider.addEventListener('input', () => {
+    sigilUserScale = parseInt(sigilScaleSlider.value, 10) / 100;
+    sigilScaleVal.textContent = `${sigilScaleSlider.value}%`;
+  });
+
+  sigilRotSlider.addEventListener('input', () => {
+    sigilAngleDeg = parseInt(sigilRotSlider.value, 10);
+    sigilRotVal.textContent = `${sigilAngleDeg}°`;
+  });
+
+  boundScaleSlider.addEventListener('input', () => {
+    boundScaleVal.textContent = `${boundScaleSlider.value}%`;
+  });
+
+  boundRotSlider.addEventListener('input', () => {
+    boundAngleDeg = parseInt(boundRotSlider.value, 10);
+    boundRotVal.textContent = `${boundAngleDeg}°`;
+  });
+
+  boundWidthSlider.addEventListener('input', () => {
+    const px = (parseInt(boundWidthSlider.value, 10) / 10).toFixed(1);
+    boundWidthVal.textContent = `${px}px`;
+  });
+
+  function getBoundStrokeWidth() {
+    return parseInt(boundWidthSlider.value, 10) / 10;
+  }
+
+  pauseBtn.addEventListener('click', () => {
+    isPaused = !isPaused;
+    if (isPaused) {
+      pauseBtn.textContent = 'Resume';
+      pauseBtn.classList.remove('primary');
+      pauseBtn.classList.add('paused-state');
+      if (noiseGainNode && audioCtx) noiseGainNode.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.04);
+    } else {
+      pauseBtn.textContent = 'Pause';
+      pauseBtn.classList.remove('paused-state');
+      pauseBtn.classList.add('primary');
+      lastFrameTime = performance.now();
+      if (audioEnabled && noiseGainNode && audioCtx) noiseGainNode.gain.setTargetAtTime(0.008, audioCtx.currentTime, 0.04);
+    }
+  });
+
+  fitBtn.addEventListener('click', () => {
+    isFitted = !isFitted;
+    if (isFitted) {
+      fitBtn.textContent = 'Fitted';
+      fitBtn.classList.add('active-toggle');
+    } else {
+      fitBtn.textContent = 'Fit';
+      fitBtn.classList.remove('active-toggle');
+    }
+  });
+
+  resetColorsBtn.addEventListener('click', () => {
+    sigilInkSelect.value = 'dispersion';
+    sigilColorPicker.value = '#9e2a2b';
+    boundColorSelect.value = '#1864ab';
+    boundColorPicker.value = '#1864ab';
+  });
+
+  centerAllBtn.addEventListener('click', () => {
+    sigilOffset = { x: 0, y: 0 };
+    sigilUserScale = 1.0;
+    sigilAngleDeg = 0;
+    sigilScaleSlider.value = 100;
+    sigilScaleVal.textContent = '100%';
+    sigilRotSlider.value = 0;
+    sigilRotVal.textContent = '0°';
+
+    boundOffset = { x: 0, y: 0 };
+    boundAngleDeg = 0;
+    boundScaleSlider.value = 88;
+    boundScaleVal.textContent = '88%';
+    boundRotSlider.value = 0;
+    boundRotVal.textContent = '0°';
+  });
+
+  function getSigilColor(channel, intensity) {
+    const mode = sigilInkSelect.value;
+    if (mode === 'custom') return sigilColorPicker.value;
+    if (mode === 'crimson') return channel === 0 ? '#9e2a2b' : '#1a1714';
+    if (mode === 'graphite') return '#22201d';
+    if (mode === 'tri') {
+      if (channel === 0) return '#c92a2a';
+      if (channel === 1) return '#1864ab';
+      return '#2b8a3e';
+    }
+    const boost = Math.min(1, Math.max(0, intensity || 0));
+    if (channel === 0) return boost > 0.45 ? '#e03131' : '#b82525';
+    if (channel === 1) return boost > 0.45 ? '#1971c2' : '#155796';
+    return boost > 0.45 ? '#2f9e44' : '#237533';
+  }
+
+  function getBoundColor() {
+    if (boundColorSelect.value === 'custom') return boundColorPicker.value;
+    return boundColorSelect.value;
+  }
+
+  // =========================================================================
+  // 12. CLOSED EUCLIDEAN SIGIL GENERATION & INSCRIBED FIT SOLVER
+  // =========================================================================
+  function extractPlateNodes(plate) {
+    const candidates = [];
+    const addNode = (x, y) => {
+      for (let i = 0; i < candidates.length; i++) {
+        if (Math.hypot(candidates[i].x - x, candidates[i].y - y) < 22) return;
+      }
+      candidates.push({ x, y });
+    };
+
+    plate.primitives.forEach(p => {
+      if (p.type === 'line') {
+        addNode(p.x1, p.y1);
+        addNode(p.x2, p.y2);
+        addNode((p.x1 + p.x2) * 0.5, (p.y1 + p.y2) * 0.5);
+      } else if (p.type === 'circle') {
+        addNode(p.cx, p.cy);
+        for (let k = 0; k < 6; k++) {
+          const a = (k * Math.PI) / 3;
+          addNode(p.cx + p.r * Math.cos(a), p.cy + p.r * Math.sin(a));
+        }
+      }
+    });
+    return candidates;
+  }
+
+  function makeSegment(p1, p2, channel, weight, hasRing, ringPos, phaseOffset) {
+    const pts = [];
+    const steps = 28;
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      pts.push({
+        bx: p1.x + (p2.x - p1.x) * t,
+        by: p1.y + (p2.y - p1.y) * t
+      });
+    }
+    return {
+      pts,
+      channel,
+      weight,
+      hasRing: !!hasRing,
+      ringPos: ringPos || 0.5,
+      phaseOffset: phaseOffset || 0
+    };
+  }
+
+  function generateClosedGeometricSigil(randomizeParams, explicitSeed) {
+    if (anchorNodes.length < 4) return;
+    if (explicitSeed !== undefined && explicitSeed !== null) {
+      activeSigilSeed = Number(explicitSeed) || 1;
+    } else {
+      activeSigilSeed = Math.floor(Math.random() * 2147483646) + 1;
+    }
+    const rng = createSeededRng(activeSigilSeed);
+
+    const pool = [...anchorNodes];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+
+    const minV = randomizeParams ? 5 : 6;
+    const maxV = randomizeParams ? 11 : 8;
+    const vertexCount = Math.min(pool.length, minV + Math.floor(rng() * (maxV - minV + 1)));
+    const chosen = pool.slice(0, vertexCount);
+
+    const cx = chosen.reduce((s, p) => s + p.x, 0) / vertexCount;
+    const cy = chosen.reduce((s, p) => s + p.y, 0) / vertexCount;
+    sigilCentroid = { x: cx, y: cy };
+
+    const rotJitter = randomizeParams ? (rng() - 0.5) * 0.6 : 0;
+    chosen.sort((a, b) => {
+      const angA = Math.atan2(a.y - cy, a.x - cx) + rotJitter;
+      const angB = Math.atan2(b.y - cy, b.x - cx) + rotJitter;
+      return angA - angB;
+    });
+
+    const topologies = ['star-spokes', 'double-polygon', 'lattice-web', 'crown-circuit'];
+    currentSigilStyle = randomizeParams
+      ? topologies[Math.floor(rng() * topologies.length)]
+      : 'star-spokes';
+
+    sigilSegments = [];
+
+    for (let i = 0; i < vertexCount; i++) {
+      const p1 = chosen[i];
+      const p2 = chosen[(i + 1) % vertexCount];
+      sigilSegments.push(
+        makeSegment(p1, p2, i % 3, 2.7, i % 2 === 0, 0.5, i * 0.75)
+      );
+    }
+
+    let step = randomizeParams
+      ? 2 + Math.floor(rng() * Math.max(1, Math.floor((vertexCount - 1) / 2)))
+      : (vertexCount >= 7 ? 3 : 2);
+    if (step >= vertexCount) step = 2;
+
+    if (vertexCount >= 5) {
+      for (let i = 0; i < vertexCount; i++) {
+        const p1 = chosen[i];
+        const p2 = chosen[(i + step) % vertexCount];
+        sigilSegments.push(
+          makeSegment(p1, p2, (i + 1) % 3, 2.0, false, 0.5, i * 1.1)
+        );
+      }
+    }
+
+    if (currentSigilStyle === 'double-polygon') {
+      const innerScale = 0.42 + rng() * 0.16;
+      const innerPts = chosen.map(p => ({
+        x: cx + (p.x - cx) * innerScale,
+        y: cy + (p.y - cy) * innerScale
+      }));
+      for (let i = 0; i < vertexCount; i++) {
+        sigilSegments.push(
+          makeSegment(innerPts[i], innerPts[(i + 1) % vertexCount], (i + 2) % 3, 1.8, i % 3 === 0, 0.5, i * 0.9)
+        );
+        if (i % 2 === 0) {
+          sigilSegments.push(
+            makeSegment(chosen[i], innerPts[i], i % 3, 1.4, false, 0.5, i * 0.6)
+          );
+        }
+      }
+    } else if (currentSigilStyle === 'lattice-web') {
+      for (let i = 0; i < vertexCount; i++) {
+        sigilSegments.push(
+          makeSegment(chosen[i], sigilCentroid, (i + 2) % 3, 1.6, i % 2 === 1, 0.62, i * 0.85)
+        );
+      }
+    } else if (currentSigilStyle === 'crown-circuit') {
+      const midPts = chosen.map((p, i) => {
+        const next = chosen[(i + 1) % vertexCount];
+        return { x: (p.x + next.x) * 0.5, y: (p.y + next.y) * 0.5 };
+      });
+      for (let i = 0; i < vertexCount; i++) {
+        sigilSegments.push(
+          makeSegment(midPts[i], midPts[(i + 1) % vertexCount], (i + 1) % 3, 1.9, i % 2 === 0, 0.5, i * 0.95)
+        );
+        if (i % 2 === 0) {
+          sigilSegments.push(
+            makeSegment(midPts[i], sigilCentroid, (i + 2) % 3, 1.5, false, 0.5, i * 0.7)
+          );
+        }
+      }
+    } else {
+      for (let i = 0; i < vertexCount; i += 2) {
+        sigilSegments.push(
+          makeSegment(chosen[i], sigilCentroid, (i + 2) % 3, 1.7, true, 0.55, i * 0.9)
+        );
+      }
+    }
+
+    pickRandomTranslation(currentPlate, rng);
+    drawReveal = 0;
+  }
+
+  function getBoundMetrics() {
+    const type = boundShapeSelect.value;
+    const scale = parseInt(boundScaleSlider.value, 10) / 100;
+    const cx = canvas.width * 0.5 + boundOffset.x;
+    const cy = canvas.height * 0.5 + boundOffset.y;
+    const baseR = Math.min(canvas.width, canvas.height) * 0.45 * scale;
+    const rotRad = (boundAngleDeg * Math.PI) / 180;
+    return { type, scale, cx, cy, baseR, rotRad };
+  }
+
+  function getPolygonVertices(cx, cy, r, sides, startAngle) {
+    const verts = [];
+    for (let i = 0; i < sides; i++) {
+      const a = startAngle + (i * 2 * Math.PI) / sides;
+      verts.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
+    }
+    return verts;
+  }
+
+  function computeFitTransform(rawPoints) {
+    const { type, cx, cy, baseR, rotRad } = getBoundMetrics();
+    const sigilRotRad = (sigilAngleDeg * Math.PI) / 180;
+    const cosS = Math.cos(sigilRotRad);
+    const sinS = Math.sin(sigilRotRad);
+
+    const relPts = rawPoints.map(p => {
+      const dx = (p.x - sigilCentroid.x) * sigilUserScale;
+      const dy = (p.y - sigilCentroid.y) * sigilUserScale;
+      return {
+        rx: dx * cosS - dy * sinS,
+        ry: dx * sinS + dy * cosS
+      };
+    });
+
+    if (type === 'none' || relPts.length === 0) {
+      return { scale: 1, tx: cx, ty: cy };
+    }
+
+    const strokePad = getBoundStrokeWidth() * 0.65;
+    const margin = 0.88;
+    const effR = Math.max(24, baseR - strokePad);
+
+    if (type === 'circle') {
+      let maxDist = 1;
+      for (let i = 0; i < relPts.length; i++) {
+        const d = Math.hypot(relPts[i].rx, relPts[i].ry);
+        if (d > maxDist) maxDist = d;
+      }
+      const s = (effR * margin) / maxDist;
+      return { scale: s, tx: cx, ty: cy };
+    }
+
+    if (type === 'vesica') {
+      const rV = effR * 0.78;
+      const d = rV * 0.56;
+      const halfW = rV - d;
+      const halfH = Math.sqrt(Math.max(1, rV * rV - d * d));
+      const cosB = Math.cos(-rotRad);
+      const sinB = Math.sin(-rotRad);
+      let sMax = 10;
+      for (let i = 0; i < relPts.length; i++) {
+        const lx = relPts[i].rx * cosB - relPts[i].ry * sinB;
+        const ly = relPts[i].rx * sinB + relPts[i].ry * cosB;
+        if (Math.abs(lx) > 0.001) {
+          sMax = Math.min(sMax, (halfW * margin) / Math.abs(lx));
+        }
+        if (Math.abs(ly) > 0.001) {
+          sMax = Math.min(sMax, (halfH * margin) / Math.abs(ly));
+        }
+      }
+      return { scale: Math.max(0.05, sMax), tx: cx, ty: cy };
+    }
+
+    let verts = [];
+    if (type === 'triangleUp') verts = getPolygonVertices(cx, cy, effR, 3, -Math.PI / 2 + rotRad);
+    else if (type === 'triangleDown') verts = getPolygonVertices(cx, cy, effR, 3, Math.PI / 2 + rotRad);
+    else if (type === 'square') verts = getPolygonVertices(cx, cy, effR * 1.06, 4, -Math.PI / 4 + rotRad);
+    else if (type === 'diamond') verts = getPolygonVertices(cx, cy, effR * 1.04, 4, rotRad);
+    else if (type === 'pentagon') verts = getPolygonVertices(cx, cy, effR, 5, -Math.PI / 2 + rotRad);
+    else if (type === 'hexagon') verts = getPolygonVertices(cx, cy, effR, 6, -Math.PI / 2 + rotRad);
+    else if (type === 'heptagon') verts = getPolygonVertices(cx, cy, effR, 7, -Math.PI / 2 + rotRad);
+    else if (type === 'octagon') verts = getPolygonVertices(cx, cy, effR, 8, -Math.PI / 8 + rotRad);
+
+    let sMax = 10;
+    for (let e = 0; e < verts.length; e++) {
+      const a = verts[e];
+      const b = verts[(e + 1) % verts.length];
+      let nx = -(b.y - a.y);
+      let ny = b.x - a.x;
+      const len = Math.hypot(nx, ny) || 1;
+      nx /= len;
+      ny /= len;
+      if ((cx - a.x) * nx + (cy - a.y) * ny < 0) {
+        nx = -nx;
+        ny = -ny;
+      }
+      const distCenterToEdge = (cx - a.x) * nx + (cy - a.y) * ny;
+      for (let i = 0; i < relPts.length; i++) {
+        const outwardProj = -(relPts[i].rx * nx + relPts[i].ry * ny);
+        if (outwardProj > 0.001) {
+          const allowed = (distCenterToEdge * margin) / outwardProj;
+          if (allowed < sMax) sMax = allowed;
+        }
+      }
+    }
+
+    return { scale: Math.max(0.05, sMax), tx: cx, ty: cy };
+  }
+
+  function getRawAnimatedPoint(bx, by, channel, phaseOffset, dispScale) {
+    let dx = 0;
+    let dy = 0;
+    const pullStrength = parseInt(forceSlider.value, 10) / 55;
+    for (let i = 0; i < flowImpulses.length; i++) {
+      const imp = flowImpulses[i];
+      const dist = Math.hypot(bx - imp.x, by - imp.y);
+      const radius = 165;
+      if (dist < radius) {
+        const falloff = Math.pow(1 - dist / radius, 2) * pullStrength;
+        dx += imp.vx * falloff;
+        dy += imp.vy * falloff;
+      }
+    }
+    const radialDist = Math.hypot(bx - sigilCentroid.x, by - sigilCentroid.y);
+    const localPhase = (rotationPhase - radialDist * 0.00065 + phaseOffset * 0.03 + 10) % 1;
+    const pulseAmp = evalPulseProfile(currentPulsar, localPhase, channel, dispScale, rotationCycles, true);
+    const angle = Math.atan2(by - sigilCentroid.y, bx - sigilCentroid.x);
+    const displacement = (pulseAmp - 0.12) * 5.2;
+
+    return {
+      x: bx + dx + Math.cos(angle) * displacement,
+      y: by + dy + Math.sin(angle) * displacement
+    };
+  }
+
+  function mapSigilPoint(rawPt, fitXform) {
+    const sigilRotRad = (sigilAngleDeg * Math.PI) / 180;
+    const cosS = Math.cos(sigilRotRad);
+    const sinS = Math.sin(sigilRotRad);
+
+    const dx = (rawPt.x - sigilCentroid.x) * sigilUserScale;
+    const dy = (rawPt.y - sigilCentroid.y) * sigilUserScale;
+
+    const rotX = dx * cosS - dy * sinS;
+    const rotY = dx * sinS + dy * cosS;
+
+    const ux = sigilCentroid.x + rotX + sigilOffset.x;
+    const uy = sigilCentroid.y + rotY + sigilOffset.y;
+
+    const fx = fitXform.tx + rotX * fitXform.scale;
+    const fy = fitXform.ty + rotY * fitXform.scale;
+
+    return {
+      x: ux + (fx - ux) * fitBlend,
+      y: uy + (fy - uy) * fitBlend
+    };
+  }
+
+  function screenToRawSigil(sx, sy, fitXform) {
+    const sigilRotRad = (sigilAngleDeg * Math.PI) / 180;
+    const cosInv = Math.cos(-sigilRotRad);
+    const sinInv = Math.sin(-sigilRotRad);
+
+    const effScale = (1 - fitBlend) + fitBlend * fitXform.scale;
+    const effCx = (1 - fitBlend) * (sigilCentroid.x + sigilOffset.x) + fitBlend * fitXform.tx;
+    const effCy = (1 - fitBlend) * (sigilCentroid.y + sigilOffset.y) + fitBlend * fitXform.ty;
+
+    const vx = (sx - effCx) / (effScale || 1);
+    const vy = (sy - effCy) / (effScale || 1);
+
+    const unrotX = (vx * cosInv - vy * sinInv) / (sigilUserScale || 1);
+    const unrotY = (vx * sinInv + vy * cosInv) / (sigilUserScale || 1);
+
+    return {
+      x: sigilCentroid.x + unrotX,
+      y: sigilCentroid.y + unrotY
+    };
+  }
+
+  // =========================================================================
+  // 13. CLEAN LAYERED VECTOR SVG EXPORT (FOR CONCEPTS & STENCIL CUTTING)
+  // =========================================================================
+  function buildLayeredSvgDocument() {
+    const w = canvas.width;
+    const h = canvas.height;
+    const dispScale = parseInt(dispersionSlider.value, 10) / 100;
+    const plateOpacity = parseInt(plateOpacitySlider.value, 10) / 100;
+
+    const rawSegmentPoints = [];
+    const allRawFlat = [];
+    sigilSegments.forEach(seg => {
+      const arr = [];
+      for (let i = 0; i < seg.pts.length; i++) {
+        const rp = getRawAnimatedPoint(seg.pts[i].bx, seg.pts[i].by, seg.channel, seg.phaseOffset, dispScale);
+        arr.push(rp);
+        allRawFlat.push(rp);
+      }
+      rawSegmentPoints.push(arr);
+    });
+    const fitXform = computeFitTransform(allRawFlat);
+
+    const svgLines = [];
+    svgLines.push(`<?xml version="1.0" encoding="UTF-8"?>`);
+    svgLines.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">`);
+    svgLines.push(`  <title>${currentPlate.title} — ${currentPulsar.bName} (David A Senecal)</title>`);
+    svgLines.push(`  <rect id="layer-paper-ground" x="0" y="0" width="${w}" height="${h}" fill="#f4f1e8" />`);
+
+    if (plateOpacity > 0) {
+      svgLines.push(`  <g id="layer-architectural-plate" fill="none" stroke="#1a1714" stroke-opacity="${plateOpacity.toFixed(2)}" stroke-width="${(0.9 + plateOpacity * 0.65).toFixed(2)}" stroke-linecap="round">`);
+      currentPlate.primitives.forEach(p => {
+        if (p.type === 'line') {
+          svgLines.push(`    <line x1="${p.x1.toFixed(2)}" y1="${p.y1.toFixed(2)}" x2="${p.x2.toFixed(2)}" y2="${p.y2.toFixed(2)}" />`);
+        } else if (p.type === 'circle') {
+          svgLines.push(`    <circle cx="${p.cx.toFixed(2)}" cy="${p.cy.toFixed(2)}" r="${p.r.toFixed(2)}" />`);
+        }
+      });
+      svgLines.push(`  </g>`);
+    }
+
+    const { type, cx, cy, baseR, rotRad } = getBoundMetrics();
+    if (type !== 'none') {
+      const boundColor = getBoundColor();
+      const mainWidth = getBoundStrokeWidth();
+      const subWidth = Math.max(0.75, mainWidth * 0.36);
+      const insetOffset = Math.max(6, mainWidth * 1.6 + 4);
+
+      const svgPolyPoints = (sides, startAng, radius) => {
+        const pts = [];
+        for (let i = 0; i < sides; i++) {
+          const a = startAng + (i * 2 * Math.PI) / sides;
+          pts.push(`${(cx + radius * Math.cos(a)).toFixed(2)},${(cy + radius * Math.sin(a)).toFixed(2)}`);
+        }
+        return pts.join(' ');
+      };
+
+      const appendVertexCircles = (sides, startAng, radius) => {
+        const dotR = Math.max(2.6, mainWidth * 0.72);
+        for (let i = 0; i < sides; i++) {
+          const a = startAng + (i * 2 * Math.PI) / sides;
+          svgLines.push(`    <circle cx="${(cx + radius * Math.cos(a)).toFixed(2)}" cy="${(cy + radius * Math.sin(a)).toFixed(2)}" r="${dotR.toFixed(2)}" fill="${boundColor}" stroke="none" />`);
+        }
+      };
+
+      svgLines.push(`  <g id="layer-boundary-frame" fill="none" stroke="${boundColor}" stroke-linecap="round" stroke-linejoin="round">`);
+      if (type === 'circle') {
+        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${Math.max(10, baseR - insetOffset).toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.48" />`);
+        const tickInner = Math.max(8, baseR - insetOffset - 4);
+        const tickOuter = baseR + Math.max(5, mainWidth * 1.3);
+        for (let k = 0; k < 12; k++) {
+          const a = (k * Math.PI) / 6 + rotRad;
+          const tw = k % 3 === 0 ? Math.max(1.6, mainWidth * 0.65) : subWidth;
+          svgLines.push(`    <line x1="${(cx + tickInner * Math.cos(a)).toFixed(2)}" y1="${(cy + tickInner * Math.sin(a)).toFixed(2)}" x2="${(cx + tickOuter * Math.cos(a)).toFixed(2)}" y2="${(cy + tickOuter * Math.sin(a)).toFixed(2)}" stroke-width="${tw.toFixed(2)}" />`);
+        }
+      } else if (type === 'vesica') {
+        const rV = baseR * 0.78;
+        const offset = rV * 0.56;
+        const dx = offset * Math.cos(rotRad);
+        const dy = offset * Math.sin(rotRad);
+        svgLines.push(`    <circle cx="${(cx - dx).toFixed(2)}" cy="${(cy - dy).toFixed(2)}" r="${rV.toFixed(2)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+        svgLines.push(`    <circle cx="${(cx + dx).toFixed(2)}" cy="${(cy + dy).toFixed(2)}" r="${rV.toFixed(2)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${(baseR * 1.02).toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.42" />`);
+      } else {
+        const polyMap = {
+          triangleUp: { sides: 3, ang: -Math.PI / 2 + rotRad, rad: baseR, insetMult: 1.4 },
+          triangleDown: { sides: 3, ang: Math.PI / 2 + rotRad, rad: baseR, insetMult: 1.4 },
+          square: { sides: 4, ang: -Math.PI / 4 + rotRad, rad: baseR * 1.06, insetMult: 1.25 },
+          diamond: { sides: 4, ang: rotRad, rad: baseR * 1.04, insetMult: 1.25 },
+          pentagon: { sides: 5, ang: -Math.PI / 2 + rotRad, rad: baseR, insetMult: 1.15 },
+          hexagon: { sides: 6, ang: -Math.PI / 2 + rotRad, rad: baseR, insetMult: 1.1 },
+          heptagon: { sides: 7, ang: -Math.PI / 2 + rotRad, rad: baseR, insetMult: 1.1 },
+          octagon: { sides: 8, ang: -Math.PI / 8 + rotRad, rad: baseR, insetMult: 1.05 }
+        };
+        const cfg = polyMap[type];
+        if (cfg) {
+          svgLines.push(`    <polygon points="${svgPolyPoints(cfg.sides, cfg.ang, cfg.rad)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+          svgLines.push(`    <polygon points="${svgPolyPoints(cfg.sides, cfg.ang, Math.max(12, cfg.rad - insetOffset * cfg.insetMult))}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.45" />`);
+          appendVertexCircles(cfg.sides, cfg.ang, cfg.rad);
+        }
+      }
+      svgLines.push(`  </g>`);
+    }
+
+    svgLines.push(`  <g id="layer-sigil-edges" fill="none" stroke-linecap="round" stroke-linejoin="round">`);
+    const nodeElements = [];
+    sigilSegments.forEach((seg, idx) => {
+      const rawArr = rawSegmentPoints[idx];
+      const mapped = rawArr.map(rp => mapSigilPoint(rp, fitXform));
+      const color = getSigilColor(seg.channel, 0.5);
+      const dStr = mapped
+        .map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x.toFixed(2)},${pt.y.toFixed(2)}`)
+        .join(' ');
+      svgLines.push(`    <path d="${dStr}" stroke="${color}" stroke-width="${seg.weight.toFixed(2)}" />`);
+
+      if (mapped.length > 0) {
+        nodeElements.push(`    <circle cx="${mapped[0].x.toFixed(2)}" cy="${mapped[0].y.toFixed(2)}" r="3.0" fill="${color}" />`);
+      }
+      if (seg.hasRing && mapped.length > 2) {
+        const ringIdx = Math.min(mapped.length - 1, Math.floor(mapped.length * seg.ringPos));
+        const mid = mapped[ringIdx];
+        nodeElements.push(`    <circle cx="${mid.x.toFixed(2)}" cy="${mid.y.toFixed(2)}" r="5.0" fill="#f4f1e8" stroke="${color}" stroke-width="1.7" />`);
+      }
+    });
+    svgLines.push(`  </g>`);
+
+    svgLines.push(`  <g id="layer-sigil-nodes">`);
+    nodeElements.forEach(el => svgLines.push(el));
+    svgLines.push(`  </g>`);
+
+    if (sigilSegments.length > 0) {
+      const sealColor = getSigilColor(0, 0.5);
+      const mappedCenter = mapSigilPoint(sigilCentroid, fitXform);
+      const sealScale = (1 - fitBlend) * sigilUserScale + fitBlend * (fitXform.scale * sigilUserScale);
+      const rOuter = Math.max(4, 8.8 * Math.min(1.2, Math.max(0.55, sealScale)));
+      svgLines.push(`  <g id="layer-centroid-seal">`);
+      svgLines.push(`    <circle cx="${mappedCenter.x.toFixed(2)}" cy="${mappedCenter.y.toFixed(2)}" r="${rOuter.toFixed(2)}" fill="#f4f1e8" stroke="${sealColor}" stroke-width="2.0" />`);
+      svgLines.push(`    <circle cx="${mappedCenter.x.toFixed(2)}" cy="${mappedCenter.y.toFixed(2)}" r="${Math.max(1.8, rOuter * 0.38).toFixed(2)}" fill="${sealColor}" />`);
+      svgLines.push(`  </g>`);
+    }
+
+    svgLines.push(`</svg>`);
+    return svgLines.join('\n');
+  }
+
+  const svgModal = document.getElementById('svgModal');
+  const svgPreview = document.getElementById('svgPreview');
+  let currentSvgMarkup = '';
+  let currentSvgDataUrl = '';
+
+  saveSvgBtn.addEventListener('click', () => {
+    currentSvgMarkup = buildLayeredSvgDocument();
+    currentSvgDataUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(currentSvgMarkup)));
+    svgPreview.src = currentSvgDataUrl;
+    svgModal.classList.add('open');
+  });
+
+  document.getElementById('shareSvgBtn').addEventListener('click', async () => {
+    if (!currentSvgMarkup) return;
+    const filename = `${currentPlate.id}-${currentPulsar.id}-sigil.svg`;
+    const blob = new Blob([currentSvgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+    const file = new File([blob], filename, { type: 'image/svg+xml' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: `${currentPlate.title} — Layered Vector SVG`
+        });
+      } catch (err) {}
+    } else {
+      showToast('Tap "Download SVG" or "Copy SVG Code" to save.');
+    }
+  });
+
+  document.getElementById('copySvgCodeBtn').addEventListener('click', () => {
+    if (!currentSvgMarkup) return;
+    const tempTa = document.createElement('textarea');
+    tempTa.value = currentSvgMarkup;
+    tempTa.style.position = 'fixed';
+    tempTa.style.opacity = '0';
+    document.body.appendChild(tempTa);
+    tempTa.select();
+    tempTa.setSelectionRange(0, tempTa.value.length);
+    try {
+      document.execCommand('copy');
+      showToast('Copied layered SVG markup to clipboard.');
+    } catch (e) {
+      showToast('Unable to copy SVG markup.');
+    }
+    document.body.removeChild(tempTa);
+  });
+
+  document.getElementById('downloadSvgFileBtn').addEventListener('click', () => {
+    if (!currentSvgDataUrl) return;
+    triggerSafeDataDownload(
+      currentSvgDataUrl,
+      `${currentPlate.id}-${currentPulsar.id}-sigil.svg`,
+      'Tap "Share SVG File" to export to Concepts or Files.'
+    );
+  });
+
+  document.getElementById('closeSvgModalBtn').addEventListener('click', () => {
+    svgModal.classList.remove('open');
+  });
+
+  svgModal.addEventListener('click', (evt) => {
+    if (evt.target === svgModal) svgModal.classList.remove('open');
+  });
+
+  // =========================================================================
+  // 14. OFFLINE QR CODE GENERATOR (VERSION 1–12 BYTE MODE, ECC LEVEL M)
+  // =========================================================================
+  const qrModal = document.getElementById('qrModal');
+  const closeQrModalBtn = document.getElementById('closeQrModalBtn');
+  const qrCanvas = document.getElementById('qrCanvas');
+  const qrBadgePreview = document.getElementById('qrBadgePreview');
+  const qrLabelText = document.getElementById('qrLabelText');
+  const permalinkInput = document.getElementById('permalinkInput');
+  let currentQrBadgeDataUrl = '';
+
+  const QR_GENERATOR = (function () {
+    const EXP = new Uint8Array(512);
+    const LOG = new Uint8Array(256);
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+      EXP[i] = x;
+      LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+    function gfMul(a, b) {
+      if (a === 0 || b === 0) return 0;
+      return EXP[LOG[a] + LOG[b]];
+    }
+
+    function rsGeneratorPoly(degree) {
+      let poly = [1];
+      for (let i = 0; i < degree; i++) {
+        const next = new Array(poly.length + 1).fill(0);
+        const factor = EXP[i];
+        for (let j = 0; j < poly.length; j++) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= gfMul(poly[j], factor);
+        }
+        poly = next;
+      }
+      return poly;
+    }
+
+    function rsComputeEc(dataBytes, ecCount) {
+      const gen = rsGeneratorPoly(ecCount);
+      const rem = new Array(ecCount).fill(0);
+      for (let i = 0; i < dataBytes.length; i++) {
+        const factor = dataBytes[i] ^ rem[0];
+        rem.shift();
+        rem.push(0);
+        for (let j = 0; j < ecCount; j++) {
+          rem[j] ^= gfMul(gen[j + 1], factor);
+        }
+      }
+      return rem;
+    }
+
+    const VERSIONS_M = [
+      null,
+      [1, 16, 10, 1, 16, 0, 0, []],
+      [2, 28, 16, 1, 28, 0, 0, [6, 18]],
+      [3, 44, 26, 1, 44, 0, 0, [6, 22]],
+      [4, 64, 18, 2, 32, 0, 0, [6, 26]],
+      [5, 86, 24, 2, 43, 0, 0, [6, 30]],
+      [6, 108, 16, 4, 27, 0, 0, [6, 34]],
+      [7, 124, 18, 4, 31, 0, 0, [6, 22, 38]],
+      [8, 154, 22, 2, 38, 2, 39, [6, 24, 42]],
+      [9, 182, 22, 3, 36, 2, 37, [6, 26, 46]],
+      [10, 216, 26, 4, 43, 1, 44, [6, 28, 50]],
+      [11, 254, 30, 1, 50, 4, 51, [6, 30, 54]],
+      [12, 290, 22, 6, 36, 2, 37, [6, 32, 58]]
+    ];
+
+    function encodeMatrix(text) {
+      const bytes = [];
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (code < 0x80) bytes.push(code);
+        else if (code < 0x800) {
+          bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+        } else {
+          bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+        }
+      }
+
+      let spec = null;
+      for (let v = 1; v < VERSIONS_M.length; v++) {
+        const hdrBytes = v <= 9 ? 2 : 3;
+        if (bytes.length + hdrBytes <= VERSIONS_M[v][1]) {
+          spec = VERSIONS_M[v];
+          break;
+        }
+      }
+      if (!spec) spec = VERSIONS_M[VERSIONS_M.length - 1];
+
+      const [ver, totalData, ecPerBlock, b1Count, b1Data, b2Count, b2Data, alignCenters] = spec;
+      const size = 17 + ver * 4;
+
+      const bitBuf = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bitBuf.push((val >> i) & 1);
+      };
+
+      pushBits(0b0100, 4);
+      pushBits(Math.min(bytes.length, totalData - 3), ver <= 9 ? 8 : 16);
+      const maxPayload = totalData - (ver <= 9 ? 2 : 3);
+      for (let i = 0; i < Math.min(bytes.length, maxPayload); i++) {
+        pushBits(bytes[i], 8);
+      }
+      pushBits(0, Math.min(4, totalData * 8 - bitBuf.length));
+      while (bitBuf.length % 8 !== 0) bitBuf.push(0);
+
+      const codewords = [];
+      for (let i = 0; i < bitBuf.length; i += 8) {
+        let b = 0;
+        for (let k = 0; k < 8; k++) b = (b << 1) | bitBuf[i + k];
+        codewords.push(b);
+      }
+      const pads = [0xec, 0x11];
+      let pIdx = 0;
+      while (codewords.length < totalData) {
+        codewords.push(pads[pIdx % 2]);
+        pIdx++;
+      }
+
+      const dataBlocks = [];
+      const ecBlocks = [];
+      let offset = 0;
+      for (let b = 0; b < b1Count; b++) {
+        const blk = codewords.slice(offset, offset + b1Data);
+        offset += b1Data;
+        dataBlocks.push(blk);
+        ecBlocks.push(rsComputeEc(blk, ecPerBlock));
+      }
+      for (let b = 0; b < b2Count; b++) {
+        const blk = codewords.slice(offset, offset + b2Data);
+        offset += b2Data;
+        dataBlocks.push(blk);
+        ecBlocks.push(rsComputeEc(blk, ecPerBlock));
+      }
+
+      const finalBytes = [];
+      const maxDataLen = Math.max(b1Data, b2Data);
+      for (let i = 0; i < maxDataLen; i++) {
+        for (let b = 0; b < dataBlocks.length; b++) {
+          if (i < dataBlocks[b].length) finalBytes.push(dataBlocks[b][i]);
+        }
+      }
+      for (let i = 0; i < ecPerBlock; i++) {
+        for (let b = 0; b < ecBlocks.length; b++) {
+          finalBytes.push(ecBlocks[b][i]);
+        }
+      }
+
+      const modules = Array.from({ length: size }, () => new Array(size).fill(null));
+      const reserved = Array.from({ length: size }, () => new Array(size).fill(false));
+
+      function placeFinder(r0, c0) {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const r = r0 + dr;
+            const c = c0 + dc;
+            if (r < 0 || r >= size || c < 0 || c >= size) continue;
+            reserved[r][c] = true;
+            if (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) {
+              const onBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+              const inCenter = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+              modules[r][c] = onBorder || inCenter ? 1 : 0;
+            } else {
+              modules[r][c] = 0;
+            }
+          }
+        }
+      }
+
+      placeFinder(0, 0);
+      placeFinder(0, size - 7);
+      placeFinder(size - 7, 0);
+
+      for (let i = 0; i < alignCenters.length; i++) {
+        for (let j = 0; j < alignCenters.length; j++) {
+          const rC = alignCenters[i];
+          const cC = alignCenters[j];
+          if (reserved[rC][cC]) continue;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const r = rC + dr;
+              const c = cC + dc;
+              reserved[r][c] = true;
+              const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+              modules[r][c] = dark ? 1 : 0;
+            }
+          }
+        }
+      }
+
+      for (let i = 8; i < size - 8; i++) {
+        if (!reserved[6][i]) {
+          reserved[6][i] = true;
+          modules[6][i] = i % 2 === 0 ? 1 : 0;
+        }
+        if (!reserved[i][6]) {
+          reserved[i][6] = true;
+          modules[i][6] = i % 2 === 0 ? 1 : 0;
+        }
+      }
+
+      for (let i = 0; i < 9; i++) {
+        if (i !== 6) {
+          reserved[8][i] = true;
+          reserved[i][8] = true;
+        }
+      }
+      for (let i = 0; i < 8; i++) {
+        reserved[8][size - 1 - i] = true;
+        reserved[size - 1 - i][8] = true;
+      }
+      reserved[size - 8][8] = true;
+      modules[size - 8][8] = 1;
+
+      if (ver >= 7) {
+        let rem = ver;
+        for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) * 0x1f25);
+        const vBits = (ver << 12) | rem;
+        for (let i = 0; i < 18; i++) {
+          const bit = (vBits >> i) & 1;
+          const a = Math.floor(i / 3);
+          const b = size - 11 + (i % 3);
+          modules[a][b] = bit;
+          reserved[a][b] = true;
+          modules[b][a] = bit;
+          reserved[b][a] = true;
+        }
+      }
+
+      const streamBits = [];
+      finalBytes.forEach(b => {
+        for (let k = 7; k >= 0; k--) streamBits.push((b >> k) & 1);
+      });
+
+      let bitIdx = 0;
+      let upward = true;
+      for (let rightCol = size - 1; rightCol >= 1; rightCol -= 2) {
+        if (rightCol === 6) rightCol--;
+        for (let step = 0; step < size; step++) {
+          const r = upward ? size - 1 - step : step;
+          for (let dx = 0; dx < 2; dx++) {
+            const c = rightCol - dx;
+            if (!reserved[r][c]) {
+              const rawBit = bitIdx < streamBits.length ? streamBits[bitIdx++] : 0;
+              const masked = ((r + c) % 2 === 0) ? (rawBit ^ 1) : rawBit;
+              modules[r][c] = masked;
+            }
+          }
+        }
+        upward = !upward;
+      }
+
+      const fmtBits = 0b101010000010010;
+      for (let i = 0; i < 6; i++) {
+        const bit = (fmtBits >> i) & 1;
+        modules[8][i] = bit;
+        modules[size - 1 - i][8] = bit;
+      }
+      modules[8][7] = (fmtBits >> 6) & 1;
+      modules[size - 7][8] = (fmtBits >> 6) & 1;
+      modules[8][8] = (fmtBits >> 7) & 1;
+      modules[8][size - 8] = (fmtBits >> 7) & 1;
+      modules[7][8] = (fmtBits >> 8) & 1;
+      modules[8][size - 7] = (fmtBits >> 8) & 1;
+      for (let i = 9; i < 15; i++) {
+        const bit = (fmtBits >> i) & 1;
+        modules[14 - i][8] = bit;
+        modules[8][size - 15 + i] = bit;
+      }
+
+      return modules;
+    }
+
+    return { encodeMatrix };
+  })();
+
+  function getSafeBasePermalinkUrl() {
+    const loc = window.location;
+    if (loc && (loc.protocol === 'http:' || loc.protocol === 'https:') && loc.host && loc.host !== 'null') {
+      return `${loc.origin}${loc.pathname}`;
+    }
+    return CANONICAL_DEPLOY_URL;
+  }
+
+  function encodeStateToPermalink() {
+    const compact = {
+      p: parseInt(plateSelect.value, 10) || 0,
+      psr: currentPulsar.id,
+      sd: activeSigilSeed,
+      fit: isFitted ? 1 : 0,
+      po: parseInt(plateOpacitySlider.value, 10),
+      ss: parseInt(sigilScaleSlider.value, 10),
+      sr: sigilAngleDeg,
+      so: [Math.round(sigilOffset.x), Math.round(sigilOffset.y)],
+      si: sigilInkSelect.value,
+      sc: sigilColorPicker.value,
+      dm: parseInt(dispersionSlider.value, 10),
+      bs: boundShapeSelect.value,
+      bz: parseInt(boundScaleSlider.value, 10),
+      br: boundAngleDeg,
+      bo: [Math.round(boundOffset.x), Math.round(boundOffset.y)],
+      bw: parseInt(boundWidthSlider.value, 10),
+      bcs: boundColorSelect.value,
+      bc: boundColorPicker.value,
+      sp: parseInt(speedSlider.value, 10)
+    };
+    if (customMagickSquare) {
+      compact.sq = customMagickSquare.rows;
+      if (customMagickSquare.translation) compact.sqt = customMagickSquare.translation;
+    }
+    const jsonStr = JSON.stringify(compact);
+    const b64 = btoa(unescape(encodeURIComponent(jsonStr)))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+    return `${getSafeBasePermalinkUrl()}#s=${b64}`;
+  }
+
+  function restoreStateFromUrlHash() {
+    try {
+      const hash = window.location.hash || '';
+      const match = hash.match(/[#&]s=([A-Za-z0-9\-_]+)/);
+      if (!match) return false;
+      let b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4 !== 0) b64 += '=';
+      const jsonStr = decodeURIComponent(escape(atob(b64)));
+      const c = JSON.parse(jsonStr);
+      if (!c || typeof c !== 'object') return false;
+
+      applyStateObject({
+        plateIdx: c.p,
+        pulsarId: c.psr,
+        seed: c.sd,
+        isRandomized: true,
+        isFitted: Boolean(c.fit),
+        plateOpacity: c.po,
+        sigilScale: c.ss,
+        sigilRot: c.sr,
+        sigilOffset: Array.isArray(c.so) ? { x: c.so[0], y: c.so[1] } : undefined,
+        sigilInk: c.si,
+        sigilColor: c.sc,
+        dispersion: c.dm,
+        boundShape: c.bs,
+        boundScale: c.bz,
+        boundRot: c.br,
+        boundOffset: Array.isArray(c.bo) ? { x: c.bo[0], y: c.bo[1] } : undefined,
+        boundWidth: c.bw,
+        boundColorSelect: c.bcs,
+        boundColor: c.bc,
+        speed: c.sp,
+        customSquare: Array.isArray(c.sq) ? { rows: c.sq, translation: c.sqt || '' } : null
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function renderQrOntoCanvas(targetCanvas, text) {
+    const matrix = QR_GENERATOR.encodeMatrix(text);
+    const n = matrix.length;
+    const quiet = 4;
+    const totalModules = n + quiet * 2;
+    const pxSize = 360;
+    targetCanvas.width = pxSize;
+    targetCanvas.height = pxSize;
+    const qctx = targetCanvas.getContext('2d');
+
+    qctx.fillStyle = '#ffffff';
+    qctx.fillRect(0, 0, pxSize, pxSize);
+
+    const cell = pxSize / totalModules;
+    qctx.fillStyle = '#141311';
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (matrix[r][c]) {
+          const x = Math.floor((c + quiet) * cell);
+          const y = Math.floor((r + quiet) * cell);
+          const w = Math.ceil((c + quiet + 1) * cell) - x;
+          const h = Math.ceil((r + quiet + 1) * cell) - y;
+          qctx.fillRect(x, y, w, h);
+        }
+      }
+    }
+  }
+
+  function buildQrShowCardDataUrl() {
+    const badge = document.createElement('canvas');
+    badge.width = 420;
+    badge.height = 510;
+    const bctx = badge.getContext('2d');
+
+    bctx.fillStyle = '#f4f1e8';
+    bctx.fillRect(0, 0, badge.width, badge.height);
+    bctx.strokeStyle = '#2b2823';
+    bctx.lineWidth = 2;
+    bctx.strokeRect(12, 12, badge.width - 24, badge.height - 24);
+
+    bctx.drawImage(qrCanvas, 60, 32, 300, 300);
+    bctx.strokeStyle = '#2b2823';
+    bctx.lineWidth = 1.5;
+    bctx.strokeRect(60, 32, 300, 300);
+
+    bctx.fillStyle = '#1a1714';
+    bctx.textAlign = 'center';
+    bctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    bctx.fillText('CELESTIAL SCHEMATIC SIGIL ENGINE', badge.width / 2, 362);
+
+    bctx.fillStyle = '#1864ab';
+    bctx.font = 'bold 12px "Courier New", Courier, monospace';
+    bctx.fillText(`${currentPlate.title.toUpperCase()} × ${currentPulsar.bName}`, badge.width / 2, 384);
+
+    bctx.fillStyle = '#6e2c23';
+    bctx.font = 'italic 12px Georgia, "Times New Roman", serif';
+    wrapCanvasText(bctx, `“${getActiveTranslation()}”`, badge.width / 2, 410, 360, 16, 2);
+
+    bctx.fillStyle = '#756e61';
+    bctx.font = '10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    bctx.fillText('SCAN TO INTERACT · DAVID A. SENECAL (2026)', badge.width / 2, 478);
+
+    return badge.toDataURL('image/png');
+  }
+
+  shareQrBtn.addEventListener('click', () => {
+    const link = encodeStateToPermalink();
+    try {
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        window.history.replaceState(null, '', link);
+      }
+    } catch (e) {}
+    permalinkInput.value = link;
+    qrLabelText.textContent = `${currentPlate.title.toUpperCase()} × ${currentPulsar.bName}`;
+    renderQrOntoCanvas(qrCanvas, link);
+    currentQrBadgeDataUrl = buildQrShowCardDataUrl();
+    qrBadgePreview.src = currentQrBadgeDataUrl;
+    qrCanvas.style.display = 'none';
+    qrBadgePreview.style.display = 'block';
+    qrModal.classList.add('open');
+  });
+
+  closeQrModalBtn.addEventListener('click', () => qrModal.classList.remove('open'));
+  qrModal.addEventListener('click', (evt) => {
+    if (evt.target === qrModal) qrModal.classList.remove('open');
+  });
+
+  document.getElementById('copyPermalinkBtn').addEventListener('click', () => {
+    permalinkInput.select();
+    permalinkInput.setSelectionRange(0, 99999);
+    try {
+      document.execCommand('copy');
+      showToast('Copied GitHub Pages permalink to clipboard.');
+    } catch (e) {
+      showToast('Select and copy the URL above.');
+    }
+  });
+
+  document.getElementById('shareQrBtn2').addEventListener('click', async () => {
+    if (!currentQrBadgeDataUrl) currentQrBadgeDataUrl = buildQrShowCardDataUrl();
+    const blob = dataUrlToBlob(currentQrBadgeDataUrl);
+    const filename = `${currentPlate.id}-${currentPulsar.id}-qr-card.png`;
+    const file = new File([blob], filename, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: `${currentPlate.title} — QR Show Card`
+        });
+      } catch (err) {}
+    } else {
+      showToast('Press and hold the QR Show Card above, then tap "Save to Photos".');
+    }
+  });
+
+  document.getElementById('downloadQrBtn').addEventListener('click', () => {
+    if (!currentQrBadgeDataUrl) currentQrBadgeDataUrl = buildQrShowCardDataUrl();
+    triggerSafeDataDownload(
+      currentQrBadgeDataUrl,
+      `${currentPlate.id}-${currentPulsar.id}-qr-card.png`,
+      'Press and hold the QR Show Card above, then tap "Save to Photos".'
+    );
+  });
+
+  // =========================================================================
+  // 15. UNIFIED MULTI-TOUCH, POINTER & MOUSE DRAG / PINCH / TWIST HANDLER
+  // =========================================================================
+  let activePointers = new Map();
+  let lastSinglePtr = null;
+  let lastPinchDist = null;
+  let lastPinchAngle = null;
+  let isMouseDraggingFallback = false;
+
+  function updateCanvasCursor() {
+    const mode = dragModeSelect.value;
+    if (mode === 'moveSigil' || mode === 'moveBound') {
+      canvas.style.cursor = (activePointers.size > 0 || isMouseDraggingFallback) ? 'grabbing' : 'grab';
+    } else {
+      canvas.style.cursor = 'crosshair';
+    }
+  }
+
+  dragModeSelect.addEventListener('change', updateCanvasCursor);
+  updateCanvasCursor();
+
+  function getCanvasCoordsFromClient(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width || canvas.clientWidth || 1;
+    const h = rect.height || canvas.clientHeight || 1;
+    return {
+      x: ((clientX - rect.left) / w) * canvas.width,
+      y: ((clientY - rect.top) / h) * canvas.height
+    };
+  }
+
+  function applySingleDragDelta(cur, prev) {
+    const dx = cur.x - prev.x;
+    const dy = cur.y - prev.y;
+    const mode = dragModeSelect.value;
+
+    if (mode === 'moveSigil') {
+      if (isFitted || fitBlend > 0) {
+        isFitted = false;
+        fitBlend = 0;
+        fitBtn.textContent = 'Fit';
+        fitBtn.classList.remove('active-toggle');
+      }
+      sigilOffset.x += dx;
+      sigilOffset.y += dy;
+    } else if (mode === 'moveBound') {
+      boundOffset.x += dx;
+      boundOffset.y += dy;
+    } else {
+      const dispScale = parseInt(dispersionSlider.value, 10) / 100;
+      const rawAll = [];
+      sigilSegments.forEach(seg => {
+        seg.pts.forEach(p => rawAll.push(getRawAnimatedPoint(p.bx, p.by, seg.channel, seg.phaseOffset, dispScale)));
+      });
+      const fitXform = computeFitTransform(rawAll);
+      const rawCur = screenToRawSigil(cur.x, cur.y, fitXform);
+      const rawPrev = screenToRawSigil(prev.x, prev.y, fitXform);
+      const vx = (rawCur.x - rawPrev.x) * 0.88;
+      const vy = (rawCur.y - rawPrev.y) * 0.88;
+      if (Math.hypot(vx, vy) > 0.35) {
+        flowImpulses.push({ x: rawCur.x, y: rawCur.y, vx, vy });
+        if (flowImpulses.length > 150) flowImpulses.shift();
+      }
+    }
+  }
+
+  canvas.addEventListener('pointerdown', (evt) => {
+    evt.preventDefault();
+    try {
+      if (canvas.setPointerCapture) canvas.setPointerCapture(evt.pointerId);
+    } catch (e) {}
+
+    const pt = getCanvasCoordsFromClient(evt.clientX, evt.clientY);
+    activePointers.set(evt.pointerId, pt);
+    updateCanvasCursor();
+
+    if (activePointers.size === 1) {
+      lastSinglePtr = pt;
+      lastPinchDist = null;
+      lastPinchAngle = null;
+    } else if (activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      lastPinchAngle = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
+    }
+  });
+
+  function handlePointerMoveEvent(evt) {
+    if (!activePointers.has(evt.pointerId)) return;
+    evt.preventDefault();
+    const cur = getCanvasCoordsFromClient(evt.clientX, evt.clientY);
+    activePointers.set(evt.pointerId, cur);
+
+    const mode = dragModeSelect.value;
+
+    if (activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const ang = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
+
+      if (lastPinchDist && lastPinchDist > 5) {
+        const ratio = dist / lastPinchDist;
+        if (mode === 'moveBound') {
+          let newB = Math.round(parseInt(boundScaleSlider.value, 10) * ratio);
+          newB = Math.max(40, Math.min(135, newB));
+          boundScaleSlider.value = newB;
+          boundScaleVal.textContent = `${newB}%`;
+        } else {
+          sigilUserScale = Math.max(0.3, Math.min(1.6, sigilUserScale * ratio));
+          const pct = Math.round(sigilUserScale * 100);
+          sigilScaleSlider.value = pct;
+          sigilScaleVal.textContent = `${pct}%`;
+        }
+      }
+
+      if (lastPinchAngle !== null) {
+        const dDeg = ((ang - lastPinchAngle) * 180) / Math.PI;
+        if (Math.abs(dDeg) < 45) {
+          if (mode === 'moveBound') {
+            boundAngleDeg = (Math.round(boundAngleDeg + dDeg) + 360) % 360;
+            boundRotSlider.value = boundAngleDeg;
+            boundRotVal.textContent = `${boundAngleDeg}°`;
+          } else {
+            sigilAngleDeg = (Math.round(sigilAngleDeg + dDeg) + 360) % 360;
+            sigilRotSlider.value = sigilAngleDeg;
+            sigilRotVal.textContent = `${sigilAngleDeg}°`;
+          }
+        }
+      }
+
+      lastPinchDist = dist;
+      lastPinchAngle = ang;
+      return;
+    }
+
+    if (activePointers.size === 1 && lastSinglePtr) {
+      applySingleDragDelta(cur, lastSinglePtr);
+      lastSinglePtr = cur;
+    }
+  }
+
+  window.addEventListener('pointermove', handlePointerMoveEvent, { passive: false });
+
+  function clearPointer(evt) {
+    if (!activePointers.has(evt.pointerId)) return;
+    try {
+      if (canvas.hasPointerCapture && canvas.hasPointerCapture(evt.pointerId)) {
+        canvas.releasePointerCapture(evt.pointerId);
+      }
+    } catch (e) {}
+    activePointers.delete(evt.pointerId);
+    if (activePointers.size === 1) {
+      lastSinglePtr = Array.from(activePointers.values())[0];
+      lastPinchDist = null;
+      lastPinchAngle = null;
+    } else if (activePointers.size === 0) {
+      lastSinglePtr = null;
+      lastPinchDist = null;
+      lastPinchAngle = null;
+    }
+    updateCanvasCursor();
+  }
+
+  window.addEventListener('pointerup', clearPointer);
+  window.addEventListener('pointercancel', clearPointer);
+
+  canvas.addEventListener('mousedown', (evt) => {
+    if (activePointers.size > 0) return;
+    isMouseDraggingFallback = true;
+    lastSinglePtr = getCanvasCoordsFromClient(evt.clientX, evt.clientY);
+    updateCanvasCursor();
+  });
+
+  window.addEventListener('mousemove', (evt) => {
+    if (!isMouseDraggingFallback || activePointers.size > 0 || !lastSinglePtr) return;
+    const cur = getCanvasCoordsFromClient(evt.clientX, evt.clientY);
+    applySingleDragDelta(cur, lastSinglePtr);
+    lastSinglePtr = cur;
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!isMouseDraggingFallback) return;
+    isMouseDraggingFallback = false;
+    if (activePointers.size === 0) lastSinglePtr = null;
+    updateCanvasCursor();
+  });
+
+  canvas.addEventListener('wheel', (evt) => {
+    const mode = dragModeSelect.value;
+    if (mode === 'bend') return;
+    evt.preventDefault();
+    const factor = evt.deltaY < 0 ? 1.05 : 0.95;
+    if (mode === 'moveBound') {
+      let newB = Math.round(parseInt(boundScaleSlider.value, 10) * factor);
+      newB = Math.max(40, Math.min(135, newB));
+      boundScaleSlider.value = newB;
+      boundScaleVal.textContent = `${newB}%`;
+    } else {
+      sigilUserScale = Math.max(0.3, Math.min(1.6, sigilUserScale * factor));
+      const pct = Math.round(sigilUserScale * 100);
+      sigilScaleSlider.value = pct;
+      sigilScaleVal.textContent = `${pct}%`;
+    }
+  }, { passive: false });
+
+  // =========================================================================
+  // 16. BOUNDARY & LIVE FOLDED PULSE OSCILLOSCOPE RENDERERS
+  // =========================================================================
+  function drawEnclosingBoundary(overallPulseEnergy) {
+    const { type, cx, cy, baseR, rotRad } = getBoundMetrics();
+    if (type === 'none') return;
+
+    const boundColor = getBoundColor();
+    const breathe = 1 + overallPulseEnergy * 0.012;
+    const r = baseR * breathe;
+    const mainWidth = getBoundStrokeWidth();
+    const subWidth = Math.max(0.75, mainWidth * 0.36);
+    const insetOffset = Math.max(6, mainWidth * 1.6 + 4);
+
+    ctx.save();
+    ctx.strokeStyle = boundColor;
+    ctx.fillStyle = boundColor;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const drawPoly = (sides, startAng, radius, width, alpha) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      for (let i = 0; i <= sides; i++) {
+        const a = startAng + (i * 2 * Math.PI) / sides;
+        const px = cx + radius * Math.cos(a);
+        const py = cy + radius * Math.sin(a);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawVertexDots = (sides, startAng, radius) => {
+      const dotR = Math.max(2.6, mainWidth * 0.72);
+      for (let i = 0; i < sides; i++) {
+        const a = startAng + (i * 2 * Math.PI) / sides;
+        ctx.beginPath();
+        ctx.arc(cx + radius * Math.cos(a), cy + radius * Math.sin(a), dotR, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+    };
+
+    if (type === 'circle') {
+      ctx.lineWidth = mainWidth;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.globalAlpha = 0.48;
+      ctx.lineWidth = subWidth;
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(10, r - insetOffset), 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.restore();
+
+      const tickInner = Math.max(8, r - insetOffset - 4);
+      const tickOuter = r + Math.max(5, mainWidth * 1.3);
+      for (let k = 0; k < 12; k++) {
+        const a = (k * Math.PI) / 6 + rotRad;
+        ctx.lineWidth = k % 3 === 0 ? Math.max(1.6, mainWidth * 0.65) : subWidth;
+        ctx.beginPath();
+        ctx.moveTo(cx + tickInner * Math.cos(a), cy + tickInner * Math.sin(a));
+        ctx.lineTo(cx + tickOuter * Math.cos(a), cy + tickOuter * Math.sin(a));
+        ctx.stroke();
+      }
+    } else if (type === 'triangleUp') {
+      drawPoly(3, -Math.PI / 2 + rotRad, r, mainWidth, 1);
+      drawPoly(3, -Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 1.4), subWidth, 0.45);
+      drawVertexDots(3, -Math.PI / 2 + rotRad, r);
+    } else if (type === 'triangleDown') {
+      drawPoly(3, Math.PI / 2 + rotRad, r, mainWidth, 1);
+      drawPoly(3, Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 1.4), subWidth, 0.45);
+      drawVertexDots(3, Math.PI / 2 + rotRad, r);
+    } else if (type === 'square') {
+      const sqR = r * 1.06;
+      drawPoly(4, -Math.PI / 4 + rotRad, sqR, mainWidth, 1);
+      drawPoly(4, -Math.PI / 4 + rotRad, Math.max(12, sqR - insetOffset * 1.25), subWidth, 0.45);
+      drawVertexDots(4, -Math.PI / 4 + rotRad, sqR);
+    } else if (type === 'diamond') {
+      const dR = r * 1.04;
+      drawPoly(4, rotRad, dR, mainWidth, 1);
+      drawPoly(4, rotRad, Math.max(12, dR - insetOffset * 1.25), subWidth, 0.45);
+      drawVertexDots(4, rotRad, dR);
+    } else if (type === 'pentagon') {
+      drawPoly(5, -Math.PI / 2 + rotRad, r, mainWidth, 1);
+      drawPoly(5, -Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 1.15), subWidth, 0.45);
+      drawVertexDots(5, -Math.PI / 2 + rotRad, r);
+    } else if (type === 'hexagon') {
+      drawPoly(6, -Math.PI / 2 + rotRad, r, mainWidth, 1);
+      drawPoly(6, -Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 1.1), subWidth, 0.45);
+      drawVertexDots(6, -Math.PI / 2 + rotRad, r);
+    } else if (type === 'heptagon') {
+      drawPoly(7, -Math.PI / 2 + rotRad, r, mainWidth, 1);
+      drawPoly(7, -Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 1.1), subWidth, 0.45);
+      drawVertexDots(7, -Math.PI / 2 + rotRad, r);
+    } else if (type === 'octagon') {
+      drawPoly(8, -Math.PI / 8 + rotRad, r, mainWidth, 1);
+      drawPoly(8, -Math.PI / 8 + rotRad, Math.max(12, r - insetOffset * 1.05), subWidth, 0.45);
+      drawVertexDots(8, -Math.PI / 8 + rotRad, r);
+    } else if (type === 'vesica') {
+      const rV = r * 0.78;
+      const offset = rV * 0.56;
+      const dx = offset * Math.cos(rotRad);
+      const dy = offset * Math.sin(rotRad);
+      ctx.lineWidth = mainWidth;
+      ctx.beginPath();
+      ctx.arc(cx - dx, cy - dy, rV, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + dx, cy + dy, rV, 0, 2 * Math.PI);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.globalAlpha = 0.42;
+      ctx.lineWidth = subWidth;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.02, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (!hideGuidesForExport && !isExhibitionMode && dragModeSelect.value === 'moveBound') {
+      ctx.save();
+      ctx.globalAlpha = 0.5;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(cx - 18, cy);
+      ctx.lineTo(cx + 18, cy);
+      ctx.moveTo(cx, cy - 18);
+      ctx.lineTo(cx, cy + 18);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawPulseTracesIntoRect(targetCtx, plotX, plotY, plotW, plotH, dispScale, includeSweepCursor) {
+    targetCtx.strokeStyle = 'rgba(43, 40, 35, 0.16)';
+    targetCtx.lineWidth = 0.8;
+    targetCtx.beginPath();
+    targetCtx.moveTo(plotX, plotY + plotH);
+    targetCtx.lineTo(plotX + plotW, plotY + plotH);
+    targetCtx.moveTo(plotX, plotY + plotH * 0.5);
+    targetCtx.lineTo(plotX + plotW, plotY + plotH * 0.5);
+    targetCtx.stroke();
+
+    const bandOrder = [
+      { channel: 0, color: '#c92a2a', width: 1.35 },
+      { channel: 2, color: '#2b8a3e', width: 1.35 },
+      { channel: 1, color: '#1864ab', width: 1.55 }
+    ];
+
+    const samples = 110;
+    bandOrder.forEach(band => {
+      targetCtx.strokeStyle = band.color;
+      targetCtx.lineWidth = band.width;
+      targetCtx.beginPath();
+      for (let i = 0; i <= samples; i++) {
+        const ph = i / samples;
+        const amp = evalPulseProfile(currentPulsar, ph, band.channel, dispScale, rotationCycles, false);
+        const px = plotX + ph * plotW;
+        const py = plotY + plotH - Math.min(1.15, amp) * (plotH * 0.84);
+        if (i === 0) targetCtx.moveTo(px, py);
+        else targetCtx.lineTo(px, py);
+      }
+      targetCtx.stroke();
+    });
+
+    if (includeSweepCursor) {
+      const sweepX = plotX + rotationPhase * plotW;
+      targetCtx.strokeStyle = 'rgba(26, 23, 20, 0.65)';
+      targetCtx.lineWidth = 1.1;
+      targetCtx.beginPath();
+      targetCtx.moveTo(sweepX, plotY);
+      targetCtx.lineTo(sweepX, plotY + plotH);
+      targetCtx.stroke();
+    }
+  }
+
+  function drawPulseOscilloscope(dispScale) {
+    if (!showScope) return;
+
+    const boxW = 252;
+    const boxH = 104;
+    const pad = 18;
+    const x0 = pad;
+    const y0 = canvas.height - boxH - pad;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(244, 241, 232, 0.90)';
+    ctx.strokeStyle = '#2b2823';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x0, y0, boxW, boxH, 5);
+    else ctx.rect(x0, y0, boxW, boxH);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#1a1714';
+    ctx.font = 'bold 10.5px "Courier New", Courier, monospace';
+    ctx.textAlign = 'left';
+    const badge = currentPulsar.isCustom ? ' [IMPORTED]' : '';
+    ctx.fillText(`${currentPulsar.bName}${badge}`, x0 + 8, y0 + 14);
+
+    ctx.fillStyle = '#5c5549';
+    ctx.font = '9.5px "Courier New", Courier, monospace';
+    ctx.fillText(
+      `P0=${currentPulsar.p0}s (${currentPulsar.f0}Hz) · DM=${currentPulsar.dm}`,
+      x0 + 8,
+      y0 + 26
+    );
+
+    drawPulseTracesIntoRect(ctx, x0 + 8, y0 + 33, boxW - 16, 50, dispScale, true);
+
+    ctx.font = 'bold 8.5px "Courier New", Courier, monospace';
+    ctx.fillStyle = '#1864ab';
+    ctx.fillText('1400MHz', x0 + 8, y0 + boxH - 6);
+    ctx.fillStyle = '#2b8a3e';
+    ctx.fillText('800MHz', x0 + 62, y0 + boxH - 6);
+    ctx.fillStyle = '#c92a2a';
+    ctx.fillText('400MHz', x0 + 110, y0 + boxH - 6);
+    ctx.fillStyle = '#5c5549';
+    ctx.textAlign = 'right';
+    ctx.fillText(`S400:${currentPulsar.s400}mJy`, x0 + boxW - 8, y0 + boxH - 6);
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 17. ARCHIVAL COMPOSITE STAMP HELPER (USED BY BOTH PNG & VIDEO EXPORTS)
+  // =========================================================================
+  const EXPORT_FOOTER_HEIGHT = 204;
+
+  function wrapCanvasText(targetCtx, text, x, startY, maxWidth, lineHeight, maxLines) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    if (words.length === 0) return startY;
+
+    let line = '';
+    let curY = startY;
+    let linesDrawn = 0;
+
+    for (let i = 0; i < words.length; i++) {
+      const word = words[i];
+      if (targetCtx.measureText(word).width > maxWidth) {
+        if (line.trim()) {
+          targetCtx.fillText(line.trim(), x, curY);
+          curY += lineHeight;
+          linesDrawn++;
+          line = '';
+          if (maxLines && linesDrawn >= maxLines) return curY;
+        }
+        let chunk = '';
+        for (let c = 0; c < word.length; c++) {
+          const testChunk = chunk + word[c];
+          if (targetCtx.measureText(testChunk).width > maxWidth && chunk.length > 0) {
+            targetCtx.fillText(chunk, x, curY);
+            curY += lineHeight;
+            linesDrawn++;
+            chunk = word[c];
+            if (maxLines && linesDrawn >= maxLines) return curY;
+          } else {
+            chunk = testChunk;
+          }
+        }
+        line = chunk + ' ';
+        continue;
+      }
+
+      const testLine = line + word + ' ';
+      if (targetCtx.measureText(testLine).width > maxWidth && line.trim().length > 0) {
+        if (maxLines && linesDrawn === maxLines - 1) {
+          let clipped = line.trim();
+          while (clipped.length > 1 && targetCtx.measureText(clipped + '…').width > maxWidth) {
+            clipped = clipped.slice(0, -1);
+          }
+          targetCtx.fillText(clipped + '…', x, curY);
+          return curY + lineHeight;
+        }
+        targetCtx.fillText(line.trim(), x, curY);
+        curY += lineHeight;
+        linesDrawn++;
+        line = word + ' ';
+      } else {
+        line = testLine;
+      }
+    }
+
+    if (line.trim().length > 0) {
+      targetCtx.fillText(line.trim(), x, curY);
+      curY += lineHeight;
+    }
+    return curY;
+  }
+
+  function drawArchivalCompositeOnto(targetCtx, outWidth, outHeight) {
+    hideGuidesForExport = true;
+    targetCtx.fillStyle = '#f4f1e8';
+    targetCtx.fillRect(0, 0, outWidth, outHeight);
+    targetCtx.drawImage(canvas, 0, 0);
+    hideGuidesForExport = false;
+
+    targetCtx.strokeStyle = '#2b2823';
+    targetCtx.lineWidth = 2;
+    targetCtx.strokeRect(14, 14, outWidth - 28, outHeight - 28);
+
+    const topY = canvas.height;
+    targetCtx.strokeStyle = '#8c8374';
+    targetCtx.lineWidth = 1;
+    targetCtx.beginPath();
+    targetCtx.moveTo(28, topY);
+    targetCtx.lineTo(outWidth - 28, topY);
+    targetCtx.stroke();
+
+    const boxX = 32;
+    const boxY = topY + 16;
+    const boxW = 128;
+    const boxH = 156;
+    targetCtx.fillStyle = '#ebe6d8';
+    targetCtx.fillRect(boxX, boxY, boxW, boxH);
+    targetCtx.strokeStyle = '#2b2823';
+    targetCtx.lineWidth = 1.5;
+    targetCtx.strokeRect(boxX, boxY, boxW, boxH);
+
+    targetCtx.fillStyle = '#1a1714';
+    targetCtx.textAlign = 'center';
+    const rows = getActiveSquareRows();
+    const fontSize = rows.length >= 5 ? 15 : 18;
+    targetCtx.font = `bold ${fontSize}px "Courier New", Courier, monospace`;
+    const stepY = (boxH - 24) / rows.length;
+    rows.forEach((row, idx) => {
+      targetCtx.fillText(row, boxX + boxW / 2, boxY + 26 + idx * stepY);
+    });
+
+    const waveBoxW = outWidth < 800 ? 136 : 152;
+    const waveBoxH = 86;
+    const waveBoxX = outWidth - waveBoxW - 32;
+    const waveBoxY = topY + 64;
+    targetCtx.fillStyle = '#ebe6d8';
+    targetCtx.fillRect(waveBoxX, waveBoxY, waveBoxW, waveBoxH);
+    targetCtx.strokeStyle = '#2b2823';
+    targetCtx.lineWidth = 1.2;
+    targetCtx.strokeRect(waveBoxX, waveBoxY, waveBoxW, waveBoxH);
+
+    const dispScale = parseInt(dispersionSlider.value, 10) / 100;
+    drawPulseTracesIntoRect(targetCtx, waveBoxX + 6, waveBoxY + 14, waveBoxW - 12, waveBoxH - 22, dispScale, true);
+    targetCtx.fillStyle = '#1a1714';
+    targetCtx.font = 'bold 8px "Courier New", Courier, monospace';
+    targetCtx.textAlign = 'left';
+    targetCtx.fillText('FOLDED PROFILE (1400/800/400)', waveBoxX + 6, waveBoxY + 10);
+
+    const textX = boxX + boxW + 16;
+    const maxTextW = Math.max(180, waveBoxX - textX - 14);
+    targetCtx.textAlign = 'left';
+
+    let cursorY = boxY + 16;
+
+    targetCtx.fillStyle = '#1a1714';
+    targetCtx.font = 'bold 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    cursorY = wrapCanvasText(
+      targetCtx,
+      `${currentPlate.title.toUpperCase()} × ${currentPulsar.bName}`,
+      textX,
+      cursorY,
+      maxTextW,
+      16,
+      2
+    );
+
+    targetCtx.fillStyle = '#6e2c23';
+    targetCtx.font = 'italic 600 12.5px Georgia, "Times New Roman", serif';
+    cursorY = wrapCanvasText(
+      targetCtx,
+      `“${getActiveTranslation()}”`,
+      textX,
+      cursorY + 2,
+      maxTextW,
+      15.5,
+      2
+    );
+
+    targetCtx.fillStyle = '#1864ab';
+    targetCtx.font = 'bold 10.5px "Courier New", Courier, monospace';
+    const sourceTag = currentPulsar.isCustom ? 'IMPORTED' : 'ATNF/HEASARC';
+    cursorY = wrapCanvasText(
+      targetCtx,
+      `${sourceTag}: ${currentPulsar.jName} · P0=${currentPulsar.p0}s · DM=${currentPulsar.dm} · S400=${currentPulsar.s400}mJy`,
+      textX,
+      cursorY + 2,
+      maxTextW,
+      13.5,
+      2
+    );
+
+    targetCtx.fillStyle = '#2b2823';
+    targetCtx.font = 'italic 12px Georgia, "Times New Roman", serif';
+    const combinedCaption = `${currentPlate.caption} (${currentPulsar.profileNote}.)`;
+    const maxCaptionLines = cursorY > boxY + 86 ? 2 : 3;
+    wrapCanvasText(
+      targetCtx,
+      combinedCaption,
+      textX,
+      cursorY + 2,
+      maxTextW,
+      14.5,
+      maxCaptionLines
+    );
+
+    targetCtx.fillStyle = '#756e61';
+    targetCtx.font = '9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    targetCtx.fillText(
+      'ELEMENTAL COLLABORATIVISM & THE HIDDEN ARCHITECTURE (2026) — DAVID A. SENECAL',
+      textX,
+      boxY + boxH - 2
+    );
+  }
+
+  // =========================================================================
+  // 18. RELIABLE VIDEO CLIP RECORDER (DOM-MOUNTED CANVAS + WEBKIT FRAME PUMP)
+  // =========================================================================
+  let isRecordingVideo = false;
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let recordedVideoBlob = null;
+  let recordedVideoDataUrl = '';
+  let recordedVideoMime = 'video/mp4';
+  let recordedVideoExt = 'mp4';
+  let videoRecordCanvas = null;
+  let videoRecordCtx = null;
+  let videoCaptureStream = null;
+  let recordStartTime = 0;
+  let recordMaxSec = 10;
+
+  function cleanupVideoRecordCanvas() {
+    if (videoCaptureStream) {
+      try {
+        videoCaptureStream.getTracks().forEach(t => {
+          if (t.kind === 'video') t.stop();
+        });
+      } catch (e) {}
+      videoCaptureStream = null;
+    }
+    if (videoRecordCanvas && videoRecordCanvas.parentNode) {
+      videoRecordCanvas.parentNode.removeChild(videoRecordCanvas);
+    }
+    videoRecordCanvas = null;
+    videoRecordCtx = null;
+  }
+
+  function getSupportedVideoFormat() {
+    if (typeof MediaRecorder === 'undefined') return null;
+    const candidates = [
+      { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+      { mime: 'video/mp4;codecs=avc1', ext: 'mp4' },
+      { mime: 'video/mp4', ext: 'mp4' },
+      { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+      { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+      { mime: 'video/webm', ext: 'webm' }
+    ];
+    for (let i = 0; i < candidates.length; i++) {
+      try {
+        if (typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(candidates[i].mime)) {
+          return candidates[i];
+        }
+      } catch (e) {}
+    }
+    return { mime: '', ext: 'mp4' };
+  }
+
+  function exportFallbackSnapshotInsteadOfVideo() {
+    const out = document.createElement('canvas');
+    out.width = canvas.width;
+    out.height = canvas.height + EXPORT_FOOTER_HEIGHT;
+    const octx = out.getContext('2d');
+    drawArchivalCompositeOnto(octx, out.width, out.height);
+    currentExportDataUrl = out.toDataURL('image/png');
+    exportPreview.src = currentExportDataUrl;
+    currentBlob = dataUrlToBlob(currentExportDataUrl);
+    exportModal.classList.add('open');
+    showToast('Video capture is restricted here — exported high-res archival plate instead.');
+  }
+
+  function startVideoRecording() {
+    const fmt = getSupportedVideoFormat();
+    if (!fmt || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
+      exportFallbackSnapshotInsteadOfVideo();
+      return;
+    }
+
+    if (isPaused) pauseBtn.click();
+    cleanupVideoRecordCanvas();
+
+    videoRecordCanvas = document.createElement('canvas');
+    videoRecordCanvas.width = canvas.width;
+    videoRecordCanvas.height = canvas.height + EXPORT_FOOTER_HEIGHT;
+    videoRecordMount.appendChild(videoRecordCanvas);
+    videoRecordCtx = videoRecordCanvas.getContext('2d');
+    drawArchivalCompositeOnto(videoRecordCtx, videoRecordCanvas.width, videoRecordCanvas.height);
+
+    try {
+      videoCaptureStream = videoRecordCanvas.captureStream(30);
+    } catch (err) {
+      cleanupVideoRecordCanvas();
+      exportFallbackSnapshotInsteadOfVideo();
+      return;
+    }
+
+    if (audioEnabled && mediaAudioDest && mediaAudioDest.stream) {
+      mediaAudioDest.stream.getAudioTracks().forEach(track => {
+        try {
+          videoCaptureStream.addTrack(track);
+        } catch (e) {}
+      });
+    }
+
+    recordedChunks = [];
+    recordedVideoDataUrl = '';
+    recordedVideoBlob = null;
+    recordedVideoMime = fmt.mime || 'video/mp4';
+    recordedVideoExt = fmt.ext;
+
+    try {
+      const options = fmt.mime
+        ? { mimeType: fmt.mime, videoBitsPerSecond: 5000000 }
+        : { videoBitsPerSecond: 5000000 };
+      mediaRecorder = new MediaRecorder(videoCaptureStream, options);
+    } catch (err) {
+      try {
+        mediaRecorder = new MediaRecorder(videoCaptureStream);
+      } catch (fallbackErr) {
+        cleanupVideoRecordCanvas();
+        exportFallbackSnapshotInsteadOfVideo();
+        return;
+      }
+    }
+
+    mediaRecorder.ondataavailable = (evt) => {
+      if (evt.data && evt.data.size > 0) {
+        recordedChunks.push(evt.data);
+      }
+    };
+
+    mediaRecorder.onstop = () => {
+      isRecordingVideo = false;
+      recordBtn.classList.remove('recording-active');
+      recordBtn.textContent = 'Record Clip';
+      cleanupVideoRecordCanvas();
+
+      if (recordedChunks.length === 0) {
+        exportFallbackSnapshotInsteadOfVideo();
+        return;
+      }
+
+      const finalMime = (mediaRecorder && mediaRecorder.mimeType) || recordedVideoMime || 'video/mp4';
+      recordedVideoMime = finalMime;
+      recordedVideoExt = finalMime.includes('webm') ? 'webm' : 'mp4';
+      recordedVideoBlob = new Blob(recordedChunks, { type: finalMime });
+
+      if (recordedVideoBlob.size === 0) {
+        exportFallbackSnapshotInsteadOfVideo();
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        recordedVideoDataUrl = String(reader.result || '');
+        videoPreview.src = recordedVideoDataUrl;
+        videoPreview.muted = false;
+        videoModal.classList.add('open');
+        videoPreview.play().catch(() => {
+          videoPreview.muted = true;
+          videoPreview.play().catch(() => {});
+        });
+      };
+      reader.onerror = () => {
+        const fallbackUrl = URL.createObjectURL(recordedVideoBlob);
+        recordedVideoDataUrl = fallbackUrl;
+        videoPreview.src = fallbackUrl;
+        videoModal.classList.add('open');
+      };
+      reader.readAsDataURL(recordedVideoBlob);
+    };
+
+    recordMaxSec = parseInt(videoDurationSelect.value, 10);
+    recordStartTime = performance.now();
+    isRecordingVideo = true;
+    recordBtn.classList.add('recording-active');
+    recordBtn.textContent = 'Stop Rec (0.0s)';
+
+    try {
+      mediaRecorder.start(250);
+    } catch (startErr) {
+      isRecordingVideo = false;
+      recordBtn.classList.remove('recording-active');
+      recordBtn.textContent = 'Record Clip';
+      cleanupVideoRecordCanvas();
+      exportFallbackSnapshotInsteadOfVideo();
+      return;
+    }
+
+    const audioNote = audioEnabled ? ' with Pulsar Audio' : '';
+    showToast(`Recording composite video${audioNote}...`);
+  }
+
+  function stopVideoRecording() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      try {
+        if (typeof mediaRecorder.requestData === 'function') {
+          mediaRecorder.requestData();
+        }
+      } catch (e) {}
+      mediaRecorder.stop();
+    } else {
+      cleanupVideoRecordCanvas();
+    }
+    isRecordingVideo = false;
+    recordBtn.classList.remove('recording-active');
+    recordBtn.textContent = 'Record Clip';
+  }
+
+  recordBtn.addEventListener('click', () => {
+    if (isRecordingVideo) stopVideoRecording();
+    else startVideoRecording();
+  });
+
+  // =========================================================================
+  // 19. MAIN ANIMATION & RENDER LOOP
+  // =========================================================================
+  function render(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+    lastFrameTime = now;
+
+    if (isExhibitionMode && !isPaused) {
+      if (now - lastExhibitionDriftTime > 4200) {
+        lastExhibitionDriftTime = now;
+        const angle = Math.random() * Math.PI * 2;
+        const rx = canvas.width * (0.3 + Math.random() * 0.4);
+        const ry = canvas.height * (0.3 + Math.random() * 0.4);
+        flowImpulses.push({ x: rx, y: ry, vx: Math.cos(angle) * 18, vy: Math.sin(angle) * 18 });
+        if (flowImpulses.length > 60) flowImpulses.shift();
+      }
+      if (now - lastExhibitionCycleTime > 35000) {
+        lastExhibitionCycleTime = now;
+        const nextPsrIdx = (parseInt(pulsarSelect.value, 10) + 1) % allPulsars.length;
+        pulsarSelect.value = String(nextPsrIdx);
+        currentPulsar = allPulsars[nextPsrIdx] || BUILTIN_PULSARS[0];
+        prevBandIntensities = [0, 0, 0];
+        flowImpulses = [];
+        generateClosedGeometricSigil(true);
+      }
+    }
+
+    const dispScale = parseInt(dispersionSlider.value, 10) / 100;
+
+    ctx.fillStyle = '#f4f1e8';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const plateOpacity = parseInt(plateOpacitySlider.value, 10) / 100;
+    if (plateOpacity > 0) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(26, 23, 20, ${plateOpacity.toFixed(2)})`;
+      ctx.lineWidth = 0.9 + plateOpacity * 0.65;
+      currentPlate.primitives.forEach(p => {
+        ctx.beginPath();
+        if (p.type === 'line') {
+          ctx.moveTo(p.x1, p.y1);
+          ctx.lineTo(p.x2, p.y2);
+        } else if (p.type === 'circle') {
+          ctx.arc(p.cx, p.cy, p.r, 0, 2 * Math.PI);
+        }
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    const bandIntensities = [
+      evalPulseProfile(currentPulsar, rotationPhase, 0, dispScale, rotationCycles, true),
+      evalPulseProfile(currentPulsar, rotationPhase, 1, dispScale, rotationCycles, true),
+      evalPulseProfile(currentPulsar, rotationPhase, 2, dispScale, rotationCycles, true)
+    ];
+
+    for (let ch = 0; ch < 3; ch++) {
+      if (bandIntensities[ch] > 0.58 && prevBandIntensities[ch] <= 0.58) {
+        triggerBandAudioPing(ch, bandIntensities[ch]);
+      }
+      prevBandIntensities[ch] = bandIntensities[ch];
+    }
+
+    const overallEnergy = (bandIntensities[0] + bandIntensities[1] + bandIntensities[2]) / 3;
+
+    const targetFit = isFitted ? 1 : 0;
+    fitBlend += (targetFit - fitBlend) * 0.16;
+    if (Math.abs(targetFit - fitBlend) < 0.002) fitBlend = targetFit;
+
+    drawEnclosingBoundary(overallEnergy);
+
+    if (!hideGuidesForExport && !isRecordingVideo && !isExhibitionMode && activePointers.size === 1 && lastSinglePtr && dragModeSelect.value === 'bend') {
+      ctx.strokeStyle = 'rgba(158, 42, 43, 0.28)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(lastSinglePtr.x, lastSinglePtr.y, 44, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+
+    const rawSegmentPoints = [];
+    const allRawFlat = [];
+    sigilSegments.forEach(seg => {
+      const arr = [];
+      for (let i = 0; i < seg.pts.length; i++) {
+        const rp = getRawAnimatedPoint(seg.pts[i].bx, seg.pts[i].by, seg.channel, seg.phaseOffset, dispScale);
+        arr.push(rp);
+        allRawFlat.push(rp);
+      }
+      rawSegmentPoints.push(arr);
+    });
+
+    const fitXform = computeFitTransform(allRawFlat);
+
+    const totalSegs = sigilSegments.length;
+    const activeLimit = drawReveal * totalSegs;
+
+    sigilSegments.forEach((seg, idx) => {
+      if (idx > activeLimit) return;
+      const localFrac = Math.min(1, activeLimit - idx);
+      const rawArr = rawSegmentPoints[idx];
+      const maxPtIdx = Math.max(1, Math.floor(localFrac * (rawArr.length - 1)));
+
+      const chIntensity = bandIntensities[seg.channel];
+      const color = getSigilColor(seg.channel, chIntensity);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = seg.weight * (0.92 + chIntensity * 0.22);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      const mapped = [];
+      for (let i = 0; i <= maxPtIdx; i++) {
+        const pt = mapSigilPoint(rawArr[i], fitXform);
+        mapped.push(pt);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      if (mapped.length > 0) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(mapped[0].x, mapped[0].y, 3.0, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+
+      if (seg.hasRing && localFrac > seg.ringPos) {
+        const ringIdx = Math.min(mapped.length - 1, Math.floor(mapped.length * seg.ringPos));
+        const mid = mapped[ringIdx];
+        ctx.fillStyle = '#f4f1e8';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.arc(mid.x, mid.y, 4.8 + chIntensity * 1.1, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      if (localFrac >= 0.95 && mapped.length > 2) {
+        const lag = getBandDispersionLag(currentPulsar, seg.channel, dispScale);
+        const pulseT = (((rotationPhase - lag + idx * 0.08) % 1) + 1) % 1;
+        const pIdx = Math.min(mapped.length - 1, Math.floor(pulseT * (mapped.length - 1)));
+        const pulsePt = mapped[pIdx];
+        const packetRadius = 2.6 + chIntensity * 3.4;
+
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(pulsePt.x, pulsePt.y, packetRadius, 0, 2 * Math.PI);
+        ctx.fill();
+
+        if (chIntensity > 0.2) {
+          ctx.globalAlpha = Math.min(0.45, 0.14 + chIntensity * 0.28);
+          ctx.beginPath();
+          ctx.arc(pulsePt.x, pulsePt.y, packetRadius * 2.25, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    });
+
+    if (sigilSegments.length > 0 && drawReveal > 0.35) {
+      const sealColor = getSigilColor(0, bandIntensities[0]);
+      const mappedCenter = mapSigilPoint(sigilCentroid, fitXform);
+      const sealScale = (1 - fitBlend) * sigilUserScale + fitBlend * (fitXform.scale * sigilUserScale);
+      const rOuter = Math.max(4, (8.0 + overallEnergy * 3.2) * Math.min(1.2, Math.max(0.55, sealScale)));
+      ctx.save();
+      ctx.fillStyle = '#f4f1e8';
+      ctx.strokeStyle = sealColor;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.arc(mappedCenter.x, mappedCenter.y, rOuter, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = sealColor;
+      ctx.beginPath();
+      ctx.arc(mappedCenter.x, mappedCenter.y, Math.max(1.8, rOuter * 0.38), 0, 2 * Math.PI);
+      ctx.fill();
+
+      if (!hideGuidesForExport && !isRecordingVideo && !isExhibitionMode && dragModeSelect.value === 'moveSigil') {
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(mappedCenter.x - 22, mappedCenter.y);
+        ctx.lineTo(mappedCenter.x + 22, mappedCenter.y);
+        ctx.moveTo(mappedCenter.x, mappedCenter.y - 22);
+        ctx.lineTo(mappedCenter.x, mappedCenter.y + 22);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    drawPulseOscilloscope(dispScale);
+
+    if (isRecordingVideo && videoRecordCtx && videoRecordCanvas) {
+      drawArchivalCompositeOnto(videoRecordCtx, videoRecordCanvas.width, videoRecordCanvas.height);
+      if (videoCaptureStream) {
+        const vTracks = videoCaptureStream.getVideoTracks();
+        if (vTracks[0] && typeof vTracks[0].requestFrame === 'function') {
+          vTracks[0].requestFrame();
+        }
+      }
+      const elapsedSec = (now - recordStartTime) / 1000;
+      recordBtn.textContent = `Stop Rec (${elapsedSec.toFixed(1)}s)`;
+      if (recordMaxSec > 0 && elapsedSec >= recordMaxSec) {
+        stopVideoRecording();
+      }
+    }
+
+    if (!isPaused) {
+      const spdMult = 0.25 + (parseInt(speedSlider.value, 10) / 100) * 1.9;
+      const dPhase = currentPulsar.visualHz * spdMult * dt;
+      rotationPhase += dPhase;
+      if (rotationPhase >= 1.0) {
+        rotationCycles += Math.floor(rotationPhase);
+        rotationPhase %= 1.0;
+      }
+      if (drawReveal < 1) {
+        drawReveal = Math.min(1, drawReveal + 0.028);
+      }
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  function loadPlate(index) {
+    if (isRecordingVideo) stopVideoRecording();
+    currentPlate = PLATES[index];
+    canvas.width = currentPlate.width;
+    canvas.height = currentPlate.height;
+    flowImpulses = [];
+    sigilOffset = { x: 0, y: 0 };
+    boundOffset = { x: 0, y: 0 };
+    anchorNodes = extractPlateNodes(currentPlate);
+    generateClosedGeometricSigil(false);
+  }
+
+  plateSelect.addEventListener('change', () => loadPlate(parseInt(plateSelect.value, 10)));
+  randomizeBtn.addEventListener('click', () => generateClosedGeometricSigil(true));
+  straightenBtn.addEventListener('click', () => { flowImpulses = []; });
+
+  // =========================================================================
+  // 20. PNG & VIDEO EXPORT MODAL HANDLERS (DIRECT DATA-URL & WEB SHARE API)
+  // =========================================================================
+  const exportModal = document.getElementById('exportModal');
+  const exportPreview = document.getElementById('exportPreview');
+  let currentBlob = null;
+  let currentExportDataUrl = '';
+
+  saveBtn.addEventListener('click', () => {
+    const out = document.createElement('canvas');
+    out.width = canvas.width;
+    out.height = canvas.height + EXPORT_FOOTER_HEIGHT;
+    const octx = out.getContext('2d');
+    drawArchivalCompositeOnto(octx, out.width, out.height);
+
+    currentExportDataUrl = out.toDataURL('image/png');
+    exportPreview.src = currentExportDataUrl;
+    currentBlob = dataUrlToBlob(currentExportDataUrl);
+    exportModal.classList.add('open');
+  });
+
+  document.getElementById('sharePhotosBtn').addEventListener('click', async () => {
+    const blob = currentBlob || (currentExportDataUrl ? dataUrlToBlob(currentExportDataUrl) : null);
+    if (!blob) return;
+    const file = new File([blob], `${currentPlate.id}-${currentPulsar.id}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: `${currentPlate.title} × ${currentPulsar.bName}`
+        });
+      } catch (err) {}
+    } else {
+      showToast('Press and hold the preview image above, then tap "Save to Photos".');
+    }
+  });
+
+  document.getElementById('downloadPngBtn').addEventListener('click', () => {
+    if (!currentExportDataUrl) return;
+    triggerSafeDataDownload(
+      currentExportDataUrl,
+      `${currentPlate.id}-${currentPulsar.id}.png`,
+      'Press and hold the preview image above, then tap "Save to Photos".'
+    );
+  });
+
+  document.getElementById('closeModalBtn').addEventListener('click', () => {
+    exportModal.classList.remove('open');
+  });
+
+  // Video Export Modal Handlers
+  const videoModal = document.getElementById('videoModal');
+  const videoPreview = document.getElementById('videoPreview');
+
+  document.getElementById('shareVideoBtn').addEventListener('click', async () => {
+    if (!recordedVideoBlob) return;
+    const filename = `${currentPlate.id}-${currentPulsar.id}.${recordedVideoExt}`;
+    const file = new File([recordedVideoBlob], filename, { type: recordedVideoMime });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: `${currentPlate.title} × ${currentPulsar.bName} (Video)`
+        });
+      } catch (err) {}
+    } else {
+      showToast('Tap "Download Video" to save the clip to your Files or Photos library.');
+    }
+  });
+
+  document.getElementById('downloadVideoBtn').addEventListener('click', () => {
+    if (!recordedVideoDataUrl) return;
+    triggerSafeDataDownload(
+      recordedVideoDataUrl,
+      `${currentPlate.id}-${currentPulsar.id}.${recordedVideoExt}`,
+      'Tap "Share to Photos" to save the video clip.'
+    );
+  });
+
+  document.getElementById('closeVideoModalBtn').addEventListener('click', () => {
+    videoPreview.pause();
+    videoModal.classList.remove('open');
+  });
+
+  // Initialize from URL permalink hash if present, otherwise load Plate I
+  if (!restoreStateFromUrlHash()) {
+    loadPlate(0);
+  }
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
