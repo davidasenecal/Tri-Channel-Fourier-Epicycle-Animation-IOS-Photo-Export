@@ -938,7 +938,7 @@ B0950+08,J0953+0755,0.253065,*,2.97,8.6,21.4,400,100,0.26,*"></textarea>
   }
 
   // =========================================================================
-  // 4. SIX SCHEMATIC PLATES & LATIN MAGICK SQUARE METADATA
+  // 4. SIX SCHEMATIC PLATES & LATIN MAGICK SQUARE FORTUNE SUMMARIES
   // =========================================================================
   function regularPolygon(cx, cy, r, sides, startAngle) {
     const lines = [];
@@ -965,7 +965,7 @@ B0950+08,J0953+0755,0.253065,*,2.97,8.6,21.4,400,100,0.26,*"></textarea>
       height: 1035,
       squareTitle: 'AMOR · MOLI · OLIM · RIMA',
       squareRows: ['A M O R', 'M O L I', 'O L I M', 'R I M A'],
-      translation: 'Latin: Love · With Effort · Once/In Time · Verse/Fissure',
+      translation: 'Love shaped with patient effort opens a fissure through time itself.',
       caption: 'Upper seed circles project descending harmonic rays into a nested polyhedral sanctuary.',
       primitives: [
         { type: 'line', x1: 324, y1: 39, x2: 139, y2: 551 },
@@ -1015,7 +1015,7 @@ B0950+08,J0953+0755,0.253065,*,2.97,8.6,21.4,400,100,0.26,*"></textarea>
       height: 760,
       squareTitle: 'OPUS · PARU · URAP · SUPO',
       squareRows: ['O P U S', 'P A R U', 'U R A P', 'S U P O'],
-      translation: 'Latin: Work · Too Little · Boundary · Under',
+      translation: 'From the smallest spark of work, a vast boundary takes root beneath.',
       caption: 'Asymmetric dual circles anchor an elevated apex triangulation and internal harmonic chord cone.',
       primitives: [
         { type: 'circle', cx: 315, cy: 405, r: 205 },
@@ -1056,7 +1056,7 @@ B0950+08,J0953+0755,0.253065,*,2.97,8.6,21.4,400,100,0.26,*"></textarea>
       height: 760,
       squareTitle: 'AMOR · MODO · ODOM · ROMA',
       squareRows: ['A M O R', 'M O D O', 'O D O M', 'R O M A'],
-      translation: 'Latin: Love · By Measure · Threshold · Rome/Axis',
+      translation: 'Love held in true measure becomes the silent axis of every threshold.',
       caption: 'A rectangular frame bounds an irregular hexagram, lunar arc, and crowned apex triangle.',
       primitives: [
         { type: 'line', x1: 48, y1: 82, x2: 880, y2: 82 },
@@ -1090,7 +1090,7 @@ B0950+08,J0953+0755,0.253065,*,2.97,8.6,21.4,400,100,0.26,*"></textarea>
       height: 1020,
       squareTitle: 'A R A · R E S · A S A',
       squareRows: ['A R A', 'R E S', 'A S A'],
-      translation: 'Latin: Altar/Sanctuary · Matter/Thing · Handle/Anchor',
+      translation: 'Upon the inner altar, raw matter finds its enduring anchor.',
       caption: 'A bounded hexagonal threshold interlocks with a triangulated polyhedral network under temporal drift.',
       primitives: [
         { type: 'line', x1: 112, y1: 118, x2: 708, y2: 118 },
@@ -1130,7 +1130,7 @@ B0950+08,J0953+0755,0.253065,*,2.97,8.6,21.4,400,100,0.26,*"></textarea>
       height: 680,
       squareTitle: 'S T E T S (5×5)',
       squareRows: ['S T E T S', 'T E N E T', 'E N O N E', 'T E N E T', 'S T E T S'],
-      translation: 'Latin: Let It Stand · Holds · Center Pivot',
+      translation: 'What stands in quiet balance holds the center where all horizons turn.',
       caption: 'A central hexagonal sanctuary projects bilateral vanishing rays toward four horizon convergence points.',
       primitives: [
         { type: 'line', x1: 36, y1: 32, x2: 1044, y2: 32 },
@@ -1168,7 +1168,7 @@ B0950+08,J0953+0755,0.253065,*,2.97,8.6,21.4,400,100,0.26,*"></textarea>
       height: 820,
       squareTitle: 'VOLO · ORIL · LIRO · OLOV',
       squareRows: ['V O L O', 'O R I L', 'L I R O', 'O L O V'],
-      translation: 'Latin: I Will · Edge/Rim · Furrow · Harmonic Turn',
+      translation: 'A steady will carves its furrow along the rim of a returning wheel.',
       caption: 'A circumscribing circle encloses a seven-fold star web flanked by asymmetric orbital margin rings.',
       primitives: [
         { type: 'circle', cx: 480, cy: 410, r: 218 },
@@ -1678,7 +1678,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       if (channel === 1) return '#1864ab';
       return '#2b8a3e';
     }
-    // 'dispersion' mode: 400 MHz Red, 1400 MHz Cobalt Blue, 800 MHz Verdigris modulated by pulse intensity
     const boost = Math.min(1, Math.max(0, intensity || 0));
     if (channel === 0) return boost > 0.45 ? '#e03131' : '#b82525';
     if (channel === 1) return boost > 0.45 ? '#1971c2' : '#155796';
@@ -2411,7 +2410,68 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   // =========================================================================
   // 12. ARCHIVAL COMPOSITE STAMP HELPER (USED BY BOTH PNG & VIDEO EXPORTS)
   // =========================================================================
-  const EXPORT_FOOTER_HEIGHT = 192;
+  const EXPORT_FOOTER_HEIGHT = 204;
+
+  function wrapCanvasText(targetCtx, text, x, startY, maxWidth, lineHeight, maxLines) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    if (words.length === 0) return startY;
+
+    let line = '';
+    let curY = startY;
+    let linesDrawn = 0;
+
+    for (let i = 0; i < words.length; i++) {
+      const word = words[i];
+      if (targetCtx.measureText(word).width > maxWidth) {
+        if (line.trim()) {
+          targetCtx.fillText(line.trim(), x, curY);
+          curY += lineHeight;
+          linesDrawn++;
+          line = '';
+          if (maxLines && linesDrawn >= maxLines) return curY;
+        }
+        let chunk = '';
+        for (let c = 0; c < word.length; c++) {
+          const testChunk = chunk + word[c];
+          if (targetCtx.measureText(testChunk).width > maxWidth && chunk.length > 0) {
+            targetCtx.fillText(chunk, x, curY);
+            curY += lineHeight;
+            linesDrawn++;
+            chunk = word[c];
+            if (maxLines && linesDrawn >= maxLines) return curY;
+          } else {
+            chunk = testChunk;
+          }
+        }
+        line = chunk + ' ';
+        continue;
+      }
+
+      const testLine = line + word + ' ';
+      if (targetCtx.measureText(testLine).width > maxWidth && line.trim().length > 0) {
+        if (maxLines && linesDrawn === maxLines - 1) {
+          let clipped = line.trim();
+          while (clipped.length > 1 && targetCtx.measureText(clipped + '…').width > maxWidth) {
+            clipped = clipped.slice(0, -1);
+          }
+          targetCtx.fillText(clipped + '…', x, curY);
+          return curY + lineHeight;
+        }
+        targetCtx.fillText(line.trim(), x, curY);
+        curY += lineHeight;
+        linesDrawn++;
+        line = word + ' ';
+      } else {
+        line = testLine;
+      }
+    }
+
+    if (line.trim().length > 0) {
+      targetCtx.fillText(line.trim(), x, curY);
+      curY += lineHeight;
+    }
+    return curY;
+  }
 
   function drawArchivalCompositeOnto(targetCtx, outWidth, outHeight) {
     hideGuidesForExport = true;
@@ -2433,10 +2493,10 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     targetCtx.stroke();
 
     // Magick Square Stamp Box (Left)
-    const boxX = 34;
-    const boxY = topY + 18;
-    const boxW = 132;
-    const boxH = 144;
+    const boxX = 32;
+    const boxY = topY + 16;
+    const boxW = 128;
+    const boxH = 156;
     targetCtx.fillStyle = '#ebe6d8';
     targetCtx.fillRect(boxX, boxY, boxW, boxH);
     targetCtx.strokeStyle = '#2b2823';
@@ -2448,16 +2508,16 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const rows = currentPlate.squareRows;
     const fontSize = rows.length >= 5 ? 15 : 18;
     targetCtx.font = `bold ${fontSize}px "Courier New", Courier, monospace`;
-    const stepY = (boxH - 22) / rows.length;
+    const stepY = (boxH - 24) / rows.length;
     rows.forEach((row, idx) => {
-      targetCtx.fillText(row, boxX + boxW / 2, boxY + 24 + idx * stepY);
+      targetCtx.fillText(row, boxX + boxW / 2, boxY + 26 + idx * stepY);
     });
 
     // Folded Pulse Waveform Stamp Box (Right)
-    const waveBoxW = 152;
-    const waveBoxH = 84;
-    const waveBoxX = outWidth - waveBoxW - 34;
-    const waveBoxY = topY + 56;
+    const waveBoxW = outWidth < 800 ? 136 : 152;
+    const waveBoxH = 86;
+    const waveBoxX = outWidth - waveBoxW - 32;
+    const waveBoxY = topY + 64;
     targetCtx.fillStyle = '#ebe6d8';
     targetCtx.fillRect(waveBoxX, waveBoxY, waveBoxW, waveBoxH);
     targetCtx.strokeStyle = '#2b2823';
@@ -2467,104 +2527,116 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const dispScale = parseInt(dispersionSlider.value, 10) / 100;
     drawPulseTracesIntoRect(targetCtx, waveBoxX + 6, waveBoxY + 14, waveBoxW - 12, waveBoxH - 22, dispScale, true);
     targetCtx.fillStyle = '#1a1714';
-    targetCtx.font = 'bold 8.5px "Courier New", Courier, monospace';
+    targetCtx.font = 'bold 8px "Courier New", Courier, monospace';
     targetCtx.textAlign = 'left';
     targetCtx.fillText('FOLDED PROFILE (1400/800/400)', waveBoxX + 6, waveBoxY + 10);
 
-    // Center Archival Metadata & Telemetry Column
-    const textX = boxX + boxW + 20;
-    const maxTextW = waveBoxX - textX - 18;
+    // Center Archival Metadata & Telemetry Column with Strict Horizontal Bounds
+    const textX = boxX + boxW + 16;
+    const maxTextW = Math.max(180, waveBoxX - textX - 14);
     targetCtx.textAlign = 'left';
 
+    let cursorY = boxY + 16;
+
     targetCtx.fillStyle = '#1a1714';
-    targetCtx.font = 'bold 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    targetCtx.fillText(`${currentPlate.title.toUpperCase()} × ${currentPulsar.bName}`, textX, boxY + 18);
-
-    targetCtx.fillStyle = '#6e2c23';
-    targetCtx.font = '600 11px "Courier New", Courier, monospace';
-    targetCtx.fillText(`${currentPlate.squareTitle} | ${currentPlate.translation}`, textX, boxY + 37);
-
-    targetCtx.fillStyle = '#1864ab';
-    targetCtx.font = 'bold 11px "Courier New", Courier, monospace';
-    const sourceTag = currentPulsar.isCustom ? 'IMPORTED' : 'ATNF/HEASARC';
-    targetCtx.fillText(
-      `${sourceTag}: ${currentPulsar.jName} · P0=${currentPulsar.p0}s · DM=${currentPulsar.dm} · S400=${currentPulsar.s400}mJy`,
+    targetCtx.font = 'bold 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    cursorY = wrapCanvasText(
+      targetCtx,
+      `${currentPlate.title.toUpperCase()} × ${currentPulsar.bName}`,
       textX,
-      boxY + 55
+      cursorY,
+      maxTextW,
+      16,
+      2
     );
 
-    targetCtx.fillStyle = '#2b2823';
-    targetCtx.font = 'italic 13px Georgia, "Times New Roman", serif';
-    const combinedCaption = `${currentPlate.caption} (${currentPulsar.profileNote}.)`;
-    const words = combinedCaption.split(' ');
-    let line = '';
-    let lineY = boxY + 77;
-    for (let i = 0; i < words.length; i++) {
-      const test = line + words[i] + ' ';
-      if (targetCtx.measureText(test).width > maxTextW && i > 0) {
-        targetCtx.fillText(line.trim(), textX, lineY);
-        line = words[i] + ' ';
-        lineY += 17;
-      } else {
-        line = test;
-      }
-    }
-    targetCtx.fillText(line.trim(), textX, lineY);
+    // Fortune-cookie-style Magick Square summary sentence in crimson
+    targetCtx.fillStyle = '#6e2c23';
+    targetCtx.font = 'italic 600 12.5px Georgia, "Times New Roman", serif';
+    cursorY = wrapCanvasText(
+      targetCtx,
+      `“${currentPlate.translation}”`,
+      textX,
+      cursorY + 2,
+      maxTextW,
+      15.5,
+      2
+    );
 
+    // Astronomical telemetry readout
+    targetCtx.fillStyle = '#1864ab';
+    targetCtx.font = 'bold 10.5px "Courier New", Courier, monospace';
+    const sourceTag = currentPulsar.isCustom ? 'IMPORTED' : 'ATNF/HEASARC';
+    cursorY = wrapCanvasText(
+      targetCtx,
+      `${sourceTag}: ${currentPulsar.jName} · P0=${currentPulsar.p0}s · DM=${currentPulsar.dm} · S400=${currentPulsar.s400}mJy`,
+      textX,
+      cursorY + 2,
+      maxTextW,
+      13.5,
+      2
+    );
+
+    // Plate & pulsar descriptive note
+    targetCtx.fillStyle = '#2b2823';
+    targetCtx.font = 'italic 12px Georgia, "Times New Roman", serif';
+    const combinedCaption = `${currentPlate.caption} (${currentPulsar.profileNote}.)`;
+    const maxCaptionLines = cursorY > boxY + 86 ? 2 : 3;
+    wrapCanvasText(
+      targetCtx,
+      combinedCaption,
+      textX,
+      cursorY + 2,
+      maxTextW,
+      14.5,
+      maxCaptionLines
+    );
+
+    // Bottom attribution signature anchored inside the footer border
     targetCtx.fillStyle = '#756e61';
-    targetCtx.font = '10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    targetCtx.fillText('ELEMENTAL COLLABORATIVISM & THE HIDDEN ARCHITECTURE (2026) — DAVID A. SENECAL', textX, boxY + boxH - 2);
+    targetCtx.font = '9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    targetCtx.fillText(
+      'ELEMENTAL COLLABORATIVISM & THE HIDDEN ARCHITECTURE (2026) — DAVID A. SENECAL',
+      textX,
+      boxY + boxH - 2
+    );
   }
 
   // =========================================================================
-  // 13. VIDEO CLIP RECORDING STATE (COMPOSITE CANVAS + PULSAR AUDIO)
+  // 13. VIDEO CLIP RECORDER ENGINE (MEDIARECORDER MP4/WEBM + WEB AUDIO MIX)
   // =========================================================================
   let isRecordingVideo = false;
   let mediaRecorder = null;
   let recordedChunks = [];
+  let recordedVideoBlob = null;
+  let recordedVideoMime = 'video/mp4';
+  let recordedVideoExt = 'mp4';
   let videoRecordCanvas = null;
   let videoRecordCtx = null;
-  let videoRecordStream = null;
   let recordStartTime = 0;
   let recordMaxSec = 10;
-  let recordedVideoBlob = null;
-  let recordedVideoExt = 'mp4';
-  let recordedVideoMime = 'video/mp4';
 
   function getSupportedVideoFormat() {
     if (typeof MediaRecorder === 'undefined') return null;
     const candidates = [
-      { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4' },
+      { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+      { mime: 'video/mp4;codecs=avc1', ext: 'mp4' },
       { mime: 'video/mp4', ext: 'mp4' },
       { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
       { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
       { mime: 'video/webm', ext: 'webm' }
     ];
     for (let i = 0; i < candidates.length; i++) {
-      if (!MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(candidates[i].mime)) {
+      if (MediaRecorder.isTypeSupported(candidates[i].mime)) {
         return candidates[i];
       }
     }
     return { mime: '', ext: 'webm' };
   }
 
-  function stopVideoRecording() {
-    if (!isRecordingVideo) return;
-    isRecordingVideo = false;
-    recordBtn.textContent = 'Record Clip';
-    recordBtn.classList.remove('recording-active');
-    recordBtn.classList.add('accent');
-
-    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-      try {
-        mediaRecorder.stop();
-      } catch (e) {}
-    }
-  }
-
   function startVideoRecording() {
     const fmt = getSupportedVideoFormat();
-    if (!fmt || typeof canvas.captureStream !== 'function') {
+    if (!fmt || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
       showToast('Video recording is not supported in this browser.');
       return;
     }
@@ -2573,37 +2645,36 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       pauseBtn.click();
     }
 
-    // Prepare even-dimension offscreen composite canvas (canvas + Magick Square & Telemetry footer)
-    const evenW = canvas.width % 2 === 0 ? canvas.width : canvas.width + 1;
-    const totalH = canvas.height + EXPORT_FOOTER_HEIGHT;
-    const evenH = totalH % 2 === 0 ? totalH : totalH + 1;
-
     videoRecordCanvas = document.createElement('canvas');
-    videoRecordCanvas.width = evenW;
-    videoRecordCanvas.height = evenH;
+    videoRecordCanvas.width = canvas.width;
+    videoRecordCanvas.height = canvas.height + EXPORT_FOOTER_HEIGHT;
     videoRecordCtx = videoRecordCanvas.getContext('2d');
+    drawArchivalCompositeOnto(videoRecordCtx, videoRecordCanvas.width, videoRecordCanvas.height);
 
-    drawArchivalCompositeOnto(videoRecordCtx, evenW, evenH);
+    const stream = videoRecordCanvas.captureStream(60);
 
-    const canvasStream = videoRecordCanvas.captureStream(60);
-    const tracks = [...canvasStream.getVideoTracks()];
-
+    // Mix Web Audio pulsar stream if Audio is enabled
     if (audioEnabled && mediaAudioDest && mediaAudioDest.stream) {
-      mediaAudioDest.stream.getAudioTracks().forEach(t => tracks.push(t));
+      const audioTracks = mediaAudioDest.stream.getAudioTracks();
+      audioTracks.forEach(track => stream.addTrack(track));
     }
 
-    videoRecordStream = new MediaStream(tracks);
     recordedChunks = [];
+    recordedVideoMime = fmt.mime || 'video/webm';
     recordedVideoExt = fmt.ext;
-    recordedVideoMime = fmt.mime || (fmt.ext === 'mp4' ? 'video/mp4' : 'video/webm');
 
     try {
       const options = fmt.mime
-        ? { mimeType: fmt.mime, videoBitsPerSecond: 5500000 }
-        : { videoBitsPerSecond: 5500000 };
-      mediaRecorder = new MediaRecorder(videoRecordStream, options);
+        ? { mimeType: fmt.mime, videoBitsPerSecond: 6000000 }
+        : { videoBitsPerSecond: 6000000 };
+      mediaRecorder = new MediaRecorder(stream, options);
     } catch (err) {
-      mediaRecorder = new MediaRecorder(videoRecordStream);
+      try {
+        mediaRecorder = new MediaRecorder(stream);
+      } catch (fallbackErr) {
+        showToast('Could not initialize video recorder.');
+        return;
+      }
     }
 
     mediaRecorder.ondataavailable = (evt) => {
@@ -2613,16 +2684,22 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     };
 
     mediaRecorder.onstop = () => {
-      canvasStream.getTracks().forEach(t => t.stop());
-      const blob = new Blob(recordedChunks, { type: recordedVideoMime });
-      recordedVideoBlob = blob;
+      isRecordingVideo = false;
+      recordBtn.classList.remove('recording-active');
+      recordBtn.textContent = 'Record Clip';
 
-      const videoModal = document.getElementById('videoModal');
-      const videoPreview = document.getElementById('videoPreview');
-      if (videoPreview.src && videoPreview.src.startsWith('blob:')) {
-        URL.revokeObjectURL(videoPreview.src);
+      if (recordedChunks.length === 0) {
+        showToast('No video frames were captured.');
+        return;
       }
-      videoPreview.src = URL.createObjectURL(blob);
+
+      const finalMime = mediaRecorder.mimeType || recordedVideoMime || 'video/mp4';
+      recordedVideoMime = finalMime;
+      recordedVideoExt = finalMime.includes('mp4') ? 'mp4' : 'webm';
+      recordedVideoBlob = new Blob(recordedChunks, { type: finalMime });
+
+      const videoUrl = URL.createObjectURL(recordedVideoBlob);
+      videoPreview.src = videoUrl;
       videoPreview.muted = false;
       videoModal.classList.add('open');
       videoPreview.play().catch(() => {
@@ -2631,20 +2708,24 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       });
     };
 
-    recordMaxSec = parseInt(videoDurationSelect.value, 10) || 0;
+    recordMaxSec = parseInt(videoDurationSelect.value, 10);
     recordStartTime = performance.now();
     isRecordingVideo = true;
-
-    recordBtn.classList.remove('accent');
     recordBtn.classList.add('recording-active');
     recordBtn.textContent = 'Stop Rec (0.0s)';
 
     mediaRecorder.start(250);
-    showToast(
-      recordMaxSec > 0
-        ? `Recording ${recordMaxSec}s archival clip…`
-        : 'Recording archival clip — tap Stop Rec when finished.'
-    );
+    const audioNote = audioEnabled ? ' with Pulsar Audio' : '';
+    showToast(`Recording composite video${audioNote}...`);
+  }
+
+  function stopVideoRecording() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+    }
+    isRecordingVideo = false;
+    recordBtn.classList.remove('recording-active');
+    recordBtn.textContent = 'Record Clip';
   }
 
   recordBtn.addEventListener('click', () => {
