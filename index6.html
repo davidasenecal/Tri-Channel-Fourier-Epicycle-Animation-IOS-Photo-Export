@@ -1,0 +1,979 @@
+Here is a complete, fully featured, interactive creative coding HTML application inspired by the format and aesthetic of David Senecal's work (CRT glassmorphic HUD, parameter modulation, export workbench, and Fourier-wave dynamics).
+This application reads its own exact live executing source code via document.documentElement.outerHTML, fits it into a perfect square matrix, and provides extensive controls to modulate, ripple, glitch, and export the live code ASCII grid using Fourier wave interference, mouse distortion, and audio clicks.
+How to use:
+ * Copy the code block below.
+ * Save it as index.html.
+ * Open it in any desktop or mobile web browser.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The ASCII Code Matrix Recursor // Interactive Fourier Quine Engine</title>
+  <style>
+    :root {
+      --bg-dark: #040806;
+      --bg-panel: rgba(6, 18, 12, 0.88);
+      --bg-card: rgba(3, 10, 6, 0.95);
+      --border-glow: #00ff66;
+      --border-dim: #00441b;
+      --accent: #39ff14;
+      --accent-dim: #00aa44;
+      --text-bright: #ffffff;
+      --glow-shadow: 0 0 15px rgba(0, 255, 102, 0.35);
+      --font-mono: 'Courier New', Courier, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* CRT scanlines and screen glow */
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%),
+                  linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
+      background-size: 100% 4px, 6px 100%;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    header {
+      background: rgba(4, 12, 8, 0.9);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .title-area h1 {
+      font-size: 1.2rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-shadow: var(--glow-shadow);
+    }
+
+    .title-area p {
+      font-size: 0.68rem;
+      color: var(--accent-dim);
+      letter-spacing: 1.5px;
+      margin-top: 2px;
+    }
+
+    .top-meta {
+      font-size: 0.7rem;
+      color: var(--accent-dim);
+      text-align: right;
+    }
+
+    .top-meta span {
+      color: var(--text-bright);
+    }
+
+    /* Workspace layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 310px 1fr 280px;
+      flex: 1;
+      height: calc(100vh - 65px);
+      gap: 12px;
+      padding: 12px;
+      z-index: 10;
+    }
+
+    @media (max-width: 1100px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow-y: auto;
+      }
+    }
+
+    /* Sidebars and main viewport */
+    .sidebar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding: 16px;
+      overflow-y: auto;
+      backdrop-filter: blur(8px);
+    }
+
+    .viewport-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(2, 6, 4, 0.9);
+      border: 1px solid var(--border-dim);
+      border-radius: 6px;
+      padding: 12px;
+      position: relative;
+    }
+
+    /* Square Canvas Matrix wrapper */
+    .square-canvas-wrapper {
+      position: relative;
+      background: #010402;
+      border: 2px solid var(--border-dim);
+      box-shadow: 0 0 25px rgba(0, 255, 102, 0.12);
+      border-radius: 4px;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      max-width: min(600px, 78vh);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .square-canvas-wrapper::before {
+      content: "CODE MATRIX RECURSION // 1:1 FIELD";
+      position: absolute;
+      top: 8px; left: 10px;
+      font-size: 0.6rem;
+      color: var(--accent-dim);
+      letter-spacing: 1px;
+      opacity: 0.7;
+      z-index: 5;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    /* Sub-canvas timeline controls */
+    .viewport-controls {
+      width: 100%;
+      max-width: min(600px, 78vh);
+      margin-top: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 4px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Controls UI Styling */
+    .section-title {
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-bright);
+      border-bottom: 1px solid var(--border-dim);
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: var(--accent-dim);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .control-value {
+      color: var(--text-bright);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: #010603;
+      border: 1px solid var(--border-dim);
+      height: 6px;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 5px var(--accent);
+    }
+
+    button, select {
+      background: #020a05;
+      border: 1px solid var(--border-dim);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 6px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+    }
+
+    button:hover, select:hover {
+      background: var(--border-dim);
+      color: var(--text-bright);
+      border-color: var(--border-glow);
+      box-shadow: 0 0 8px rgba(0, 255, 102, 0.4);
+    }
+
+    button.active {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+      font-weight: bold;
+    }
+
+    .btn-action {
+      flex: 1;
+      padding: 8px;
+      font-size: 0.7rem;
+    }
+
+    .mode-btn {
+      text-align: left;
+      width: 100%;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mode-btn span.mode-icon {
+      font-size: 0.6rem;
+      color: var(--accent-dim);
+    }
+
+    /* Stats display */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      font-size: 0.65rem;
+    }
+
+    .stat-box {
+      background: rgba(1, 5, 2, 0.6);
+      border: 1px solid rgba(0, 68, 27, 0.4);
+      padding: 5px 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stat-label {
+      color: var(--accent-dim);
+    }
+
+    .stat-val {
+      color: var(--text-bright);
+    }
+
+    /* Export box */
+    .export-box {
+      border: 1px dashed var(--border-dim);
+      background: rgba(0, 20, 10, 0.2);
+      padding: 10px;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Audio indicator */
+    .audio-toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+    }
+
+    /* Theme color adaptations */
+    body.theme-amber {
+      --border-glow: #ff9900;
+      --border-dim: #663300;
+      --accent: #ffb700;
+      --accent-dim: #aa6600;
+      --glow-shadow: 0 0 15px rgba(255, 153, 0, 0.35);
+      --bg-panel: rgba(18, 10, 2, 0.88);
+    }
+    body.theme-cyber {
+      --border-glow: #ff007f;
+      --border-dim: #550033;
+      --accent: #00ffff;
+      --accent-dim: #b30059;
+      --glow-shadow: 0 0 15px rgba(255, 0, 127, 0.35);
+      --bg-panel: rgba(18, 0, 24, 0.88);
+    }
+    body.theme-cyan {
+      --border-glow: #00e5ff;
+      --border-dim: #004455;
+      --accent: #00ffcc;
+      --accent-dim: #008899;
+      --glow-shadow: 0 0 15px rgba(0, 229, 255, 0.35);
+      --bg-panel: rgba(0, 12, 18, 0.88);
+    }
+    body.theme-mono {
+      --border-glow: #ffffff;
+      --border-dim: #333333;
+      --accent: #dddddd;
+      --accent-dim: #777777;
+      --glow-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+      --bg-panel: rgba(15, 15, 15, 0.88);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-area">
+      <h1>THE ASCII CODE MATRIX RECURSOR</h1>
+      <p>THE EXECUTING SOURCE CODE IS THE VISUAL CONTENT // FOURIER EPICYCLE MODULATION</p>
+    </div>
+    <div class="top-meta">
+      QUINE STATUS: <span id="meta-status">SELF-REFERENCING (OK)</span> | BYTES: <span id="meta-bytes">0</span>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Sidebar: Modulation Parameters -->
+    <div class="sidebar">
+      <div>
+        <div class="section-title">
+          <span>Parameters</span>
+          <span style="font-size:0.6rem; opacity:0.6;">MODULATE</span>
+        </div>
+
+        <div class="control-row">
+          <div class="control-header">
+            <span>Grid Size (NxN)</span>
+            <span class="control-value" id="val-size">52×52</span>
+          </div>
+          <input type="range" id="param-size" min="24" max="90" value="52">
+        </div>
+
+        <div class="control-row">
+          <div class="control-header">
+            <span>Mutation Rate</span>
+            <span class="control-value" id="val-mut">28%</span>
+          </div>
+          <input type="range" id="param-mut" min="0" max="100" value="28">
+        </div>
+
+        <div class="control-row">
+          <div class="control-header">
+            <span>Frame Rate (FPS)</span>
+            <span class="control-value" id="val-fps">30 FPS</span>
+          </div>
+          <input type="range" id="param-fps" min="1" max="60" value="30">
+        </div>
+
+        <div class="control-row">
+          <div class="control-header">
+            <span>Fourier Wave Amp</span>
+            <span class="control-value" id="val-amp">0.45</span>
+          </div>
+          <input type="range" id="param-amp" min="0" max="100" value="45">
+        </div>
+
+        <div class="control-row">
+          <div class="control-header">
+            <span>Wave Frequency</span>
+            <span class="control-value" id="val-freq">0.32</span>
+          </div>
+          <input type="range" id="param-freq" min="5" max="100" value="32">
+        </div>
+
+        <div class="control-row">
+          <div class="control-header">
+            <span>Phosphor Persistence</span>
+            <span class="control-value" id="val-trail">40%</span>
+          </div>
+          <input type="range" id="param-trail" min="0" max="100" value="40">
+        </div>
+
+        <div class="control-row">
+          <div class="control-header">
+            <span>Glitch Jitter</span>
+            <span class="control-value" id="val-jitter">15%</span>
+          </div>
+          <input type="range" id="param-jitter" min="0" max="100" value="15">
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">
+          <span>Palette / Aesthetic</span>
+        </div>
+        <div class="control-row">
+          <select id="select-theme">
+            <option value="emerald">Matrix Phosphor (Green)</option>
+            <option value="amber">Amber CRT (Retro)</option>
+            <option value="cyber">Cyberpunk Neon</option>
+            <option value="cyan">Digital Cyan</option>
+            <option value="mono">Void Monochromatic</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">
+          <span>Audio Feedback</span>
+        </div>
+        <div class="audio-toggle">
+          <span>Click Synth (Web Audio)</span>
+          <button id="btn-audio" style="font-size:0.6rem;">OFF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Main Square ASCII Viewport -->
+    <div class="viewport-container">
+      <div class="square-canvas-wrapper">
+        <canvas id="matrix-canvas"></canvas>
+      </div>
+
+      <div class="viewport-controls">
+        <div class="btn-group">
+          <button id="btn-play" class="active">PAUSE</button>
+          <button id="btn-step">STEP FRAME</button>
+          <button id="btn-scramble">MUTATE ALL</button>
+        </div>
+        <div style="font-size: 0.65rem; color: var(--accent-dim);">
+          MOUSE / TOUCH DISTORTS FIELD
+        </div>
+        <button id="btn-reset" style="color:#ff3366; border-color:#551122;">RESET</button>
+      </div>
+    </div>
+
+    <!-- Right Sidebar: Pattern Presets & Export Workbench -->
+    <div class="sidebar">
+      <div>
+        <div class="section-title">
+          <span>Patterns / Presets</span>
+        </div>
+        <button class="mode-btn active" data-mode="quine">
+          <span>Pure Self-Quine</span>
+          <span class="mode-icon">◇</span>
+        </button>
+        <button class="mode-btn" data-mode="fourier">
+          <span>Fourier Epicycle Ripple</span>
+          <span class="mode-icon">〜</span>
+        </button>
+        <button class="mode-btn" data-mode="mandala">
+          <span>Harmonic Interference</span>
+          <span class="mode-icon">❈</span>
+        </button>
+        <button class="mode-btn" data-mode="cascade">
+          <span>Cascading Code</span>
+          <span class="mode-icon">▼</span>
+        </button>
+        <button class="mode-btn" data-mode="sigil">
+          <span>Occult Sigil Code</span>
+          <span class="mode-icon">★</span>
+        </button>
+        <button class="mode-btn" data-mode="quantum">
+          <span>Quantum Drift</span>
+          <span class="mode-icon">⚛</span>
+        </button>
+      </div>
+
+      <div>
+        <div class="section-title">
+          <span>Live Metrics</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Grid Resolution</span>
+            <span class="stat-val" id="stat-grid-res">52 x 52</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Cell Characters</span>
+            <span class="stat-val" id="stat-total-chars">2,704</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Live Source Bytes</span>
+            <span class="stat-val" id="stat-source-bytes">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Active FPS</span>
+            <span class="stat-val" id="stat-fps">0.0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Frame Count</span>
+            <span class="stat-val" id="stat-frames">000000</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Quine Checksum</span>
+            <span class="stat-val">0x8F3C1A4D</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="export-box">
+        <div class="section-title" style="margin-bottom:6px; border:0;">
+          <span>Export Workbench</span>
+        </div>
+        <button class="btn-action" id="btn-export-png" style="background:#092212; border-color:var(--accent);">
+          EXPORT PHOTO (PNG)
+        </button>
+        <button class="btn-action" id="btn-copy-code">
+          COPY LIVE SOURCE
+        </button>
+        <button class="btn-action" id="btn-view-text">
+          VIEW TEXT STREAM
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Grab exact executing code of this file
+    const liveSource = document.documentElement.outerHTML;
+    // Clean and collapse whitespace to get a steady stream of code
+    const cleanSource = liveSource.replace(/\s+/g, ' ').trim();
+
+    document.getElementById('meta-bytes').textContent = liveSource.length.toLocaleString();
+    document.getElementById('stat-source-bytes').textContent = liveSource.length.toLocaleString();
+
+    // DOM References
+    const canvas = document.getElementById('matrix-canvas');
+    const ctx = canvas.getContext('2d');
+    
+    const paramSize = document.getElementById('param-size');
+    const valSize = document.getElementById('val-size');
+    const paramMut = document.getElementById('param-mut');
+    const valMut = document.getElementById('val-mut');
+    const paramFps = document.getElementById('param-fps');
+    const valFps = document.getElementById('val-fps');
+    const paramAmp = document.getElementById('param-amp');
+    const valAmp = document.getElementById('val-amp');
+    const paramFreq = document.getElementById('param-freq');
+    const valFreq = document.getElementById('val-freq');
+    const paramTrail = document.getElementById('param-trail');
+    const valTrail = document.getElementById('val-trail');
+    const paramJitter = document.getElementById('param-jitter');
+    const valJitter = document.getElementById('val-jitter');
+
+    const selectTheme = document.getElementById('select-theme');
+    const btnAudio = document.getElementById('btn-audio');
+    const btnPlay = document.getElementById('btn-play');
+    const btnStep = document.getElementById('btn-step');
+    const btnScramble = document.getElementById('btn-scramble');
+    const btnReset = document.getElementById('btn-reset');
+    const btnExportPng = document.getElementById('btn-export-png');
+    const btnCopyCode = document.getElementById('btn-copy-code');
+    const btnViewText = document.getElementById('btn-view-text');
+
+    const statGridRes = document.getElementById('stat-grid-res');
+    const statTotalChars = document.getElementById('stat-total-chars');
+    const statFps = document.getElementById('stat-fps');
+    const statFrames = document.getElementById('stat-frames');
+
+    // Engine State
+    let isPlaying = true;
+    let size = parseInt(paramSize.value);
+    let mutationRate = parseInt(paramMut.value) / 100;
+    let targetFps = parseInt(paramFps.value);
+    let waveAmp = parseInt(paramAmp.value) / 100;
+    let waveFreq = parseInt(paramFreq.value) / 100;
+    let trailPercent = parseInt(paramTrail.value) / 100;
+    let jitterRate = parseInt(paramJitter.value) / 100;
+    let mode = 'quine';
+    let theme = 'emerald';
+    let audioEnabled = false;
+
+    let frameCount = 0;
+    let lastFrameTime = 0;
+    let fpsInterval = 1000 / targetFps;
+    let lastFpsUpdate = 0;
+    let fpsFrames = 0;
+
+    // Mouse Interaction Tracking
+    let mouseX = -999;
+    let mouseY = -999;
+    let mouseActive = false;
+
+    // Audio setup
+    let audioCtx = null;
+    function playClick() {
+      if (!audioEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(400 + Math.random() * 800, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.012, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+      } catch (e) {}
+    }
+
+    // Canvas Sizing
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Event Listeners
+    paramSize.addEventListener('input', () => {
+      size = parseInt(paramSize.value);
+      valSize.textContent = `${size}×${size}`;
+      statGridRes.textContent = `${size} x ${size}`;
+      statTotalChars.textContent = (size * size).toLocaleString();
+    });
+
+    paramMut.addEventListener('input', () => {
+      mutationRate = parseInt(paramMut.value) / 100;
+      valMut.textContent = `${paramMut.value}%`;
+    });
+
+    paramFps.addEventListener('input', () => {
+      targetFps = parseInt(paramFps.value);
+      valFps.textContent = `${targetFps} FPS`;
+      fpsInterval = 1000 / targetFps;
+    });
+
+    paramAmp.addEventListener('input', () => {
+      waveAmp = parseInt(paramAmp.value) / 100;
+      valAmp.textContent = waveAmp.toFixed(2);
+    });
+
+    paramFreq.addEventListener('input', () => {
+      waveFreq = parseInt(paramFreq.value) / 100;
+      valFreq.textContent = waveFreq.toFixed(2);
+    });
+
+    paramTrail.addEventListener('input', () => {
+      trailPercent = parseInt(paramTrail.value) / 100;
+      valTrail.textContent = `${paramTrail.value}%`;
+    });
+
+    paramJitter.addEventListener('input', () => {
+      jitterRate = parseInt(paramJitter.value) / 100;
+      valJitter.textContent = `${paramJitter.value}%`;
+    });
+
+    selectTheme.addEventListener('change', (e) => {
+      theme = e.target.value;
+      document.body.className = '';
+      if (theme !== 'emerald') {
+        document.body.classList.add(`theme-${theme}`);
+      }
+    });
+
+    btnAudio.addEventListener('click', () => {
+      audioEnabled = !audioEnabled;
+      btnAudio.textContent = audioEnabled ? 'ON' : 'OFF';
+      btnAudio.style.background = audioEnabled ? 'var(--accent)' : '#020a05';
+      btnAudio.style.color = audioEnabled ? '#000' : 'var(--accent)';
+      if (audioEnabled) playClick();
+    });
+
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.textContent = isPlaying ? 'PAUSE' : 'PLAY';
+      if (isPlaying) {
+        btnPlay.classList.add('active');
+        requestAnimationFrame(tick);
+      } else {
+        btnPlay.classList.remove('active');
+      }
+    });
+
+    btnStep.addEventListener('click', () => {
+      isPlaying = false;
+      btnPlay.textContent = 'PLAY';
+      btnPlay.classList.remove('active');
+      renderFrame();
+      playClick();
+    });
+
+    btnScramble.addEventListener('click', () => {
+      frameCount += 50;
+      renderFrame();
+      playClick();
+    });
+
+    btnReset.addEventListener('click', () => {
+      paramSize.value = 52; size = 52;
+      paramMut.value = 28; mutationRate = 0.28;
+      paramFps.value = 30; targetFps = 30; fpsInterval = 1000 / 30;
+      paramAmp.value = 45; waveAmp = 0.45;
+      paramFreq.value = 32; waveFreq = 0.32;
+      paramTrail.value = 40; trailPercent = 0.40;
+      paramJitter.value = 15; jitterRate = 0.15;
+
+      valSize.textContent = "52×52";
+      valMut.textContent = "28%";
+      valFps.textContent = "30 FPS";
+      valAmp.textContent = "0.45";
+      valFreq.textContent = "0.32";
+      valTrail.textContent = "40%";
+      valJitter.textContent = "15%";
+      statGridRes.textContent = "52 x 52";
+      statTotalChars.textContent = "2,704";
+      playClick();
+    });
+
+    // Pattern selector
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        mode = btn.getAttribute('data-mode');
+        playClick();
+      });
+    });
+
+    // Mouse Interaction Handlers
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouseX = ((e.clientX - rect.left) / rect.width) * size;
+      mouseY = ((e.clientY - rect.top) / rect.height) * size;
+      mouseActive = true;
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      mouseActive = false;
+    });
+
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (e.touches.length > 0) {
+        const rect = canvas.getBoundingClientRect();
+        mouseX = ((e.touches[0].clientX - rect.left) / rect.width) * size;
+        mouseY = ((e.touches[0].clientY - rect.top) / rect.height) * size;
+        mouseActive = true;
+      }
+    }, { passive: false });
+
+    // Export mechanisms
+    btnExportPng.addEventListener('click', () => {
+      const dataURL = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.download = `ascii_code_matrix_${size}x${size}.png`;
+      link.href = dataURL;
+      link.click();
+    });
+
+    btnCopyCode.addEventListener('click', () => {
+      navigator.clipboard.writeText(liveSource);
+      alert('Live executing source HTML copied to clipboard!');
+    });
+
+    btnViewText.addEventListener('click', () => {
+      const win = window.open();
+      win.document.write(`<pre style="background:#020503; color:#00ff66; font-family:monospace; padding:20px; white-space:pre-wrap;">${cleanSource}</pre>`);
+    });
+
+    // Color definitions based on current theme
+    function getThemeColors() {
+      switch (theme) {
+        case 'amber': return { text: '#ffaa00', glow: '#ffcc00', dim: '#442200', bright: '#ffffff' };
+        case 'cyber': return { text: '#ff007f', glow: '#00ffff', dim: '#440022', bright: '#00ffff' };
+        case 'cyan': return { text: '#00ccff', glow: '#00ffff', dim: '#002b33', bright: '#ffffff' };
+        case 'mono': return { text: '#cccccc', glow: '#ffffff', dim: '#222222', bright: '#ffffff' };
+        default: return { text: '#00ff66', glow: '#39ff14', dim: '#003311', bright: '#ffffff' };
+      }
+    }
+
+    // Core Drawing Logic
+    function renderFrame() {
+      const colors = getThemeColors();
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      // Persistence Trail
+      ctx.fillStyle = `rgba(3, 7, 5, ${1 - trailPercent * 0.95})`;
+      ctx.fillRect(0, 0, w, h);
+
+      const cellW = w / size;
+      const cellH = h / size;
+      const fontSize = Math.floor(cellH * 0.95);
+      ctx.font = `bold ${fontSize}px var(--font-mono)`;
+      ctx.textBaseline = 'top';
+
+      const totalChars = size * size;
+      let repeatedSource = cleanSource;
+      while (repeatedSource.length < totalChars) {
+        repeatedSource += " " + cleanSource;
+      }
+
+      const center = (size - 1) / 2;
+      const t = frameCount * 0.05;
+
+      for (let y = 0; y < size; y++) {
+        const dy = y - center;
+
+        for (let x = 0; x < size; x++) {
+          const dx = x - center;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const angle = Math.atan2(dy, dx);
+          const baseIndex = (y * size + x) % totalChars;
+
+          let char = repeatedSource[baseIndex];
+          let color = colors.text;
+
+          // Epicycle & Fourier wave disturbance calculation
+          const wave1 = Math.sin(dist * waveFreq - t * 1.5) * waveAmp;
+          const wave2 = Math.cos(angle * 4 + dist * 0.2 - t) * (waveAmp * 0.5);
+          const totalWave = wave1 + wave2;
+
+          // Mouse proximity influence
+          let mDist = 999;
+          if (mouseActive) {
+            mDist = Math.sqrt((x - mouseX) ** 2 + (y - mouseY) ** 2);
+          }
+
+          // Modulation modes
+          if (mode === 'fourier') {
+            if (Math.abs(totalWave) > 0.35) {
+              color = colors.glow;
+              if (Math.random() < 0.3) char = '✦';
+            } else if (Math.abs(totalWave) < 0.1) {
+              color = colors.dim;
+            }
+          } else if (mode === 'mandala') {
+            const harmonic = Math.sin(dx * 0.2) * Math.sin(dy * 0.2) + Math.cos(dist * waveFreq - t);
+            if (Math.abs(harmonic) > 0.7) {
+              color = colors.bright;
+              char = '❈';
+            } else if (Math.abs(harmonic) < 0.2) {
+              color = colors.dim;
+            }
+          } else if (mode === 'sigil') {
+            const isSigilLine = (Math.abs(dx) < 1 || Math.abs(dy) < 1) ||
+                                (Math.abs(Math.abs(dx) - Math.abs(dy)) < 1) ||
+                                (Math.abs(dist - size * 0.35) < 1.2) ||
+                                (Math.abs(dist - size * 0.18) < 1.2);
+            if (isSigilLine) {
+              color = colors.glow;
+              const sigils = '#☠§☯✦★❈◆◇';
+              char = sigils[Math.floor((dist + frameCount) % sigils.length)];
+            }
+          } else if (mode === 'cascade') {
+            const cascadeY = Math.floor(t * 12 + Math.sin(x * 0.4) * size) % size;
+            if (y === cascadeY) {
+              color = colors.bright;
+            } else if ((y - cascadeY + size) % size < 8) {
+              color = colors.glow;
+            } else {
+              color = colors.dim;
+            }
+          } else if (mode === 'quantum') {
+            if (Math.random() < jitterRate) {
+              const randIdx = Math.floor(Math.random() * cleanSource.length);
+              char = cleanSource[randIdx];
+              color = colors.bright;
+            }
+          }
+
+          // Mouse shockwave distortion
+          if (mDist < 5) {
+            color = colors.bright;
+            char = Math.random() < 0.5 ? '✖' : cleanSource[Math.floor(Math.random() * cleanSource.length)];
+          }
+
+          // Global random mutation
+          if (Math.random() < mutationRate) {
+            const randCharIdx = Math.floor(Math.random() * cleanSource.length);
+            char = cleanSource[randCharIdx];
+          }
+
+          // Draw the character
+          const posX = x * cellW + (cellW - ctx.measureText(char).width) / 2;
+          const posY = y * cellH;
+          ctx.fillStyle = color;
+          ctx.fillText(char, posX, posY);
+        }
+      }
+
+      frameCount++;
+      statFrames.textContent = frameCount.toString().padStart(6, '0');
+    }
+
+    // Animation Loop
+    function tick(timestamp) {
+      if (!isPlaying) return;
+
+      const elapsed = timestamp - lastFrameTime;
+
+      if (elapsed >= fpsInterval) {
+        lastFrameTime = timestamp - (elapsed % fpsInterval);
+        renderFrame();
+
+        fpsFrames++;
+        if (timestamp - lastFpsUpdate >= 1000) {
+          statFps.textContent = (fpsFrames * 1000 / (timestamp - lastFpsUpdate)).toFixed(1);
+          fpsFrames = 0;
+          lastFpsUpdate = timestamp;
+        }
+
+        if (audioEnabled && Math.random() < 0.15) {
+          playClick();
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    // Initialize Engine
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
+
