@@ -1,979 +1,2650 @@
-Here is a complete, fully featured, interactive creative coding HTML application inspired by the format and aesthetic of David Senecal's work (CRT glassmorphic HUD, parameter modulation, export workbench, and Fourier-wave dynamics).
-This application reads its own exact live executing source code via document.documentElement.outerHTML, fits it into a perfect square matrix, and provides extensive controls to modulate, ripple, glitch, and export the live code ASCII grid using Fourier wave interference, mouse distortion, and audio clicks.
-How to use:
- * Copy the code block below.
- * Save it as index.html.
- * Open it in any desktop or mobile web browser.
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The ASCII Code Matrix Recursor // Interactive Fourier Quine Engine</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ASCII Recursor" />
+  <title>ASCII Code Matrix Recursor — David A Senecal</title>
   <style>
-    :root {
-      --bg-dark: #040806;
-      --bg-panel: rgba(6, 18, 12, 0.88);
-      --bg-card: rgba(3, 10, 6, 0.95);
-      --border-glow: #00ff66;
-      --border-dim: #00441b;
-      --accent: #39ff14;
-      --accent-dim: #00aa44;
-      --text-bright: #ffffff;
-      --glow-shadow: 0 0 15px rgba(0, 255, 102, 0.35);
-      --font-mono: 'Courier New', Courier, monospace;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      background-color: var(--bg-dark);
-      color: var(--accent);
-      font-family: var(--font-mono);
+      margin: 0;
+      background: #141311;
+      color: #e8e2d5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      position: relative;
+      padding-bottom: env(safe-area-inset-bottom);
+      overscroll-behavior: none;
     }
-
-    /* CRT scanlines and screen glow */
-    body::after {
-      content: "";
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%),
-                  linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
-      background-size: 100% 4px, 6px 100%;
-      z-index: 9999;
-      pointer-events: none;
-    }
-
     header {
-      background: rgba(4, 12, 8, 0.9);
-      border-bottom: 1px solid var(--border-dim);
-      padding: 12px 24px;
+      width: 100%;
+      max-width: 1340px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
       display: flex;
+      flex-direction: column;
+      gap: 7px;
+      border-bottom: 1px solid #2e2b26;
+      background: rgba(26, 24, 21, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: opacity 0.25s ease;
+    }
+    body.exhibition-mode header,
+    body.exhibition-mode .telemetry-bar {
+      display: none;
+    }
+    body.exhibition-mode canvas#canvas {
+      max-height: 93vh;
+      max-width: 93vh;
+      margin: auto;
+    }
+    #exitExhibitionBtn {
+      display: none;
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      right: 16px;
+      z-index: 950;
+      background: rgba(26, 24, 21, 0.86);
+      color: #f4f1e8;
+      border: 1px solid rgba(244, 241, 232, 0.35);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      padding: 7px 13px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+    body.exhibition-mode #exitExhibitionBtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      z-index: 100;
     }
-
-    .title-area h1 {
-      font-size: 1.2rem;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: var(--accent);
-      text-shadow: var(--glow-shadow);
-    }
-
-    .title-area p {
-      font-size: 0.68rem;
-      color: var(--accent-dim);
-      letter-spacing: 1.5px;
-      margin-top: 2px;
-    }
-
-    .top-meta {
-      font-size: 0.7rem;
-      color: var(--accent-dim);
-      text-align: right;
-    }
-
-    .top-meta span {
-      color: var(--text-bright);
-    }
-
-    /* Workspace layout */
-    .workspace {
-      display: grid;
-      grid-template-columns: 310px 1fr 280px;
-      flex: 1;
-      height: calc(100vh - 65px);
-      gap: 12px;
-      padding: 12px;
-      z-index: 10;
-    }
-
-    @media (max-width: 1100px) {
-      .workspace {
-        grid-template-columns: 1fr;
-        height: auto;
-        overflow-y: auto;
-      }
-    }
-
-    /* Sidebars and main viewport */
-    .sidebar {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-dim);
-      border-radius: 6px;
+    .title-group {
       display: flex;
       flex-direction: column;
-      gap: 15px;
-      padding: 16px;
-      overflow-y: auto;
-      backdrop-filter: blur(8px);
+      gap: 1px;
     }
-
-    .viewport-container {
+    .title-main {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .title-sub {
+      font-size: 11px;
+      color: #a89f8e;
+    }
+    .controls-row {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      gap: 6px;
       align-items: center;
-      justify-content: center;
-      background: rgba(2, 6, 4, 0.9);
-      border: 1px solid var(--border-dim);
-      border-radius: 6px;
-      padding: 12px;
-      position: relative;
+      font-size: 12px;
     }
-
-    /* Square Canvas Matrix wrapper */
-    .square-canvas-wrapper {
-      position: relative;
-      background: #010402;
-      border: 2px solid var(--border-dim);
-      box-shadow: 0 0 25px rgba(0, 255, 102, 0.12);
+    label, select {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #24211d;
+      color: #e8e2d5;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #36322c;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    select {
+      cursor: pointer;
+      max-width: 245px;
+    }
+    input[type="range"] {
+      width: 58px;
+      accent-color: #2f9e44;
+      cursor: pointer;
+    }
+    input[type="color"] {
+      width: 22px;
+      height: 20px;
+      border: 1px solid #5a5347;
       border-radius: 4px;
-      aspect-ratio: 1 / 1;
-      width: 100%;
-      max-width: min(600px, 78vh);
-      display: flex;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+    .val-readout {
+      font-variant-numeric: tabular-nums;
+      color: #cfc8b8;
+      min-width: 34px;
+      text-align: right;
+      font-size: 11px;
+    }
+    button {
+      background: #2b2823;
+      color: #f4f1e8;
+      border: 1px solid #4a453c;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button.primary {
+      background: #2f5e41;
+      border-color: #46875f;
+      color: #ffffff;
+    }
+    button.accent {
+      background: #6e2c23;
+      border-color: #9e3f32;
+      color: #ffffff;
+    }
+    button.paused-state {
+      background: #9e2a2b;
+      border-color: #d94848;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    button.active-toggle {
+      background: #1864ab;
+      border-color: #339af0;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    button.audio-active {
+      background: #8c5a19;
+      border-color: #d99b38;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .preset-group {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      gap: 4px;
+      background: #24211d;
+      border: 1px solid #36322c;
+      padding: 3px 6px;
+      border-radius: 6px;
     }
-
-    .square-canvas-wrapper::before {
-      content: "CODE MATRIX RECURSION // 1:1 FIELD";
-      position: absolute;
-      top: 8px; left: 10px;
-      font-size: 0.6rem;
-      color: var(--accent-dim);
-      letter-spacing: 1px;
-      opacity: 0.7;
-      z-index: 5;
+    .preset-label {
+      font-size: 11px;
+      color: #a89f8e;
+      margin-right: 2px;
     }
-
-    canvas {
+    .preset-slot {
+      padding: 3px 7px;
+      font-size: 11px;
+      min-width: 24px;
+      background: #1c1916;
+      border-color: #3f3a32;
+      color: #9e9587;
+    }
+    .preset-slot.occupied,
+    .preset-slot.saved-slot {
+      background: #2f5e41;
+      border-color: #46875f;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .preset-slot.selected-slot {
+      outline: 1.5px solid #e8e2d5;
+    }
+    @keyframes recPulse {
+      0%, 100% { background-color: #b01e22; border-color: #ff6b6b; }
+      50% { background-color: #701013; border-color: #d94848; }
+    }
+    button.recording-active {
+      animation: recPulse 1.1s infinite ease-in-out;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .telemetry-bar {
       width: 100%;
-      height: 100%;
-      display: block;
+      max-width: 1340px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      padding: 6px 12px;
+      background: #181613;
+      border-bottom: 1px solid #2a2722;
+      font-family: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+      font-size: 11px;
+      color: #b8b0a0;
+    }
+    .telemetry-chip strong {
+      color: #f4f1e8;
+      font-weight: 700;
+    }
+    canvas#canvas {
+      background: #080a08;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.72);
+      margin: 10px auto;
+      max-width: min(94vw, 66vh);
+      max-height: min(94vw, 66vh);
+      width: auto;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid #36322c;
+      touch-action: none;
       cursor: crosshair;
     }
-
-    /* Sub-canvas timeline controls */
-    .viewport-controls {
-      width: 100%;
-      max-width: min(600px, 78vh);
-      margin-top: 10px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-dim);
-      border-radius: 4px;
-      padding: 8px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 6px;
-    }
-
-    /* Controls UI Styling */
-    .section-title {
-      font-size: 0.75rem;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--text-bright);
-      border-bottom: 1px solid var(--border-dim);
-      padding-bottom: 4px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .control-row {
-      display: flex;
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 9, 8, 0.92);
+      z-index: 1000;
       flex-direction: column;
-      gap: 4px;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+    #exportPreview, #videoPreview, #svgPreview {
+      max-width: 88vw;
+      max-height: 62vh;
+      border: 2px solid #4a453c;
+      border-radius: 6px;
+      background: #f4f1e8;
       margin-bottom: 12px;
     }
-
-    .control-header {
+    .modal-hint {
+      font-size: 13px;
+      color: #cfc8b8;
+      margin-bottom: 12px;
+      max-width: 480px;
+      line-height: 1.4;
+      text-align: center;
+    }
+    .modal-actions {
       display: flex;
-      justify-content: space-between;
-      font-size: 0.68rem;
-      color: var(--accent-dim);
-      text-transform: uppercase;
-      letter-spacing: 1px;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
-
-    .control-value {
-      color: var(--text-bright);
-    }
-
-    input[type="range"] {
-      -webkit-appearance: none;
+    .studio-card {
       width: 100%;
-      background: #010603;
-      border: 1px solid var(--border-dim);
-      height: 6px;
-      border-radius: 3px;
-      outline: none;
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 12px;
-      height: 12px;
-      border-radius: 2px;
-      background: var(--accent);
-      cursor: pointer;
-      box-shadow: 0 0 5px var(--accent);
-    }
-
-    button, select {
-      background: #020a05;
-      border: 1px solid var(--border-dim);
-      color: var(--accent);
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      padding: 6px 10px;
-      border-radius: 3px;
-      cursor: pointer;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      transition: all 0.2s;
-    }
-
-    button:hover, select:hover {
-      background: var(--border-dim);
-      color: var(--text-bright);
-      border-color: var(--border-glow);
-      box-shadow: 0 0 8px rgba(0, 255, 102, 0.4);
-    }
-
-    button.active {
-      background: var(--accent);
-      color: #000;
-      border-color: var(--accent);
-      font-weight: bold;
-    }
-
-    .btn-action {
-      flex: 1;
-      padding: 8px;
-      font-size: 0.7rem;
-    }
-
-    .mode-btn {
-      text-align: left;
-      width: 100%;
-      margin-bottom: 5px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .mode-btn span.mode-icon {
-      font-size: 0.6rem;
-      color: var(--accent-dim);
-    }
-
-    /* Stats display */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 6px;
-      font-size: 0.65rem;
-    }
-
-    .stat-box {
-      background: rgba(1, 5, 2, 0.6);
-      border: 1px solid rgba(0, 68, 27, 0.4);
-      padding: 5px 8px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .stat-label {
-      color: var(--accent-dim);
-    }
-
-    .stat-val {
-      color: var(--text-bright);
-    }
-
-    /* Export box */
-    .export-box {
-      border: 1px dashed var(--border-dim);
-      background: rgba(0, 20, 10, 0.2);
-      padding: 10px;
-      border-radius: 4px;
+      max-width: 680px;
+      background: #1a1815;
+      border: 1px solid #3f3a32;
+      border-radius: 10px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 11px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.78);
     }
-
-    /* Audio indicator */
-    .audio-toggle {
+    .studio-card-header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 0.7rem;
+      justify-content: space-between;
+      border-bottom: 1px solid #2e2b26;
+      padding-bottom: 8px;
     }
-
-    /* Theme color adaptations */
-    body.theme-amber {
-      --border-glow: #ff9900;
-      --border-dim: #663300;
-      --accent: #ffb700;
-      --accent-dim: #aa6600;
-      --glow-shadow: 0 0 15px rgba(255, 153, 0, 0.35);
-      --bg-panel: rgba(18, 10, 2, 0.88);
+    .studio-card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #f4f1e8;
     }
-    body.theme-cyber {
-      --border-glow: #ff007f;
-      --border-dim: #550033;
-      --accent: #00ffff;
-      --accent-dim: #b30059;
-      --glow-shadow: 0 0 15px rgba(255, 0, 127, 0.35);
-      --bg-panel: rgba(18, 0, 24, 0.88);
+    .studio-card-sub {
+      font-size: 11.5px;
+      color: #a89f8e;
+      line-height: 1.4;
     }
-    body.theme-cyan {
-      --border-glow: #00e5ff;
-      --border-dim: #004455;
-      --accent: #00ffcc;
-      --accent-dim: #008899;
-      --glow-shadow: 0 0 15px rgba(0, 229, 255, 0.35);
-      --bg-panel: rgba(0, 12, 18, 0.88);
+    textarea.studio-textarea, input.studio-input {
+      width: 100%;
+      background: #12110f;
+      color: #e8e2d5;
+      border: 1px solid #3f3a32;
+      border-radius: 6px;
+      padding: 10px;
+      font-family: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
     }
-    body.theme-mono {
-      --border-glow: #ffffff;
-      --border-dim: #333333;
-      --accent: #dddddd;
-      --accent-dim: #777777;
-      --glow-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
-      --bg-panel: rgba(15, 15, 15, 0.88);
+    textarea.studio-textarea {
+      min-height: 210px;
+      resize: vertical;
+    }
+    textarea.studio-textarea:focus, input.studio-input:focus {
+      outline: none;
+      border-color: #339af0;
+    }
+    .qr-preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: #ebe6d8;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid #4a453c;
+    }
+    #qrCanvas {
+      width: 240px;
+      height: 240px;
+      image-rendering: pixelated;
+      background: #ffffff;
+      border-radius: 4px;
+    }
+    #toastNotice {
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #24211d;
+      color: #f4f1e8;
+      border: 1px solid #5a5347;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      z-index: 1200;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72);
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #videoRecordMount {
+      position: fixed;
+      left: -10px;
+      top: -10px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0.01;
+      pointer-events: none;
     }
   </style>
 </head>
 <body>
+  <button id="exitExhibitionBtn" aria-label="Exit Exhibition Mode">✕ Exit Exhibition</button>
 
   <header>
-    <div class="title-area">
-      <h1>THE ASCII CODE MATRIX RECURSOR</h1>
-      <p>THE EXECUTING SOURCE CODE IS THE VISUAL CONTENT // FOURIER EPICYCLE MODULATION</p>
+    <!-- Row 1: Primary Playback, Generative Field Mode, Stream Viewer & Archival Exports -->
+    <div class="header-top">
+      <div class="title-group">
+        <span class="title-main">ASCII Code Matrix Recursor — David A Senecal</span>
+        <span class="title-sub">Self-Referencing Quine Lattice · Fourier &amp; Occult Sigil Masks · Magick Square Image &amp; Video Export</span>
+      </div>
+      <div class="controls-row">
+        <button id="pauseBtn" class="primary">Pause</button>
+        <button id="stepBtn">Step Frame</button>
+        <button id="mutateAllBtn" class="accent">Mutate All</button>
+        <button id="resetBtn">Reset</button>
+        <select id="fieldModeSelect" aria-label="Generative Field Mode">
+          <option value="quine">Mode: Pure Self-Quine</option>
+          <option value="fourier" selected>Mode: Fourier Epicycle Ripple</option>
+          <option value="harmonic">Mode: Harmonic Interference</option>
+          <option value="cascade">Mode: Cascading Code</option>
+          <option value="sigil">Mode: Occult Sigil Mask</option>
+          <option value="quantum">Mode: Quantum Drift</option>
+        </select>
+        <button id="viewSourceBtn">Text Stream</button>
+        <button id="saveBtn" class="primary">Save Image</button>
+        <button id="saveSvgBtn">Save SVG</button>
+        <label>Clip:
+          <select id="videoDurationSelect" aria-label="Video Clip Duration">
+            <option value="5">5s</option>
+            <option value="10" selected>10s</option>
+            <option value="15">15s</option>
+            <option value="0">Manual Stop</option>
+          </select>
+        </label>
+        <button id="recordBtn" class="accent">Record Clip</button>
+        <button id="shareQrBtn" class="active-toggle">Share / QR</button>
+        <button id="exhibitionBtn">Exhibition Mode</button>
+        <button id="audioToggleBtn">Audio: Off</button>
+      </div>
     </div>
-    <div class="top-meta">
-      QUINE STATUS: <span id="meta-status">SELF-REFERENCING (OK)</span> | BYTES: <span id="meta-bytes">0</span>
+
+    <!-- Row 2: Matrix Grid Geometry, Mutation Rate, FPS & Wave Modulators -->
+    <div class="controls-row">
+      <label>Grid:
+        <input id="gridSizeSlider" type="range" min="16" max="96" step="2" value="44" />
+        <span id="gridSizeVal" class="val-readout">44×44</span>
+      </label>
+
+      <label>Mutation:
+        <input id="mutationSlider" type="range" min="0" max="100" value="14" />
+        <span id="mutationVal" class="val-readout">14%</span>
+      </label>
+
+      <label>FPS:
+        <input id="fpsSlider" type="range" min="1" max="60" value="24" />
+        <span id="fpsVal" class="val-readout">24</span>
+      </label>
+
+      <label>Wave Amp:
+        <input id="waveAmpSlider" type="range" min="0" max="100" value="48" />
+        <span id="waveAmpVal" class="val-readout">48%</span>
+      </label>
+
+      <label>Wave Freq:
+        <input id="waveFreqSlider" type="range" min="5" max="100" value="32" />
+        <span id="waveFreqVal" class="val-readout">3.2</span>
+      </label>
+
+      <label>Persistence:
+        <input id="persistenceSlider" type="range" min="0" max="95" value="62" />
+        <span id="persistenceVal" class="val-readout">62%</span>
+      </label>
+
+      <label>Glitch:
+        <input id="glitchSlider" type="range" min="0" max="100" value="12" />
+        <span id="glitchVal" class="val-readout">12%</span>
+      </label>
+    </div>
+
+    <!-- Row 3: Phosphor / Archival Palette, Pointer Field & 6-Slot Preset Snapshot Bank -->
+    <div class="controls-row">
+      <label>Palette:
+        <select id="paletteSelect" aria-label="Color Palette">
+          <option value="matrix" selected>Matrix Phosphor (Green)</option>
+          <option value="parchment">Archival Parchment &amp; Ink</option>
+          <option value="amber">Amber CRT (Retro)</option>
+          <option value="cyberpunk">Cyberpunk Neon</option>
+          <option value="cyan">Digital Cyan</option>
+          <option value="void">Void Monochromatic</option>
+          <option value="custom">Custom Phosphor</option>
+        </select>
+        <input id="customColorPicker" type="color" value="#39ff14" title="Custom Phosphor Color" />
+      </label>
+
+      <label>Touch Pull:
+        <input id="touchForceSlider" type="range" min="10" max="100" value="60" />
+        <span id="touchForceVal" class="val-readout">60%</span>
+      </label>
+
+      <button id="clearRipplesBtn">Clear Ripples</button>
+
+      <div class="preset-group" aria-label="6-Slot Studio Snapshot Bank">
+        <span class="preset-label">Presets:</span>
+        <button class="preset-slot" data-slot="0" title="Save or Recall Snapshot 1">1</button>
+        <button class="preset-slot" data-slot="1" title="Save or Recall Snapshot 2">2</button>
+        <button class="preset-slot" data-slot="2" title="Save or Recall Snapshot 3">3</button>
+        <button class="preset-slot" data-slot="3" title="Save or Recall Snapshot 4">4</button>
+        <button class="preset-slot" data-slot="4" title="Save or Recall Snapshot 5">5</button>
+        <button class="preset-slot" data-slot="5" title="Save or Recall Snapshot 6">6</button>
+        <button id="savePresetSlotBtn" class="preset-slot primary" style="color:#fff;" title="Save or Overwrite Selected Snapshot Slot">Save #1</button>
+        <button id="clearPresetSlotBtn" class="preset-slot" title="Clear Selected Snapshot Slot">Clear</button>
+      </div>
     </div>
   </header>
 
-  <div class="workspace">
-    <!-- Left Sidebar: Modulation Parameters -->
-    <div class="sidebar">
-      <div>
-        <div class="section-title">
-          <span>Parameters</span>
-          <span style="font-size:0.6rem; opacity:0.6;">MODULATE</span>
-        </div>
+  <!-- Live Self-Referential Telemetry Bar -->
+  <div class="telemetry-bar" aria-label="Live Quine Telemetry">
+    <span class="telemetry-chip">GRID: <strong id="statGrid">44×44</strong></span>
+    <span class="telemetry-chip">CELLS: <strong id="statCells">1,936</strong></span>
+    <span class="telemetry-chip">SOURCE BYTES: <strong id="statBytes">0</strong></span>
+    <span class="telemetry-chip">ACTIVE FPS: <strong id="statFps">24</strong></span>
+    <span class="telemetry-chip">FRAME: <strong id="statFrame">0</strong></span>
+    <span class="telemetry-chip">QUINE CHECKSUM: <strong id="statChecksum">0x00000000</strong></span>
+  </div>
 
-        <div class="control-row">
-          <div class="control-header">
-            <span>Grid Size (NxN)</span>
-            <span class="control-value" id="val-size">52×52</span>
-          </div>
-          <input type="range" id="param-size" min="24" max="90" value="52">
-        </div>
+  <canvas id="canvas" width="900" height="900"></canvas>
+  <div id="videoRecordMount" aria-hidden="true"></div>
 
-        <div class="control-row">
-          <div class="control-header">
-            <span>Mutation Rate</span>
-            <span class="control-value" id="val-mut">28%</span>
-          </div>
-          <input type="range" id="param-mut" min="0" max="100" value="28">
-        </div>
-
-        <div class="control-row">
-          <div class="control-header">
-            <span>Frame Rate (FPS)</span>
-            <span class="control-value" id="val-fps">30 FPS</span>
-          </div>
-          <input type="range" id="param-fps" min="1" max="60" value="30">
-        </div>
-
-        <div class="control-row">
-          <div class="control-header">
-            <span>Fourier Wave Amp</span>
-            <span class="control-value" id="val-amp">0.45</span>
-          </div>
-          <input type="range" id="param-amp" min="0" max="100" value="45">
-        </div>
-
-        <div class="control-row">
-          <div class="control-header">
-            <span>Wave Frequency</span>
-            <span class="control-value" id="val-freq">0.32</span>
-          </div>
-          <input type="range" id="param-freq" min="5" max="100" value="32">
-        </div>
-
-        <div class="control-row">
-          <div class="control-header">
-            <span>Phosphor Persistence</span>
-            <span class="control-value" id="val-trail">40%</span>
-          </div>
-          <input type="range" id="param-trail" min="0" max="100" value="40">
-        </div>
-
-        <div class="control-row">
-          <div class="control-header">
-            <span>Glitch Jitter</span>
-            <span class="control-value" id="val-jitter">15%</span>
-          </div>
-          <input type="range" id="param-jitter" min="0" max="100" value="15">
-        </div>
+  <!-- Live Mutated ASCII & Self-Quine Source Viewer Modal -->
+  <div id="sourceModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="sourceModalTitle">
+    <div class="studio-card">
+      <div class="studio-card-header">
+        <span id="sourceModalTitle" class="studio-card-title">Live ASCII Matrix Grid &amp; Self-Quine Source Stream</span>
+        <button id="closeSourceModalBtn" aria-label="Close Stream Modal">Close</button>
       </div>
-
-      <div>
-        <div class="section-title">
-          <span>Palette / Aesthetic</span>
-        </div>
-        <div class="control-row">
-          <select id="select-theme">
-            <option value="emerald">Matrix Phosphor (Green)</option>
-            <option value="amber">Amber CRT (Retro)</option>
-            <option value="cyber">Cyberpunk Neon</option>
-            <option value="cyan">Digital Cyan</option>
-            <option value="mono">Void Monochromatic</option>
-          </select>
-        </div>
+      <div class="studio-card-sub">
+        Inspect or copy the active <strong id="modalGridLabel">44×44</strong> mutated ASCII character frame or the live executing <code>document.documentElement.outerHTML</code> source code feeding the matrix.
       </div>
-
-      <div>
-        <div class="section-title">
-          <span>Audio Feedback</span>
-        </div>
-        <div class="audio-toggle">
-          <span>Click Synth (Web Audio)</span>
-          <button id="btn-audio" style="font-size:0.6rem;">OFF</button>
-        </div>
+      <div class="controls-row">
+        <button id="showGridTextBtn" class="active-toggle">Active ASCII Matrix</button>
+        <button id="showFullQuineBtn">Full Live outerHTML Source</button>
+        <button id="copyStreamTextBtn" class="primary">Copy Text</button>
       </div>
+      <textarea id="sourceStreamTextarea" class="studio-textarea" readonly spellcheck="false"></textarea>
     </div>
+  </div>
 
-    <!-- Center: Main Square ASCII Viewport -->
-    <div class="viewport-container">
-      <div class="square-canvas-wrapper">
-        <canvas id="matrix-canvas"></canvas>
+  <!-- URL Permalink & Offline QR Code Generator Modal -->
+  <div id="qrModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="studio-card" style="max-width: 520px; align-items: center;">
+      <div class="studio-card-header" style="width: 100%;">
+        <span id="qrModalTitle" class="studio-card-title">Permalink &amp; Exhibition Show-Card QR Code</span>
+        <button id="closeQrModalBtn" aria-label="Close QR Modal">Close</button>
       </div>
-
-      <div class="viewport-controls">
-        <div class="btn-group">
-          <button id="btn-play" class="active">PAUSE</button>
-          <button id="btn-step">STEP FRAME</button>
-          <button id="btn-scramble">MUTATE ALL</button>
-        </div>
-        <div style="font-size: 0.65rem; color: var(--accent-dim);">
-          MOUSE / TOUCH DISTORTS FIELD
-        </div>
-        <button id="btn-reset" style="color:#ff3366; border-color:#551122;">RESET</button>
+      <div class="studio-card-sub" style="text-align: center;">
+        Scan this QR code with any phone camera to open this exact ASCII matrix grid size, generative field mode, wave modulation, and color palette on GitHub Pages.
       </div>
-    </div>
-
-    <!-- Right Sidebar: Pattern Presets & Export Workbench -->
-    <div class="sidebar">
-      <div>
-        <div class="section-title">
-          <span>Patterns / Presets</span>
-        </div>
-        <button class="mode-btn active" data-mode="quine">
-          <span>Pure Self-Quine</span>
-          <span class="mode-icon">◇</span>
-        </button>
-        <button class="mode-btn" data-mode="fourier">
-          <span>Fourier Epicycle Ripple</span>
-          <span class="mode-icon">〜</span>
-        </button>
-        <button class="mode-btn" data-mode="mandala">
-          <span>Harmonic Interference</span>
-          <span class="mode-icon">❈</span>
-        </button>
-        <button class="mode-btn" data-mode="cascade">
-          <span>Cascading Code</span>
-          <span class="mode-icon">▼</span>
-        </button>
-        <button class="mode-btn" data-mode="sigil">
-          <span>Occult Sigil Code</span>
-          <span class="mode-icon">★</span>
-        </button>
-        <button class="mode-btn" data-mode="quantum">
-          <span>Quantum Drift</span>
-          <span class="mode-icon">⚛</span>
-        </button>
+      <div class="qr-preview-wrap">
+        <canvas id="qrCanvas" width="240" height="240"></canvas>
+        <img id="qrBadgePreview" alt="Archival QR Show Card" style="display:none; max-width: 240px; border-radius: 4px; border: 1px solid #2b2823;" />
+        <span id="qrLabelText" style="color: #1a1714; font-family: 'Courier New', monospace; font-size: 11px; font-weight: 700; text-align: center;"></span>
       </div>
-
-      <div>
-        <div class="section-title">
-          <span>Live Metrics</span>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-box">
-            <span class="stat-label">Grid Resolution</span>
-            <span class="stat-val" id="stat-grid-res">52 x 52</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">Cell Characters</span>
-            <span class="stat-val" id="stat-total-chars">2,704</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">Live Source Bytes</span>
-            <span class="stat-val" id="stat-source-bytes">0</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">Active FPS</span>
-            <span class="stat-val" id="stat-fps">0.0</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">Frame Count</span>
-            <span class="stat-val" id="stat-frames">000000</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">Quine Checksum</span>
-            <span class="stat-val">0x8F3C1A4D</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="export-box">
-        <div class="section-title" style="margin-bottom:6px; border:0;">
-          <span>Export Workbench</span>
-        </div>
-        <button class="btn-action" id="btn-export-png" style="background:#092212; border-color:var(--accent);">
-          EXPORT PHOTO (PNG)
-        </button>
-        <button class="btn-action" id="btn-copy-code">
-          COPY LIVE SOURCE
-        </button>
-        <button class="btn-action" id="btn-view-text">
-          VIEW TEXT STREAM
-        </button>
+      <input id="permalinkInput" class="studio-input" type="text" readonly aria-label="State Permalink URL" />
+      <div class="modal-actions">
+        <button id="copyPermalinkBtn" class="primary">Copy Link</button>
+        <button id="shareQrBtn2" class="active-toggle">Share QR Card</button>
+        <button id="downloadQrBtn">Download QR PNG</button>
       </div>
     </div>
   </div>
 
-  <script>
-    // Grab exact executing code of this file
-    const liveSource = document.documentElement.outerHTML;
-    // Clean and collapse whitespace to get a steady stream of code
-    const cleanSource = liveSource.replace(/\s+/g, ' ').trim();
+  <!-- Layered Vector SVG Export Modal -->
+  <div id="svgModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="svgModalTitle">
+    <img id="svgPreview" alt="Layered Vector SVG ASCII Matrix Preview" />
+    <div id="svgModalTitle" class="modal-hint">
+      Crisp vector SVG export (<code>layer-matrix-ground</code>, <code>layer-ascii-characters</code>, <code>layer-frame-border</code>) ready for <strong>Concepts</strong>, typography plots, or laser engraving.
+    </div>
+    <div class="modal-actions">
+      <button id="shareSvgBtn" class="primary">Share SVG File</button>
+      <button id="copySvgCodeBtn">Copy SVG Code</button>
+      <button id="downloadSvgFileBtn">Download SVG</button>
+      <button id="closeSvgModalBtn">Close</button>
+    </div>
+  </div>
 
-    document.getElementById('meta-bytes').textContent = liveSource.length.toLocaleString();
-    document.getElementById('stat-source-bytes').textContent = liveSource.length.toLocaleString();
+  <!-- Archival PNG Export Modal -->
+  <div id="exportModal" class="modal-overlay">
+    <img id="exportPreview" alt="Exported ASCII Matrix Plate with Magick Square" />
+    <div class="modal-hint">
+      Stamped with a Latin Palindrome Magick Square, folded Fourier waveform, and live Quine Checksum telemetry. Tap <strong>Share to Photos</strong> or press and hold the image to save.
+    </div>
+    <div class="modal-actions">
+      <button id="sharePhotosBtn" class="primary">Share to Photos</button>
+      <button id="downloadPngBtn">Download PNG</button>
+      <button id="closeModalBtn">Close</button>
+    </div>
+  </div>
 
-    // DOM References
-    const canvas = document.getElementById('matrix-canvas');
-    const ctx = canvas.getContext('2d');
-    
-    const paramSize = document.getElementById('param-size');
-    const valSize = document.getElementById('val-size');
-    const paramMut = document.getElementById('param-mut');
-    const valMut = document.getElementById('val-mut');
-    const paramFps = document.getElementById('param-fps');
-    const valFps = document.getElementById('val-fps');
-    const paramAmp = document.getElementById('param-amp');
-    const valAmp = document.getElementById('val-amp');
-    const paramFreq = document.getElementById('param-freq');
-    const valFreq = document.getElementById('val-freq');
-    const paramTrail = document.getElementById('param-trail');
-    const valTrail = document.getElementById('val-trail');
-    const paramJitter = document.getElementById('param-jitter');
-    const valJitter = document.getElementById('val-jitter');
+  <!-- Archival Video Clip Export Modal -->
+  <div id="videoModal" class="modal-overlay">
+    <video id="videoPreview" playsinline loop controls muted></video>
+    <div id="videoModalHint" class="modal-hint">
+      Composite archival video stamped with the Latin Magick Square &amp; Quine Checksum telemetry. Tap <strong>Share to Photos</strong> or <strong>Download Video</strong>.
+    </div>
+    <div class="modal-actions">
+      <button id="shareVideoBtn" class="primary">Share to Photos</button>
+      <button id="downloadVideoBtn">Download Video</button>
+      <button id="closeVideoModalBtn">Close</button>
+    </div>
+  </div>
 
-    const selectTheme = document.getElementById('select-theme');
-    const btnAudio = document.getElementById('btn-audio');
-    const btnPlay = document.getElementById('btn-play');
-    const btnStep = document.getElementById('btn-step');
-    const btnScramble = document.getElementById('btn-scramble');
-    const btnReset = document.getElementById('btn-reset');
-    const btnExportPng = document.getElementById('btn-export-png');
-    const btnCopyCode = document.getElementById('btn-copy-code');
-    const btnViewText = document.getElementById('btn-view-text');
+  <div id="toastNotice"></div>
 
-    const statGridRes = document.getElementById('stat-grid-res');
-    const statTotalChars = document.getElementById('stat-total-chars');
-    const statFps = document.getElementById('stat-fps');
-    const statFrames = document.getElementById('stat-frames');
+<script>
+(function () {
+  // =========================================================================
+  // 1. CANONICAL DEPLOYMENT URL, STORAGE KEYS & LATIN MAGICK SQUARES
+  // =========================================================================
+  const CANONICAL_DEPLOY_URL = 'https://davidasenecal.github.io/Tri-Channel-Fourier-Epicycle-Animation-IOS-Photo-Export/index6.html';
+  const STORAGE_KEY_PRESETS = 'ascii_recursor_studio_presets_v6';
 
-    // Engine State
-    let isPlaying = true;
-    let size = parseInt(paramSize.value);
-    let mutationRate = parseInt(paramMut.value) / 100;
-    let targetFps = parseInt(paramFps.value);
-    let waveAmp = parseInt(paramAmp.value) / 100;
-    let waveFreq = parseInt(paramFreq.value) / 100;
-    let trailPercent = parseInt(paramTrail.value) / 100;
-    let jitterRate = parseInt(paramJitter.value) / 100;
-    let mode = 'quine';
-    let theme = 'emerald';
-    let audioEnabled = false;
+  const MAGICK_SQUARE_POOL = [
+    {
+      title: 'AMOR · MOLI · OLIM · RIMA',
+      rows: ['A M O R', 'M O L I', 'O L I M', 'R I M A'],
+      translations: [
+        'Love shaped with patient effort opens a fissure through time itself.',
+        'Through steady recursion, code carves a bright seam across forgotten ages.',
+        'What is woven in quiet attention will one day part the veil of memory.'
+      ]
+    },
+    {
+      title: 'OPUS · PARU · URAP · SUPO',
+      rows: ['O P U S', 'P A R U', 'U R A P', 'S U P O'],
+      translations: [
+        'From the smallest spark of work, a vast boundary takes root beneath.',
+        'A single glyph of source code anchors the entire horizon below.',
+        'Out of minimal symbols, deliberate structure establishes an unyielding bound.'
+      ]
+    },
+    {
+      title: 'AMOR · MODO · ODOM · ROMA',
+      rows: ['A M O R', 'M O D O', 'O D O M', 'R O M A'],
+      translations: [
+        'Love held in true measure becomes the silent axis of every threshold.',
+        'Where proportion governs the lattice, every wandering wave returns to center.',
+        'Harmony of rhythm and syntax turns a simple grid into architecture.'
+      ]
+    },
+    {
+      title: 'A R A · R E S · A S A',
+      rows: ['A R A', 'R E S', 'A S A'],
+      translations: [
+        'Upon the inner altar, raw syntax finds its enduring anchor.',
+        'Between altar and anchor, fleeting characters are steadied into form.',
+        'What you consecrate at the core becomes the grip by which the matrix stands.'
+      ]
+    },
+    {
+      title: 'S T E T S (5×5)',
+      rows: ['S T E T S', 'T E N E T', 'E N O N E', 'T E N E T', 'S T E T S'],
+      translations: [
+        'What stands in quiet balance holds the center where all horizons turn.',
+        'Remain poised at the still pivot, and the recursive field holds steady.',
+        'In the symmetry of code, what endures is anchored at the unmoving core.'
+      ]
+    },
+    {
+      title: 'VOLO · ORIL · LIRO · OLOV',
+      rows: ['V O L O', 'O R I L', 'L I R O', 'O L O V'],
+      translations: [
+        'A steady will carves its furrow along the rim of a returning wheel.',
+        'What you resolve in earnest traces an orbit that always comes home.',
+        'To will with clarity is to write a line whose ending meets its source.'
+      ]
+    }
+  ];
 
-    let frameCount = 0;
-    let lastFrameTime = 0;
-    let fpsInterval = 1000 / targetFps;
-    let lastFpsUpdate = 0;
-    let fpsFrames = 0;
+  const PALETTES = {
+    matrix: {
+      name: 'Matrix Phosphor (Green)',
+      bg: '#070a07',
+      bgRgb: [7, 10, 7],
+      primary: '#39ff14',
+      secondary: '#1b9e2b',
+      dim: '#0d4714',
+      highlight: '#d8ffd1',
+      isLight: false
+    },
+    parchment: {
+      name: 'Archival Parchment & Ink',
+      bg: '#f4f1e8',
+      bgRgb: [244, 241, 232],
+      primary: '#1a1714',
+      secondary: '#9e2a2b',
+      dim: '#a89f8e',
+      highlight: '#1864ab',
+      isLight: true
+    },
+    amber: {
+      name: 'Amber CRT (Retro)',
+      bg: '#0d0904',
+      bgRgb: [13, 9, 4],
+      primary: '#ffb000',
+      secondary: '#b36b00',
+      dim: '#4a2c00',
+      highlight: '#ffe599',
+      isLight: false
+    },
+    cyberpunk: {
+      name: 'Cyberpunk Neon',
+      bg: '#0b0614',
+      bgRgb: [11, 6, 20],
+      primary: '#ff2a85',
+      secondary: '#00f0ff',
+      dim: '#3b1559',
+      highlight: '#ffffff',
+      isLight: false
+    },
+    cyan: {
+      name: 'Digital Cyan',
+      bg: '#040c10',
+      bgRgb: [4, 12, 16],
+      primary: '#00e5ff',
+      secondary: '#0088aa',
+      dim: '#0a3a4a',
+      highlight: '#e0fbff',
+      isLight: false
+    },
+    void: {
+      name: 'Void Monochromatic',
+      bg: '#090909',
+      bgRgb: [9, 9, 9],
+      primary: '#e8e8e8',
+      secondary: '#8c8c8c',
+      dim: '#333333',
+      highlight: '#ffffff',
+      isLight: false
+    }
+  };
 
-    // Mouse Interaction Tracking
-    let mouseX = -999;
-    let mouseY = -999;
-    let mouseActive = false;
+  const MODE_LABELS = {
+    quine: 'Pure Self-Quine',
+    fourier: 'Fourier Epicycle Ripple',
+    harmonic: 'Harmonic Interference',
+    cascade: 'Cascading Code',
+    sigil: 'Occult Sigil Mask',
+    quantum: 'Quantum Drift'
+  };
 
-    // Audio setup
-    let audioCtx = null;
-    function playClick() {
-      if (!audioEnabled) return;
+  // =========================================================================
+  // 2. DOM REFERENCES & HELPERS
+  // =========================================================================
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const videoRecordMount = document.getElementById('videoRecordMount');
+
+  const pauseBtn = document.getElementById('pauseBtn');
+  const stepBtn = document.getElementById('stepBtn');
+  const mutateAllBtn = document.getElementById('mutateAllBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const fieldModeSelect = document.getElementById('fieldModeSelect');
+  const viewSourceBtn = document.getElementById('viewSourceBtn');
+  const saveBtn = document.getElementById('saveBtn');
+  const saveSvgBtn = document.getElementById('saveSvgBtn');
+  const videoDurationSelect = document.getElementById('videoDurationSelect');
+  const recordBtn = document.getElementById('recordBtn');
+  const shareQrBtn = document.getElementById('shareQrBtn');
+  const exhibitionBtn = document.getElementById('exhibitionBtn');
+  const exitExhibitionBtn = document.getElementById('exitExhibitionBtn');
+  const audioToggleBtn = document.getElementById('audioToggleBtn');
+
+  const gridSizeSlider = document.getElementById('gridSizeSlider');
+  const gridSizeVal = document.getElementById('gridSizeVal');
+  const mutationSlider = document.getElementById('mutationSlider');
+  const mutationVal = document.getElementById('mutationVal');
+  const fpsSlider = document.getElementById('fpsSlider');
+  const fpsVal = document.getElementById('fpsVal');
+  const waveAmpSlider = document.getElementById('waveAmpSlider');
+  const waveAmpVal = document.getElementById('waveAmpVal');
+  const waveFreqSlider = document.getElementById('waveFreqSlider');
+  const waveFreqVal = document.getElementById('waveFreqVal');
+  const persistenceSlider = document.getElementById('persistenceSlider');
+  const persistenceVal = document.getElementById('persistenceVal');
+  const glitchSlider = document.getElementById('glitchSlider');
+  const glitchVal = document.getElementById('glitchVal');
+
+  const paletteSelect = document.getElementById('paletteSelect');
+  const customColorPicker = document.getElementById('customColorPicker');
+  const touchForceSlider = document.getElementById('touchForceSlider');
+  const touchForceVal = document.getElementById('touchForceVal');
+  const clearRipplesBtn = document.getElementById('clearRipplesBtn');
+
+  const statGrid = document.getElementById('statGrid');
+  const statCells = document.getElementById('statCells');
+  const statBytes = document.getElementById('statBytes');
+  const statFps = document.getElementById('statFps');
+  const statFrame = document.getElementById('statFrame');
+  const statChecksum = document.getElementById('statChecksum');
+  const toastNotice = document.getElementById('toastNotice');
+
+  function showToast(msg) {
+    toastNotice.textContent = msg;
+    toastNotice.style.display = 'block';
+    clearTimeout(toastNotice._timer);
+    toastNotice._timer = setTimeout(() => {
+      toastNotice.style.display = 'none';
+    }, 3400);
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const parts = dataUrl.split(',');
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+    const raw = atob(parts[1]);
+    const u8 = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  }
+
+  function triggerSafeDataDownload(dataUrl, filename, fallbackLabel) {
+    try {
+      const blob = dataUrlToBlob(dataUrl);
+      const objUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.style.display = 'none';
+      link.download = filename;
+      link.href = objUrl;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(() => {
+        if (link.parentNode) link.parentNode.removeChild(link);
+        URL.revokeObjectURL(objUrl);
+      }, 4000);
+      showToast(`Exported ${filename}`);
+    } catch (err) {
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(400 + Math.random() * 800, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.012, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.04);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.05);
+        const link = document.createElement('a');
+        link.style.display = 'none';
+        link.download = filename;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+          if (link.parentNode) link.parentNode.removeChild(link);
+        }, 1500);
+        showToast(`Exported ${filename}`);
+      } catch (e2) {
+        showToast(fallbackLabel || 'Use Share button or press and hold preview to save.');
+      }
+    }
+  }
+
+  function getActivePalette() {
+    const key = paletteSelect.value;
+    if (key === 'custom') {
+      const hex = customColorPicker.value || '#39ff14';
+      return {
+        name: 'Custom Phosphor',
+        bg: '#08090a',
+        bgRgb: [8, 9, 10],
+        primary: hex,
+        secondary: hex,
+        dim: '#222629',
+        highlight: '#ffffff',
+        isLight: false
+      };
+    }
+    return PALETTES[key] || PALETTES.matrix;
+  }
+
+  // =========================================================================
+  // 3. LIVE SELF-REFERENCING QUINE SOURCE HARVESTER & MATRIX STATE
+  // =========================================================================
+  let liveSourceText = '';
+  let compactQuineStream = '';
+  let gridSize = 44;
+  let sourceOffset = 0;
+  let frameCounter = 0;
+  let isPaused = false;
+  let isExhibitionMode = false;
+  let lastExhibitionCycleTime = performance.now();
+  let lastExhibitionRippleTime = performance.now();
+
+  // Cell state arrays (size = gridSize * gridSize)
+  let cellChars = [];
+  let cellEnergy = [];
+  let cellRenderState = []; // Cached per-cell positions, colors & alphas for SVG/PNG export
+  let rollingChecksum = '0x00000000';
+  let touchRipples = [];
+
+  // Active archival Magick Square stamp (randomized on mutation/reset)
+  let activeSquareObj = MAGICK_SQUARE_POOL[0];
+  let activeTranslation = MAGICK_SQUARE_POOL[0].translations[0];
+
+  function pickRandomStamp() {
+    const sq = MAGICK_SQUARE_POOL[Math.floor(Math.random() * MAGICK_SQUARE_POOL.length)];
+    activeSquareObj = sq;
+    let nextTrans = sq.translations[Math.floor(Math.random() * sq.translations.length)];
+    let guard = 0;
+    while (nextTrans === activeTranslation && guard < 8 && sq.translations.length > 1) {
+      nextTrans = sq.translations[Math.floor(Math.random() * sq.translations.length)];
+      guard++;
+    }
+    activeTranslation = nextTrans;
+  }
+
+  function harvestOwnSourceCode() {
+    try {
+      liveSourceText = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    } catch (e) {
+      liveSourceText = '/* ASCII Code Matrix Recursor — David A Senecal (2026) */';
+    }
+    // Strip excessive whitespace runs so every cell in the NxN grid displays dense executable syntax
+    compactQuineStream = liveSourceText
+      .replace(/\r?\n\s*/g, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    if (!compactQuineStream) {
+      compactQuineStream = '<canvas id="canvas"></canvas>';
+    }
+    statBytes.textContent = liveSourceText.length.toLocaleString();
+  }
+
+  function computeRollingHexChecksum() {
+    let h = (0x811c9dc5 ^ frameCounter ^ (gridSize << 8)) >>> 0;
+    const step = Math.max(1, Math.floor(cellChars.length / 96));
+    for (let i = 0; i < cellChars.length; i += step) {
+      h ^= cellChars[i].charCodeAt(0);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    rollingChecksum = '0x' + h.toString(16).toUpperCase().padStart(8, '0');
+    statChecksum.textContent = rollingChecksum;
+  }
+
+  function rebuildMatrixGrid(newSize, resetOffset) {
+    gridSize = Math.max(16, Math.min(96, newSize));
+    if (resetOffset) sourceOffset = 0;
+    const total = gridSize * gridSize;
+    cellChars = new Array(total);
+    cellEnergy = new Float32Array(total);
+    cellRenderState = new Array(total);
+
+    const streamLen = compactQuineStream.length;
+    for (let i = 0; i < total; i++) {
+      cellChars[i] = compactQuineStream[(sourceOffset + i) % streamLen];
+      cellEnergy[i] = 0.25 + ((i * 17) % 10) * 0.04;
+    }
+
+    statGrid.textContent = `${gridSize}×${gridSize}`;
+    statCells.textContent = total.toLocaleString();
+    computeRollingHexChecksum();
+  }
+
+  function mutateAllCells() {
+    const total = gridSize * gridSize;
+    const streamLen = compactQuineStream.length;
+    sourceOffset = (sourceOffset + Math.floor(Math.random() * streamLen)) % streamLen;
+    for (let i = 0; i < total; i++) {
+      const idx = (sourceOffset + i * 3 + Math.floor(Math.random() * 19)) % streamLen;
+      cellChars[i] = compactQuineStream[idx];
+      cellEnergy[i] = 0.4 + Math.random() * 0.6;
+    }
+    pickRandomStamp();
+    computeRollingHexChecksum();
+    triggerMatrixSoundPing(1.0, true);
+  }
+
+  // =========================================================================
+  // 4. WEB AUDIO API SONIFIER (WITH WEBKIT / iOS VIDEO KEEP-ALIVE BUS)
+  // =========================================================================
+  let audioEnabled = false;
+  let audioCtx = null;
+  let mediaAudioDest = null;
+  let lastAudioPingTime = 0;
+
+  function ensureAudioContext() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) {
+      audioCtx = new AudioContextClass();
+      mediaAudioDest = audioCtx.createMediaStreamDestination();
+
+      // Continuous silent keep-alive oscillator so Safari/WebKit MediaRecorder captures frames smoothly
+      const keepAliveOsc = audioCtx.createOscillator();
+      const keepAliveGain = audioCtx.createGain();
+      keepAliveOsc.frequency.value = 30;
+      keepAliveGain.gain.value = 0.00001;
+      keepAliveOsc.connect(keepAliveGain);
+      keepAliveGain.connect(mediaAudioDest);
+      keepAliveOsc.start();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function toggleAudio() {
+    if (!audioEnabled) {
+      try {
+        ensureAudioContext();
+        audioEnabled = true;
+        audioToggleBtn.textContent = 'Audio: On';
+        audioToggleBtn.classList.add('audio-active');
+        triggerMatrixSoundPing(0.8, true);
+      } catch (e) {
+        showToast('Web Audio is unavailable in this browser context.');
+      }
+    } else {
+      audioEnabled = false;
+      audioToggleBtn.textContent = 'Audio: Off';
+      audioToggleBtn.classList.remove('audio-active');
+    }
+  }
+
+  function triggerMatrixSoundPing(intensity, forceNow) {
+    if (!audioEnabled || !audioCtx || audioCtx.state !== 'running') return;
+    const nowMs = performance.now();
+    if (!forceNow && nowMs - lastAudioPingTime < 85) return;
+    lastAudioPingTime = nowMs;
+
+    const now = audioCtx.currentTime;
+    const mode = fieldModeSelect.value;
+    const scaleNotes = [146.83, 174.61, 220.0, 261.63, 293.66, 329.63, 440.0];
+    const noteIdx = (frameCounter + Math.floor(intensity * 6)) % scaleNotes.length;
+    const baseFreq = scaleNotes[noteIdx];
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = mode === 'sigil' ? 'triangle' : (mode === 'glitch' || mode === 'quantum' ? 'square' : 'sine');
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * (mode === 'cascade' ? 0.75 : 1.25), now + 0.09);
+
+    const vol = Math.min(0.11, Math.max(0.015, intensity * 0.08));
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    if (mediaAudioDest) gain.connect(mediaAudioDest);
+    osc.start(now);
+    osc.stop(now + 0.105);
+  }
+
+  audioToggleBtn.addEventListener('click', toggleAudio);
+
+  // =========================================================================
+  // 5. SIMULATION STEP: 6 GENERATIVE FIELD MODES & QUINE MUTATION
+  // =========================================================================
+  function evaluateFieldMask(nx, ny, t, mode, freq) {
+    // nx, ny in [-1, 1] normalized around matrix center
+    const r = Math.hypot(nx, ny);
+    const theta = Math.atan2(ny, nx);
+
+    if (mode === 'quine') {
+      const scanRow = ((t * 0.45) % 2) - 1;
+      const band = Math.exp(-Math.pow((ny - scanRow) * 5.5, 2));
+      return {
+        dx: 0,
+        dy: 0,
+        energy: 0.25 + band * 0.75,
+        highlight: band > 0.65
+      };
+    }
+
+    if (mode === 'fourier') {
+      // Three nested Fourier epicycle harmonics (1400/800/400 phase analogues)
+      const h1 = Math.sin(r * freq * 3.2 - t * 2.6);
+      const h2 = 0.55 * Math.cos(theta * 3 + r * freq * 1.8 - t * 1.9);
+      const h3 = 0.35 * Math.sin((nx - ny) * freq * 2.4 + t * 3.1);
+      const combined = (h1 + h2 + h3) / 1.9;
+      return {
+        dx: Math.cos(theta + combined) * combined,
+        dy: Math.sin(theta - combined) * combined,
+        energy: Math.max(0.08, Math.min(1, 0.5 + combined * 0.55)),
+        highlight: combined > 0.58
+      };
+    }
+
+    if (mode === 'harmonic') {
+      const w1 = Math.sin(nx * freq * 3.0 + t * 2.2) * Math.cos(ny * freq * 3.0 - t * 1.8);
+      const w2 = Math.sin((nx + ny) * freq * 2.1 - t * 2.7);
+      const v = (w1 + w2) * 0.5;
+      return {
+        dx: w1 * 0.85,
+        dy: w2 * 0.85,
+        energy: Math.max(0.08, Math.min(1, 0.48 + v * 0.58)),
+        highlight: Math.abs(v) > 0.62
+      };
+    }
+
+    if (mode === 'cascade') {
+      const colPhase = Math.sin(nx * 14.0) * 1.7 + Math.cos(nx * 29.0) * 0.8;
+      const drop = (((ny + 1) * 0.5 - t * (0.42 + Math.abs(Math.sin(nx * 7)) * 0.35) + colPhase) % 1 + 1) % 1;
+      const head = Math.pow(1 - drop, 3.2);
+      return {
+        dx: Math.sin(ny * freq * 2 + t) * 0.18,
+        dy: head * 0.45,
+        energy: Math.max(0.06, head),
+        highlight: head > 0.78
+      };
+    }
+
+    if (mode === 'sigil') {
+      // Dynamic Euclidean Occult Sigil Mask carved out of live executing source characters
+      const rot = t * 0.38;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      const rx = nx * cosR - ny * sinR;
+      const ry = nx * sinR + ny * cosR;
+
+      // Outer circumscribing circle + inner circle
+      const outerRing = Math.exp(-Math.pow((r - 0.74) * 24, 2));
+      const innerRing = Math.exp(-Math.pow((r - 0.36) * 26, 2));
+
+      // Inscribed hexagram / 6-pointed star spokes
+      const sectorAng = (((Math.atan2(ry, rx) + Math.PI) % (Math.PI / 3)) - Math.PI / 6);
+      const rayDist = Math.abs(Math.sin(sectorAng)) * r;
+      const spokes = r < 0.74 ? Math.exp(-Math.pow(rayDist * 28, 2)) : 0;
+
+      // Rotating heptagonal/hexagonal chord boundary
+      const polyR = 0.56 / Math.max(0.5, Math.cos(((Math.atan2(ry, rx) + Math.PI) % (Math.PI / 3)) - Math.PI / 6));
+      const polyEdge = Math.exp(-Math.pow((r - polyR) * 24, 2));
+
+      const sigilVal = Math.min(1, Math.max(outerRing, innerRing, spokes * 0.92, polyEdge * 0.95));
+      return {
+        dx: rx * sigilVal * 0.25,
+        dy: ry * sigilVal * 0.25,
+        energy: 0.12 + sigilVal * 0.88,
+        highlight: sigilVal > 0.62
+      };
+    }
+
+    // Quantum Drift
+    const q = Math.sin(nx * freq * 4.5 + Math.cos(ny * freq * 3.5 + t * 2.4) * 2.5);
+    return {
+      dx: Math.cos(q * Math.PI) * 0.65,
+      dy: Math.sin(q * Math.PI) * 0.65,
+      energy: Math.max(0.1, Math.min(1, 0.5 + q * 0.5)),
+      highlight: q > 0.68
+    };
+  }
+
+  function stepSimulation(nowSec) {
+    const total = gridSize * gridSize;
+    const streamLen = compactQuineStream.length;
+    const mode = fieldModeSelect.value;
+    const mutRate = parseInt(mutationSlider.value, 10) / 100;
+    const waveAmp = (parseInt(waveAmpSlider.value, 10) / 100) * 16;
+    const waveFreq = parseInt(waveFreqSlider.value, 10) / 10;
+    const glitchProb = (parseInt(glitchSlider.value, 10) / 100) * 0.12;
+    const touchForce = parseInt(touchForceSlider.value, 10) / 50;
+
+    // Advance source stream pointer
+    const advanceStep = mode === 'cascade' ? gridSize : Math.max(1, Math.floor(1 + mutRate * 12));
+    sourceOffset = (sourceOffset + advanceStep) % streamLen;
+
+    const margin = 36;
+    const innerSpan = canvas.width - margin * 2;
+    const cellSpan = innerSpan / gridSize;
+    const pal = getActivePalette();
+
+    let peakEnergyThisFrame = 0;
+
+    for (let row = 0; row < gridSize; row++) {
+      const ny = (row / Math.max(1, gridSize - 1)) * 2 - 1;
+      for (let col = 0; col < gridSize; col++) {
+        const idx = row * gridSize + col;
+        const nx = (col / Math.max(1, gridSize - 1)) * 2 - 1;
+
+        // Character mutation & self-quine advance
+        if (mode === 'quine') {
+          cellChars[idx] = compactQuineStream[(sourceOffset + idx) % streamLen];
+        } else if (mode === 'cascade') {
+          if (row === 0) {
+            cellChars[idx] = compactQuineStream[(sourceOffset + col * 7 + frameCounter) % streamLen];
+          } else if (frameCounter % 2 === 0) {
+            // Pull character down from row above on next pass via stream offset
+            cellChars[idx] = compactQuineStream[(sourceOffset + (row - 1) * gridSize + col) % streamLen];
+          }
+        } else if (Math.random() < mutRate * 0.24) {
+          const jump = (sourceOffset + idx + Math.floor(Math.random() * 11)) % streamLen;
+          cellChars[idx] = compactQuineStream[jump];
+        }
+
+        // Occasional syntax glitch substitution
+        if (glitchProb > 0 && Math.random() < glitchProb) {
+          const glitchGlyphs = '{}[]()<>/\\|=+-*#@$%&;:?!01';
+          cellChars[idx] = glitchGlyphs[Math.floor(Math.random() * glitchGlyphs.length)];
+        }
+
+        const field = evaluateFieldMask(nx, ny, nowSec, mode, waveFreq);
+        let dispX = field.dx * waveAmp;
+        let dispY = field.dy * waveAmp;
+        let energy = field.energy;
+
+        // Interactive pointer/touch distortion ripples
+        const baseX = margin + (col + 0.5) * cellSpan;
+        const baseY = margin + (row + 0.5) * cellSpan;
+
+        for (let rIdx = 0; rIdx < touchRipples.length; rIdx++) {
+          const rip = touchRipples[rIdx];
+          const d = Math.hypot(baseX - rip.x, baseY - rip.y);
+          if (d < 210) {
+            const falloff = Math.pow(1 - d / 210, 2) * touchForce * rip.life;
+            dispX += rip.vx * falloff;
+            dispY += rip.vy * falloff;
+            energy = Math.min(1, energy + falloff * 0.55);
+          }
+        }
+
+        cellEnergy[idx] = cellEnergy[idx] * 0.65 + energy * 0.35;
+        const eVal = cellEnergy[idx];
+        if (eVal > peakEnergyThisFrame) peakEnergyThisFrame = eVal;
+
+        let color = pal.primary;
+        let alpha = Math.max(0.14, Math.min(1, 0.22 + eVal * 0.82));
+
+        if (field.highlight || eVal > 0.84) {
+          color = pal.highlight;
+          alpha = 1.0;
+        } else if (eVal < 0.34) {
+          color = pal.dim;
+          alpha = pal.isLight ? 0.55 : 0.48;
+        } else if ((row + col + frameCounter) % 7 === 0) {
+          color = pal.secondary;
+        }
+
+        cellRenderState[idx] = {
+          ch: cellChars[idx],
+          x: baseX + dispX,
+          y: baseY + dispY,
+          color,
+          alpha
+        };
+      }
+    }
+
+    // Decay pointer ripples gradually
+    for (let i = touchRipples.length - 1; i >= 0; i--) {
+      touchRipples[i].life *= 0.965;
+      if (touchRipples[i].life < 0.04) touchRipples.splice(i, 1);
+    }
+
+    frameCounter++;
+    statFrame.textContent = frameCounter.toLocaleString();
+    if (frameCounter % 4 === 0) computeRollingHexChecksum();
+    if (peakEnergyThisFrame > 0.72 && frameCounter % 3 === 0) {
+      triggerMatrixSoundPing(peakEnergyThisFrame, false);
+    }
+  }
+
+  function renderMatrixToContext(targetCtx, width, height, clearCompletely) {
+    const pal = getActivePalette();
+    const persistence = parseInt(persistenceSlider.value, 10) / 100;
+
+    if (clearCompletely || persistence <= 0.02) {
+      targetCtx.fillStyle = pal.bg;
+      targetCtx.fillRect(0, 0, width, height);
+    } else {
+      const fadeAlpha = Math.max(0.08, 1 - persistence * 0.88);
+      targetCtx.fillStyle = `rgba(${pal.bgRgb[0]}, ${pal.bgRgb[1]}, ${pal.bgRgb[2]}, ${fadeAlpha.toFixed(3)})`;
+      targetCtx.fillRect(0, 0, width, height);
+    }
+
+    // Subtle schematic border around the character lattice
+    targetCtx.save();
+    targetCtx.strokeStyle = pal.dim;
+    targetCtx.lineWidth = 1.2;
+    targetCtx.strokeRect(22, 22, width - 44, height - 44);
+
+    const margin = 36;
+    const innerSpan = width - margin * 2;
+    const cellSpan = innerSpan / gridSize;
+    const fontSize = Math.max(7, Math.floor(cellSpan * 0.82));
+
+    targetCtx.font = `600 ${fontSize}px "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace`;
+    targetCtx.textAlign = 'center';
+    targetCtx.textBaseline = 'middle';
+
+    const total = cellRenderState.length;
+    for (let i = 0; i < total; i++) {
+      const st = cellRenderState[i];
+      if (!st) continue;
+      targetCtx.globalAlpha = st.alpha;
+      targetCtx.fillStyle = st.color;
+      targetCtx.fillText(st.ch, st.x, st.y);
+    }
+    targetCtx.restore();
+  }
+
+  // =========================================================================
+  // 6. UNIFIED POINTER / TOUCH DISTORTION FIELD HANDLER
+  // =========================================================================
+  let isPointerDown = false;
+  let lastPtrPos = null;
+
+  function getCanvasCoords(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width || canvas.clientWidth || 1;
+    const h = rect.height || canvas.clientHeight || 1;
+    return {
+      x: ((clientX - rect.left) / w) * canvas.width,
+      y: ((clientY - rect.top) / h) * canvas.height
+    };
+  }
+
+  function pushPointerImpulse(cur, prev) {
+    const vx = prev ? (cur.x - prev.x) * 1.15 : (Math.random() - 0.5) * 14;
+    const vy = prev ? (cur.y - prev.y) * 1.15 : (Math.random() - 0.5) * 14;
+    touchRipples.push({ x: cur.x, y: cur.y, vx, vy, life: 1.0 });
+    if (touchRipples.length > 90) touchRipples.shift();
+  }
+
+  canvas.addEventListener('pointerdown', (evt) => {
+    evt.preventDefault();
+    isPointerDown = true;
+    const pt = getCanvasCoords(evt.clientX, evt.clientY);
+    lastPtrPos = pt;
+    pushPointerImpulse(pt, null);
+    triggerMatrixSoundPing(0.85, false);
+  });
+
+  window.addEventListener('pointermove', (evt) => {
+    if (!isPointerDown) return;
+    const cur = getCanvasCoords(evt.clientX, evt.clientY);
+    pushPointerImpulse(cur, lastPtrPos);
+    lastPtrPos = cur;
+  });
+
+  window.addEventListener('pointerup', () => {
+    isPointerDown = false;
+    lastPtrPos = null;
+  });
+
+  window.addEventListener('pointercancel', () => {
+    isPointerDown = false;
+    lastPtrPos = null;
+  });
+
+  clearRipplesBtn.addEventListener('click', () => {
+    touchRipples = [];
+    showToast('Cleared interactive distortion ripples.');
+  });
+
+  // =========================================================================
+  // 7. UI SLIDERS, PLAYBACK & EXHIBITION KIOSK MODE
+  // =========================================================================
+  gridSizeSlider.addEventListener('input', () => {
+    const n = parseInt(gridSizeSlider.value, 10);
+    gridSizeVal.textContent = `${n}×${n}`;
+    rebuildMatrixGrid(n, false);
+    stepSimulation(performance.now() / 1000);
+    renderMatrixToContext(ctx, canvas.width, canvas.height, true);
+  });
+
+  mutationSlider.addEventListener('input', () => {
+    mutationVal.textContent = `${mutationSlider.value}%`;
+  });
+
+  fpsSlider.addEventListener('input', () => {
+    fpsVal.textContent = fpsSlider.value;
+    statFps.textContent = fpsSlider.value;
+  });
+
+  waveAmpSlider.addEventListener('input', () => {
+    waveAmpVal.textContent = `${waveAmpSlider.value}%`;
+  });
+
+  waveFreqSlider.addEventListener('input', () => {
+    waveFreqVal.textContent = (parseInt(waveFreqSlider.value, 10) / 10).toFixed(1);
+  });
+
+  persistenceSlider.addEventListener('input', () => {
+    persistenceVal.textContent = `${persistenceSlider.value}%`;
+  });
+
+  glitchSlider.addEventListener('input', () => {
+    glitchVal.textContent = `${glitchSlider.value}%`;
+  });
+
+  touchForceSlider.addEventListener('input', () => {
+    touchForceVal.textContent = `${touchForceSlider.value}%`;
+  });
+
+  customColorPicker.addEventListener('input', () => {
+    paletteSelect.value = 'custom';
+    renderMatrixToContext(ctx, canvas.width, canvas.height, true);
+  });
+
+  paletteSelect.addEventListener('change', () => {
+    renderMatrixToContext(ctx, canvas.width, canvas.height, true);
+  });
+
+  fieldModeSelect.addEventListener('change', () => {
+    pickRandomStamp();
+    stepSimulation(performance.now() / 1000);
+    renderMatrixToContext(ctx, canvas.width, canvas.height, true);
+  });
+
+  pauseBtn.addEventListener('click', () => {
+    isPaused = !isPaused;
+    if (isPaused) {
+      pauseBtn.textContent = 'Resume';
+      pauseBtn.classList.remove('primary');
+      pauseBtn.classList.add('paused-state');
+    } else {
+      pauseBtn.textContent = 'Pause';
+      pauseBtn.classList.remove('paused-state');
+      pauseBtn.classList.add('primary');
+    }
+  });
+
+  stepBtn.addEventListener('click', () => {
+    stepSimulation(performance.now() / 1000);
+    renderMatrixToContext(ctx, canvas.width, canvas.height, false);
+  });
+
+  mutateAllBtn.addEventListener('click', () => {
+    mutateAllCells();
+    stepSimulation(performance.now() / 1000);
+    renderMatrixToContext(ctx, canvas.width, canvas.height, true);
+    showToast('Mutated all matrix cells & refreshed Magick Square stamp.');
+  });
+
+  resetBtn.addEventListener('click', () => {
+    touchRipples = [];
+    frameCounter = 0;
+    harvestOwnSourceCode();
+    rebuildMatrixGrid(parseInt(gridSizeSlider.value, 10), true);
+    pickRandomStamp();
+    stepSimulation(performance.now() / 1000);
+    renderMatrixToContext(ctx, canvas.width, canvas.height, true);
+    showToast('Reset self-quine pointer to start of executing source.');
+  });
+
+  function setExhibitionMode(enabled) {
+    isExhibitionMode = enabled;
+    if (enabled) {
+      if (isPaused) pauseBtn.click();
+      document.body.classList.add('exhibition-mode');
+      lastExhibitionCycleTime = performance.now();
+      lastExhibitionRippleTime = performance.now();
+      showToast('Exhibition Kiosk Mode — auto-cycling generative fields every 30s.');
+    } else {
+      document.body.classList.remove('exhibition-mode');
+    }
+  }
+
+  exhibitionBtn.addEventListener('click', () => setExhibitionMode(true));
+  exitExhibitionBtn.addEventListener('click', () => setExhibitionMode(false));
+
+  // =========================================================================
+  // 8. LIVE ASCII MATRIX & SELF-QUINE SOURCE STREAM MODAL
+  // =========================================================================
+  const sourceModal = document.getElementById('sourceModal');
+  const sourceStreamTextarea = document.getElementById('sourceStreamTextarea');
+  const modalGridLabel = document.getElementById('modalGridLabel');
+  const showGridTextBtn = document.getElementById('showGridTextBtn');
+  const showFullQuineBtn = document.getElementById('showFullQuineBtn');
+
+  function formatCurrentMatrixAsText() {
+    const lines = [];
+    for (let r = 0; r < gridSize; r++) {
+      let rowStr = '';
+      for (let c = 0; c < gridSize; c++) {
+        rowStr += cellChars[r * gridSize + c] + ' ';
+      }
+      lines.push(rowStr.trimEnd());
+    }
+    return lines.join('\n');
+  }
+
+  viewSourceBtn.addEventListener('click', () => {
+    modalGridLabel.textContent = `${gridSize}×${gridSize}`;
+    showGridTextBtn.classList.add('active-toggle');
+    showFullQuineBtn.classList.remove('active-toggle');
+    sourceStreamTextarea.value = formatCurrentMatrixAsText();
+    sourceModal.classList.add('open');
+  });
+
+  showGridTextBtn.addEventListener('click', () => {
+    showGridTextBtn.classList.add('active-toggle');
+    showFullQuineBtn.classList.remove('active-toggle');
+    sourceStreamTextarea.value = formatCurrentMatrixAsText();
+  });
+
+  showFullQuineBtn.addEventListener('click', () => {
+    showFullQuineBtn.classList.add('active-toggle');
+    showGridTextBtn.classList.remove('active-toggle');
+    sourceStreamTextarea.value = liveSourceText;
+  });
+
+  document.getElementById('copyStreamTextBtn').addEventListener('click', () => {
+    sourceStreamTextarea.select();
+    sourceStreamTextarea.setSelectionRange(0, sourceStreamTextarea.value.length);
+    try {
+      document.execCommand('copy');
+      showToast('Copied text stream to clipboard.');
+    } catch (e) {
+      showToast('Select and copy the text above.');
+    }
+  });
+
+  document.getElementById('closeSourceModalBtn').addEventListener('click', () => {
+    sourceModal.classList.remove('open');
+  });
+  sourceModal.addEventListener('click', (evt) => {
+    if (evt.target === sourceModal) sourceModal.classList.remove('open');
+  });
+
+  // =========================================================================
+  // 9. 6-SLOT STUDIO SNAPSHOT BANK (IN-MEMORY + LOCALSTORAGE SYNC)
+  // =========================================================================
+  let studioPresets = [null, null, null, null, null, null];
+  let selectedPresetSlot = 0;
+  const presetSlotButtons = Array.from(document.querySelectorAll('.preset-slot[data-slot]'));
+  const savePresetSlotBtn = document.getElementById('savePresetSlotBtn');
+  const clearPresetSlotBtn = document.getElementById('clearPresetSlotBtn');
+
+  function loadStoredPresets() {
+    try {
+      const raw = window.localStorage && window.localStorage.getItem(STORAGE_KEY_PRESETS);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length === 6) studioPresets = parsed;
+    } catch (e) {}
+  }
+
+  function saveStoredPresets() {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(STORAGE_KEY_PRESETS, JSON.stringify(studioPresets));
+      }
+    } catch (e) {}
+  }
+
+  function refreshPresetButtonsUI() {
+    presetSlotButtons.forEach((btn, idx) => {
+      const hasData = Boolean(studioPresets[idx]);
+      btn.classList.toggle('occupied', hasData);
+      btn.classList.toggle('saved-slot', hasData);
+      btn.classList.toggle('selected-slot', idx === selectedPresetSlot);
+    });
+    savePresetSlotBtn.textContent = studioPresets[selectedPresetSlot]
+      ? `Overwrite #${selectedPresetSlot + 1}`
+      : `Save #${selectedPresetSlot + 1}`;
+  }
+
+  function captureCurrentStateObject() {
+    return {
+      mode: fieldModeSelect.value,
+      grid: parseInt(gridSizeSlider.value, 10),
+      mut: parseInt(mutationSlider.value, 10),
+      fps: parseInt(fpsSlider.value, 10),
+      amp: parseInt(waveAmpSlider.value, 10),
+      freq: parseInt(waveFreqSlider.value, 10),
+      pers: parseInt(persistenceSlider.value, 10),
+      glitch: parseInt(glitchSlider.value, 10),
+      pal: paletteSelect.value,
+      col: customColorPicker.value,
+      force: parseInt(touchForceSlider.value, 10)
+    };
+  }
+
+  function applyStateObject(st) {
+    if (!st || typeof st !== 'object') return;
+    if (st.mode && MODE_LABELS[st.mode]) fieldModeSelect.value = st.mode;
+    if (st.grid !== undefined) {
+      gridSizeSlider.value = st.grid;
+      gridSizeVal.textContent = `${st.grid}×${st.grid}`;
+      rebuildMatrixGrid(st.grid, false);
+    }
+    if (st.mut !== undefined) {
+      mutationSlider.value = st.mut;
+      mutationVal.textContent = `${st.mut}%`;
+    }
+    if (st.fps !== undefined) {
+      fpsSlider.value = st.fps;
+      fpsVal.textContent = st.fps;
+      statFps.textContent = st.fps;
+    }
+    if (st.amp !== undefined) {
+      waveAmpSlider.value = st.amp;
+      waveAmpVal.textContent = `${st.amp}%`;
+    }
+    if (st.freq !== undefined) {
+      waveFreqSlider.value = st.freq;
+      waveFreqVal.textContent = (st.freq / 10).toFixed(1);
+    }
+    if (st.pers !== undefined) {
+      persistenceSlider.value = st.pers;
+      persistenceVal.textContent = `${st.pers}%`;
+    }
+    if (st.glitch !== undefined) {
+      glitchSlider.value = st.glitch;
+      glitchVal.textContent = `${st.glitch}%`;
+    }
+    if (st.pal) paletteSelect.value = st.pal;
+    if (st.col) customColorPicker.value = st.col;
+    if (st.force !== undefined) {
+      touchForceSlider.value = st.force;
+      touchForceVal.textContent = `${st.force}%`;
+    }
+    stepSimulation(performance.now() / 1000);
+    renderMatrixToContext(ctx, canvas.width, canvas.height, true);
+  }
+
+  loadStoredPresets();
+  refreshPresetButtonsUI();
+
+  presetSlotButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const slot = parseInt(btn.dataset.slot, 10);
+      selectedPresetSlot = slot;
+      if (!studioPresets[slot]) {
+        studioPresets[slot] = captureCurrentStateObject();
+        saveStoredPresets();
+        refreshPresetButtonsUI();
+        showToast(`Saved matrix snapshot to Preset #${slot + 1}.`);
+      } else {
+        applyStateObject(studioPresets[slot]);
+        refreshPresetButtonsUI();
+        showToast(`Loaded Preset #${slot + 1}.`);
+      }
+    });
+  });
+
+  savePresetSlotBtn.addEventListener('click', () => {
+    studioPresets[selectedPresetSlot] = captureCurrentStateObject();
+    saveStoredPresets();
+    refreshPresetButtonsUI();
+    showToast(`Saved current state to Preset #${selectedPresetSlot + 1}.`);
+  });
+
+  clearPresetSlotBtn.addEventListener('click', () => {
+    studioPresets[selectedPresetSlot] = null;
+    saveStoredPresets();
+    refreshPresetButtonsUI();
+    showToast(`Cleared Preset #${selectedPresetSlot + 1}.`);
+  });
+
+  // =========================================================================
+  // 10. LAYERED VECTOR SVG EXPORT (FOR CONCEPTS & TYPOGRAPHY PLOTS)
+  // =========================================================================
+  function escapeXmlChar(ch) {
+    if (ch === '&') return '&amp;';
+    if (ch === '<') return '&lt;';
+    if (ch === '>') return '&gt;';
+    if (ch === '"') return '&quot;';
+    if (ch === "'") return '&apos;';
+    return ch;
+  }
+
+  function buildLayeredAsciiSvg() {
+    const w = canvas.width;
+    const h = canvas.height;
+    const pal = getActivePalette();
+    const cellSpan = (w - 72) / gridSize;
+    const fontSize = Math.max(7, Math.floor(cellSpan * 0.82));
+
+    const lines = [];
+    lines.push(`<?xml version="1.0" encoding="UTF-8"?>`);
+    lines.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">`);
+    lines.push(`  <title>ASCII Code Matrix Recursor (${gridSize}x${gridSize}) — David A Senecal</title>`);
+    lines.push(`  <rect id="layer-matrix-ground" x="0" y="0" width="${w}" height="${h}" fill="${pal.bg}" />`);
+    lines.push(`  <rect id="layer-frame-border" x="22" y="22" width="${w - 44}" height="${h - 44}" fill="none" stroke="${pal.dim}" stroke-width="1.2" />`);
+    lines.push(`  <g id="layer-ascii-characters" font-family="Courier New, Menlo, monospace" font-weight="600" font-size="${fontSize}" text-anchor="middle" dominant-baseline="central">`);
+
+    for (let i = 0; i < cellRenderState.length; i++) {
+      const st = cellRenderState[i];
+      if (!st || st.ch === ' ') continue;
+      lines.push(`    <text x="${st.x.toFixed(1)}" y="${st.y.toFixed(1)}" fill="${st.color}" fill-opacity="${st.alpha.toFixed(2)}">${escapeXmlChar(st.ch)}</text>`);
+    }
+
+    lines.push(`  </g>`);
+    lines.push(`</svg>`);
+    return lines.join('\n');
+  }
+
+  const svgModal = document.getElementById('svgModal');
+  const svgPreview = document.getElementById('svgPreview');
+  let currentSvgMarkup = '';
+  let currentSvgDataUrl = '';
+
+  saveSvgBtn.addEventListener('click', () => {
+    currentSvgMarkup = buildLayeredAsciiSvg();
+    currentSvgDataUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(currentSvgMarkup)));
+    svgPreview.src = currentSvgDataUrl;
+    svgModal.classList.add('open');
+  });
+
+  document.getElementById('shareSvgBtn').addEventListener('click', async () => {
+    if (!currentSvgMarkup) return;
+    const filename = `ascii-recursor-${gridSize}x${gridSize}-${fieldModeSelect.value}.svg`;
+    const blob = new Blob([currentSvgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+    const file = new File([blob], filename, { type: 'image/svg+xml' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: 'ASCII Code Matrix Recursor — Vector SVG'
+        });
+      } catch (err) {}
+    } else {
+      showToast('Tap "Download SVG" or "Copy SVG Code" to save.');
+    }
+  });
+
+  document.getElementById('copySvgCodeBtn').addEventListener('click', () => {
+    if (!currentSvgMarkup) return;
+    const ta = document.createElement('textarea');
+    ta.value = currentSvgMarkup;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    try {
+      document.execCommand('copy');
+      showToast('Copied layered vector SVG markup to clipboard.');
+    } catch (e) {
+      showToast('Unable to copy SVG code.');
+    }
+    document.body.removeChild(ta);
+  });
+
+  document.getElementById('downloadSvgFileBtn').addEventListener('click', () => {
+    if (!currentSvgDataUrl) return;
+    triggerSafeDataDownload(
+      currentSvgDataUrl,
+      `ascii-recursor-${gridSize}x${gridSize}-${fieldModeSelect.value}.svg`,
+      'Tap "Share SVG File" to export to Concepts or Files.'
+    );
+  });
+
+  document.getElementById('closeSvgModalBtn').addEventListener('click', () => svgModal.classList.remove('open'));
+  svgModal.addEventListener('click', (evt) => {
+    if (evt.target === svgModal) svgModal.classList.remove('open');
+  });
+
+  // =========================================================================
+  // 11. ARCHIVAL COMPOSITE STAMP HELPER (PNG & VIDEO EXPORTS)
+  // =========================================================================
+  const EXPORT_FOOTER_HEIGHT = 204;
+
+  function wrapCanvasText(targetCtx, text, x, startY, maxWidth, lineHeight, maxLines) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    if (words.length === 0) return startY;
+    let line = '';
+    let curY = startY;
+    let linesDrawn = 0;
+
+    for (let i = 0; i < words.length; i++) {
+      const word = words[i];
+      const testLine = line + word + ' ';
+      if (targetCtx.measureText(testLine).width > maxWidth && line.trim().length > 0) {
+        if (maxLines && linesDrawn === maxLines - 1) {
+          let clipped = line.trim();
+          while (clipped.length > 1 && targetCtx.measureText(clipped + '…').width > maxWidth) {
+            clipped = clipped.slice(0, -1);
+          }
+          targetCtx.fillText(clipped + '…', x, curY);
+          return curY + lineHeight;
+        }
+        targetCtx.fillText(line.trim(), x, curY);
+        curY += lineHeight;
+        linesDrawn++;
+        line = word + ' ';
+      } else {
+        line = testLine;
+      }
+    }
+    if (line.trim().length > 0) {
+      targetCtx.fillText(line.trim(), x, curY);
+      curY += lineHeight;
+    }
+    return curY;
+  }
+
+  function drawArchivalCompositeOnto(targetCtx, outWidth, outHeight) {
+    targetCtx.fillStyle = '#f4f1e8';
+    targetCtx.fillRect(0, 0, outWidth, outHeight);
+
+    // Draw the live ASCII matrix canvas into the upper archival plate
+    targetCtx.drawImage(canvas, 0, 0, outWidth, canvas.height);
+
+    // Outer double archival rule
+    targetCtx.strokeStyle = '#2b2823';
+    targetCtx.lineWidth = 2.5;
+    targetCtx.strokeRect(12, 12, outWidth - 24, outHeight - 24);
+
+    const topY = canvas.height;
+    targetCtx.strokeStyle = '#8c8374';
+    targetCtx.lineWidth = 1.2;
+    targetCtx.beginPath();
+    targetCtx.moveTo(24, topY);
+    targetCtx.lineTo(outWidth - 24, topY);
+    targetCtx.stroke();
+
+    // Left Box: Latin Palindrome Magick Square
+    const boxX = 30;
+    const boxY = topY + 16;
+    const boxW = 134;
+    const boxH = 158;
+    targetCtx.fillStyle = '#ebe6d8';
+    targetCtx.fillRect(boxX, boxY, boxW, boxH);
+    targetCtx.strokeStyle = '#2b2823';
+    targetCtx.lineWidth = 1.5;
+    targetCtx.strokeRect(boxX, boxY, boxW, boxH);
+
+    targetCtx.fillStyle = '#1a1714';
+    targetCtx.textAlign = 'center';
+    const rows = activeSquareObj.rows;
+    const fontSize = rows.length >= 5 ? 15 : 18;
+    targetCtx.font = `bold ${fontSize}px "Courier New", Courier, monospace`;
+    const stepY = (boxH - 24) / rows.length;
+    rows.forEach((row, idx) => {
+      targetCtx.fillText(row, boxX + boxW / 2, boxY + 26 + idx * stepY);
+    });
+
+    // Right Box: Live Harmonic Energy Waveform Miniature
+    const waveBoxW = 164;
+    const waveBoxH = 88;
+    const waveBoxX = outWidth - waveBoxW - 30;
+    const waveBoxY = topY + 64;
+    targetCtx.fillStyle = '#ebe6d8';
+    targetCtx.fillRect(waveBoxX, waveBoxY, waveBoxW, waveBoxH);
+    targetCtx.strokeStyle = '#2b2823';
+    targetCtx.lineWidth = 1.2;
+    targetCtx.strokeRect(waveBoxX, waveBoxY, waveBoxW, waveBoxH);
+
+    targetCtx.fillStyle = '#1a1714';
+    targetCtx.font = 'bold 8.5px "Courier New", Courier, monospace';
+    targetCtx.textAlign = 'left';
+    targetCtx.fillText('QUINE HARMONIC TRACE', waveBoxX + 8, waveBoxY + 11);
+
+    const plotX = waveBoxX + 8;
+    const plotY = waveBoxY + 16;
+    const plotW = waveBoxW - 16;
+    const plotH = waveBoxH - 24;
+    const traceColors = ['#c92a2a', '#2b8a3e', '#1864ab'];
+    traceColors.forEach((col, ch) => {
+      targetCtx.strokeStyle = col;
+      targetCtx.lineWidth = 1.3;
+      targetCtx.beginPath();
+      for (let s = 0; s <= 64; s++) {
+        const u = s / 64;
+        const sampleIdx = Math.min(cellEnergy.length - 1, Math.floor(u * cellEnergy.length));
+        const e = cellEnergy[sampleIdx] || 0.3;
+        const wave = Math.sin(u * Math.PI * (4 + ch * 2) + frameCounter * 0.12) * 0.25 + e * 0.7;
+        const px = plotX + u * plotW;
+        const py = plotY + plotH - Math.max(0.05, Math.min(0.98, wave)) * plotH;
+        if (s === 0) targetCtx.moveTo(px, py);
+        else targetCtx.lineTo(px, py);
+      }
+      targetCtx.stroke();
+    });
+
+    // Center Metadata Column
+    const textX = boxX + boxW + 18;
+    const maxTextW = Math.max(220, waveBoxX - textX - 16);
+    targetCtx.textAlign = 'left';
+    let cursorY = boxY + 16;
+
+    const modeName = MODE_LABELS[fieldModeSelect.value] || 'Self-Quine Matrix';
+    targetCtx.fillStyle = '#1a1714';
+    targetCtx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    cursorY = wrapCanvasText(
+      targetCtx,
+      `ASCII CODE MATRIX RECURSOR (${gridSize}×${gridSize}) · ${modeName.toUpperCase()}`,
+      textX,
+      cursorY,
+      maxTextW,
+      17,
+      2
+    );
+
+    targetCtx.fillStyle = '#6e2c23';
+    targetCtx.font = 'italic 600 13px Georgia, "Times New Roman", serif';
+    cursorY = wrapCanvasText(
+      targetCtx,
+      `“${activeTranslation}”`,
+      textX,
+      cursorY + 3,
+      maxTextW,
+      16,
+      2
+    );
+
+    targetCtx.fillStyle = '#1864ab';
+    targetCtx.font = 'bold 11px "Courier New", Courier, monospace';
+    cursorY = wrapCanvasText(
+      targetCtx,
+      `QUINE SOURCE: ${liveSourceText.length.toLocaleString()} BYTES · FRAME #${frameCounter} · CHECKSUM ${rollingChecksum}`,
+      textX,
+      cursorY + 3,
+      maxTextW,
+      14,
+      2
+    );
+
+    targetCtx.fillStyle = '#2b2823';
+    targetCtx.font = 'italic 12px Georgia, "Times New Roman", serif';
+    wrapCanvasText(
+      targetCtx,
+      `Self-referential HTML5 quine executing document.documentElement.outerHTML into a ${gridSize}×${gridSize} (${(gridSize * gridSize).toLocaleString()}-cell) harmonic character matrix.`,
+      textX,
+      cursorY + 3,
+      maxTextW,
+      15,
+      2
+    );
+
+    targetCtx.fillStyle = '#756e61';
+    targetCtx.font = '10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    targetCtx.fillText(
+      'ELEMENTAL COLLABORATIVISM & THE HIDDEN ARCHITECTURE (2026) — DAVID A. SENECAL',
+      textX,
+      boxY + boxH - 2
+    );
+  }
+
+  // =========================================================================
+  // 12. OFFLINE QR CODE GENERATOR & GITHUB PAGES PERMALINK
+  // =========================================================================
+  const qrModal = document.getElementById('qrModal');
+  const qrCanvas = document.getElementById('qrCanvas');
+  const qrBadgePreview = document.getElementById('qrBadgePreview');
+  const qrLabelText = document.getElementById('qrLabelText');
+  const permalinkInput = document.getElementById('permalinkInput');
+  let currentQrBadgeDataUrl = '';
+
+  const QR_GENERATOR = (function () {
+    const EXP = new Uint8Array(512);
+    const LOG = new Uint8Array(256);
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+      EXP[i] = x;
+      LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+    function gfMul(a, b) {
+      if (a === 0 || b === 0) return 0;
+      return EXP[LOG[a] + LOG[b]];
+    }
+
+    function rsGeneratorPoly(degree) {
+      let poly = [1];
+      for (let i = 0; i < degree; i++) {
+        const next = new Array(poly.length + 1).fill(0);
+        const factor = EXP[i];
+        for (let j = 0; j < poly.length; j++) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= gfMul(poly[j], factor);
+        }
+        poly = next;
+      }
+      return poly;
+    }
+
+    function rsComputeEc(dataBytes, ecCount) {
+      const gen = rsGeneratorPoly(ecCount);
+      const rem = new Array(ecCount).fill(0);
+      for (let i = 0; i < dataBytes.length; i++) {
+        const factor = dataBytes[i] ^ rem[0];
+        rem.shift();
+        rem.push(0);
+        for (let j = 0; j < ecCount; j++) {
+          rem[j] ^= gfMul(gen[j + 1], factor);
+        }
+      }
+      return rem;
+    }
+
+    const VERSIONS_M = [
+      null,
+      [1, 16, 10, 1, 16, 0, 0, []],
+      [2, 28, 16, 1, 28, 0, 0, [6, 18]],
+      [3, 44, 26, 1, 44, 0, 0, [6, 22]],
+      [4, 64, 18, 2, 32, 0, 0, [6, 26]],
+      [5, 86, 24, 2, 43, 0, 0, [6, 30]],
+      [6, 108, 16, 4, 27, 0, 0, [6, 34]],
+      [7, 124, 18, 4, 31, 0, 0, [6, 22, 38]],
+      [8, 154, 22, 2, 38, 2, 39, [6, 24, 42]],
+      [9, 182, 22, 3, 36, 2, 37, [6, 26, 46]],
+      [10, 216, 26, 4, 43, 1, 44, [6, 28, 50]],
+      [11, 254, 30, 1, 50, 4, 51, [6, 30, 54]],
+      [12, 290, 22, 6, 36, 2, 37, [6, 32, 58]]
+    ];
+
+    function encodeMatrix(text) {
+      const bytes = [];
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (code < 0x80) bytes.push(code);
+        else if (code < 0x800) bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+        else bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+      }
+
+      let spec = null;
+      for (let v = 1; v < VERSIONS_M.length; v++) {
+        const hdrBytes = v <= 9 ? 2 : 3;
+        if (bytes.length + hdrBytes <= VERSIONS_M[v][1]) {
+          spec = VERSIONS_M[v];
+          break;
+        }
+      }
+      if (!spec) spec = VERSIONS_M[VERSIONS_M.length - 1];
+
+      const [ver, totalData, ecPerBlock, b1Count, b1Data, b2Count, b2Data, alignCenters] = spec;
+      const size = 17 + ver * 4;
+
+      const bitBuf = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bitBuf.push((val >> i) & 1);
+      };
+
+      pushBits(0b0100, 4);
+      pushBits(Math.min(bytes.length, totalData - 3), ver <= 9 ? 8 : 16);
+      const maxPayload = totalData - (ver <= 9 ? 2 : 3);
+      for (let i = 0; i < Math.min(bytes.length, maxPayload); i++) pushBits(bytes[i], 8);
+      pushBits(0, Math.min(4, totalData * 8 - bitBuf.length));
+      while (bitBuf.length % 8 !== 0) bitBuf.push(0);
+
+      const codewords = [];
+      for (let i = 0; i < bitBuf.length; i += 8) {
+        let b = 0;
+        for (let k = 0; k < 8; k++) b = (b << 1) | bitBuf[i + k];
+        codewords.push(b);
+      }
+      const pads = [0xec, 0x11];
+      let pIdx = 0;
+      while (codewords.length < totalData) {
+        codewords.push(pads[pIdx % 2]);
+        pIdx++;
+      }
+
+      const dataBlocks = [];
+      const ecBlocks = [];
+      let offset = 0;
+      for (let b = 0; b < b1Count; b++) {
+        const blk = codewords.slice(offset, offset + b1Data);
+        offset += b1Data;
+        dataBlocks.push(blk);
+        ecBlocks.push(rsComputeEc(blk, ecPerBlock));
+      }
+      for (let b = 0; b < b2Count; b++) {
+        const blk = codewords.slice(offset, offset + b2Data);
+        offset += b2Data;
+        dataBlocks.push(blk);
+        ecBlocks.push(rsComputeEc(blk, ecPerBlock));
+      }
+
+      const finalBytes = [];
+      const maxDataLen = Math.max(b1Data, b2Data);
+      for (let i = 0; i < maxDataLen; i++) {
+        for (let b = 0; b < dataBlocks.length; b++) {
+          if (i < dataBlocks[b].length) finalBytes.push(dataBlocks[b][i]);
+        }
+      }
+      for (let i = 0; i < ecPerBlock; i++) {
+        for (let b = 0; b < ecBlocks.length; b++) finalBytes.push(ecBlocks[b][i]);
+      }
+
+      const modules = Array.from({ length: size }, () => new Array(size).fill(null));
+      const reserved = Array.from({ length: size }, () => new Array(size).fill(false));
+
+      function placeFinder(r0, c0) {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const r = r0 + dr;
+            const c = c0 + dc;
+            if (r < 0 || r >= size || c < 0 || c >= size) continue;
+            reserved[r][c] = true;
+            if (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) {
+              const onBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+              const inCenter = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+              modules[r][c] = onBorder || inCenter ? 1 : 0;
+            } else {
+              modules[r][c] = 0;
+            }
+          }
+        }
+      }
+
+      placeFinder(0, 0);
+      placeFinder(0, size - 7);
+      placeFinder(size - 7, 0);
+
+      for (let i = 0; i < alignCenters.length; i++) {
+        for (let j = 0; j < alignCenters.length; j++) {
+          const rC = alignCenters[i];
+          const cC = alignCenters[j];
+          if (reserved[rC][cC]) continue;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const r = rC + dr;
+              const c = cC + dc;
+              reserved[r][c] = true;
+              modules[r][c] = Math.max(Math.abs(dr), Math.abs(dc)) !== 1 ? 1 : 0;
+            }
+          }
+        }
+      }
+
+      for (let i = 8; i < size - 8; i++) {
+        if (!reserved[6][i]) { reserved[6][i] = true; modules[6][i] = i % 2 === 0 ? 1 : 0; }
+        if (!reserved[i][6]) { reserved[i][6] = true; modules[i][6] = i % 2 === 0 ? 1 : 0; }
+      }
+
+      for (let i = 0; i < 9; i++) {
+        if (i !== 6) { reserved[8][i] = true; reserved[i][8] = true; }
+      }
+      for (let i = 0; i < 8; i++) {
+        reserved[8][size - 1 - i] = true;
+        reserved[size - 1 - i][8] = true;
+      }
+      reserved[size - 8][8] = true;
+      modules[size - 8][8] = 1;
+
+      if (ver >= 7) {
+        let rem = ver;
+        for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) * 0x1f25);
+        const vBits = (ver << 12) | rem;
+        for (let i = 0; i < 18; i++) {
+          const bit = (vBits >> i) & 1;
+          const a = Math.floor(i / 3);
+          const b = size - 11 + (i % 3);
+          modules[a][b] = bit; reserved[a][b] = true;
+          modules[b][a] = bit; reserved[b][a] = true;
+        }
+      }
+
+      const streamBits = [];
+      finalBytes.forEach(b => {
+        for (let k = 7; k >= 0; k--) streamBits.push((b >> k) & 1);
+      });
+
+      let bitIdx = 0;
+      let upward = true;
+      for (let rightCol = size - 1; rightCol >= 1; rightCol -= 2) {
+        if (rightCol === 6) rightCol--;
+        for (let step = 0; step < size; step++) {
+          const r = upward ? size - 1 - step : step;
+          for (let dx = 0; dx < 2; dx++) {
+            const c = rightCol - dx;
+            if (!reserved[r][c]) {
+              const rawBit = bitIdx < streamBits.length ? streamBits[bitIdx++] : 0;
+              modules[r][c] = ((r + c) % 2 === 0) ? (rawBit ^ 1) : rawBit;
+            }
+          }
+        }
+        upward = !upward;
+      }
+
+      const fmtBits = 0b101010000010010;
+      for (let i = 0; i < 6; i++) {
+        const bit = (fmtBits >> i) & 1;
+        modules[8][i] = bit;
+        modules[size - 1 - i][8] = bit;
+      }
+      modules[8][7] = (fmtBits >> 6) & 1;
+      modules[size - 7][8] = (fmtBits >> 6) & 1;
+      modules[8][8] = (fmtBits >> 7) & 1;
+      modules[8][size - 8] = (fmtBits >> 7) & 1;
+      modules[7][8] = (fmtBits >> 8) & 1;
+      modules[8][size - 7] = (fmtBits >> 8) & 1;
+      for (let i = 9; i < 15; i++) {
+        const bit = (fmtBits >> i) & 1;
+        modules[14 - i][8] = bit;
+        modules[8][size - 15 + i] = bit;
+      }
+
+      return modules;
+    }
+
+    return { encodeMatrix };
+  })();
+
+  function getSafeBasePermalinkUrl() {
+    const loc = window.location;
+    if (loc && (loc.protocol === 'http:' || loc.protocol === 'https:') && loc.host && loc.host !== 'null') {
+      return `${loc.origin}${loc.pathname}`;
+    }
+    return CANONICAL_DEPLOY_URL;
+  }
+
+  function encodeStateToPermalink() {
+    const compact = captureCurrentStateObject();
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(compact))))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+    return `${getSafeBasePermalinkUrl()}#s=${b64}`;
+  }
+
+  function restoreStateFromUrlHash() {
+    try {
+      const hash = window.location.hash || '';
+      const match = hash.match(/[#&]s=([A-Za-z0-9\-_]+)/);
+      if (!match) return false;
+      let b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4 !== 0) b64 += '=';
+      const obj = JSON.parse(decodeURIComponent(escape(atob(b64))));
+      if (!obj || typeof obj !== 'object') return false;
+      applyStateObject(obj);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function renderQrOntoCanvas(targetCanvas, text) {
+    const matrix = QR_GENERATOR.encodeMatrix(text);
+    const n = matrix.length;
+    const quiet = 4;
+    const totalModules = n + quiet * 2;
+    const pxSize = 360;
+    targetCanvas.width = pxSize;
+    targetCanvas.height = pxSize;
+    const qctx = targetCanvas.getContext('2d');
+
+    qctx.fillStyle = '#ffffff';
+    qctx.fillRect(0, 0, pxSize, pxSize);
+
+    const cell = pxSize / totalModules;
+    qctx.fillStyle = '#141311';
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (matrix[r][c]) {
+          const x = Math.floor((c + quiet) * cell);
+          const y = Math.floor((r + quiet) * cell);
+          const w = Math.ceil((c + quiet + 1) * cell) - x;
+          const h = Math.ceil((r + quiet + 1) * cell) - y;
+          qctx.fillRect(x, y, w, h);
+        }
+      }
+    }
+  }
+
+  function buildQrShowCardDataUrl() {
+    const badge = document.createElement('canvas');
+    badge.width = 420;
+    badge.height = 510;
+    const bctx = badge.getContext('2d');
+
+    bctx.fillStyle = '#f4f1e8';
+    bctx.fillRect(0, 0, badge.width, badge.height);
+    bctx.strokeStyle = '#2b2823';
+    bctx.lineWidth = 2;
+    bctx.strokeRect(12, 12, badge.width - 24, badge.height - 24);
+
+    bctx.drawImage(qrCanvas, 60, 32, 300, 300);
+    bctx.strokeStyle = '#2b2823';
+    bctx.lineWidth = 1.5;
+    bctx.strokeRect(60, 32, 300, 300);
+
+    bctx.fillStyle = '#1a1714';
+    bctx.textAlign = 'center';
+    bctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    bctx.fillText('ASCII CODE MATRIX RECURSOR', badge.width / 2, 362);
+
+    bctx.fillStyle = '#1864ab';
+    bctx.font = 'bold 12px "Courier New", Courier, monospace';
+    bctx.fillText(`${gridSize}×${gridSize} · ${(MODE_LABELS[fieldModeSelect.value] || '').toUpperCase()}`, badge.width / 2, 384);
+
+    bctx.fillStyle = '#6e2c23';
+    bctx.font = 'italic 12px Georgia, "Times New Roman", serif';
+    wrapCanvasText(bctx, `“${activeTranslation}”`, badge.width / 2, 410, 360, 16, 2);
+
+    bctx.fillStyle = '#756e61';
+    bctx.font = '10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    bctx.fillText('SCAN TO INTERACT · DAVID A. SENECAL (2026)', badge.width / 2, 478);
+
+    return badge.toDataURL('image/png');
+  }
+
+  shareQrBtn.addEventListener('click', () => {
+    const link = encodeStateToPermalink();
+    try {
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        window.history.replaceState(null, '', link);
+      }
+    } catch (e) {}
+    permalinkInput.value = link;
+    qrLabelText.textContent = `${gridSize}×${gridSize} · ${(MODE_LABELS[fieldModeSelect.value] || '').toUpperCase()}`;
+    renderQrOntoCanvas(qrCanvas, link);
+    currentQrBadgeDataUrl = buildQrShowCardDataUrl();
+    qrBadgePreview.src = currentQrBadgeDataUrl;
+    qrCanvas.style.display = 'none';
+    qrBadgePreview.style.display = 'block';
+    qrModal.classList.add('open');
+  });
+
+  document.getElementById('closeQrModalBtn').addEventListener('click', () => qrModal.classList.remove('open'));
+  qrModal.addEventListener('click', (evt) => {
+    if (evt.target === qrModal) qrModal.classList.remove('open');
+  });
+
+  document.getElementById('copyPermalinkBtn').addEventListener('click', () => {
+    permalinkInput.select();
+    permalinkInput.setSelectionRange(0, 99999);
+    try {
+      document.execCommand('copy');
+      showToast('Copied GitHub Pages permalink to clipboard.');
+    } catch (e) {
+      showToast('Select and copy the URL above.');
+    }
+  });
+
+  document.getElementById('shareQrBtn2').addEventListener('click', async () => {
+    if (!currentQrBadgeDataUrl) currentQrBadgeDataUrl = buildQrShowCardDataUrl();
+    const blob = dataUrlToBlob(currentQrBadgeDataUrl);
+    const file = new File([blob], `ascii-recursor-${gridSize}x${gridSize}-qr.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: 'ASCII Code Matrix Recursor — QR Show Card'
+        });
+      } catch (err) {}
+    } else {
+      showToast('Press and hold the QR Show Card above, then tap "Save to Photos".');
+    }
+  });
+
+  document.getElementById('downloadQrBtn').addEventListener('click', () => {
+    if (!currentQrBadgeDataUrl) currentQrBadgeDataUrl = buildQrShowCardDataUrl();
+    triggerSafeDataDownload(
+      currentQrBadgeDataUrl,
+      `ascii-recursor-${gridSize}x${gridSize}-qr.png`,
+      'Press and hold the QR Show Card above, then tap "Save to Photos".'
+    );
+  });
+
+  // =========================================================================
+  // 13. ARCHIVAL PNG & DOM-MOUNTED VIDEO CLIP EXPORTS (iOS SAFARI SAFE)
+  // =========================================================================
+  const exportModal = document.getElementById('exportModal');
+  const exportPreview = document.getElementById('exportPreview');
+  let currentExportDataUrl = '';
+  let currentExportBlob = null;
+
+  saveBtn.addEventListener('click', () => {
+    const out = document.createElement('canvas');
+    out.width = canvas.width;
+    out.height = canvas.height + EXPORT_FOOTER_HEIGHT;
+    const octx = out.getContext('2d');
+    drawArchivalCompositeOnto(octx, out.width, out.height);
+
+    currentExportDataUrl = out.toDataURL('image/png');
+    exportPreview.src = currentExportDataUrl;
+    currentExportBlob = dataUrlToBlob(currentExportDataUrl);
+    exportModal.classList.add('open');
+  });
+
+  document.getElementById('sharePhotosBtn').addEventListener('click', async () => {
+    const blob = currentExportBlob || (currentExportDataUrl ? dataUrlToBlob(currentExportDataUrl) : null);
+    if (!blob) return;
+    const file = new File([blob], `ascii-recursor-${gridSize}x${gridSize}-${fieldModeSelect.value}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: `ASCII Code Matrix Recursor (${gridSize}×${gridSize})`
+        });
+      } catch (err) {}
+    } else {
+      showToast('Press and hold the preview image above, then tap "Save to Photos".');
+    }
+  });
+
+  document.getElementById('downloadPngBtn').addEventListener('click', () => {
+    if (!currentExportDataUrl) return;
+    triggerSafeDataDownload(
+      currentExportDataUrl,
+      `ascii-recursor-${gridSize}x${gridSize}-${fieldModeSelect.value}.png`,
+      'Press and hold the preview image above, then tap "Save to Photos".'
+    );
+  });
+
+  document.getElementById('closeModalBtn').addEventListener('click', () => exportModal.classList.remove('open'));
+
+  // Video Recording Pipeline (DOM-mounted 1x1px canvas + requestFrame)
+  const videoModal = document.getElementById('videoModal');
+  const videoPreview = document.getElementById('videoPreview');
+  let isRecordingVideo = false;
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let recordedVideoBlob = null;
+  let recordedVideoDataUrl = '';
+  let recordedVideoMime = 'video/mp4';
+  let recordedVideoExt = 'mp4';
+  let videoRecordCanvas = null;
+  let videoRecordCtx = null;
+  let videoCaptureStream = null;
+  let recordStartTime = 0;
+  let recordMaxSec = 10;
+
+  function cleanupVideoRecordCanvas() {
+    if (videoCaptureStream) {
+      try {
+        videoCaptureStream.getTracks().forEach(t => { if (t.kind === 'video') t.stop(); });
+      } catch (e) {}
+      videoCaptureStream = null;
+    }
+    if (videoRecordCanvas && videoRecordCanvas.parentNode) {
+      videoRecordCanvas.parentNode.removeChild(videoRecordCanvas);
+    }
+    videoRecordCanvas = null;
+    videoRecordCtx = null;
+  }
+
+  function getSupportedVideoFormat() {
+    if (typeof MediaRecorder === 'undefined') return null;
+    const candidates = [
+      { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+      { mime: 'video/mp4;codecs=avc1', ext: 'mp4' },
+      { mime: 'video/mp4', ext: 'mp4' },
+      { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+      { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+      { mime: 'video/webm', ext: 'webm' }
+    ];
+    for (let i = 0; i < candidates.length; i++) {
+      try {
+        if (typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(candidates[i].mime)) {
+          return candidates[i];
+        }
       } catch (e) {}
     }
+    return { mime: '', ext: 'mp4' };
+  }
 
-    // Canvas Sizing
-    function resizeCanvas() {
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.scale(dpr, dpr);
+  function exportFallbackSnapshotInsteadOfVideo() {
+    saveBtn.click();
+    showToast('Video capture is restricted in this browser — exported high-res archival plate instead.');
+  }
+
+  function startVideoRecording() {
+    const fmt = getSupportedVideoFormat();
+    if (!fmt || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
+      exportFallbackSnapshotInsteadOfVideo();
+      return;
     }
 
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
+    if (isPaused) pauseBtn.click();
+    cleanupVideoRecordCanvas();
 
-    // Event Listeners
-    paramSize.addEventListener('input', () => {
-      size = parseInt(paramSize.value);
-      valSize.textContent = `${size}×${size}`;
-      statGridRes.textContent = `${size} x ${size}`;
-      statTotalChars.textContent = (size * size).toLocaleString();
-    });
+    videoRecordCanvas = document.createElement('canvas');
+    videoRecordCanvas.width = canvas.width;
+    videoRecordCanvas.height = canvas.height + EXPORT_FOOTER_HEIGHT;
+    videoRecordMount.appendChild(videoRecordCanvas);
+    videoRecordCtx = videoRecordCanvas.getContext('2d');
+    drawArchivalCompositeOnto(videoRecordCtx, videoRecordCanvas.width, videoRecordCanvas.height);
 
-    paramMut.addEventListener('input', () => {
-      mutationRate = parseInt(paramMut.value) / 100;
-      valMut.textContent = `${paramMut.value}%`;
-    });
+    try {
+      videoCaptureStream = videoRecordCanvas.captureStream(30);
+    } catch (err) {
+      cleanupVideoRecordCanvas();
+      exportFallbackSnapshotInsteadOfVideo();
+      return;
+    }
 
-    paramFps.addEventListener('input', () => {
-      targetFps = parseInt(paramFps.value);
-      valFps.textContent = `${targetFps} FPS`;
-      fpsInterval = 1000 / targetFps;
-    });
-
-    paramAmp.addEventListener('input', () => {
-      waveAmp = parseInt(paramAmp.value) / 100;
-      valAmp.textContent = waveAmp.toFixed(2);
-    });
-
-    paramFreq.addEventListener('input', () => {
-      waveFreq = parseInt(paramFreq.value) / 100;
-      valFreq.textContent = waveFreq.toFixed(2);
-    });
-
-    paramTrail.addEventListener('input', () => {
-      trailPercent = parseInt(paramTrail.value) / 100;
-      valTrail.textContent = `${paramTrail.value}%`;
-    });
-
-    paramJitter.addEventListener('input', () => {
-      jitterRate = parseInt(paramJitter.value) / 100;
-      valJitter.textContent = `${paramJitter.value}%`;
-    });
-
-    selectTheme.addEventListener('change', (e) => {
-      theme = e.target.value;
-      document.body.className = '';
-      if (theme !== 'emerald') {
-        document.body.classList.add(`theme-${theme}`);
-      }
-    });
-
-    btnAudio.addEventListener('click', () => {
-      audioEnabled = !audioEnabled;
-      btnAudio.textContent = audioEnabled ? 'ON' : 'OFF';
-      btnAudio.style.background = audioEnabled ? 'var(--accent)' : '#020a05';
-      btnAudio.style.color = audioEnabled ? '#000' : 'var(--accent)';
-      if (audioEnabled) playClick();
-    });
-
-    btnPlay.addEventListener('click', () => {
-      isPlaying = !isPlaying;
-      btnPlay.textContent = isPlaying ? 'PAUSE' : 'PLAY';
-      if (isPlaying) {
-        btnPlay.classList.add('active');
-        requestAnimationFrame(tick);
-      } else {
-        btnPlay.classList.remove('active');
-      }
-    });
-
-    btnStep.addEventListener('click', () => {
-      isPlaying = false;
-      btnPlay.textContent = 'PLAY';
-      btnPlay.classList.remove('active');
-      renderFrame();
-      playClick();
-    });
-
-    btnScramble.addEventListener('click', () => {
-      frameCount += 50;
-      renderFrame();
-      playClick();
-    });
-
-    btnReset.addEventListener('click', () => {
-      paramSize.value = 52; size = 52;
-      paramMut.value = 28; mutationRate = 0.28;
-      paramFps.value = 30; targetFps = 30; fpsInterval = 1000 / 30;
-      paramAmp.value = 45; waveAmp = 0.45;
-      paramFreq.value = 32; waveFreq = 0.32;
-      paramTrail.value = 40; trailPercent = 0.40;
-      paramJitter.value = 15; jitterRate = 0.15;
-
-      valSize.textContent = "52×52";
-      valMut.textContent = "28%";
-      valFps.textContent = "30 FPS";
-      valAmp.textContent = "0.45";
-      valFreq.textContent = "0.32";
-      valTrail.textContent = "40%";
-      valJitter.textContent = "15%";
-      statGridRes.textContent = "52 x 52";
-      statTotalChars.textContent = "2,704";
-      playClick();
-    });
-
-    // Pattern selector
-    document.querySelectorAll('.mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        mode = btn.getAttribute('data-mode');
-        playClick();
+    if (audioEnabled && mediaAudioDest && mediaAudioDest.stream) {
+      mediaAudioDest.stream.getAudioTracks().forEach(track => {
+        try { videoCaptureStream.addTrack(track); } catch (e) {}
       });
-    });
+    }
 
-    // Mouse Interaction Handlers
-    canvas.addEventListener('mousemove', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      mouseX = ((e.clientX - rect.left) / rect.width) * size;
-      mouseY = ((e.clientY - rect.top) / rect.height) * size;
-      mouseActive = true;
-    });
+    recordedChunks = [];
+    recordedVideoDataUrl = '';
+    recordedVideoBlob = null;
+    recordedVideoMime = fmt.mime || 'video/mp4';
+    recordedVideoExt = fmt.ext;
 
-    canvas.addEventListener('mouseleave', () => {
-      mouseActive = false;
-    });
-
-    canvas.addEventListener('touchmove', (e) => {
-      e.preventDefault();
-      if (e.touches.length > 0) {
-        const rect = canvas.getBoundingClientRect();
-        mouseX = ((e.touches[0].clientX - rect.left) / rect.width) * size;
-        mouseY = ((e.touches[0].clientY - rect.top) / rect.height) * size;
-        mouseActive = true;
-      }
-    }, { passive: false });
-
-    // Export mechanisms
-    btnExportPng.addEventListener('click', () => {
-      const dataURL = canvas.toDataURL('image/png');
-      const link = document.createElement('a');
-      link.download = `ascii_code_matrix_${size}x${size}.png`;
-      link.href = dataURL;
-      link.click();
-    });
-
-    btnCopyCode.addEventListener('click', () => {
-      navigator.clipboard.writeText(liveSource);
-      alert('Live executing source HTML copied to clipboard!');
-    });
-
-    btnViewText.addEventListener('click', () => {
-      const win = window.open();
-      win.document.write(`<pre style="background:#020503; color:#00ff66; font-family:monospace; padding:20px; white-space:pre-wrap;">${cleanSource}</pre>`);
-    });
-
-    // Color definitions based on current theme
-    function getThemeColors() {
-      switch (theme) {
-        case 'amber': return { text: '#ffaa00', glow: '#ffcc00', dim: '#442200', bright: '#ffffff' };
-        case 'cyber': return { text: '#ff007f', glow: '#00ffff', dim: '#440022', bright: '#00ffff' };
-        case 'cyan': return { text: '#00ccff', glow: '#00ffff', dim: '#002b33', bright: '#ffffff' };
-        case 'mono': return { text: '#cccccc', glow: '#ffffff', dim: '#222222', bright: '#ffffff' };
-        default: return { text: '#00ff66', glow: '#39ff14', dim: '#003311', bright: '#ffffff' };
+    try {
+      const options = fmt.mime
+        ? { mimeType: fmt.mime, videoBitsPerSecond: 5000000 }
+        : { videoBitsPerSecond: 5000000 };
+      mediaRecorder = new MediaRecorder(videoCaptureStream, options);
+    } catch (err) {
+      try {
+        mediaRecorder = new MediaRecorder(videoCaptureStream);
+      } catch (fallbackErr) {
+        cleanupVideoRecordCanvas();
+        exportFallbackSnapshotInsteadOfVideo();
+        return;
       }
     }
 
-    // Core Drawing Logic
-    function renderFrame() {
-      const colors = getThemeColors();
-      const rect = canvas.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
+    mediaRecorder.ondataavailable = (evt) => {
+      if (evt.data && evt.data.size > 0) recordedChunks.push(evt.data);
+    };
 
-      // Persistence Trail
-      ctx.fillStyle = `rgba(3, 7, 5, ${1 - trailPercent * 0.95})`;
-      ctx.fillRect(0, 0, w, h);
+    mediaRecorder.onstop = () => {
+      isRecordingVideo = false;
+      recordBtn.classList.remove('recording-active');
+      recordBtn.textContent = 'Record Clip';
+      cleanupVideoRecordCanvas();
 
-      const cellW = w / size;
-      const cellH = h / size;
-      const fontSize = Math.floor(cellH * 0.95);
-      ctx.font = `bold ${fontSize}px var(--font-mono)`;
-      ctx.textBaseline = 'top';
-
-      const totalChars = size * size;
-      let repeatedSource = cleanSource;
-      while (repeatedSource.length < totalChars) {
-        repeatedSource += " " + cleanSource;
+      if (recordedChunks.length === 0) {
+        exportFallbackSnapshotInsteadOfVideo();
+        return;
       }
 
-      const center = (size - 1) / 2;
-      const t = frameCount * 0.05;
+      const finalMime = (mediaRecorder && mediaRecorder.mimeType) || recordedVideoMime || 'video/mp4';
+      recordedVideoMime = finalMime;
+      recordedVideoExt = finalMime.includes('webm') ? 'webm' : 'mp4';
+      recordedVideoBlob = new Blob(recordedChunks, { type: finalMime });
 
-      for (let y = 0; y < size; y++) {
-        const dy = y - center;
-
-        for (let x = 0; x < size; x++) {
-          const dx = x - center;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          const angle = Math.atan2(dy, dx);
-          const baseIndex = (y * size + x) % totalChars;
-
-          let char = repeatedSource[baseIndex];
-          let color = colors.text;
-
-          // Epicycle & Fourier wave disturbance calculation
-          const wave1 = Math.sin(dist * waveFreq - t * 1.5) * waveAmp;
-          const wave2 = Math.cos(angle * 4 + dist * 0.2 - t) * (waveAmp * 0.5);
-          const totalWave = wave1 + wave2;
-
-          // Mouse proximity influence
-          let mDist = 999;
-          if (mouseActive) {
-            mDist = Math.sqrt((x - mouseX) ** 2 + (y - mouseY) ** 2);
-          }
-
-          // Modulation modes
-          if (mode === 'fourier') {
-            if (Math.abs(totalWave) > 0.35) {
-              color = colors.glow;
-              if (Math.random() < 0.3) char = '✦';
-            } else if (Math.abs(totalWave) < 0.1) {
-              color = colors.dim;
-            }
-          } else if (mode === 'mandala') {
-            const harmonic = Math.sin(dx * 0.2) * Math.sin(dy * 0.2) + Math.cos(dist * waveFreq - t);
-            if (Math.abs(harmonic) > 0.7) {
-              color = colors.bright;
-              char = '❈';
-            } else if (Math.abs(harmonic) < 0.2) {
-              color = colors.dim;
-            }
-          } else if (mode === 'sigil') {
-            const isSigilLine = (Math.abs(dx) < 1 || Math.abs(dy) < 1) ||
-                                (Math.abs(Math.abs(dx) - Math.abs(dy)) < 1) ||
-                                (Math.abs(dist - size * 0.35) < 1.2) ||
-                                (Math.abs(dist - size * 0.18) < 1.2);
-            if (isSigilLine) {
-              color = colors.glow;
-              const sigils = '#☠§☯✦★❈◆◇';
-              char = sigils[Math.floor((dist + frameCount) % sigils.length)];
-            }
-          } else if (mode === 'cascade') {
-            const cascadeY = Math.floor(t * 12 + Math.sin(x * 0.4) * size) % size;
-            if (y === cascadeY) {
-              color = colors.bright;
-            } else if ((y - cascadeY + size) % size < 8) {
-              color = colors.glow;
-            } else {
-              color = colors.dim;
-            }
-          } else if (mode === 'quantum') {
-            if (Math.random() < jitterRate) {
-              const randIdx = Math.floor(Math.random() * cleanSource.length);
-              char = cleanSource[randIdx];
-              color = colors.bright;
-            }
-          }
-
-          // Mouse shockwave distortion
-          if (mDist < 5) {
-            color = colors.bright;
-            char = Math.random() < 0.5 ? '✖' : cleanSource[Math.floor(Math.random() * cleanSource.length)];
-          }
-
-          // Global random mutation
-          if (Math.random() < mutationRate) {
-            const randCharIdx = Math.floor(Math.random() * cleanSource.length);
-            char = cleanSource[randCharIdx];
-          }
-
-          // Draw the character
-          const posX = x * cellW + (cellW - ctx.measureText(char).width) / 2;
-          const posY = y * cellH;
-          ctx.fillStyle = color;
-          ctx.fillText(char, posX, posY);
-        }
+      if (recordedVideoBlob.size === 0) {
+        exportFallbackSnapshotInsteadOfVideo();
+        return;
       }
 
-      frameCount++;
-      statFrames.textContent = frameCount.toString().padStart(6, '0');
+      const reader = new FileReader();
+      reader.onload = () => {
+        recordedVideoDataUrl = String(reader.result || '');
+        videoPreview.src = recordedVideoDataUrl;
+        videoPreview.muted = false;
+        videoModal.classList.add('open');
+        videoPreview.play().catch(() => {
+          videoPreview.muted = true;
+          videoPreview.play().catch(() => {});
+        });
+      };
+      reader.onerror = () => {
+        const fallbackUrl = URL.createObjectURL(recordedVideoBlob);
+        recordedVideoDataUrl = fallbackUrl;
+        videoPreview.src = fallbackUrl;
+        videoModal.classList.add('open');
+      };
+      reader.readAsDataURL(recordedVideoBlob);
+    };
+
+    recordMaxSec = parseInt(videoDurationSelect.value, 10);
+    recordStartTime = performance.now();
+    isRecordingVideo = true;
+    recordBtn.classList.add('recording-active');
+    recordBtn.textContent = 'Stop Rec (0.0s)';
+
+    try {
+      mediaRecorder.start(250);
+    } catch (startErr) {
+      isRecordingVideo = false;
+      recordBtn.classList.remove('recording-active');
+      recordBtn.textContent = 'Record Clip';
+      cleanupVideoRecordCanvas();
+      exportFallbackSnapshotInsteadOfVideo();
+      return;
     }
 
-    // Animation Loop
-    function tick(timestamp) {
-      if (!isPlaying) return;
+    const audioNote = audioEnabled ? ' with Synth Audio' : '';
+    showToast(`Recording composite ASCII matrix video${audioNote}...`);
+  }
 
-      const elapsed = timestamp - lastFrameTime;
+  function stopVideoRecording() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      try {
+        if (typeof mediaRecorder.requestData === 'function') mediaRecorder.requestData();
+      } catch (e) {}
+      mediaRecorder.stop();
+    } else {
+      cleanupVideoRecordCanvas();
+    }
+    isRecordingVideo = false;
+    recordBtn.classList.remove('recording-active');
+    recordBtn.textContent = 'Record Clip';
+  }
 
-      if (elapsed >= fpsInterval) {
-        lastFrameTime = timestamp - (elapsed % fpsInterval);
-        renderFrame();
+  recordBtn.addEventListener('click', () => {
+    if (isRecordingVideo) stopVideoRecording();
+    else startVideoRecording();
+  });
 
-        fpsFrames++;
-        if (timestamp - lastFpsUpdate >= 1000) {
-          statFps.textContent = (fpsFrames * 1000 / (timestamp - lastFpsUpdate)).toFixed(1);
-          fpsFrames = 0;
-          lastFpsUpdate = timestamp;
-        }
+  document.getElementById('shareVideoBtn').addEventListener('click', async () => {
+    if (!recordedVideoBlob) return;
+    const filename = `ascii-recursor-${gridSize}x${gridSize}.${recordedVideoExt}`;
+    const file = new File([recordedVideoBlob], filename, { type: recordedVideoMime });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: 'ASCII Code Matrix Recursor — Video'
+        });
+      } catch (err) {}
+    } else {
+      showToast('Tap "Download Video" to save the clip to your Files or Photos library.');
+    }
+  });
 
-        if (audioEnabled && Math.random() < 0.15) {
-          playClick();
-        }
+  document.getElementById('downloadVideoBtn').addEventListener('click', () => {
+    if (!recordedVideoDataUrl) return;
+    triggerSafeDataDownload(
+      recordedVideoDataUrl,
+      `ascii-recursor-${gridSize}x${gridSize}.${recordedVideoExt}`,
+      'Tap "Share to Photos" to save the video clip.'
+    );
+  });
+
+  document.getElementById('closeVideoModalBtn').addEventListener('click', () => {
+    videoPreview.pause();
+    videoModal.classList.remove('open');
+  });
+
+  // =========================================================================
+  // 14. MAIN ANIMATION LOOP (FPS-THROTTLED QUINE & RENDER ENGINE)
+  // =========================================================================
+  let lastStepTimestamp = performance.now();
+
+  function mainLoop(now) {
+    // Exhibition Kiosk auto-cycling
+    if (isExhibitionMode && !isPaused) {
+      if (now - lastExhibitionRippleTime > 3800) {
+        lastExhibitionRippleTime = now;
+        const rx = canvas.width * (0.25 + Math.random() * 0.5);
+        const ry = canvas.height * (0.25 + Math.random() * 0.5);
+        const ang = Math.random() * Math.PI * 2;
+        touchRipples.push({ x: rx, y: ry, vx: Math.cos(ang) * 18, vy: Math.sin(ang) * 18, life: 1.0 });
       }
-
-      requestAnimationFrame(tick);
+      if (now - lastExhibitionCycleTime > 30000) {
+        lastExhibitionCycleTime = now;
+        const modes = Object.keys(MODE_LABELS);
+        const nextIdx = (modes.indexOf(fieldModeSelect.value) + 1) % modes.length;
+        fieldModeSelect.value = modes[nextIdx];
+        pickRandomStamp();
+      }
     }
 
-    // Initialize Engine
-    requestAnimationFrame(tick);
-  </script>
+    const targetFps = parseInt(fpsSlider.value, 10) || 24;
+    const frameIntervalMs = 1000 / targetFps;
+
+    if (!isPaused && (now - lastStepTimestamp >= frameIntervalMs)) {
+      lastStepTimestamp = now;
+      stepSimulation(now / 1000);
+      renderMatrixToContext(ctx, canvas.width, canvas.height, false);
+    }
+
+    // Update offscreen video recording composite if active
+    if (isRecordingVideo && videoRecordCtx && videoRecordCanvas) {
+      drawArchivalCompositeOnto(videoRecordCtx, videoRecordCanvas.width, videoRecordCanvas.height);
+      if (videoCaptureStream) {
+        const vTracks = videoCaptureStream.getVideoTracks();
+        if (vTracks[0] && typeof vTracks[0].requestFrame === 'function') {
+          vTracks[0].requestFrame();
+        }
+      }
+      const elapsedSec = (now - recordStartTime) / 1000;
+      recordBtn.textContent = `Stop Rec (${elapsedSec.toFixed(1)}s)`;
+      if (recordMaxSec > 0 && elapsedSec >= recordMaxSec) {
+        stopVideoRecording();
+      }
+    }
+
+    requestAnimationFrame(mainLoop);
+  }
+
+  // Bootstrap live self-quine source & initial matrix
+  harvestOwnSourceCode();
+  pickRandomStamp();
+  if (!restoreStateFromUrlHash()) {
+    rebuildMatrixGrid(44, true);
+    stepSimulation(performance.now() / 1000);
+    renderMatrixToContext(ctx, canvas.width, canvas.height, true);
+  }
+  requestAnimationFrame(mainLoop);
+})();
+</script>
 </body>
 </html>
-
