@@ -500,7 +500,7 @@
       </label>
     </div>
 
-    <!-- Row 3: Enclosing Geometric Frame, Tempo & 6-Slot Studio Snapshot Bank -->
+    <!-- Row 3: Enclosing Geometric Frame, Tempo, 6-Slot Studio Snapshot Bank & Export/Load Settings -->
     <div class="controls-row">
       <label>Bound:
         <select id="boundShapeSelect">
@@ -1710,7 +1710,7 @@ R O T A S"></textarea>
   });
 
   let currentPlate = PLATES[0];
-  let customVectorSigilOverride = null; // Stores uploaded SVG sigilSegments & anchorNodes
+  let customVectorSigilOverride = null;
   let currentPulsar = BUILTIN_PULSARS[0];
   let currentTranslation = PLATES[0].translations[0];
   let customMagickSquare = null;
@@ -1796,7 +1796,7 @@ R O T A S"></textarea>
   rebuildPulsarDropdown(null);
 
   // =========================================================================
-  // 6. SVG UPLOADER WORKBENCH
+  // 6. SVG UPLOADER WORKBENCH (MINIMAL SINGLE-VIEW)
   // =========================================================================
   const vectorModal = document.getElementById('vectorModal');
   const closeVectorModalBtn = document.getElementById('closeVectorModalBtn');
@@ -2432,7 +2432,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     osc.start(now);
     osc.stop(now + decay + 0.02);
 
-    // High-frequency Micro Balmer spectral emission chime when Micro scale > 15%
     if (scaleFrac > 0.15 && channel === 1) {
       const qOsc = audioCtx.createOscillator();
       const qGain = audioCtx.createGain();
@@ -2482,7 +2481,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   exitExhibitionBtn.addEventListener('click', () => setExhibitionMode(false));
 
   // =========================================================================
-  // 11. 6-SLOT STUDIO SNAPSHOT BANK (IN-MEMORY + LOCALSTORAGE SYNC)
+  // 11. 6-SLOT STUDIO SNAPSHOT BANK + PORTABLE .JSON EXPORT / LOAD SETTINGS
   // =========================================================================
   let studioPresets = [null, null, null, null, null, null];
   let selectedPresetSlot = 0;
@@ -2637,14 +2636,16 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       generateClosedGeometricSigil(useRand, Number(st.seed) || 1);
     }
 
-    isFitted = Boolean(st.isFitted);
-    fitBlend = isFitted ? 1 : 0;
-    if (isFitted) {
-      fitBtn.textContent = 'Fitted';
-      fitBtn.classList.add('active-toggle');
-    } else {
-      fitBtn.textContent = 'Fit';
-      fitBtn.classList.remove('active-toggle');
+    if (st.isFitted !== undefined) {
+      isFitted = Boolean(st.isFitted);
+      fitBlend = isFitted ? 1 : 0;
+      if (isFitted) {
+        fitBtn.textContent = 'Fitted';
+        fitBtn.classList.add('active-toggle');
+      } else {
+        fitBtn.textContent = 'Fit';
+        fitBtn.classList.remove('active-toggle');
+      }
     }
 
     if (st.plateOpacity !== undefined) {
@@ -2752,7 +2753,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     showToast(`Cleared Preset #${selectedPresetSlot + 1}.`);
   });
 
-  // External JSON Export & Load Settings
   exportSettingsBtn.addEventListener('click', async () => {
     const payload = {
       format: 'celestial-sigil-state-v1',
@@ -3375,7 +3375,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     targetCtx.closePath();
     targetCtx.stroke();
 
-    // Horizontal crossbar for Air (upward) and Earth (downward)
     if (elementType === 'air' || elementType === 'earth') {
       const barY = elementType === 'air' ? -r * 0.14 : r * 0.14;
       const barHalfW = h * 0.72;
@@ -3634,7 +3633,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     targetCtx.lineJoin = 'miter';
     targetCtx.lineCap = 'square';
 
-    // 1. Crisp Angular Four Classical Elements Layer (Controlled directly by Elem Opacity slider)
     if (elemOpacity > 0.005) {
       const elemAlpha = elemOpacity;
       const elemOrder = elemId === 'all'
@@ -3693,7 +3691,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       });
     }
 
-    // 2. Angular Polyhedral Quantum Shells & Diamond Valence Electrons (Driven by Scale Slider)
     if (scaleFrac > 0.02) {
       const microAlpha = Math.min(0.95, scaleFrac * 0.98);
       mat.bohrShells.forEach((electronCount, sIdx) => {
@@ -3740,7 +3737,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       targetCtx.stroke();
     }
 
-    // 3. Distinct Molecular Crystal Motifs anchored on Sigil Vertices (Controlled by Mat Opacity)
     if (matOpacity > 0.005) {
       const motifR = 10 + scaleFrac * 9;
       nodePts.forEach((pt, idx) => {
@@ -5687,7 +5683,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       pulsarId: allPulsars[psrIdx].id,
       seed: Math.floor(Math.random() * 2147483646) + 1,
       isRandomized: true,
-      isFitted: Math.random() < 0.5,
       scaleContinuum: Math.floor(Math.random() * 101),
       element: elements[Math.floor(Math.random() * elements.length)],
       elemOpacity: 15 + Math.floor(Math.random() * 71),
