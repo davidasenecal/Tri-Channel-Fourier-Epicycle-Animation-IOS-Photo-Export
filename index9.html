@@ -906,6 +906,40 @@
             <input id="doubleCircleOuterColorPicker" type="color" value="#1864ab" title="Outer Circle Color" />
           </label>
 
+          <label class="frame-slider-row" id="compoundColor1Row" style="display: none;">
+            <span class="frame-slider-label" id="compoundColor1Label">Primary Color:</span>
+            <input id="compoundColor1Picker" type="color" value="#1864ab" title="Primary Shape Color" />
+          </label>
+
+          <label class="frame-slider-row" id="compoundColor2Row" style="display: none;">
+            <span class="frame-slider-label" id="compoundColor2Label">Secondary Color:</span>
+            <input id="compoundColor2Picker" type="color" value="#1864ab" title="Secondary Shape Color" />
+          </label>
+
+          <label class="frame-slider-row" id="compoundSize1Row" style="display: none;">
+            <span class="frame-slider-label" id="compoundSize1Label">Primary Size:</span>
+            <input id="compoundSize1Slider" type="range" min="50" max="120" step="1" value="78" />
+            <span id="compoundSize1Val" class="val-readout">78%</span>
+          </label>
+
+          <label class="frame-slider-row" id="compoundWidth1Row" style="display: none;">
+            <span class="frame-slider-label" id="compoundWidth1Label">Primary Width:</span>
+            <input id="compoundWidth1Slider" type="range" min="0.5" max="12" step="0.1" value="2.8" />
+            <span id="compoundWidth1Val" class="val-readout">2.8px</span>
+          </label>
+
+          <label class="frame-slider-row" id="compoundSize2Row" style="display: none;">
+            <span class="frame-slider-label" id="compoundSize2Label">Secondary Size:</span>
+            <input id="compoundSize2Slider" type="range" min="0" max="80" step="1" value="56" />
+            <span id="compoundSize2Val" class="val-readout">56%</span>
+          </label>
+
+          <label class="frame-slider-row" id="compoundWidth2Row" style="display: none;">
+            <span class="frame-slider-label" id="compoundWidth2Label">Secondary Width:</span>
+            <input id="compoundWidth2Slider" type="range" min="0.5" max="12" step="0.1" value="2.0" />
+            <span id="compoundWidth2Val" class="val-readout">2.0px</span>
+          </label>
+
           <label class="frame-slider-row" id="boundWidthRow">
             <span class="frame-slider-label">Bound Width:</span>
             <input id="boundWidthSlider" type="range" min="10" max="120" value="28" />
@@ -2312,6 +2346,28 @@ R O T A S"></textarea>
   const doubleCircleOuterWidthRow = document.getElementById('doubleCircleOuterWidthRow');
   const doubleCircleOuterWidthSlider = document.getElementById('doubleCircleOuterWidthSlider');
   const doubleCircleOuterWidthVal = document.getElementById('doubleCircleOuterWidthVal');
+  const compoundColor1Row = document.getElementById('compoundColor1Row');
+  const compoundColor1Label = document.getElementById('compoundColor1Label');
+  const compoundColor1Picker = document.getElementById('compoundColor1Picker');
+  const compoundColor2Row = document.getElementById('compoundColor2Row');
+  const compoundColor2Label = document.getElementById('compoundColor2Label');
+  const compoundColor2Picker = document.getElementById('compoundColor2Picker');
+  const compoundSize1Row = document.getElementById('compoundSize1Row');
+  const compoundSize1Label = document.getElementById('compoundSize1Label');
+  const compoundSize1Slider = document.getElementById('compoundSize1Slider');
+  const compoundSize1Val = document.getElementById('compoundSize1Val');
+  const compoundWidth1Row = document.getElementById('compoundWidth1Row');
+  const compoundWidth1Label = document.getElementById('compoundWidth1Label');
+  const compoundWidth1Slider = document.getElementById('compoundWidth1Slider');
+  const compoundWidth1Val = document.getElementById('compoundWidth1Val');
+  const compoundSize2Row = document.getElementById('compoundSize2Row');
+  const compoundSize2Label = document.getElementById('compoundSize2Label');
+  const compoundSize2Slider = document.getElementById('compoundSize2Slider');
+  const compoundSize2Val = document.getElementById('compoundSize2Val');
+  const compoundWidth2Row = document.getElementById('compoundWidth2Row');
+  const compoundWidth2Label = document.getElementById('compoundWidth2Label');
+  const compoundWidth2Slider = document.getElementById('compoundWidth2Slider');
+  const compoundWidth2Val = document.getElementById('compoundWidth2Val');
   const boundWidthSlider = document.getElementById('boundWidthSlider');
   const boundWidthVal = document.getElementById('boundWidthVal');
   const boundColorRow = boundColorSelect.closest('label');
@@ -3032,6 +3088,10 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let doubleCircleOuterScale = 1.12;
   let doubleCircleInnerWidth = 2.8;
   let doubleCircleOuterWidth = 2.0;
+  let compoundSize1 = 0.78;
+  let compoundSize2 = 0.56;
+  let compoundWidth1 = 2.8;
+  let compoundWidth2 = 2.0;
   let audioEnabled = false;
   let audioCtx = null;
   let noiseGainNode = null;
@@ -3265,6 +3325,12 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       doubleCircleOuterScale: Math.round(doubleCircleOuterScale * 100),
       doubleCircleInnerWidth: Number(doubleCircleInnerWidth.toFixed(1)),
       doubleCircleOuterWidth: Number(doubleCircleOuterWidth.toFixed(1)),
+      compoundSize1: Math.round(compoundSize1 * 100),
+      compoundSize2: Math.round(compoundSize2 * 100),
+      compoundWidth1: Number(compoundWidth1.toFixed(1)),
+      compoundWidth2: Number(compoundWidth2.toFixed(1)),
+      compoundColor1: compoundColor1Picker.value,
+      compoundColor2: compoundColor2Picker.value,
       boundOffset: { x: Number(boundOffset.x) || 0, y: Number(boundOffset.y) || 0 },
       boundWidth: parseInt(boundWidthSlider.value, 10),
       boundColorSelect: boundColorSelect.value,
@@ -3428,6 +3494,26 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       doubleCircleOuterWidthSlider.value = doubleCircleOuterWidth;
       doubleCircleOuterWidthVal.textContent = `${doubleCircleOuterWidth.toFixed(1)}px`;
     }
+    if (st.compoundSize1 !== undefined) {
+      compoundSize1 = Math.max(0.5, Math.min(1.2, Number(st.compoundSize1) / 100));
+      compoundSize1Slider.value = Math.round(compoundSize1 * 100);
+      compoundSize1Val.textContent = `${Math.round(compoundSize1 * 100)}%`;
+    }
+    if (st.compoundSize2 !== undefined) {
+      compoundSize2 = Math.max(0, Math.min(0.8, Number(st.compoundSize2) / 100));
+      compoundSize2Slider.value = Math.round(compoundSize2 * 100);
+      compoundSize2Val.textContent = `${Math.round(compoundSize2 * 100)}%`;
+    }
+    if (st.compoundWidth1 !== undefined) {
+      compoundWidth1 = Math.max(0.5, Math.min(12, Number(st.compoundWidth1) || 2.8));
+      compoundWidth1Slider.value = compoundWidth1;
+      compoundWidth1Val.textContent = `${compoundWidth1.toFixed(1)}px`;
+    }
+    if (st.compoundWidth2 !== undefined) {
+      compoundWidth2 = Math.max(0.5, Math.min(12, Number(st.compoundWidth2) || 2.0));
+      compoundWidth2Slider.value = compoundWidth2;
+      compoundWidth2Val.textContent = `${compoundWidth2.toFixed(1)}px`;
+    }
     if (st.boundOffset) {
       boundOffset = { x: Number(st.boundOffset.x) || 0, y: Number(st.boundOffset.y) || 0 };
     }
@@ -3442,6 +3528,10 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     else if (st.boundColor) doubleCircleInnerColorPicker.value = st.boundColor;
     if (st.doubleCircleOuterColor) doubleCircleOuterColorPicker.value = st.doubleCircleOuterColor;
     else if (st.boundColor) doubleCircleOuterColorPicker.value = st.boundColor;
+    if (st.compoundColor1) compoundColor1Picker.value = st.compoundColor1;
+    else if (st.boundColor) compoundColor1Picker.value = st.boundColor;
+    if (st.compoundColor2) compoundColor2Picker.value = st.compoundColor2;
+    else if (st.boundColor) compoundColor2Picker.value = st.boundColor;
 
     if (st.speed !== undefined) {
       speedSlider.value = st.speed;
@@ -3636,16 +3726,64 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   });
 
   function updateDoubleCircleRowVisibility() {
-    const isDouble = boundShapeSelect.value === 'doubleCircle' || boundShapeSelect.value === 'double_circle';
-    const show = isDouble ? 'flex' : 'none';
-    if (boundWidthRow) boundWidthRow.style.display = isDouble ? 'none' : 'flex';
-    if (doubleCircleInnerRow) doubleCircleInnerRow.style.display = show;
-    if (doubleCircleInnerWidthRow) doubleCircleInnerWidthRow.style.display = show;
-    if (doubleCircleGapRow) doubleCircleGapRow.style.display = show;
-    if (doubleCircleOuterWidthRow) doubleCircleOuterWidthRow.style.display = show;
-    if (boundColorRow) boundColorRow.style.display = isDouble ? 'none' : 'flex';
-    if (doubleCircleInnerColorRow) doubleCircleInnerColorRow.style.display = show;
-    if (doubleCircleOuterColorRow) doubleCircleOuterColorRow.style.display = show;
+    const type = boundShapeSelect.value;
+    const isDouble = type === 'doubleCircle' || type === 'double_circle';
+    const isCompound = type === 'crescent' || type === 'vesica';
+    const showDouble = isDouble ? 'flex' : 'none';
+    const showCompound = isCompound ? 'flex' : 'none';
+    if (boundWidthRow) boundWidthRow.style.display = (isDouble || isCompound) ? 'none' : 'flex';
+    if (doubleCircleInnerRow) doubleCircleInnerRow.style.display = showDouble;
+    if (doubleCircleInnerWidthRow) doubleCircleInnerWidthRow.style.display = showDouble;
+    if (doubleCircleGapRow) doubleCircleGapRow.style.display = showDouble;
+    if (doubleCircleOuterWidthRow) doubleCircleOuterWidthRow.style.display = showDouble;
+    if (boundColorRow) boundColorRow.style.display = (isDouble || isCompound) ? 'none' : 'flex';
+    if (doubleCircleInnerColorRow) doubleCircleInnerColorRow.style.display = showDouble;
+    if (doubleCircleOuterColorRow) doubleCircleOuterColorRow.style.display = showDouble;
+
+    [compoundColor1Row, compoundColor2Row, compoundSize1Row, compoundWidth1Row, compoundSize2Row, compoundWidth2Row]
+      .forEach(row => { if (row) row.style.display = showCompound; });
+
+    if (isCompound) {
+      if (type === 'crescent') {
+        compoundSize1 = 0.78;
+        compoundSize2 = 0.24;
+        compoundColor1Label.textContent = 'Inner Color:';
+        compoundColor2Label.textContent = 'Outer Color:';
+        compoundSize1Label.textContent = 'Inner Ring:';
+        compoundWidth1Label.textContent = 'Inner Width:';
+        compoundSize2Label.textContent = 'Offset:';
+        compoundWidth2Label.textContent = 'Outer Width:';
+        compoundSize1Slider.min = 50;
+        compoundSize1Slider.max = 120;
+        compoundSize1Slider.value = Math.round(compoundSize1 * 100);
+        compoundSize1Val.textContent = `${Math.round(compoundSize1 * 100)}%`;
+        compoundSize2Slider.min = 0;
+        compoundSize2Slider.max = 50;
+        compoundSize2Slider.value = 24;
+        compoundSize2Val.textContent = '24%';
+      } else {
+        compoundSize1 = 0.78;
+        compoundSize2 = 0.56;
+        compoundColor1Label.textContent = 'Left Color:';
+        compoundColor2Label.textContent = 'Right Color:';
+        compoundSize1Label.textContent = 'Circle Size:';
+        compoundWidth1Label.textContent = 'Left Width:';
+        compoundSize2Label.textContent = 'Overlap:';
+        compoundWidth2Label.textContent = 'Right Width:';
+        compoundSize1Slider.min = 50;
+        compoundSize1Slider.max = 120;
+        compoundSize1Slider.value = Math.round(compoundSize1 * 100);
+        compoundSize1Val.textContent = `${Math.round(compoundSize1 * 100)}%`;
+        compoundSize2Slider.min = 20;
+        compoundSize2Slider.max = 80;
+        compoundSize2Slider.value = Math.round(compoundSize2 * 100);
+        compoundSize2Val.textContent = `${Math.round(compoundSize2 * 100)}%`;
+      }
+      compoundWidth1Slider.value = compoundWidth1;
+      compoundWidth1Val.textContent = `${compoundWidth1.toFixed(1)}px`;
+      compoundWidth2Slider.value = compoundWidth2;
+      compoundWidth2Val.textContent = `${compoundWidth2.toFixed(1)}px`;
+    }
   }
 
   boundShapeSelect.addEventListener('change', updateDoubleCircleRowVisibility);
@@ -3673,6 +3811,26 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const w = parseFloat(doubleCircleOuterWidthSlider.value);
     doubleCircleOuterWidth = w;
     doubleCircleOuterWidthVal.textContent = `${w.toFixed(1)}px`;
+  });
+
+  compoundSize1Slider.addEventListener('input', () => {
+    compoundSize1 = parseInt(compoundSize1Slider.value, 10) / 100;
+    compoundSize1Val.textContent = `${compoundSize1Slider.value}%`;
+  });
+
+  compoundSize2Slider.addEventListener('input', () => {
+    compoundSize2 = parseInt(compoundSize2Slider.value, 10) / 100;
+    compoundSize2Val.textContent = `${compoundSize2Slider.value}%`;
+  });
+
+  compoundWidth1Slider.addEventListener('input', () => {
+    compoundWidth1 = parseFloat(compoundWidth1Slider.value);
+    compoundWidth1Val.textContent = `${compoundWidth1.toFixed(1)}px`;
+  });
+
+  compoundWidth2Slider.addEventListener('input', () => {
+    compoundWidth2 = parseFloat(compoundWidth2Slider.value);
+    compoundWidth2Val.textContent = `${compoundWidth2.toFixed(1)}px`;
   });
 
   boundWidthSlider.addEventListener('input', () => {
@@ -3718,6 +3876,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     boundColorPicker.value = '#1864ab';
     doubleCircleInnerColorPicker.value = '#1864ab';
     doubleCircleOuterColorPicker.value = '#1864ab';
+    compoundColor1Picker.value = '#1864ab';
+    compoundColor2Picker.value = '#1864ab';
   });
 
   centerAllBtn.addEventListener('click', () => {
@@ -3747,6 +3907,18 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     doubleCircleOuterWidth = 2.0;
     doubleCircleOuterWidthSlider.value = 2.0;
     doubleCircleOuterWidthVal.textContent = '2.0px';
+    compoundSize1 = 0.78;
+    compoundSize1Slider.value = 78;
+    compoundSize1Val.textContent = '78%';
+    compoundSize2 = 0.56;
+    compoundSize2Slider.value = 56;
+    compoundSize2Val.textContent = '56%';
+    compoundWidth1 = 2.8;
+    compoundWidth1Slider.value = 2.8;
+    compoundWidth1Val.textContent = '2.8px';
+    compoundWidth2 = 2.0;
+    compoundWidth2Slider.value = 2.0;
+    compoundWidth2Val.textContent = '2.0px';
     updateDoubleCircleRowVisibility();
   });
 
@@ -3998,7 +4170,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     }
 
     if (type === 'crescent') {
-      const innerR = effR * 0.68;
+      const innerR = effR * compoundSize1;
       let maxDist = 1;
       for (let i = 0; i < relPts.length; i++) {
         const d = Math.hypot(relPts[i].rx, relPts[i].ry);
@@ -4009,8 +4181,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     }
 
     if (type === 'vesica') {
-      const rV = effR * 0.78;
-      const d = rV * 0.56;
+      const rV = effR * compoundSize1;
+      const d = rV * compoundSize2;
       const halfW = rV - d;
       const halfH = Math.sqrt(Math.max(1, rV * rV - d * d));
       const cosB = Math.cos(-rotRad);
@@ -4710,11 +4882,10 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           svgLines.push(`    <line x1="${(cx + innerR * Math.cos(a)).toFixed(2)}" y1="${(cy + innerR * Math.sin(a)).toFixed(2)}" x2="${(cx + outerR * Math.cos(a)).toFixed(2)}" y2="${(cy + outerR * Math.sin(a)).toFixed(2)}" stroke="${outerColor}" stroke-width="${tickW.toFixed(2)}" stroke-opacity="0.65" />`);
         }
       } else if (type === 'crescent') {
-        const ox = cx + baseR * 0.24 * Math.cos(rotRad);
-        const oy = cy + baseR * 0.24 * Math.sin(rotRad);
-        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke-width="${mainWidth.toFixed(2)}" />`);
-        svgLines.push(`    <circle cx="${ox.toFixed(2)}" cy="${oy.toFixed(2)}" r="${(baseR * 0.78).toFixed(2)}" stroke-width="${Math.max(1.0, mainWidth * 0.62).toFixed(2)}" stroke-opacity="0.72" />`);
-        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${(baseR * 1.04).toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.32" />`);
+        const ox = cx + baseR * compoundSize2 * Math.cos(rotRad);
+        const oy = cy + baseR * compoundSize2 * Math.sin(rotRad);
+        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke="${compoundColor2Picker.value}" stroke-width="${compoundWidth2.toFixed(2)}" />`);
+        svgLines.push(`    <circle cx="${ox.toFixed(2)}" cy="${oy.toFixed(2)}" r="${(baseR * compoundSize1).toFixed(2)}" stroke="${compoundColor1Picker.value}" stroke-width="${compoundWidth1.toFixed(2)}" />`);
       } else if (type === 'astrolabe') {
         svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke-width="${mainWidth.toFixed(2)}" />`);
         svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${(baseR * 0.86).toFixed(2)}" stroke-width="${Math.max(0.9, mainWidth * 0.48).toFixed(2)}" stroke-opacity="0.62" />`);
@@ -4743,13 +4914,12 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.4" />`);
         appendVertexCircles(8, -Math.PI / 4 + rotRad, baseR);
       } else if (type === 'vesica') {
-        const rV = baseR * 0.78;
-        const offset = rV * 0.56;
+        const rV = baseR * compoundSize1;
+        const offset = rV * compoundSize2;
         const dx = offset * Math.cos(rotRad);
         const dy = offset * Math.sin(rotRad);
-        svgLines.push(`    <circle cx="${(cx - dx).toFixed(2)}" cy="${(cy - dy).toFixed(2)}" r="${rV.toFixed(2)}" stroke-width="${mainWidth.toFixed(2)}" />`);
-        svgLines.push(`    <circle cx="${(cx + dx).toFixed(2)}" cy="${(cy + dy).toFixed(2)}" r="${rV.toFixed(2)}" stroke-width="${mainWidth.toFixed(2)}" />`);
-        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${(baseR * 1.02).toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.42" />`);
+        svgLines.push(`    <circle cx="${(cx - dx).toFixed(2)}" cy="${(cy - dy).toFixed(2)}" r="${rV.toFixed(2)}" stroke="${compoundColor1Picker.value}" stroke-width="${compoundWidth1.toFixed(2)}" />`);
+        svgLines.push(`    <circle cx="${(cx + dx).toFixed(2)}" cy="${(cy + dy).toFixed(2)}" r="${rV.toFixed(2)}" stroke="${compoundColor2Picker.value}" stroke-width="${compoundWidth2.toFixed(2)}" />`);
       } else {
         const polyMap = {
           triangleUp: { sides: 3, ang: -Math.PI / 2 + rotRad, rad: baseR, insetMult: 1.4 },
@@ -5194,6 +5364,12 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       dcs: Math.round(doubleCircleOuterScale * 100),
       dciw: Number(doubleCircleInnerWidth.toFixed(1)),
       dcow: Number(doubleCircleOuterWidth.toFixed(1)),
+      cs1: Math.round(compoundSize1 * 100),
+      cs2: Math.round(compoundSize2 * 100),
+      cw1: Number(compoundWidth1.toFixed(1)),
+      cw2: Number(compoundWidth2.toFixed(1)),
+      cc1: compoundColor1Picker.value,
+      cc2: compoundColor2Picker.value,
       bo: [Math.round(boundOffset.x), Math.round(boundOffset.y)],
       bw: parseInt(boundWidthSlider.value, 10),
       bcs: boundColorSelect.value,
@@ -5245,13 +5421,19 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         sigilInk: c.si,
         sigilColor: c.sc,
         dispersion: c.dm,
-        boundShape: c.bs,
+        boundShape: c.boundShape,
         boundScale: c.bz,
         boundRot: c.br,
         doubleCircleInnerScale: c.dcis,
         doubleCircleOuterScale: c.dcs,
         doubleCircleInnerWidth: c.dciw,
         doubleCircleOuterWidth: c.dcow,
+        compoundSize1: c.cs1,
+        compoundSize2: c.cs2,
+        compoundWidth1: c.cw1,
+        compoundWidth2: c.cw2,
+        compoundColor1: c.cc1,
+        compoundColor2: c.cc2,
         boundOffset: Array.isArray(c.bo) ? { x: c.bo[0], y: c.bo[1] } : undefined,
         boundWidth: c.bw,
         boundColorSelect: c.bcs,
@@ -5787,24 +5969,18 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       }
       ctx.restore();
     } else if (type === 'crescent') {
-      const ox = cx + r * 0.24 * Math.cos(rotRad);
-      const oy = cy + r * 0.24 * Math.sin(rotRad);
-      ctx.lineWidth = mainWidth;
+      const ox = cx + r * compoundSize2 * Math.cos(rotRad);
+      const oy = cy + r * compoundSize2 * Math.sin(rotRad);
+      ctx.strokeStyle = compoundColor2Picker.value;
+      ctx.lineWidth = compoundWidth2;
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, 2 * Math.PI);
       ctx.stroke();
-      ctx.save();
-      ctx.globalAlpha = 0.72;
-      ctx.lineWidth = Math.max(1.0, mainWidth * 0.62);
+      ctx.strokeStyle = compoundColor1Picker.value;
+      ctx.lineWidth = compoundWidth1;
       ctx.beginPath();
-      ctx.arc(ox, oy, r * 0.78, 0, 2 * Math.PI);
+      ctx.arc(ox, oy, r * compoundSize1, 0, 2 * Math.PI);
       ctx.stroke();
-      ctx.globalAlpha = 0.32;
-      ctx.lineWidth = subWidth;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 1.04, 0, 2 * Math.PI);
-      ctx.stroke();
-      ctx.restore();
     } else if (type === 'astrolabe') {
       ctx.lineWidth = mainWidth;
       ctx.beginPath();
@@ -5840,25 +6016,20 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       }
       ctx.restore();
     } else if (type === 'vesica') {
-      const rV = r * 0.78;
-      const offset = rV * 0.56;
+      const rV = r * compoundSize1;
+      const offset = rV * compoundSize2;
       const dx = offset * Math.cos(rotRad);
       const dy = offset * Math.sin(rotRad);
-      ctx.lineWidth = mainWidth;
+      ctx.strokeStyle = compoundColor1Picker.value;
+      ctx.lineWidth = compoundWidth1;
       ctx.beginPath();
       ctx.arc(cx - dx, cy - dy, rV, 0, 2 * Math.PI);
       ctx.stroke();
+      ctx.strokeStyle = compoundColor2Picker.value;
+      ctx.lineWidth = compoundWidth2;
       ctx.beginPath();
       ctx.arc(cx + dx, cy + dy, rV, 0, 2 * Math.PI);
       ctx.stroke();
-
-      ctx.save();
-      ctx.globalAlpha = 0.42;
-      ctx.lineWidth = subWidth;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 1.02, 0, 2 * Math.PI);
-      ctx.stroke();
-      ctx.restore();
     }
 
     if (!hideGuidesForExport && !isExhibitionMode && dragModeSelect.value === 'moveBound') {
