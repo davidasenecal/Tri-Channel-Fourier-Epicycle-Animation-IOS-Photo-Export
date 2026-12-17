@@ -184,12 +184,11 @@
       line-height: 1.25;
     }
 
-    .skin-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      flex: 0 0 auto;
-      max-width: 100%;
+    .title-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      line-height: 1.3;
     }
 
     .quick-actions {
@@ -648,6 +647,7 @@
         <div class="title-group">
           <span class="title-main">Celestial &amp; Atomic Schematic Sigil Engine</span>
           <span class="title-sub">David A Senecal</span>
+          <span class="title-meta">ATNF/HEASARC Pulsars · Macro–Micro Scale Continuum · 4 Elements · Studio Materials · SVG Importer · Magick Square &amp; QR</span>
         </div>
         <div class="skin-wrap">
           <label for="skinSelect">Skin:
@@ -1261,6 +1261,132 @@ R O T A S"></textarea>
       visualHz: 2.35,
       audioBaseHz: 261.63,
       profileNote: 'Millisecond central spike atop broad stepped leading/trailing wings',
+      isCustom: false
+    },
+    {
+      id: 'b1133',
+      shortName: 'PSR B1133+16',
+      bName: 'PSR B1133+16',
+      jName: 'PSR J1136+1551',
+      p0: 1.18791,
+      f0: 0.842,
+      dm: 4.84,
+      s400: 257,
+      s1400: 32,
+      w50: 31.7,
+      dutyCycle: 0.027,
+      profileType: 'double',
+      visualHz: 0.46,
+      audioBaseHz: 155.56,
+      profileNote: 'Resolved double-conal twin peaks with low-DM crisp separation',
+      isCustom: false
+    },
+    {
+      id: 'b0950',
+      shortName: 'PSR B0950+08',
+      bName: 'PSR B0950+08',
+      jName: 'PSR J0953+0755',
+      p0: 0.25307,
+      f0: 3.952,
+      dm: 2.97,
+      s400: 400,
+      s1400: 100,
+      w50: 8.6,
+      dutyCycle: 0.034,
+      profileType: 'double',
+      visualHz: 0.78,
+      audioBaseHz: 185.00,
+      profileNote: 'Ultra-bright nearby pulsar with wide trailing bridge & interpulse',
+      isCustom: false
+    },
+    {
+      id: 'b1937',
+      shortName: 'PSR B1937+21 (1ST MSP)',
+      bName: 'PSR B1937+21',
+      jName: 'PSR J1939+2134',
+      p0: 0.001558,
+      f0: 641.93,
+      dm: 71.02,
+      s400: 240,
+      s1400: 15,
+      w50: 0.06,
+      dutyCycle: 0.038,
+      profileType: 'millisecond',
+      visualHz: 2.55,
+      audioBaseHz: 293.66,
+      profileNote: 'First discovered millisecond pulsar with high-DM twin interpulse',
+      isCustom: false
+    },
+    {
+      id: 'j1748',
+      shortName: 'TERZAN 5 AD (716HZ)',
+      bName: 'PSR J1748-2446ad',
+      jName: 'PSR J1748-2446ad',
+      p0: 0.001396,
+      f0: 716.36,
+      dm: 235.6,
+      s400: 18,
+      s1400: 2.4,
+      w50: 0.12,
+      dutyCycle: 0.086,
+      profileType: 'giant',
+      visualHz: 2.65,
+      audioBaseHz: 329.63,
+      profileNote: 'Fastest known spinning pulsar in globular cluster Terzan 5',
+      isCustom: false
+    },
+    {
+      id: 'b1237',
+      shortName: 'PSR B1237+25',
+      bName: 'PSR B1237+25',
+      jName: 'PSR J1239+2453',
+      p0: 1.38245,
+      f0: 0.723,
+      dm: 9.25,
+      s400: 110,
+      s1400: 20,
+      w50: 51.0,
+      dutyCycle: 0.037,
+      profileType: 'triple',
+      visualHz: 0.40,
+      audioBaseHz: 138.59,
+      profileNote: 'Classic multi-component core-conal pulsar with mode switching',
+      isCustom: false
+    },
+    {
+      id: 'b0540',
+      shortName: 'PSR B0540+23',
+      bName: 'PSR B0540+23',
+      jName: 'PSR J0543+2329',
+      p0: 0.24598,
+      f0: 4.065,
+      dm: 77.70,
+      s400: 29,
+      s1400: 11,
+      w50: 7.8,
+      dutyCycle: 0.032,
+      profileType: 'single',
+      visualHz: 0.82,
+      audioBaseHz: 207.65,
+      profileNote: 'High-DM scattered single-pulse radio beacon',
+      isCustom: false
+    },
+    {
+      id: 'j0737',
+      shortName: 'DOUBLE PULSAR A',
+      bName: 'PSR J0737-3039A',
+      jName: 'PSR J0737-3039A',
+      p0: 0.02270,
+      f0: 44.05,
+      dm: 48.92,
+      s400: 19,
+      s1400: 1.6,
+      w50: 0.85,
+      dutyCycle: 0.037,
+      profileType: 'giant',
+      visualHz: 1.68,
+      audioBaseHz: 246.94,
+      profileNote: 'Relativistic binary double pulsar with dual-pole emission',
       isCustom: false
     }
   ];
@@ -2075,8 +2201,55 @@ R O T A S"></textarea>
   let currentTranslation = PLATES[0].translations[0];
   let customMagickSquare = null;
 
+  const EXTRA_INTERPRETATIONS = [
+    'The sower at the plow holds the wheel of every turning season.',
+    'From the origin of solar fire, a free spark returns to the sun.',
+    'Love held in true measure becomes the silent axis of every threshold.',
+    'One clear light binds the upper and lower chambers into harmony.'
+  ];
+
+  function getAllInterpretationPool() {
+    const pool = [...EXTRA_INTERPRETATIONS];
+    PLATES.forEach(pl => {
+      if (Array.isArray(pl.translations)) {
+        pl.translations.forEach(line => {
+          if (line && !pool.includes(line)) pool.push(line);
+        });
+      }
+    });
+    return pool.length > 0 ? pool : ['Geometry reveals the hidden harmony within every cycle.'];
+  }
+
   function getActivePlate() {
     return customVectorSigilOverride ? customVectorSigilOverride.plate : currentPlate;
+  }
+
+  function pickRandomTranslation(plate, rngFn) {
+    const rand = rngFn || Math.random;
+    const pool = getAllInterpretationPool();
+    if (pool.length === 1) {
+      currentTranslation = pool[0];
+      return currentTranslation;
+    }
+    let next = pool[Math.floor(rand() * pool.length)];
+    let guard = 0;
+    while (next === currentTranslation && guard < 16) {
+      next = pool[Math.floor(rand() * pool.length)];
+      guard++;
+    }
+    currentTranslation = next;
+    return currentTranslation;
+  }
+
+  function getActiveSquareRows() {
+    if (customMagickSquare && Array.isArray(customMagickSquare.rows) && customMagickSquare.rows.length > 0) {
+      return customMagickSquare.rows;
+    }
+    return currentPlate.squareRows;
+  }
+
+  function getActiveTranslation() {
+    return currentTranslation || pickRandomTranslation();
   }
 
   function pickRandomTranslation(plate, rngFn) {
@@ -2524,7 +2697,53 @@ R O T A S"></textarea>
 
   document.getElementById('presetSatorBtn').addEventListener('click', () => {
     squareGridTextarea.value = 'S A T O R\nA R E P O\nT E N E T\nO P E R A\nR O T A S';
-    squareTranslationInput.value = 'The sower at the plow holds the wheel of every turning season.';
+    squareTranslationInput.value = pickRandomTranslation();
+  });
+
+  document.getElementById('presetSolisBtn').addEventListener('click', () => {
+    squareGridTextarea.value = 'S O L I S\nO R I G O\nL I B E R\nI G N I S\nS O L I S';
+    squareTranslationInput.value = pickRandomTranslation();
+  });
+
+  document.getElementById('presetAmorBtn').addEventListener('click', () => {
+    squareGridTextarea.value = 'A M O R\nM O D O\nO D O M\nR O M A';
+    squareTranslationInput.value = pickRandomTranslation();
+  });
+
+  document.getElementById('presetLuxBtn').addEventListener('click', () => {
+    squareGridTextarea.value = 'L U X\nU N A\nX A L';
+    squareTranslationInput.value = pickRandomTranslation();
+  });
+
+  document.getElementById('applyCustomSquareBtn').addEventListener('click', () => {
+    const rawLines = squareGridTextarea.value
+      .split(/\r?\n/)
+      .map(formatSquareRow)
+      .filter(Boolean)
+      .slice(0, 6);
+    if (rawLines.length < 2) {
+      showToast('Enter at least 2 rows for your Magick Square grid.');
+      return;
+    }
+    const trans = pickRandomTranslation();
+    squareTranslationInput.value = trans;
+    customMagickSquare = {
+      rows: rawLines,
+      translation: trans
+    };
+    saveStoredCustomSquare();
+    updateSquareButtonBadge();
+    squareModal.classList.remove('open');
+    showToast('Custom Magick Square & random poetic stamp applied.');
+  });
+
+  document.getElementById('usePlateDefaultSquareBtn').addEventListener('click', () => {
+    customMagickSquare = null;
+    pickRandomTranslation();
+    saveStoredCustomSquare();
+    updateSquareButtonBadge();
+    squareModal.classList.remove('open');
+    showToast('Restored plate default Latin Magick Square with random interpretation.');
   });
 
   document.getElementById('presetSolisBtn').addEventListener('click', () => {
@@ -2743,7 +2962,10 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       whiteNoise.start();
     }
     if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
+      try {
+        const res = audioCtx.resume();
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      } catch (e) {}
     }
   }
 
@@ -2779,41 +3001,84 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const macroFreq = channel === 1 ? root * 3.0 : (channel === 2 ? root * 2.0 : root * 1.0);
     const freq = macroFreq * (1 + scaleFrac * 0.45 * (balmerMult - 1));
 
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+    // Warm 2600 Hz low-pass filter to shape the plucked harp / FM-harmonic timbre
+    const chimeFilter = audioCtx.createBiquadFilter();
+    chimeFilter.type = 'lowpass';
+    chimeFilter.frequency.setValueAtTime(2600, now);
+    chimeFilter.Q.setValueAtTime(0.8, now);
+    chimeFilter.connect(audioCtx.destination);
+    if (mediaAudioDest) chimeFilter.connect(mediaAudioDest);
 
-    osc.type = channel === 0 ? 'triangle' : 'sine';
-    osc.frequency.setValueAtTime(freq, now);
+    const vol = Math.min(0.16, Math.max(0.02, peakAmplitude * 0.12));
+    const decay = channel === 0 ? 0.50 : (channel === 2 ? 0.36 : 0.26);
+    const attack = 0.005;
+
+    // Carrier: pure sine fundamental with gentle plucked envelope
+    const carrier = audioCtx.createOscillator();
+    const carrierGain = audioCtx.createGain();
+    carrier.type = 'sine';
+    carrier.frequency.setValueAtTime(freq, now);
     if (channel === 0 && (currentPulsar.id === 'vela' || currentPulsar.dm > 50)) {
-      osc.frequency.exponentialRampToValueAtTime(freq * 0.84, now + 0.16);
+      carrier.frequency.exponentialRampToValueAtTime(freq * 0.84, now + 0.18);
     }
 
-    const vol = Math.min(0.18, Math.max(0.02, peakAmplitude * 0.13));
-    const decay = channel === 0 ? 0.16 : (channel === 2 ? 0.11 : 0.075);
+    carrierGain.gain.setValueAtTime(0.0001, now);
+    carrierGain.gain.linearRampToValueAtTime(vol, now + attack);
+    carrierGain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
 
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(vol, now + 0.006);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+    // Modulator: fast-decaying FM harmonic index that settles into a pure sine tone
+    const modulator = audioCtx.createOscillator();
+    const modGain = audioCtx.createGain();
+    const modRatio = channel === 2 ? 1.5 : 2.0;
+    modulator.type = 'sine';
+    modulator.frequency.setValueAtTime(freq * modRatio, now);
+    if (channel === 0 && (currentPulsar.id === 'vela' || currentPulsar.dm > 50)) {
+      modulator.frequency.exponentialRampToValueAtTime(freq * modRatio * 0.84, now + 0.18);
+    }
 
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    if (mediaAudioDest) gain.connect(mediaAudioDest);
-    osc.start(now);
-    osc.stop(now + decay + 0.02);
+    const peakModDepth = freq * (channel === 0 ? 0.85 : 0.65);
+    modGain.gain.setValueAtTime(0.0001, now);
+    modGain.gain.linearRampToValueAtTime(peakModDepth, now + attack);
+    modGain.gain.exponentialRampToValueAtTime(0.0001, now + decay * 0.34);
 
+    modulator.connect(modGain);
+    modGain.connect(carrier.frequency);
+    carrier.connect(carrierGain);
+    carrierGain.connect(chimeFilter);
+
+    modulator.start(now);
+    carrier.start(now);
+    modulator.stop(now + decay * 0.4 + 0.02);
+    carrier.stop(now + decay + 0.03);
+
+    // Subtle fifth (1.5x) or octave (2.0x) plucked partial for harp shimmer
+    const partialRatio = channel === 2 ? 1.5 : 2.0;
+    const partialDecay = decay * 0.62;
+    const pOsc = audioCtx.createOscillator();
+    const pGain = audioCtx.createGain();
+    pOsc.type = 'sine';
+    pOsc.frequency.setValueAtTime(freq * partialRatio, now);
+    pGain.gain.setValueAtTime(0.0001, now);
+    pGain.gain.linearRampToValueAtTime(vol * 0.24, now + attack);
+    pGain.gain.exponentialRampToValueAtTime(0.0001, now + partialDecay);
+    pOsc.connect(pGain);
+    pGain.connect(chimeFilter);
+    pOsc.start(now);
+    pOsc.stop(now + partialDecay + 0.03);
+
+    // Softened micro/atomic Balmer harmonic overtone
     if (scaleFrac > 0.15 && channel === 1) {
       const qOsc = audioCtx.createOscillator();
       const qGain = audioCtx.createGain();
       qOsc.type = 'sine';
       qOsc.frequency.setValueAtTime(root * 4 * balmerMult, now);
       qGain.gain.setValueAtTime(0.0001, now);
-      qGain.gain.linearRampToValueAtTime(vol * 0.45 * scaleFrac, now + 0.005);
-      qGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      qGain.gain.linearRampToValueAtTime(vol * 0.28 * scaleFrac, now + attack);
+      qGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
       qOsc.connect(qGain);
-      qGain.connect(audioCtx.destination);
-      if (mediaAudioDest) qGain.connect(mediaAudioDest);
+      qGain.connect(chimeFilter);
       qOsc.start(now);
-      qOsc.stop(now + 0.16);
+      qOsc.stop(now + 0.29);
     }
   }
 
@@ -5221,6 +5486,16 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     }
   }
 
+  function drawActiveElementSymbolsRow(targetCtx, x, y, size, elemId) {
+    const list = elemId === 'all' ? ['fire', 'air', 'water', 'earth'] : [elemId];
+    const spacing = size * 2.55;
+    list.forEach((elType, idx) => {
+      const col = elType === 'fire' ? '#c92a2a' : (elType === 'air' ? '#d97706' : (elType === 'water' ? '#1864ab' : '#2b8a3e'));
+      drawAlchemicalElementTriangle(targetCtx, x + idx * spacing + size, y, size, elType, col);
+    });
+    return list.length * spacing;
+  }
+
   function drawPulseOscilloscope(dispScale) {
     if (!showScope) return;
 
@@ -5255,11 +5530,13 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       y0 + 26
     );
 
+    const elemId = elementSelect.value;
+    const elemRowW = drawActiveElementSymbolsRow(ctx, x0 + 8, y0 + 34, 5.2, elemId);
     ctx.fillStyle = '#6e2c23';
     ctx.font = 'bold 8.8px "Courier New", Courier, monospace';
     ctx.fillText(
       `SCALE ${sc}% · ${elem.shortLabel}`,
-      x0 + 8,
+      x0 + 12 + elemRowW,
       y0 + 37
     );
 
@@ -5393,6 +5670,13 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const waveBoxH = 86;
     const waveBoxX = outWidth - waveBoxW - 32;
     const waveBoxY = topY + 64;
+    const expElemId = elementSelect.value;
+    drawActiveElementSymbolsRow(targetCtx, waveBoxX + 4, boxY + 28, 7.2, expElemId);
+    targetCtx.fillStyle = '#6e2c23';
+    targetCtx.font = 'bold 8.5px "Courier New", Courier, monospace';
+    targetCtx.textAlign = 'left';
+    targetCtx.fillText(elem.shortLabel, waveBoxX + 4, boxY + 48);
+
     targetCtx.fillStyle = '#ebe6d8';
     targetCtx.fillRect(waveBoxX, waveBoxY, waveBoxW, waveBoxH);
     targetCtx.strokeStyle = '#2b2823';
@@ -5479,7 +5763,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let mediaRecorder = null;
   let recordedChunks = [];
   let recordedVideoBlob = null;
-  let recordedVideoDataUrl = '';
+  let recordedVideoObjectUrl = '';
   let recordedVideoMime = 'video/mp4';
   let recordedVideoExt = 'mp4';
   let videoRecordCanvas = null;
@@ -5487,6 +5771,15 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let videoCaptureStream = null;
   let recordStartTime = 0;
   let recordMaxSec = 10;
+
+  function revokeRecordedVideoObjectUrl() {
+    if (recordedVideoObjectUrl) {
+      try {
+        URL.revokeObjectURL(recordedVideoObjectUrl);
+      } catch (e) {}
+      recordedVideoObjectUrl = '';
+    }
+  }
 
   function cleanupVideoRecordCanvas() {
     if (videoCaptureStream) {
@@ -5507,10 +5800,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   function getSupportedVideoFormat() {
     if (typeof MediaRecorder === 'undefined') return null;
     const candidates = [
-      { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
-      { mime: 'video/mp4;codecs=avc1', ext: 'mp4' },
       { mime: 'video/mp4', ext: 'mp4' },
-      { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+      { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
       { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
       { mime: 'video/webm', ext: 'webm' }
     ];
@@ -5537,7 +5828,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     showToast('Video capture is restricted here — exported high-res archival plate instead.');
   }
 
-  function startVideoRecording() {
+  function startVideoRecording(forceVideoOnly) {
     const fmt = getSupportedVideoFormat();
     if (!fmt || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
       exportFallbackSnapshotInsteadOfVideo();
@@ -5562,19 +5853,27 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       return;
     }
 
-    if (audioEnabled && mediaAudioDest && mediaAudioDest.stream) {
+    let hasAttachedAudio = false;
+    if (!forceVideoOnly && audioEnabled && mediaAudioDest && mediaAudioDest.stream) {
+      if (audioCtx && audioCtx.state !== 'running') {
+        try {
+          const res = audioCtx.resume();
+          if (res && typeof res.catch === 'function') res.catch(() => {});
+        } catch (e) {}
+      }
       mediaAudioDest.stream.getAudioTracks().forEach(track => {
         try {
           videoCaptureStream.addTrack(track);
+          hasAttachedAudio = true;
         } catch (e) {}
       });
     }
 
     recordedChunks = [];
-    recordedVideoDataUrl = '';
+    revokeRecordedVideoObjectUrl();
     recordedVideoBlob = null;
     recordedVideoMime = fmt.mime || 'video/mp4';
-    recordedVideoExt = fmt.ext;
+    recordedVideoExt = recordedVideoMime.includes('webm') ? 'webm' : 'mp4';
 
     try {
       const options = fmt.mime
@@ -5585,6 +5884,11 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       try {
         mediaRecorder = new MediaRecorder(videoCaptureStream);
       } catch (fallbackErr) {
+        if (hasAttachedAudio && !forceVideoOnly) {
+          showToast('Audio muxing failed — retrying clip as video-only...');
+          startVideoRecording(true);
+          return;
+        }
         cleanupVideoRecordCanvas();
         exportFallbackSnapshotInsteadOfVideo();
         return;
@@ -5604,6 +5908,11 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       cleanupVideoRecordCanvas();
 
       if (recordedChunks.length === 0) {
+        if (hasAttachedAudio && !forceVideoOnly) {
+          showToast('Audio track yielded empty clip — retrying video-only...');
+          startVideoRecording(true);
+          return;
+        }
         exportFallbackSnapshotInsteadOfVideo();
         return;
       }
@@ -5614,28 +5923,24 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       recordedVideoBlob = new Blob(recordedChunks, { type: finalMime });
 
       if (recordedVideoBlob.size === 0) {
+        if (hasAttachedAudio && !forceVideoOnly) {
+          showToast('Audio track produced 0-byte clip — retrying video-only...');
+          startVideoRecording(true);
+          return;
+        }
         exportFallbackSnapshotInsteadOfVideo();
         return;
       }
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        recordedVideoDataUrl = String(reader.result || '');
-        videoPreview.src = recordedVideoDataUrl;
-        videoPreview.muted = false;
-        videoModal.classList.add('open');
-        videoPreview.play().catch(() => {
-          videoPreview.muted = true;
-          videoPreview.play().catch(() => {});
-        });
-      };
-      reader.onerror = () => {
-        const fallbackUrl = URL.createObjectURL(recordedVideoBlob);
-        recordedVideoDataUrl = fallbackUrl;
-        videoPreview.src = fallbackUrl;
-        videoModal.classList.add('open');
-      };
-      reader.readAsDataURL(recordedVideoBlob);
+      revokeRecordedVideoObjectUrl();
+      recordedVideoObjectUrl = URL.createObjectURL(recordedVideoBlob);
+      videoPreview.src = recordedVideoObjectUrl;
+      videoPreview.muted = false;
+      videoModal.classList.add('open');
+      videoPreview.play().catch(() => {
+        videoPreview.muted = true;
+        videoPreview.play().catch(() => {});
+      });
     };
 
     recordMaxSec = parseInt(videoDurationSelect.value, 10);
@@ -5650,12 +5955,17 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       isRecordingVideo = false;
       recordBtn.classList.remove('recording-active');
       recordBtn.textContent = 'Record Clip';
+      if (hasAttachedAudio && !forceVideoOnly) {
+        showToast('Audio recording unsupported — retrying clip as video-only...');
+        startVideoRecording(true);
+        return;
+      }
       cleanupVideoRecordCanvas();
       exportFallbackSnapshotInsteadOfVideo();
       return;
     }
 
-    const audioNote = audioEnabled ? ' with Pulsar Audio' : '';
+    const audioNote = hasAttachedAudio ? ' with Pulsar Audio' : (forceVideoOnly ? ' (video-only fallback)' : '');
     showToast(`Recording composite video${audioNote}...`);
   }
 
@@ -6089,12 +6399,27 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   });
 
   document.getElementById('downloadVideoBtn').addEventListener('click', () => {
-    if (!recordedVideoDataUrl) return;
-    triggerSafeDataDownload(
-      recordedVideoDataUrl,
-      `${getActivePlate().id}-${currentPulsar.id}.${recordedVideoExt}`,
-      'Tap "Share to Photos" to save the video clip.'
-    );
+    if (!recordedVideoBlob) return;
+    if (!recordedVideoObjectUrl) {
+      recordedVideoObjectUrl = URL.createObjectURL(recordedVideoBlob);
+    }
+    const ext = recordedVideoMime.includes('webm') ? 'webm' : 'mp4';
+    const filename = `${getActivePlate().id}-${currentPulsar.id}.${ext}`;
+    try {
+      const link = document.createElement('a');
+      link.style.display = 'none';
+      link.download = filename;
+      link.href = recordedVideoObjectUrl;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(() => {
+        if (link.parentNode) link.parentNode.removeChild(link);
+      }, 1500);
+      showToast(`Exported ${filename}`);
+    } catch (err) {
+      showToast('Tap "Share to Photos" to save the video clip.');
+    }
   });
 
   document.getElementById('closeVideoModalBtn').addEventListener('click', () => {
