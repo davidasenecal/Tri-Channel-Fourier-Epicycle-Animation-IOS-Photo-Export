@@ -957,6 +957,11 @@
             <span id="boundRotVal" class="val-readout">0°</span>
           </label>
 
+          <label class="frame-slider-row" id="innerPolygonLinesRow" style="display: none;">
+            <span class="frame-slider-label">Inner Lines:</span>
+            <input id="innerPolygonLinesToggle" type="checkbox" checked />
+          </label>
+
           <label class="frame-slider-row" id="doubleCircleInnerRow" style="display: none;">
             <span class="frame-slider-label">Inner Ring:</span>
             <input id="doubleCircleInnerSlider" type="range" min="50" max="100" step="1" value="100" />
@@ -2337,6 +2342,8 @@ R O T A S"></textarea>
   const boundScaleVal = document.getElementById('boundScaleVal');
   const boundRotSlider = document.getElementById('boundRotSlider');
   const boundRotVal = document.getElementById('boundRotVal');
+  const innerPolygonLinesRow = document.getElementById('innerPolygonLinesRow');
+  const innerPolygonLinesToggle = document.getElementById('innerPolygonLinesToggle');
   const boundWidthRow = document.getElementById('boundWidthRow');
   const doubleCircleInnerRow = document.getElementById('doubleCircleInnerRow');
   const doubleCircleInnerSlider = document.getElementById('doubleCircleInnerSlider');
@@ -3323,6 +3330,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       dispersion: parseInt(dispersionSlider.value, 10),
       force: parseInt(forceSlider.value, 10),
       boundShape: boundShapeSelect.value,
+      innerPolygonLines: innerPolygonLinesToggle.checked,
       boundScale: parseInt(boundScaleSlider.value, 10),
       boundRot: boundAngleDeg,
       doubleCircleInnerScale: Math.round(doubleCircleInnerScale * 100),
@@ -3465,6 +3473,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       boundShapeSelect.value = st.boundShape;
       updateDoubleCircleRowVisibility();
     }
+    if (st.innerPolygonLines !== undefined) innerPolygonLinesToggle.checked = Boolean(st.innerPolygonLines);
     if (st.boundScale !== undefined) {
       boundScaleSlider.value = st.boundScale;
       boundScaleVal.textContent = `${st.boundScale}%`;
@@ -3733,8 +3742,13 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const type = boundShapeSelect.value;
     const isDouble = type === 'doubleCircle' || type === 'double_circle';
     const isCompound = type === 'crescent' || type === 'vesica';
+    const supportsInnerLines = [
+      'triangleUp', 'triangleDown', 'square', 'diamond', 'pentagon', 'pentagram',
+      'hexagon', 'heptagon', 'octagon', 'nonagon', 'decagon', 'dodecagon', 'hexagram', 'octagram'
+    ].includes(type);
     const showDouble = isDouble ? 'flex' : 'none';
     const showCompound = isCompound ? 'flex' : 'none';
+    if (innerPolygonLinesRow) innerPolygonLinesRow.style.display = supportsInnerLines ? 'flex' : 'none';
     if (boundWidthRow) boundWidthRow.style.display = (isDouble || isCompound) ? 'none' : 'flex';
     if (doubleCircleInnerRow) doubleCircleInnerRow.style.display = showDouble;
     if (doubleCircleInnerWidthRow) doubleCircleInnerWidthRow.style.display = showDouble;
@@ -4862,6 +4876,37 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         }
       };
 
+      const appendPolygonConnections = (sides, startAng, radius) => {
+        if (sides === 3) {
+          for (let i = 0; i < sides; i++) {
+            const a = startAng + (i * 2 * Math.PI) / sides;
+            svgLines.push(`    <line x1="${cx.toFixed(2)}" y1="${cy.toFixed(2)}" x2="${(cx + radius * Math.cos(a)).toFixed(2)}" y2="${(cy + radius * Math.sin(a)).toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.65" />`);
+          }
+          return;
+        }
+        const step = 2;
+        const drawn = new Set();
+        for (let i = 0; i < sides; i++) {
+          const j = (i + step) % sides;
+          const key = `${Math.min(i, j)}-${Math.max(i, j)}`;
+          if (drawn.has(key)) continue;
+          drawn.add(key);
+          const a1 = startAng + (i * 2 * Math.PI) / sides;
+          const a2 = startAng + (j * 2 * Math.PI) / sides;
+          svgLines.push(`    <line x1="${(cx + radius * Math.cos(a1)).toFixed(2)}" y1="${(cy + radius * Math.sin(a1)).toFixed(2)}" x2="${(cx + radius * Math.cos(a2)).toFixed(2)}" y2="${(cy + radius * Math.sin(a2)).toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.65" />`);
+        }
+      };
+
+      const svgStarOutlinePoints = (outerR, innerR, startAng) => {
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const a = startAng + (i * Math.PI) / 5;
+          const radius = i % 2 === 0 ? outerR : innerR;
+          pts.push(`${(cx + radius * Math.cos(a)).toFixed(2)},${(cy + radius * Math.sin(a)).toFixed(2)}`);
+        }
+        return pts.join(' ');
+      };
+
       svgLines.push(`  <g id="layer-boundary-frame" fill="none" stroke="${boundColor}" stroke-linecap="round" stroke-linejoin="round">`);
       if (type === 'circle') {
         svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke-width="${mainWidth.toFixed(2)}" />`);
@@ -4904,18 +4949,33 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           svgLines.push(`    <line x1="${(cx + tIn * Math.cos(a)).toFixed(2)}" y1="${(cy + tIn * Math.sin(a)).toFixed(2)}" x2="${(cx + baseR * Math.cos(a)).toFixed(2)}" y2="${(cy + baseR * Math.sin(a)).toFixed(2)}" stroke-width="${(k % 3 === 0 ? subWidth * 1.25 : subWidth * 0.7).toFixed(2)}" stroke-opacity="0.7" />`);
         }
       } else if (type === 'hexagram') {
-        svgLines.push(`    <polygon points="${svgPolyPoints(3, -Math.PI / 2 + rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
-        svgLines.push(`    <polygon points="${svgPolyPoints(3, Math.PI / 2 + rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
-        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.4" />`);
+        if (innerPolygonLinesToggle.checked) {
+          svgLines.push(`    <polygon points="${svgPolyPoints(3, -Math.PI / 2 + rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+          svgLines.push(`    <polygon points="${svgPolyPoints(3, Math.PI / 2 + rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+          svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.4" />`);
+        } else {
+          svgLines.push(`    <polygon points="${svgPolyPoints(6, -Math.PI / 2 + rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+          svgLines.push(`    <polygon points="${svgPolyPoints(6, -Math.PI / 2 + rotRad, Math.max(12, baseR - insetOffset * 1.1))}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.45" />`);
+        }
         appendVertexCircles(6, -Math.PI / 2 + rotRad, baseR);
       } else if (type === 'pentagram') {
-        svgLines.push(`    <polyline points="${svgPentagramPoints(baseR, -Math.PI / 2 + rotRad)}" stroke-width="${mainWidth.toFixed(2)}" />`);
-        svgLines.push(`    <polyline points="${svgPentagramPoints(Math.max(12, baseR - insetOffset), -Math.PI / 2 + rotRad)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.45" />`);
+        if (innerPolygonLinesToggle.checked) {
+          svgLines.push(`    <polyline points="${svgPentagramPoints(baseR, -Math.PI / 2 + rotRad)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+          svgLines.push(`    <polyline points="${svgPentagramPoints(Math.max(12, baseR - insetOffset), -Math.PI / 2 + rotRad)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.45" />`);
+        } else {
+          svgLines.push(`    <polygon points="${svgStarOutlinePoints(baseR, baseR * 0.382, -Math.PI / 2 + rotRad)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+          svgLines.push(`    <polygon points="${svgStarOutlinePoints(Math.max(12, baseR - insetOffset), Math.max(12, baseR * 0.382 - insetOffset), -Math.PI / 2 + rotRad)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.45" />`);
+        }
         appendVertexCircles(5, -Math.PI / 2 + rotRad, baseR);
       } else if (type === 'octagram') {
-        svgLines.push(`    <polygon points="${svgPolyPoints(4, -Math.PI / 4 + rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
-        svgLines.push(`    <polygon points="${svgPolyPoints(4, rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
-        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.4" />`);
+        if (innerPolygonLinesToggle.checked) {
+          svgLines.push(`    <polygon points="${svgPolyPoints(4, -Math.PI / 4 + rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+          svgLines.push(`    <polygon points="${svgPolyPoints(4, rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+          svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.4" />`);
+        } else {
+          svgLines.push(`    <polygon points="${svgPolyPoints(8, -Math.PI / 8 + rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+          svgLines.push(`    <polygon points="${svgPolyPoints(8, -Math.PI / 8 + rotRad, Math.max(12, baseR - insetOffset * 1.05))}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.45" />`);
+        }
         appendVertexCircles(8, -Math.PI / 4 + rotRad, baseR);
       } else if (type === 'vesica') {
         const rV = baseR * compoundSize1;
@@ -4942,6 +5002,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         if (cfg) {
           svgLines.push(`    <polygon points="${svgPolyPoints(cfg.sides, cfg.ang, cfg.rad)}" stroke-width="${mainWidth.toFixed(2)}" />`);
           svgLines.push(`    <polygon points="${svgPolyPoints(cfg.sides, cfg.ang, Math.max(12, cfg.rad - insetOffset * cfg.insetMult))}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.45" />`);
+          if (innerPolygonLinesToggle.checked) appendPolygonConnections(cfg.sides, cfg.ang, cfg.rad);
           appendVertexCircles(cfg.sides, cfg.ang, cfg.rad);
         }
       }
@@ -5362,6 +5423,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       si: sigilInkSelect.value,
       sc: sigilColorPicker.value,
       boundShape: boundShapeSelect.value,
+      ipl: innerPolygonLinesToggle.checked ? 1 : 0,
       bz: parseInt(boundScaleSlider.value, 10),
       br: boundAngleDeg,
       dcis: Math.round(doubleCircleInnerScale * 100),
@@ -5426,6 +5488,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         sigilColor: c.sc,
         dispersion: c.dm,
         boundShape: c.boundShape,
+        innerPolygonLines: c.ipl !== undefined ? Boolean(c.ipl) : undefined,
         boundScale: c.bz,
         boundRot: c.br,
         doubleCircleInnerScale: c.dcis,
@@ -5870,6 +5933,55 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       }
     };
 
+    const drawPolygonConnections = (sides, startAng, radius) => {
+      ctx.save();
+      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = subWidth;
+      if (sides === 3) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        for (let i = 0; i < sides; i++) {
+          const a = startAng + (i * 2 * Math.PI) / sides;
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + radius * Math.cos(a), cy + radius * Math.sin(a));
+        }
+        ctx.stroke();
+      } else {
+        const drawn = new Set();
+        for (let i = 0; i < sides; i++) {
+          const j = (i + 2) % sides;
+          const key = `${Math.min(i, j)}-${Math.max(i, j)}`;
+          if (drawn.has(key)) continue;
+          drawn.add(key);
+          const a1 = startAng + (i * 2 * Math.PI) / sides;
+          const a2 = startAng + (j * 2 * Math.PI) / sides;
+          ctx.beginPath();
+          ctx.moveTo(cx + radius * Math.cos(a1), cy + radius * Math.sin(a1));
+          ctx.lineTo(cx + radius * Math.cos(a2), cy + radius * Math.sin(a2));
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    };
+
+    const drawStarOutline = (outerR, innerR, startAng, width, alpha) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      for (let i = 0; i <= 10; i++) {
+        const a = startAng + (i * Math.PI) / 5;
+        const radius = i % 2 === 0 ? outerR : innerR;
+        const px = cx + radius * Math.cos(a);
+        const py = cy + radius * Math.sin(a);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    };
+
     const drawPentagram = (radius, startAng, width, alpha) => {
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -5914,74 +6026,100 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     } else if (type === 'triangleUp') {
       drawPoly(3, -Math.PI / 2 + rotRad, r, mainWidth, 1);
       drawPoly(3, -Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 1.4), subWidth, 0.45);
+      if (innerPolygonLinesToggle.checked) drawPolygonConnections(3, -Math.PI / 2 + rotRad, r);
       drawVertexDots(3, -Math.PI / 2 + rotRad, r);
     } else if (type === 'triangleDown') {
       drawPoly(3, Math.PI / 2 + rotRad, r, mainWidth, 1);
       drawPoly(3, Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 1.4), subWidth, 0.45);
+      if (innerPolygonLinesToggle.checked) drawPolygonConnections(3, Math.PI / 2 + rotRad, r);
       drawVertexDots(3, Math.PI / 2 + rotRad, r);
     } else if (type === 'square') {
       const sqR = r * 1.06;
       drawPoly(4, -Math.PI / 4 + rotRad, sqR, mainWidth, 1);
       drawPoly(4, -Math.PI / 4 + rotRad, Math.max(12, sqR - insetOffset * 1.25), subWidth, 0.45);
+      if (innerPolygonLinesToggle.checked) drawPolygonConnections(4, -Math.PI / 4 + rotRad, sqR);
       drawVertexDots(4, -Math.PI / 4 + rotRad, sqR);
     } else if (type === 'diamond') {
       const dR = r * 1.04;
       drawPoly(4, rotRad, dR, mainWidth, 1);
       drawPoly(4, rotRad, Math.max(12, dR - insetOffset * 1.25), subWidth, 0.45);
+      if (innerPolygonLinesToggle.checked) drawPolygonConnections(4, rotRad, dR);
       drawVertexDots(4, rotRad, dR);
     } else if (type === 'pentagon') {
       drawPoly(5, -Math.PI / 2 + rotRad, r, mainWidth, 1);
       drawPoly(5, -Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 1.15), subWidth, 0.45);
+      if (innerPolygonLinesToggle.checked) drawPolygonConnections(5, -Math.PI / 2 + rotRad, r);
       drawVertexDots(5, -Math.PI / 2 + rotRad, r);
     } else if (type === 'pentagram') {
-      drawPentagram(r, -Math.PI / 2 + rotRad, mainWidth, 1);
-      drawPentagram(Math.max(12, r - insetOffset), -Math.PI / 2 + rotRad, subWidth, 0.45);
+      if (innerPolygonLinesToggle.checked) {
+        drawPentagram(r, -Math.PI / 2 + rotRad, mainWidth, 1);
+        drawPentagram(Math.max(12, r - insetOffset), -Math.PI / 2 + rotRad, subWidth, 0.45);
+      } else {
+        drawStarOutline(r, r * 0.382, -Math.PI / 2 + rotRad, mainWidth, 1);
+        drawStarOutline(Math.max(12, r - insetOffset), Math.max(12, r * 0.382 - insetOffset), -Math.PI / 2 + rotRad, subWidth, 0.45);
+      }
       drawVertexDots(5, -Math.PI / 2 + rotRad, r);
     } else if (type === 'hexagon') {
       drawPoly(6, -Math.PI / 2 + rotRad, r, mainWidth, 1);
       drawPoly(6, -Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 1.1), subWidth, 0.45);
+      if (innerPolygonLinesToggle.checked) drawPolygonConnections(6, -Math.PI / 2 + rotRad, r);
       drawVertexDots(6, -Math.PI / 2 + rotRad, r);
     } else if (type === 'heptagon') {
       drawPoly(7, -Math.PI / 2 + rotRad, r, mainWidth, 1);
       drawPoly(7, -Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 1.1), subWidth, 0.45);
+      if (innerPolygonLinesToggle.checked) drawPolygonConnections(7, -Math.PI / 2 + rotRad, r);
       drawVertexDots(7, -Math.PI / 2 + rotRad, r);
     } else if (type === 'octagon') {
       drawPoly(8, -Math.PI / 8 + rotRad, r, mainWidth, 1);
       drawPoly(8, -Math.PI / 8 + rotRad, Math.max(12, r - insetOffset * 1.05), subWidth, 0.45);
+      if (innerPolygonLinesToggle.checked) drawPolygonConnections(8, -Math.PI / 8 + rotRad, r);
       drawVertexDots(8, -Math.PI / 8 + rotRad, r);
     } else if (type === 'nonagon') {
       drawPoly(9, -Math.PI / 2 + rotRad, r, mainWidth, 1);
       drawPoly(9, -Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 1.02), subWidth, 0.45);
+      if (innerPolygonLinesToggle.checked) drawPolygonConnections(9, -Math.PI / 2 + rotRad, r);
       drawVertexDots(9, -Math.PI / 2 + rotRad, r);
     } else if (type === 'decagon') {
       drawPoly(10, -Math.PI / 2 + rotRad, r, mainWidth, 1);
       drawPoly(10, -Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 1.0), subWidth, 0.45);
+      if (innerPolygonLinesToggle.checked) drawPolygonConnections(10, -Math.PI / 2 + rotRad, r);
       drawVertexDots(10, -Math.PI / 2 + rotRad, r);
     } else if (type === 'dodecagon') {
       drawPoly(12, -Math.PI / 2 + rotRad, r, mainWidth, 1);
       drawPoly(12, -Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 0.96), subWidth, 0.45);
+      if (innerPolygonLinesToggle.checked) drawPolygonConnections(12, -Math.PI / 2 + rotRad, r);
       drawVertexDots(12, -Math.PI / 2 + rotRad, r);
     } else if (type === 'hexagram') {
-      drawPoly(3, -Math.PI / 2 + rotRad, r, mainWidth, 1);
-      drawPoly(3, Math.PI / 2 + rotRad, r, mainWidth, 1);
-      ctx.save();
-      ctx.globalAlpha = 0.4;
-      ctx.lineWidth = subWidth;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, 2 * Math.PI);
-      ctx.stroke();
-      ctx.restore();
+      if (innerPolygonLinesToggle.checked) {
+        drawPoly(3, -Math.PI / 2 + rotRad, r, mainWidth, 1);
+        drawPoly(3, Math.PI / 2 + rotRad, r, mainWidth, 1);
+        ctx.save();
+        ctx.globalAlpha = 0.4;
+        ctx.lineWidth = subWidth;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        drawPoly(6, -Math.PI / 2 + rotRad, r, mainWidth, 1);
+        drawPoly(6, -Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 1.1), subWidth, 0.45);
+      }
       drawVertexDots(6, -Math.PI / 2 + rotRad, r);
     } else if (type === 'octagram') {
-      drawPoly(4, -Math.PI / 4 + rotRad, r, mainWidth, 1);
-      drawPoly(4, rotRad, r, mainWidth, 1);
-      ctx.save();
-      ctx.globalAlpha = 0.4;
-      ctx.lineWidth = subWidth;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, 2 * Math.PI);
-      ctx.stroke();
-      ctx.restore();
+      if (innerPolygonLinesToggle.checked) {
+        drawPoly(4, -Math.PI / 4 + rotRad, r, mainWidth, 1);
+        drawPoly(4, rotRad, r, mainWidth, 1);
+        ctx.save();
+        ctx.globalAlpha = 0.4;
+        ctx.lineWidth = subWidth;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        drawPoly(8, -Math.PI / 8 + rotRad, r, mainWidth, 1);
+        drawPoly(8, -Math.PI / 8 + rotRad, Math.max(12, r - insetOffset * 1.05), subWidth, 0.45);
+      }
       drawVertexDots(8, -Math.PI / 4 + rotRad, r);
     } else if (type === 'doubleCircle') {
       const innerR = Math.max(12, r * doubleCircleInnerScale);
