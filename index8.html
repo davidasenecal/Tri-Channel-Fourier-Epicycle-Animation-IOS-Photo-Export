@@ -924,10 +924,22 @@
             <span id="doubleCircleInnerVal" class="val-readout">100%</span>
           </label>
 
+          <label class="frame-slider-row" id="doubleCircleInnerWidthRow" style="display: none;">
+            <span class="frame-slider-label">Inner Width:</span>
+            <input id="doubleCircleInnerWidthSlider" type="range" min="0.5" max="12" step="0.1" value="2.8" />
+            <span id="doubleCircleInnerWidthVal" class="val-readout">2.8px</span>
+          </label>
+
           <label class="frame-slider-row" id="doubleCircleGapRow" style="display: none;">
             <span class="frame-slider-label">Outer Ring:</span>
             <input id="doubleCircleWidthSlider" type="range" min="102" max="150" step="1" value="112" />
             <span id="doubleCircleWidthVal" class="val-readout">112%</span>
+          </label>
+
+          <label class="frame-slider-row" id="doubleCircleOuterWidthRow" style="display: none;">
+            <span class="frame-slider-label">Outer Width:</span>
+            <input id="doubleCircleOuterWidthSlider" type="range" min="0.5" max="12" step="0.1" value="2.0" />
+            <span id="doubleCircleOuterWidthVal" class="val-readout">2.0px</span>
           </label>
         </div>
 
@@ -2280,9 +2292,15 @@ R O T A S"></textarea>
   const doubleCircleInnerRow = document.getElementById('doubleCircleInnerRow');
   const doubleCircleInnerSlider = document.getElementById('doubleCircleInnerSlider');
   const doubleCircleInnerVal = document.getElementById('doubleCircleInnerVal');
+  const doubleCircleInnerWidthRow = document.getElementById('doubleCircleInnerWidthRow');
+  const doubleCircleInnerWidthSlider = document.getElementById('doubleCircleInnerWidthSlider');
+  const doubleCircleInnerWidthVal = document.getElementById('doubleCircleInnerWidthVal');
   const doubleCircleGapRow = document.getElementById('doubleCircleGapRow');
   const doubleCircleWidthSlider = document.getElementById('doubleCircleWidthSlider');
   const doubleCircleWidthVal = document.getElementById('doubleCircleWidthVal');
+  const doubleCircleOuterWidthRow = document.getElementById('doubleCircleOuterWidthRow');
+  const doubleCircleOuterWidthSlider = document.getElementById('doubleCircleOuterWidthSlider');
+  const doubleCircleOuterWidthVal = document.getElementById('doubleCircleOuterWidthVal');
   const boundWidthSlider = document.getElementById('boundWidthSlider');
   const boundWidthVal = document.getElementById('boundWidthVal');
   const boundColorSelect = document.getElementById('boundColorSelect');
@@ -2997,6 +3015,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let boundAngleDeg = 0;
   let doubleCircleInnerScale = 1.0;
   let doubleCircleOuterScale = 1.12;
+  let doubleCircleInnerWidth = 2.8;
+  let doubleCircleOuterWidth = 2.0;
   let audioEnabled = false;
   let audioCtx = null;
   let noiseGainNode = null;
@@ -3228,6 +3248,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       boundRot: boundAngleDeg,
       doubleCircleInnerScale: Math.round(doubleCircleInnerScale * 100),
       doubleCircleOuterScale: Math.round(doubleCircleOuterScale * 100),
+      doubleCircleInnerWidth: Number(doubleCircleInnerWidth.toFixed(1)),
+      doubleCircleOuterWidth: Number(doubleCircleOuterWidth.toFixed(1)),
       boundOffset: { x: Number(boundOffset.x) || 0, y: Number(boundOffset.y) || 0 },
       boundWidth: parseInt(boundWidthSlider.value, 10),
       boundColorSelect: boundColorSelect.value,
@@ -3376,6 +3398,18 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       doubleCircleOuterScale = dcs / 100;
       doubleCircleWidthSlider.value = Math.round(dcs);
       doubleCircleWidthVal.textContent = `${Math.round(dcs)}%`;
+    }
+    if (st.doubleCircleInnerWidth !== undefined) {
+      const dciw = Math.max(0.5, Math.min(12, Number(st.doubleCircleInnerWidth) || 2.8));
+      doubleCircleInnerWidth = Number(dciw.toFixed(1));
+      doubleCircleInnerWidthSlider.value = doubleCircleInnerWidth;
+      doubleCircleInnerWidthVal.textContent = `${doubleCircleInnerWidth.toFixed(1)}px`;
+    }
+    if (st.doubleCircleOuterWidth !== undefined) {
+      const dcow = Math.max(0.5, Math.min(12, Number(st.doubleCircleOuterWidth) || 2.0));
+      doubleCircleOuterWidth = Number(dcow.toFixed(1));
+      doubleCircleOuterWidthSlider.value = doubleCircleOuterWidth;
+      doubleCircleOuterWidthVal.textContent = `${doubleCircleOuterWidth.toFixed(1)}px`;
     }
     if (st.boundOffset) {
       boundOffset = { x: Number(st.boundOffset.x) || 0, y: Number(st.boundOffset.y) || 0 };
@@ -3579,7 +3613,9 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   function updateDoubleCircleRowVisibility() {
     const show = boundShapeSelect.value === 'doubleCircle' ? 'flex' : 'none';
     if (doubleCircleInnerRow) doubleCircleInnerRow.style.display = show;
+    if (doubleCircleInnerWidthRow) doubleCircleInnerWidthRow.style.display = show;
     if (doubleCircleGapRow) doubleCircleGapRow.style.display = show;
+    if (doubleCircleOuterWidthRow) doubleCircleOuterWidthRow.style.display = show;
   }
 
   boundShapeSelect.addEventListener('change', updateDoubleCircleRowVisibility);
@@ -3591,10 +3627,22 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     doubleCircleInnerVal.textContent = `${pct}%`;
   });
 
+  doubleCircleInnerWidthSlider.addEventListener('input', () => {
+    const w = parseFloat(doubleCircleInnerWidthSlider.value);
+    doubleCircleInnerWidth = w;
+    doubleCircleInnerWidthVal.textContent = `${w.toFixed(1)}px`;
+  });
+
   doubleCircleWidthSlider.addEventListener('input', () => {
     const pct = parseInt(doubleCircleWidthSlider.value, 10);
     doubleCircleOuterScale = pct / 100;
     doubleCircleWidthVal.textContent = `${pct}%`;
+  });
+
+  doubleCircleOuterWidthSlider.addEventListener('input', () => {
+    const w = parseFloat(doubleCircleOuterWidthSlider.value);
+    doubleCircleOuterWidth = w;
+    doubleCircleOuterWidthVal.textContent = `${w.toFixed(1)}px`;
   });
 
   boundWidthSlider.addEventListener('input', () => {
@@ -3658,9 +3706,15 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     doubleCircleInnerScale = 1.0;
     doubleCircleInnerSlider.value = 100;
     doubleCircleInnerVal.textContent = '100%';
+    doubleCircleInnerWidth = 2.8;
+    doubleCircleInnerWidthSlider.value = 2.8;
+    doubleCircleInnerWidthVal.textContent = '2.8px';
     doubleCircleOuterScale = 1.12;
     doubleCircleWidthSlider.value = 112;
     doubleCircleWidthVal.textContent = '112%';
+    doubleCircleOuterWidth = 2.0;
+    doubleCircleOuterWidthSlider.value = 2.0;
+    doubleCircleOuterWidthVal.textContent = '2.0px';
     updateDoubleCircleRowVisibility();
   });
 
@@ -4595,11 +4649,12 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       } else if (type === 'doubleCircle') {
         const innerR = Math.max(12, baseR * doubleCircleInnerScale);
         const outerR = Math.max(innerR + 2, baseR * doubleCircleOuterScale);
-        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${outerR.toFixed(2)}" stroke-width="${mainWidth.toFixed(2)}" />`);
-        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${innerR.toFixed(2)}" stroke-width="${Math.max(1.1, mainWidth * 0.68).toFixed(2)}" />`);
+        const tickW = Math.max(0.75, Math.min(doubleCircleInnerWidth, doubleCircleOuterWidth) * 0.36);
+        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${outerR.toFixed(2)}" stroke-width="${doubleCircleOuterWidth.toFixed(2)}" />`);
+        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${innerR.toFixed(2)}" stroke-width="${doubleCircleInnerWidth.toFixed(2)}" />`);
         for (let k = 0; k < 24; k++) {
           const a = (k * Math.PI) / 12 + rotRad;
-          svgLines.push(`    <line x1="${(cx + innerR * Math.cos(a)).toFixed(2)}" y1="${(cy + innerR * Math.sin(a)).toFixed(2)}" x2="${(cx + outerR * Math.cos(a)).toFixed(2)}" y2="${(cy + outerR * Math.sin(a)).toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.65" />`);
+          svgLines.push(`    <line x1="${(cx + innerR * Math.cos(a)).toFixed(2)}" y1="${(cy + innerR * Math.sin(a)).toFixed(2)}" x2="${(cx + outerR * Math.cos(a)).toFixed(2)}" y2="${(cy + outerR * Math.sin(a)).toFixed(2)}" stroke-width="${tickW.toFixed(2)}" stroke-opacity="0.65" />`);
         }
       } else if (type === 'crescent') {
         const ox = cx + baseR * 0.24 * Math.cos(rotRad);
@@ -5080,6 +5135,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       br: boundAngleDeg,
       dcis: Math.round(doubleCircleInnerScale * 100),
       dcs: Math.round(doubleCircleOuterScale * 100),
+      dciw: Number(doubleCircleInnerWidth.toFixed(1)),
+      dcow: Number(doubleCircleOuterWidth.toFixed(1)),
       bo: [Math.round(boundOffset.x), Math.round(boundOffset.y)],
       bw: parseInt(boundWidthSlider.value, 10),
       bcs: boundColorSelect.value,
@@ -5134,6 +5191,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         boundRot: c.br,
         doubleCircleInnerScale: c.dcis,
         doubleCircleOuterScale: c.dcs,
+        doubleCircleInnerWidth: c.dciw,
+        doubleCircleOuterWidth: c.dcow,
         boundOffset: Array.isArray(c.bo) ? { x: c.bo[0], y: c.bo[1] } : undefined,
         boundWidth: c.bw,
         boundColorSelect: c.bcs,
@@ -5620,17 +5679,18 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     } else if (type === 'doubleCircle') {
       const innerR = Math.max(12, r * doubleCircleInnerScale);
       const outerR = Math.max(innerR + 2, r * doubleCircleOuterScale);
-      ctx.lineWidth = mainWidth;
+      const tickW = Math.max(0.75, Math.min(doubleCircleInnerWidth, doubleCircleOuterWidth) * 0.36);
+      ctx.lineWidth = doubleCircleOuterWidth;
       ctx.beginPath();
       ctx.arc(cx, cy, outerR, 0, 2 * Math.PI);
       ctx.stroke();
-      ctx.lineWidth = Math.max(1.1, mainWidth * 0.68);
+      ctx.lineWidth = doubleCircleInnerWidth;
       ctx.beginPath();
       ctx.arc(cx, cy, innerR, 0, 2 * Math.PI);
       ctx.stroke();
       ctx.save();
       ctx.globalAlpha = 0.65;
-      ctx.lineWidth = subWidth;
+      ctx.lineWidth = tickW;
       for (let k = 0; k < 24; k++) {
         const a = (k * Math.PI) / 12 + rotRad;
         ctx.beginPath();
@@ -6613,6 +6673,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       boundRot: Math.floor(Math.random() * 361),
       doubleCircleInnerScale: 75 + Math.floor(Math.random() * 26),
       doubleCircleOuterScale: 106 + Math.floor(Math.random() * 23),
+      doubleCircleInnerWidth: Number((1.0 + Math.random() * 4.5).toFixed(1)),
+      doubleCircleOuterWidth: Number((1.0 + Math.random() * 4.5).toFixed(1)),
       boundOffset: { x: 0, y: 0 },
       boundWidth: 14 + Math.floor(Math.random() * 52),
       boundColorSelect: boundColors[Math.floor(Math.random() * boundColors.length)],
