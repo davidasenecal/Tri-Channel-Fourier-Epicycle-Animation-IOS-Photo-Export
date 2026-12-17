@@ -614,7 +614,8 @@ B0950+08,J0953+0755,0.253065,*,2.97,8.6,21.4,400,100,0.26,*"></textarea>
         <input id="svgFileInput" type="file" accept=".svg,image/svg+xml,text/xml" aria-label="Upload SVG File" />
       </div>
       <textarea id="svgImportTextarea" class="studio-textarea" spellcheck="false" placeholder="Paste <svg>...</svg> markup here..."></textarea>
-      <div class="modal-actions">
+      <div class="modal-actions" style="justify-content: space-between;">
+        <button id="resetPlateVectorBtn">Reset to Plate Sigil</button>
         <button id="applySvgPasteBtn" class="primary">Apply Vector SVG</button>
       </div>
     </div>
@@ -737,7 +738,7 @@ R O T A S"></textarea>
     };
   }
 
-  // Four Classical Elements & Studio Material Substrates (ZERO locus/geographic fields)
+  // Four Classical Elements & Studio Material Substrates
   const FOUR_ELEMENTS = {
     all:   { id: 'all',   shortLabel: 'ALL 4 UNIFIED', glyphs: ['FIRE · IGNIS', 'AIR · AER', 'WATER · AQUA', 'EARTH · TERRA'] },
     earth: { id: 'earth', shortLabel: 'EARTH · TERRA', glyphs: ['TERRA', 'SILICA', 'CRYSTAL', 'DENSITY'] },
@@ -810,6 +811,16 @@ R O T A S"></textarea>
       bohrShells: [2, 8, 6],
       balmerRatios: [1.0, 1.333, 1.778, 2.0]
     }
+  };
+
+  const MATERIAL_SHORT_CODES = {
+    telluricQuartz: 'TELLURIC',
+    rustOxide: 'OXIDE',
+    chromaticPowder: 'CHROMA',
+    graphiteAsh: 'GRAPHITE',
+    acrylicWatercolor: 'ACRYLIC',
+    prismacolorWax: 'WAX',
+    woodFabric: 'CELLULOSE'
   };
 
   const BUILTIN_PULSARS = [
@@ -1800,6 +1811,7 @@ R O T A S"></textarea>
   // =========================================================================
   const vectorModal = document.getElementById('vectorModal');
   const closeVectorModalBtn = document.getElementById('closeVectorModalBtn');
+  const resetPlateVectorBtn = document.getElementById('resetPlateVectorBtn');
   const svgFileInput = document.getElementById('svgFileInput');
   const svgImportTextarea = document.getElementById('svgImportTextarea');
   const applySvgPasteBtn = document.getElementById('applySvgPasteBtn');
@@ -2051,6 +2063,14 @@ R O T A S"></textarea>
   closeVectorModalBtn.addEventListener('click', () => vectorModal.classList.remove('open'));
   vectorModal.addEventListener('click', (evt) => {
     if (evt.target === vectorModal) vectorModal.classList.remove('open');
+  });
+
+  resetPlateVectorBtn.addEventListener('click', () => {
+    customVectorSigilOverride = null;
+    importVecBtn.textContent = 'Import SVG';
+    loadPlate(parseInt(plateSelect.value, 10) || 0);
+    vectorModal.classList.remove('open');
+    showToast('Restored built-in Schematic Plate sigil.');
   });
 
   svgFileInput.addEventListener('change', (evt) => {
@@ -2636,6 +2656,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       generateClosedGeometricSigil(useRand, Number(st.seed) || 1);
     }
 
+    // Only modify Fit/Fitted when explicitly provided (Randomize All omits isFitted to preserve user choice)
     if (st.isFitted !== undefined) {
       isFitted = Boolean(st.isFitted);
       fitBlend = isFitted ? 1 : 0;
@@ -2753,6 +2774,19 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     showToast(`Cleared Preset #${selectedPresetSlot + 1}.`);
   });
 
+  // External JSON Export & Load Settings with structured naming convention
+  function buildSettingsExportFilename() {
+    const plateCode = customVectorSigilOverride ? 'CUSTOM-SVG' : getActivePlate().code;
+    const rawPsr = String(currentPulsar.bName || 'PULSAR')
+      .replace(/^PSR\s+/i, '')
+      .replace(/[^A-Za-z0-9+\-]/g, '-');
+    const elemCode = String(elementSelect.value || 'all').toUpperCase();
+    const matCode = MATERIAL_SHORT_CODES[materialSelect.value] || String(materialSelect.value || 'MAT').toUpperCase();
+    const seedVal = activeSigilSeed || 0;
+    const dateStr = new Date().toISOString().slice(0, 10);
+    return `sigil_${plateCode}_${rawPsr}_${elemCode}-${matCode}_s${seedVal}_${dateStr}.json`;
+  }
+
   exportSettingsBtn.addEventListener('click', async () => {
     const payload = {
       format: 'celestial-sigil-state-v1',
@@ -2763,8 +2797,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       customVectorSvgMarkup: customVectorSigilOverride ? customVectorSigilOverride.svgMarkup : null
     };
     const jsonStr = JSON.stringify(payload, null, 2);
-    const safePsr = currentPulsar.bName.replace(/[^a-zA-Z0-9+-]+/g, '-');
-    const filename = `${getActivePlate().code}-${safePsr}-settings.json`;
+    const filename = buildSettingsExportFilename();
     const blob = new Blob([jsonStr], { type: 'application/json' });
     const file = new File([blob], filename, { type: 'application/json' });
 
@@ -4971,7 +5004,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   }
 
   // =========================================================================
-  // 19. ARCHIVAL COMPOSITE STAMP HELPER (PRESERVES SQUARE — ZERO LOCUS)
+  // 19. ARCHIVAL COMPOSITE STAMP HELPER
   // =========================================================================
   const EXPORT_FOOTER_HEIGHT = 204;
 
@@ -5678,6 +5711,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     customVectorSigilOverride = null;
     importVecBtn.textContent = 'Import SVG';
 
+    // Intentionally omits isFitted so Fit/Fitted state remains untouched
     applyStateObject({
       plateIdx,
       pulsarId: allPulsars[psrIdx].id,
