@@ -5644,14 +5644,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     }
   }
 
-  canvas.addEventListener('pointerdown', (evt) => {
-    evt.preventDefault();
-    try {
-      if (canvas.setPointerCapture) canvas.setPointerCapture(evt.pointerId);
-    } catch (e) {}
-
-    const pt = getCanvasCoordsFromClient(evt.clientX, evt.clientY);
-    activePointers.set(evt.pointerId, pt);
+  function beginTrackedPointer(pointerId, pt) {
+    activePointers.set(pointerId, pt);
     updateCanvasCursor();
 
     if (activePointers.size === 1) {
@@ -5663,13 +5657,11 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
       lastPinchAngle = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
     }
-  });
+  }
 
-  function handlePointerMoveEvent(evt) {
-    if (!activePointers.has(evt.pointerId)) return;
-    evt.preventDefault();
-    const cur = getCanvasCoordsFromClient(evt.clientX, evt.clientY);
-    activePointers.set(evt.pointerId, cur);
+  function moveTrackedPointer(pointerId, cur) {
+    if (!activePointers.has(pointerId)) return;
+    activePointers.set(pointerId, cur);
 
     const mode = dragModeSelect.value;
 
@@ -5719,16 +5711,9 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     }
   }
 
-  window.addEventListener('pointermove', handlePointerMoveEvent, { passive: false });
-
-  function clearPointer(evt) {
-    if (!activePointers.has(evt.pointerId)) return;
-    try {
-      if (canvas.hasPointerCapture && canvas.hasPointerCapture(evt.pointerId)) {
-        canvas.releasePointerCapture(evt.pointerId);
-      }
-    } catch (e) {}
-    activePointers.delete(evt.pointerId);
+  function endTrackedPointer(pointerId) {
+    if (!activePointers.has(pointerId)) return;
+    activePointers.delete(pointerId);
     if (activePointers.size === 1) {
       lastSinglePtr = Array.from(activePointers.values())[0];
       lastPinchDist = null;
@@ -5741,8 +5726,60 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     updateCanvasCursor();
   }
 
+  canvas.addEventListener('pointerdown', (evt) => {
+    if (evt.pointerType === 'touch') return;
+    evt.preventDefault();
+    try {
+      if (canvas.setPointerCapture) canvas.setPointerCapture(evt.pointerId);
+    } catch (e) {}
+    beginTrackedPointer(evt.pointerId, getCanvasCoordsFromClient(evt.clientX, evt.clientY));
+  });
+
+  window.addEventListener('pointermove', (evt) => {
+    if (evt.pointerType === 'touch' || !activePointers.has(evt.pointerId)) return;
+    evt.preventDefault();
+    moveTrackedPointer(evt.pointerId, getCanvasCoordsFromClient(evt.clientX, evt.clientY));
+  }, { passive: false });
+
+  function clearPointer(evt) {
+    if (!activePointers.has(evt.pointerId)) return;
+    try {
+      if (canvas.hasPointerCapture && canvas.hasPointerCapture(evt.pointerId)) {
+        canvas.releasePointerCapture(evt.pointerId);
+      }
+    } catch (e) {}
+    endTrackedPointer(evt.pointerId);
+  }
+
   window.addEventListener('pointerup', clearPointer);
   window.addEventListener('pointercancel', clearPointer);
+
+  canvas.addEventListener('touchstart', (evt) => {
+    evt.preventDefault();
+    for (let i = 0; i < evt.changedTouches.length; i++) {
+      const touch = evt.changedTouches[i];
+      beginTrackedPointer(`touch-${touch.identifier}`, getCanvasCoordsFromClient(touch.clientX, touch.clientY));
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchmove', (evt) => {
+    if (activePointers.size === 0) return;
+    evt.preventDefault();
+    for (let i = 0; i < evt.changedTouches.length; i++) {
+      const touch = evt.changedTouches[i];
+      moveTrackedPointer(`touch-${touch.identifier}`, getCanvasCoordsFromClient(touch.clientX, touch.clientY));
+    }
+  }, { passive: false });
+
+  function clearTouch(evt) {
+    for (let i = 0; i < evt.changedTouches.length; i++) {
+      const touch = evt.changedTouches[i];
+      endTrackedPointer(`touch-${touch.identifier}`);
+    }
+  }
+
+  window.addEventListener('touchend', clearTouch);
+  window.addEventListener('touchcancel', clearTouch);
 
   canvas.addEventListener('mousedown', (evt) => {
     if (activePointers.size > 0) return;
