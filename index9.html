@@ -984,7 +984,10 @@
 
         <div class="toolbar-group">
           <span class="group-label">MOTION</span>
-          <button id="autoRotBtn" title="Cycle Sigil Auto-Rotation: Off / CW / CCW">Auto-Rot: Off</button>
+          <label class="frame-slider-row">
+            <span class="frame-slider-label">Rotate:</span>
+            <button id="autoRotBtn" title="Cycle Sigil Auto-Rotation: Off / CW / CCW" style="flex: 1 1 auto; min-width: 0;">Off</button>
+          </label>
           <label class="frame-slider-row">
             <span class="frame-slider-label">Drag:</span>
             <select id="dragMode" style="flex: 1 1 auto; width: 100%; min-width: 0;">
@@ -3695,13 +3698,13 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
 
   function updateAutoRotButtonUI() {
     if (sigilAutoRotDir === 'cw') {
-      autoRotBtn.textContent = 'Auto-Rot: CW ↻';
+      autoRotBtn.textContent = 'CW ↻';
       autoRotBtn.classList.add('active-toggle');
     } else if (sigilAutoRotDir === 'ccw') {
-      autoRotBtn.textContent = 'Auto-Rot: CCW ↺';
+      autoRotBtn.textContent = 'CCW ↺';
       autoRotBtn.classList.add('active-toggle');
     } else {
-      autoRotBtn.textContent = 'Auto-Rot: Off';
+      autoRotBtn.textContent = 'Off';
       autoRotBtn.classList.remove('active-toggle');
     }
   }
