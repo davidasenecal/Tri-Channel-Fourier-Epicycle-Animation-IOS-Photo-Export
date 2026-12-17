@@ -900,7 +900,7 @@
             <input id="boundColorPicker" type="color" value="#1864ab" title="Custom Boundary Color" style="flex: 0 0 auto;" />
           </label>
 
-          <label class="frame-slider-row">
+          <label class="frame-slider-row" id="boundWidthRow">
             <span class="frame-slider-label">Bound Width:</span>
             <input id="boundWidthSlider" type="range" min="10" max="120" value="28" />
             <span id="boundWidthVal" class="val-readout">2.8px</span>
@@ -2289,6 +2289,7 @@ R O T A S"></textarea>
   const boundScaleVal = document.getElementById('boundScaleVal');
   const boundRotSlider = document.getElementById('boundRotSlider');
   const boundRotVal = document.getElementById('boundRotVal');
+  const boundWidthRow = document.getElementById('boundWidthRow');
   const doubleCircleInnerRow = document.getElementById('doubleCircleInnerRow');
   const doubleCircleInnerSlider = document.getElementById('doubleCircleInnerSlider');
   const doubleCircleInnerVal = document.getElementById('doubleCircleInnerVal');
@@ -3611,7 +3612,9 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   });
 
   function updateDoubleCircleRowVisibility() {
-    const show = boundShapeSelect.value === 'doubleCircle' ? 'flex' : 'none';
+    const isDouble = boundShapeSelect.value === 'doubleCircle' || boundShapeSelect.value === 'double_circle';
+    const show = isDouble ? 'flex' : 'none';
+    if (boundWidthRow) boundWidthRow.style.display = isDouble ? 'none' : 'flex';
     if (doubleCircleInnerRow) doubleCircleInnerRow.style.display = show;
     if (doubleCircleInnerWidthRow) doubleCircleInnerWidthRow.style.display = show;
     if (doubleCircleGapRow) doubleCircleGapRow.style.display = show;
