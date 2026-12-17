@@ -866,6 +866,7 @@
               <option value="square">Square Frame</option>
               <option value="diamond">Diamond</option>
               <option value="pentagon">Pentagon</option>
+              <option value="pentagram">Pentagram (5-Pt Star)</option>
               <option value="hexagon">Hexagon</option>
               <option value="heptagon">Heptagon</option>
               <option value="octagon">Octagon</option>
@@ -3962,6 +3963,16 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     return verts;
   }
 
+  function getStarVertices(cx, cy, outerR, innerR, startAngle) {
+    const verts = [];
+    for (let i = 0; i < 10; i++) {
+      const a = startAngle + (i * Math.PI) / 5;
+      const r = i % 2 === 0 ? outerR : innerR;
+      verts.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
+    }
+    return verts;
+  }
+
   function computeFitTransform(rawPoints) {
     const { type, cx, cy, baseR, rotRad } = getBoundMetrics();
     const sigilRotRad = (sigilAngleDeg * Math.PI) / 180;
@@ -4034,6 +4045,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     else if (type === 'square') verts = getPolygonVertices(cx, cy, effR * 1.06, 4, -Math.PI / 4 + rotRad);
     else if (type === 'diamond') verts = getPolygonVertices(cx, cy, effR * 1.04, 4, rotRad);
     else if (type === 'pentagon') verts = getPolygonVertices(cx, cy, effR, 5, -Math.PI / 2 + rotRad);
+    else if (type === 'pentagram') verts = getStarVertices(cx, cy, effR, effR * 0.382, -Math.PI / 2 + rotRad);
     else if (type === 'hexagon' || type === 'hexagram') verts = getPolygonVertices(cx, cy, effR, 6, -Math.PI / 2 + rotRad);
     else if (type === 'heptagon') verts = getPolygonVertices(cx, cy, effR, 7, -Math.PI / 2 + rotRad);
     else if (type === 'octagon' || type === 'octagram') verts = getPolygonVertices(cx, cy, effR, 8, -Math.PI / 8 + rotRad);
@@ -4551,7 +4563,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   }
 
   // =========================================================================
-  // 15. CLEAN LAYERED VECTOR SVG EXPORT (ALL 19 BOUNDING SHAPES)
+  // 15. CLEAN LAYERED VECTOR SVG EXPORT (ALL 20 BOUNDING SHAPES)
   // =========================================================================
   function buildLayeredSvgDocument() {
     const activePl = getActivePlate();
@@ -4666,6 +4678,16 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         return pts.join(' ');
       };
 
+      const svgStarPoints = (outerR, innerR, startAng) => {
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const a = startAng + (i * Math.PI) / 5;
+          const r = i % 2 === 0 ? outerR : innerR;
+          pts.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
+        }
+        return pts.join(' ');
+      };
+
       const appendVertexCircles = (sides, startAng, radius) => {
         const dotR = Math.max(2.6, mainWidth * 0.72);
         for (let i = 0; i < sides; i++) {
@@ -4721,6 +4743,11 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         svgLines.push(`    <polygon points="${svgPolyPoints(3, Math.PI / 2 + rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
         svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.4" />`);
         appendVertexCircles(6, -Math.PI / 2 + rotRad, baseR);
+      } else if (type === 'pentagram') {
+        const innerR = baseR * 0.382;
+        svgLines.push(`    <polygon points="${svgStarPoints(baseR, innerR, -Math.PI / 2 + rotRad)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+        svgLines.push(`    <polygon points="${svgStarPoints(Math.max(12, baseR - insetOffset), Math.max(12, innerR - insetOffset), -Math.PI / 2 + rotRad)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.45" />`);
+        appendVertexCircles(5, -Math.PI / 2 + rotRad, baseR);
       } else if (type === 'octagram') {
         svgLines.push(`    <polygon points="${svgPolyPoints(4, -Math.PI / 4 + rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
         svgLines.push(`    <polygon points="${svgPolyPoints(4, rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
@@ -5583,7 +5610,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   }, { passive: false });
 
   // =========================================================================
-  // 18. BOUNDARY (ALL 19 SHAPES) & LIVE FOLDED PULSE OSCILLOSCOPE RENDERERS
+  // 18. BOUNDARY (ALL 20 SHAPES) & LIVE FOLDED PULSE OSCILLOSCOPE RENDERERS
   // =========================================================================
   function drawEnclosingBoundary(overallPulseEnergy) {
     const { type, cx, cy, baseR, rotRad } = getBoundMetrics();
@@ -5627,6 +5654,24 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         ctx.arc(cx + radius * Math.cos(a), cy + radius * Math.sin(a), dotR, 0, 2 * Math.PI);
         ctx.fill();
       }
+    };
+
+    const drawStar = (outerR, innerR, startAng, width, alpha) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      for (let i = 0; i <= 10; i++) {
+        const a = startAng + (i * Math.PI) / 5;
+        const radius = i % 2 === 0 ? outerR : innerR;
+        const px = cx + radius * Math.cos(a);
+        const py = cy + radius * Math.sin(a);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
     };
 
     if (type === 'circle') {
@@ -5674,6 +5719,11 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     } else if (type === 'pentagon') {
       drawPoly(5, -Math.PI / 2 + rotRad, r, mainWidth, 1);
       drawPoly(5, -Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 1.15), subWidth, 0.45);
+      drawVertexDots(5, -Math.PI / 2 + rotRad, r);
+    } else if (type === 'pentagram') {
+      const innerR = r * 0.382;
+      drawStar(r, innerR, -Math.PI / 2 + rotRad, mainWidth, 1);
+      drawStar(Math.max(12, r - insetOffset), Math.max(12, innerR - insetOffset), -Math.PI / 2 + rotRad, subWidth, 0.45);
       drawVertexDots(5, -Math.PI / 2 + rotRad, r);
     } else if (type === 'hexagon') {
       drawPoly(6, -Math.PI / 2 + rotRad, r, mainWidth, 1);
