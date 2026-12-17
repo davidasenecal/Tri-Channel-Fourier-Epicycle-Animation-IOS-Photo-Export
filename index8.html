@@ -917,6 +917,18 @@
             <input id="boundRotSlider" type="range" min="0" max="360" value="0" />
             <span id="boundRotVal" class="val-readout">0°</span>
           </label>
+
+          <label class="frame-slider-row" id="doubleCircleInnerRow" style="display: none;">
+            <span class="frame-slider-label">Inner Ring:</span>
+            <input id="doubleCircleInnerSlider" type="range" min="50" max="100" step="1" value="100" />
+            <span id="doubleCircleInnerVal" class="val-readout">100%</span>
+          </label>
+
+          <label class="frame-slider-row" id="doubleCircleGapRow" style="display: none;">
+            <span class="frame-slider-label">Outer Ring:</span>
+            <input id="doubleCircleWidthSlider" type="range" min="102" max="150" step="1" value="112" />
+            <span id="doubleCircleWidthVal" class="val-readout">112%</span>
+          </label>
         </div>
 
         <div class="toolbar-group">
@@ -2265,6 +2277,12 @@ R O T A S"></textarea>
   const boundScaleVal = document.getElementById('boundScaleVal');
   const boundRotSlider = document.getElementById('boundRotSlider');
   const boundRotVal = document.getElementById('boundRotVal');
+  const doubleCircleInnerRow = document.getElementById('doubleCircleInnerRow');
+  const doubleCircleInnerSlider = document.getElementById('doubleCircleInnerSlider');
+  const doubleCircleInnerVal = document.getElementById('doubleCircleInnerVal');
+  const doubleCircleGapRow = document.getElementById('doubleCircleGapRow');
+  const doubleCircleWidthSlider = document.getElementById('doubleCircleWidthSlider');
+  const doubleCircleWidthVal = document.getElementById('doubleCircleWidthVal');
   const boundWidthSlider = document.getElementById('boundWidthSlider');
   const boundWidthVal = document.getElementById('boundWidthVal');
   const boundColorSelect = document.getElementById('boundColorSelect');
@@ -2977,7 +2995,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let sigilAutoRotDir = 'off';
   let boundOffset = { x: 0, y: 0 };
   let boundAngleDeg = 0;
-
+  let doubleCircleInnerScale = 1.0;
+  let doubleCircleOuterScale = 1.12;
   let audioEnabled = false;
   let audioCtx = null;
   let noiseGainNode = null;
@@ -3207,6 +3226,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       boundShape: boundShapeSelect.value,
       boundScale: parseInt(boundScaleSlider.value, 10),
       boundRot: boundAngleDeg,
+      doubleCircleInnerScale: Math.round(doubleCircleInnerScale * 100),
+      doubleCircleOuterScale: Math.round(doubleCircleOuterScale * 100),
       boundOffset: { x: Number(boundOffset.x) || 0, y: Number(boundOffset.y) || 0 },
       boundWidth: parseInt(boundWidthSlider.value, 10),
       boundColorSelect: boundColorSelect.value,
@@ -3331,16 +3352,10 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     if (st.sigilInk) sigilInkSelect.value = st.sigilInk;
     if (st.sigilColor) sigilColorPicker.value = st.sigilColor;
 
-    if (st.dispersion !== undefined) {
-      dispersionSlider.value = st.dispersion;
-      dispersionVal.textContent = `${st.dispersion}%`;
+    if (st.boundShape) {
+      boundShapeSelect.value = st.boundShape;
+      updateDoubleCircleRowVisibility();
     }
-    if (st.force !== undefined) {
-      forceSlider.value = st.force;
-      if (forceVal) forceVal.textContent = `${st.force}%`;
-    }
-
-    if (st.boundShape) boundShapeSelect.value = st.boundShape;
     if (st.boundScale !== undefined) {
       boundScaleSlider.value = st.boundScale;
       boundScaleVal.textContent = `${st.boundScale}%`;
@@ -3349,6 +3364,18 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       boundAngleDeg = Number(st.boundRot) || 0;
       boundRotSlider.value = boundAngleDeg;
       boundRotVal.textContent = `${boundAngleDeg}°`;
+    }
+    if (st.doubleCircleInnerScale !== undefined) {
+      const dcis = Math.max(50, Math.min(100, Number(st.doubleCircleInnerScale) || 100));
+      doubleCircleInnerScale = dcis / 100;
+      doubleCircleInnerSlider.value = Math.round(dcis);
+      doubleCircleInnerVal.textContent = `${Math.round(dcis)}%`;
+    }
+    if (st.doubleCircleOuterScale !== undefined) {
+      const dcs = Math.max(102, Math.min(150, Number(st.doubleCircleOuterScale) || 112));
+      doubleCircleOuterScale = dcs / 100;
+      doubleCircleWidthSlider.value = Math.round(dcs);
+      doubleCircleWidthVal.textContent = `${Math.round(dcs)}%`;
     }
     if (st.boundOffset) {
       boundOffset = { x: Number(st.boundOffset.x) || 0, y: Number(st.boundOffset.y) || 0 };
@@ -3549,6 +3576,27 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     boundRotVal.textContent = `${boundAngleDeg}°`;
   });
 
+  function updateDoubleCircleRowVisibility() {
+    const show = boundShapeSelect.value === 'doubleCircle' ? 'flex' : 'none';
+    if (doubleCircleInnerRow) doubleCircleInnerRow.style.display = show;
+    if (doubleCircleGapRow) doubleCircleGapRow.style.display = show;
+  }
+
+  boundShapeSelect.addEventListener('change', updateDoubleCircleRowVisibility);
+  updateDoubleCircleRowVisibility();
+
+  doubleCircleInnerSlider.addEventListener('input', () => {
+    const pct = parseInt(doubleCircleInnerSlider.value, 10);
+    doubleCircleInnerScale = pct / 100;
+    doubleCircleInnerVal.textContent = `${pct}%`;
+  });
+
+  doubleCircleWidthSlider.addEventListener('input', () => {
+    const pct = parseInt(doubleCircleWidthSlider.value, 10);
+    doubleCircleOuterScale = pct / 100;
+    doubleCircleWidthVal.textContent = `${pct}%`;
+  });
+
   boundWidthSlider.addEventListener('input', () => {
     const px = (parseInt(boundWidthSlider.value, 10) / 10).toFixed(1);
     boundWidthVal.textContent = `${px}px`;
@@ -3607,6 +3655,13 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     boundScaleVal.textContent = '88%';
     boundRotSlider.value = 0;
     boundRotVal.textContent = '0°';
+    doubleCircleInnerScale = 1.0;
+    doubleCircleInnerSlider.value = 100;
+    doubleCircleInnerVal.textContent = '100%';
+    doubleCircleOuterScale = 1.12;
+    doubleCircleWidthSlider.value = 112;
+    doubleCircleWidthVal.textContent = '112%';
+    updateDoubleCircleRowVisibility();
   });
 
   function getSigilColor(channel, intensity) {
@@ -4538,12 +4593,13 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           svgLines.push(`    <line x1="${(cx + tickInner * Math.cos(a)).toFixed(2)}" y1="${(cy + tickInner * Math.sin(a)).toFixed(2)}" x2="${(cx + tickOuter * Math.cos(a)).toFixed(2)}" y2="${(cy + tickOuter * Math.sin(a)).toFixed(2)}" stroke-width="${tw.toFixed(2)}" />`);
         }
       } else if (type === 'doubleCircle') {
-        const innerR = Math.max(16, baseR * 0.84);
-        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+        const innerR = Math.max(12, baseR * doubleCircleInnerScale);
+        const outerR = Math.max(innerR + 2, baseR * doubleCircleOuterScale);
+        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${outerR.toFixed(2)}" stroke-width="${mainWidth.toFixed(2)}" />`);
         svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${innerR.toFixed(2)}" stroke-width="${Math.max(1.1, mainWidth * 0.68).toFixed(2)}" />`);
         for (let k = 0; k < 24; k++) {
           const a = (k * Math.PI) / 12 + rotRad;
-          svgLines.push(`    <line x1="${(cx + innerR * Math.cos(a)).toFixed(2)}" y1="${(cy + innerR * Math.sin(a)).toFixed(2)}" x2="${(cx + baseR * Math.cos(a)).toFixed(2)}" y2="${(cy + baseR * Math.sin(a)).toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.65" />`);
+          svgLines.push(`    <line x1="${(cx + innerR * Math.cos(a)).toFixed(2)}" y1="${(cy + innerR * Math.sin(a)).toFixed(2)}" x2="${(cx + outerR * Math.cos(a)).toFixed(2)}" y2="${(cy + outerR * Math.sin(a)).toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.65" />`);
         }
       } else if (type === 'crescent') {
         const ox = cx + baseR * 0.24 * Math.cos(rotRad);
@@ -5019,10 +5075,11 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       so: [Math.round(sigilOffset.x), Math.round(sigilOffset.y)],
       si: sigilInkSelect.value,
       sc: sigilColorPicker.value,
-      dm: parseInt(dispersionSlider.value, 10),
-      bs: boundShapeSelect.value,
+      boundShape: boundShapeSelect.value,
       bz: parseInt(boundScaleSlider.value, 10),
       br: boundAngleDeg,
+      dcis: Math.round(doubleCircleInnerScale * 100),
+      dcs: Math.round(doubleCircleOuterScale * 100),
       bo: [Math.round(boundOffset.x), Math.round(boundOffset.y)],
       bw: parseInt(boundWidthSlider.value, 10),
       bcs: boundColorSelect.value,
@@ -5075,6 +5132,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         boundShape: c.bs,
         boundScale: c.bz,
         boundRot: c.br,
+        doubleCircleInnerScale: c.dcis,
+        doubleCircleOuterScale: c.dcs,
         boundOffset: Array.isArray(c.bo) ? { x: c.bo[0], y: c.bo[1] } : undefined,
         boundWidth: c.bw,
         boundColorSelect: c.bcs,
@@ -5559,10 +5618,11 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       ctx.restore();
       drawVertexDots(8, -Math.PI / 4 + rotRad, r);
     } else if (type === 'doubleCircle') {
-      const innerR = Math.max(16, r * 0.84);
+      const innerR = Math.max(12, r * doubleCircleInnerScale);
+      const outerR = Math.max(innerR + 2, r * doubleCircleOuterScale);
       ctx.lineWidth = mainWidth;
       ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+      ctx.arc(cx, cy, outerR, 0, 2 * Math.PI);
       ctx.stroke();
       ctx.lineWidth = Math.max(1.1, mainWidth * 0.68);
       ctx.beginPath();
@@ -5575,7 +5635,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         const a = (k * Math.PI) / 12 + rotRad;
         ctx.beginPath();
         ctx.moveTo(cx + innerR * Math.cos(a), cy + innerR * Math.sin(a));
-        ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+        ctx.lineTo(cx + outerR * Math.cos(a), cy + outerR * Math.sin(a));
         ctx.stroke();
       }
       ctx.restore();
@@ -6551,6 +6611,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       boundShape: pickedShape,
       boundScale: 65 + Math.floor(Math.random() * 51),
       boundRot: Math.floor(Math.random() * 361),
+      doubleCircleInnerScale: 75 + Math.floor(Math.random() * 26),
+      doubleCircleOuterScale: 106 + Math.floor(Math.random() * 23),
       boundOffset: { x: 0, y: 0 },
       boundWidth: 14 + Math.floor(Math.random() * 52),
       boundColorSelect: boundColors[Math.floor(Math.random() * boundColors.length)],
