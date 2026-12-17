@@ -2787,7 +2787,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     return `sigil_${plateCode}_${rawPsr}_${elemCode}-${matCode}_s${seedVal}_${dateStr}.json`;
   }
 
-  exportSettingsBtn.addEventListener('click', async () => {
+  exportSettingsBtn.addEventListener('click', () => {
     const payload = {
       format: 'celestial-sigil-state-v1',
       exportedAt: new Date().toISOString(),
@@ -2798,24 +2798,26 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     };
     const jsonStr = JSON.stringify(payload, null, 2);
     const filename = buildSettingsExportFilename();
-    const blob = new Blob([jsonStr], { type: 'application/json' });
-    const file = new File([blob], filename, { type: 'application/json' });
-
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({
-          files: [file],
-          title: `${getActivePlate().title} — Settings`
-        });
-        showToast(`Shared ${filename}`);
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
+    try {
+      // Strictly one single <a download="...json"> click using application/octet-stream so iOS/Safari
+      // preserves the exact .json extension and never emits a duplicate .txt file.
+      const blob = new Blob([jsonStr], { type: 'application/octet-stream' });
+      const objUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.style.display = 'none';
+      link.download = filename;
+      link.href = objUrl;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(() => {
+        if (link.parentNode) link.parentNode.removeChild(link);
+        URL.revokeObjectURL(objUrl);
+      }, 4000);
+      showToast(`Exported ${filename}`);
+    } catch (err) {
+      showToast('Unable to download settings JSON file.');
     }
-
-    const dataUrl = 'data:application/json;base64,' + btoa(unescape(encodeURIComponent(jsonStr)));
-    triggerSafeDataDownload(dataUrl, filename, 'Unable to download settings JSON file.');
   });
 
   loadSettingsBtn.addEventListener('click', () => {
