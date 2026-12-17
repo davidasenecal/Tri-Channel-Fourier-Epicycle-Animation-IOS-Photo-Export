@@ -8,30 +8,92 @@
   <meta name="apple-mobile-web-app-title" content="Celestial & Atomic Sigil" />
   <title>Celestial &amp; Atomic Schematic Sigil Engine — David A Senecal</title>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+    /* =====================================================================
+       RESET & 4 ATMOSPHERIC GRADIENT SKINS (TEAL DEFAULT)
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --radius: 4px;
+      --app-bg-gradient: radial-gradient(ellipse 120% 78% at 50% 0%, #1d535c 0%, #0e2a30 48%, #041014 100%);
+      --panel-bg: rgba(11, 35, 41, 0.90);
+      --panel-elevated: rgba(17, 49, 57, 0.96);
+      --ctrl-bg: #14353d;
+      --ctrl-hover: #1e4b56;
+      --border-subtle: rgba(145, 200, 205, 0.24);
+      --border-strong: rgba(212, 178, 111, 0.72);
+      --accent: #d4b26f;
+      --accent-tint: rgba(212, 178, 111, 0.17);
+      --text-main: #eef4f3;
+      --text-muted: #9eb9bb;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.32);
+    }
+
+    body[data-skin="oxblood"] {
+      --app-bg-gradient: radial-gradient(ellipse 120% 78% at 50% 0%, #63222c 0%, #2d0f15 48%, #0f0407 100%);
+      --panel-bg: rgba(42, 15, 20, 0.90);
+      --panel-elevated: rgba(58, 22, 29, 0.96);
+      --ctrl-bg: #3b161c;
+      --ctrl-hover: #502028;
+      --border-subtle: rgba(216, 155, 114, 0.24);
+      --border-strong: rgba(216, 155, 114, 0.74);
+      --accent: #d89b72;
+      --accent-tint: rgba(216, 155, 114, 0.17);
+      --text-main: #f8efed;
+      --text-muted: #c9a7a1;
+    }
+
+    body[data-skin="indigo"] {
+      --app-bg-gradient: radial-gradient(ellipse 120% 78% at 50% 0%, #1d4487 0%, #0d1f3f 48%, #040916 100%);
+      --panel-bg: rgba(12, 28, 58, 0.90);
+      --panel-elevated: rgba(19, 43, 84, 0.96);
+      --ctrl-bg: #142a52;
+      --ctrl-hover: #1e3d74;
+      --border-subtle: rgba(124, 196, 250, 0.24);
+      --border-strong: rgba(124, 196, 250, 0.74);
+      --accent: #7cc4fa;
+      --accent-tint: rgba(124, 196, 250, 0.17);
+      --text-main: #eef5ff;
+      --text-muted: #9eb7dc;
+    }
+
+    body[data-skin="sage"] {
+      --app-bg-gradient: radial-gradient(ellipse 120% 78% at 50% 0%, #435c4e 0%, #1f2b25 48%, #0a100d 100%);
+      --panel-bg: rgba(30, 42, 36, 0.90);
+      --panel-elevated: rgba(43, 60, 51, 0.96);
+      --ctrl-bg: #283830;
+      --ctrl-hover: #354a3f;
+      --border-subtle: rgba(184, 201, 188, 0.24);
+      --border-strong: rgba(184, 201, 188, 0.74);
+      --accent: #b8c9bc;
+      --accent-tint: rgba(184, 201, 188, 0.17);
+      --text-main: #f2f6f3;
+      --text-muted: #a6b7ad;
+    }
+
+    html, body {
       margin: 0;
-      background: #141311;
-      color: #e8e2d5;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: var(--app-bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-height: 100vh;
       padding-bottom: env(safe-area-inset-bottom);
       overscroll-behavior: none;
     }
-    header {
-      width: 100%;
-      max-width: 1380px;
-      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      border-bottom: 1px solid #2e2b26;
-      background: #1a1815;
-      transition: opacity 0.25s ease;
-    }
+
+    /* =====================================================================
+       EXHIBITION MODE
+       ===================================================================== */
     body.exhibition-mode header {
       display: none;
     }
@@ -46,13 +108,13 @@
       top: calc(14px + env(safe-area-inset-top));
       right: 16px;
       z-index: 950;
-      background: rgba(26, 24, 21, 0.88);
-      color: #f4f1e8;
-      border: 1px solid rgba(244, 241, 232, 0.35);
+      background: var(--panel-elevated);
+      color: var(--accent);
+      border: 1px solid var(--accent);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       padding: 7px 13px;
-      border-radius: 2px;
+      border-radius: var(--radius);
       font-size: 12px;
       font-weight: 600;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
@@ -62,144 +124,329 @@
       align-items: center;
       gap: 6px;
     }
-    .header-top {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .title-group {
+
+    /* =====================================================================
+       HEADER & 2-ROW TABBED INSPECTOR
+       ===================================================================== */
+    header {
+      width: 100%;
+      max-width: 1380px;
+      padding: calc(10px + env(safe-area-inset-top)) 10px 8px;
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--panel-bg);
+      box-shadow: var(--shadow-sm);
+      overflow-x: hidden;
+      transition: opacity 0.25s ease;
     }
-    .title-main {
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.3px;
+
+    .header-top {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      max-width: 100%;
     }
-    .title-sub {
-      font-size: 11px;
-      color: #a89f8e;
-    }
-    .controls-row {
+
+    .brand-row {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      align-items: center;
-      font-size: 12px;
+      align-items: flex-start;
+      justify-content: space-between;
+      width: 100%;
     }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+
+    .title-main {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #f5d061;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      line-height: 1.25;
+    }
+
+    .title-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .skin-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex: 0 0 auto;
+      max-width: 100%;
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .quick-actions > button {
+      flex: 1 1 auto;
+    }
+
+    /* SINGLE-ROW 4-TAB BAR (MOBILE-LOCKED) */
+    .tab-bar {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    .tab-btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 30px;
+      padding: 0 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-subtle);
+      background: var(--ctrl-bg);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-tint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ACTIVE TAB PANEL CONTAINER */
+    .tab-panels {
+      width: 100%;
+      max-width: 100%;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      background: rgba(0, 0, 0, 0.16);
+      padding: 8px 10px;
+      overflow-x: hidden;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* UNBOXED FULL-WIDTH SECTION HEADINGS */
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 5px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .group-label {
+      width: 100%;
+      flex: 0 0 100%;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: transparent;
+      border: none;
+      padding: 0 0 2px 0;
+      margin: 0;
+      text-align: left;
+    }
+
+    .source-select-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 5px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .source-select-row > select {
+      flex: 1 1 50%;
+      min-width: 0;
+      max-width: 50%;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+      font-size: 11.5px;
+      width: 100%;
+      max-width: 100%;
+    }
+
     label, select {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: #24211d;
-      color: #e8e2d5;
+      background: var(--ctrl-bg);
+      color: var(--text-main);
       padding: 4px 8px;
-      border-radius: 2px;
-      border: 1px solid #36322c;
-      font-size: 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-subtle);
+      font-size: 11.5px;
       white-space: nowrap;
+      min-width: 0;
+      max-width: 100%;
+      height: 30px;
     }
+
     select {
       cursor: pointer;
-      max-width: 245px;
+      text-overflow: ellipsis;
+      overflow: hidden;
     }
+
+    #boundShapeSelect {
+      font-weight: 700;
+      font-size: 11.5px;
+      border: 1.5px solid var(--accent);
+      background: var(--accent-tint);
+      color: var(--text-main);
+    }
+
     input[type="range"] {
       width: 56px;
-      accent-color: #9e2a2b;
+      accent-color: var(--accent);
       cursor: pointer;
     }
+
     input[type="color"] {
       width: 22px;
       height: 20px;
-      border: 1px solid #5a5347;
-      border-radius: 2px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 3px;
       background: transparent;
       padding: 0;
       cursor: pointer;
     }
+
     .val-readout {
       font-variant-numeric: tabular-nums;
-      color: #cfc8b8;
-      min-width: 38px;
+      color: var(--accent);
+      min-width: 36px;
       text-align: right;
-      font-size: 11px;
+      font-size: 10.5px;
+      font-weight: 600;
     }
+
     button {
-      background: #2b2823;
-      color: #f4f1e8;
-      border: 1px solid #4a453c;
-      padding: 6px 10px;
-      border-radius: 2px;
-      font-size: 12px;
-      font-weight: 500;
+      height: 30px;
+      background: var(--ctrl-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      padding: 0 9px;
+      border-radius: var(--radius);
+      font-size: 11.5px;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 0.15s ease, transform 0.08s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
     }
-    button:active { transform: scale(0.97); }
+
+    button:hover {
+      background: var(--ctrl-hover);
+      border-color: var(--border-strong);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
     button.primary {
       background: #2f5e41;
       border-color: #46875f;
       color: #ffffff;
     }
+
     button.accent {
       background: #6e2c23;
       border-color: #9e3f32;
       color: #ffffff;
     }
+
+    /* BOLD ORANGE CALLOUT FOR RANDOMIZE ALL */
+    #randomizeAllBtn {
+      background: linear-gradient(135deg, #d95f18 0%, #e87a24 100%);
+      border-color: #f59e0b;
+      color: #ffffff;
+      font-weight: 700;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 4px rgba(0, 0, 0, 0.32);
+    }
+
+    #randomizeAllBtn:hover {
+      background: linear-gradient(135deg, #e56a20 0%, #f58c31 100%);
+      border-color: #fbbf24;
+    }
+
     button.paused-state {
       background: #9e2a2b;
       border-color: #d94848;
       color: #ffffff;
       font-weight: 600;
     }
+
     button.active-toggle {
       background: #1864ab;
       border-color: #339af0;
       color: #ffffff;
       font-weight: 600;
     }
+
     button.audio-active {
       background: #8c5a19;
       border-color: #d99b38;
       color: #ffffff;
       font-weight: 600;
     }
-    .preset-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: #24211d;
-      border: 1px solid #36322c;
-      padding: 3px 6px;
-      border-radius: 2px;
-    }
-    .preset-label {
-      font-size: 11px;
-      color: #a89f8e;
-      margin-right: 2px;
-    }
-    .preset-slot {
-      padding: 3px 7px;
-      font-size: 11px;
-      min-width: 24px;
-      background: #1c1916;
-      border-color: #3f3a32;
-      color: #9e9587;
-    }
-    .preset-slot.occupied,
-    .preset-slot.saved-slot {
-      background: #2f5e41;
-      border-color: #46875f;
-      color: #ffffff;
-      font-weight: 700;
-    }
-    .preset-slot.selected-slot {
-      outline: 1.5px solid #e8e2d5;
-    }
+
     @keyframes recPulse {
       0%, 100% { background-color: #b01e22; border-color: #ff6b6b; }
       50% { background-color: #701013; border-color: #d94848; }
@@ -209,18 +456,23 @@
       color: #ffffff;
       font-weight: 700;
     }
+
     canvas#canvas {
       background: #f4f1e8;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
-      margin: 10px auto;
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.62);
+      margin: 10px auto 18px;
       max-width: 96vw;
-      max-height: 63vh;
+      max-height: 62vh;
       width: auto;
       height: auto;
-      border-radius: 2px;
+      border-radius: 4px;
       touch-action: none;
       cursor: crosshair;
     }
+
+    /* =====================================================================
+       MODALS, IMPORTERS, QR & TOAST
+       ===================================================================== */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -259,9 +511,9 @@
     .importer-card {
       width: 100%;
       max-width: 780px;
-      background: #1a1815;
-      border: 1px solid #3f3a32;
-      border-radius: 3px;
+      background: var(--panel-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
       padding: 16px;
       display: flex;
       flex-direction: column;
@@ -274,17 +526,17 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid #2e2b26;
+      border-bottom: 1px solid var(--border-subtle);
       padding-bottom: 8px;
     }
     .importer-title {
       font-size: 15px;
       font-weight: 600;
-      color: #f4f1e8;
+      color: var(--text-main);
     }
     .importer-sub {
       font-size: 11.5px;
-      color: #a89f8e;
+      color: var(--text-muted);
       line-height: 1.4;
     }
     .file-row {
@@ -293,22 +545,22 @@
       gap: 8px;
       align-items: center;
       justify-content: space-between;
-      background: #24211d;
+      background: var(--ctrl-bg);
       padding: 8px 10px;
-      border-radius: 2px;
-      border: 1px solid #36322c;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-subtle);
     }
     .file-row input[type="file"] {
       font-size: 12px;
-      color: #cfc8b8;
+      color: var(--text-main);
       max-width: 100%;
     }
     textarea.studio-textarea, input.studio-input {
       width: 100%;
-      background: #12110f;
-      color: #e8e2d5;
-      border: 1px solid #3f3a32;
-      border-radius: 2px;
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
       padding: 10px;
       font-family: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
       font-size: 12px;
@@ -320,7 +572,7 @@
     }
     textarea.studio-textarea:focus, input.studio-input:focus {
       outline: none;
-      border-color: #339af0;
+      border-color: var(--accent);
     }
     .qr-preview-wrap {
       display: flex;
@@ -329,7 +581,7 @@
       gap: 10px;
       background: #ebe6d8;
       padding: 16px;
-      border-radius: 2px;
+      border-radius: var(--radius);
       border: 1px solid #4a453c;
     }
     #qrCanvas {
@@ -345,12 +597,12 @@
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      background: #24211d;
-      color: #f4f1e8;
-      border: 1px solid #5a5347;
+      background: var(--panel-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--accent);
       padding: 10px 16px;
-      border-radius: 2px;
-      font-size: 13px;
+      border-radius: var(--radius);
+      font-size: 12.5px;
       z-index: 1200;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72);
       pointer-events: none;
@@ -367,204 +619,264 @@
       opacity: 0.01;
       pointer-events: none;
     }
+
+    @media (max-width: 480px) {
+      .tab-btn {
+        padding: 0 4px;
+        font-size: 9px;
+        letter-spacing: 0.02em;
+      }
+      .quick-actions > button {
+        padding: 0 6px;
+        font-size: 10.5px;
+      }
+      .toolbar-group > button {
+        flex: 1 1 auto;
+        padding: 0 7px;
+        font-size: 10.5px;
+      }
+    }
   </style>
 </head>
-<body>
+<body data-skin="teal">
   <button id="exitExhibitionBtn" aria-label="Exit Exhibition Mode">✕ Exit Exhibition</button>
 
   <header>
-    <!-- Row 1: Primary Playback, Plate/Pulsar Selection, SVG & Pulsar Importers, Magick Square & Archival Exports -->
+    <!-- ROW 1: BRAND TITLE, SKIN SELECTOR + EXHIBITION, AND QUICK ACTIONS -->
     <div class="header-top">
-      <div class="title-group">
-        <span class="title-main">Celestial &amp; Atomic Schematic Sigil Engine — David A Senecal</span>
-        <span class="title-sub">ATNF/HEASARC Pulsars · Macro–Micro Scale Continuum · 4 Elements · Studio Materials · SVG Importer · Magick Square &amp; QR</span>
+      <div class="brand-row">
+        <div class="title-group">
+          <span class="title-main">Celestial &amp; Atomic Schematic Sigil Engine</span>
+          <span class="title-sub">David A Senecal</span>
+        </div>
+        <div class="skin-wrap">
+          <label for="skinSelect">Skin:
+            <select id="skinSelect" aria-label="Select UI Skin">
+              <option value="teal">Teal &amp; Brass</option>
+              <option value="oxblood">Oxblood &amp; Bronze</option>
+              <option value="indigo">Indigo Blueprint</option>
+              <option value="sage">Sage &amp; Pewter</option>
+            </select>
+          </label>
+          <button id="exhibitionBtn">Exhibition Mode</button>
+        </div>
       </div>
-      <div class="controls-row">
+
+      <div class="quick-actions">
         <button id="pauseBtn" class="primary">Pause</button>
-        <select id="plateSelect" aria-label="Select Schematic Plate"></select>
-        <select id="pulsarSelect" aria-label="Select Radio Pulsar"></select>
-        <button id="importBtn" class="active-toggle">Import Pulsar</button>
-        <button id="importVecBtn" class="active-toggle">Import SVG</button>
-        <button id="squareEditorBtn">Magick Square</button>
-        <button id="randomizeBtn" class="accent">Randomize Sigil</button>
-        <button id="randomizeAllBtn" class="accent">Randomize All</button>
+        <button id="autoRotBtn" title="Cycle Sigil Auto-Rotation: Off / CW / CCW">Auto-Rot: Off</button>
         <button id="fitBtn">Fit</button>
-        <button id="straightenBtn">Straighten</button>
-        <button id="centerAllBtn">Center All</button>
-        <button id="resetColorsBtn">Reset Colors</button>
-        <button id="saveBtn" class="primary">Save Image</button>
-        <button id="saveSvgBtn">Save SVG</button>
-        <label>Clip:
-          <select id="videoDurationSelect" aria-label="Video Clip Duration">
-            <option value="5">5s</option>
-            <option value="10" selected>10s</option>
-            <option value="15">15s</option>
-            <option value="0">Manual Stop</option>
-          </select>
-        </label>
-        <button id="recordBtn" class="accent">Record Clip</button>
-        <button id="shareQrBtn" class="active-toggle">Share / QR</button>
-        <button id="exhibitionBtn">Exhibition Mode</button>
-        <button id="scopeToggleBtn" class="active-toggle">Scope: On</button>
-        <button id="audioToggleBtn">Audio: Off</button>
+        <button id="randomizeAllBtn">Randomize All</button>
       </div>
     </div>
 
-    <!-- Row 2: Macro-Micro Scale Continuum, Four Classical Elements + Opacity, Studio Materials + Opacity & Sigil Transforms -->
-    <div class="controls-row">
-      <label title="0% Pure Macro Celestial <-> 50% Isomorphic Equilibrium <-> 100% Pure Micro Atomic">Scale:
-        <input id="scaleContinuumSlider" type="range" min="0" max="100" value="50" />
-        <span id="scaleContinuumVal" class="val-readout">50% EQ</span>
-      </label>
+    <!-- SINGLE-ROW 4-TAB BAR -->
+    <nav class="tab-bar" role="tablist" aria-label="Inspector Tabs">
+      <button class="tab-btn active" data-tab="tab-source" role="tab" aria-selected="true" type="button">SOURCE</button>
+      <button class="tab-btn" data-tab="tab-matter" role="tab" aria-selected="false" type="button">MATTER</button>
+      <button class="tab-btn" data-tab="tab-motion" role="tab" aria-selected="false" type="button">MOTION &amp; STYLE</button>
+      <button class="tab-btn" data-tab="tab-export" role="tab" aria-selected="false" type="button">EXPORT &amp; I/O</button>
+    </nav>
 
-      <label>Element:
-        <select id="elementSelect" aria-label="Four Classical Elements">
-          <option value="all" selected>All 4 Unified</option>
-          <option value="earth">Earth · Terra</option>
-          <option value="water">Water · Aqua</option>
-          <option value="fire">Fire · Ignis</option>
-          <option value="air">Air · Aer</option>
-        </select>
-      </label>
+    <!-- ROW 2: ACTIVE TAB PANELS -->
+    <div class="tab-panels">
+      <!-- TAB 1: SOURCE -->
+      <div class="tab-panel active" id="tab-source" role="tabpanel">
+        <div class="toolbar-group">
+          <span class="group-label">SOURCE</span>
+          <div class="source-select-row">
+            <select id="plateSelect" aria-label="Select Schematic Plate"></select>
+            <select id="pulsarSelect" aria-label="Select Radio Pulsar"></select>
+          </div>
+          <button id="importBtn" class="active-toggle">Import Pulsar</button>
+          <button id="importVecBtn" class="active-toggle">Import SVG</button>
+          <button id="squareEditorBtn">Magick Square</button>
+        </div>
 
-      <label title="Adjust opacity of the Four Classical Elements geometric layer">Elem Opacity:
-        <input id="elemOpacitySlider" type="range" min="0" max="100" value="45" />
-        <span id="elemOpacityVal" class="val-readout">45%</span>
-      </label>
-
-      <label>Material:
-        <select id="materialSelect" aria-label="Studio Material Molecular Substrate">
-          <option value="telluricQuartz" selected>Telluric Earth &amp; Quartz (SiO₄·Fe₂O₃)</option>
-          <option value="rustOxide">Oxidized Rust Particles (α-Fe₂O₃)</option>
-          <option value="chromaticPowder">Chromatic Interference Powder (Thin-Film)</option>
-          <option value="graphiteAsh">Graphite &amp; Carbon Ash (C₆)</option>
-          <option value="acrylicWatercolor">Acrylic &amp; Watercolor Emulsion (H₂O)</option>
-          <option value="prismacolorWax">Prismacolor Wax-Oil (CₙH₂ₙ₊₂)</option>
-          <option value="woodFabric">Cellulose Wood &amp; Woven Fabric (β-D-Glucose)</option>
-        </select>
-      </label>
-
-      <label title="Adjust opacity of the Studio Material substrate texture and molecular vertex lattices">Mat Opacity:
-        <input id="matOpacitySlider" type="range" min="0" max="100" value="65" />
-        <span id="matOpacityVal" class="val-readout">65%</span>
-      </label>
-
-      <label>Drag:
-        <select id="dragMode">
-          <option value="bend">Bend Lines</option>
-          <option value="moveSigil">Move Sigil</option>
-          <option value="moveBound">Move Bound</option>
-        </select>
-      </label>
-
-      <label>Plate:
-        <input id="plateOpacitySlider" type="range" min="0" max="100" value="22" />
-        <span id="plateOpacityVal" class="val-readout">22%</span>
-      </label>
-
-      <label>Sigil Size:
-        <input id="sigilScaleSlider" type="range" min="30" max="160" value="100" />
-        <span id="sigilScaleVal" class="val-readout">100%</span>
-      </label>
-
-      <label>Sigil Rot:
-        <input id="sigilRotSlider" type="range" min="0" max="360" value="0" />
-        <span id="sigilRotVal" class="val-readout">0°</span>
-      </label>
-
-      <button id="autoRotBtn" title="Cycle Sigil Auto-Rotation: Off / CW / CCW">Auto-Rot: Off</button>
-
-      <label>Rot Spd:
-        <input id="autoRotSpeedSlider" type="range" min="1" max="100" value="25" title="Auto-Rotate Speed" />
-        <span id="autoRotSpeedVal" class="val-readout">25%</span>
-      </label>
-
-      <label>Sigil Ink:
-        <select id="sigilInkSelect">
-          <option value="dispersion">Pulsar Dispersion RGB</option>
-          <option value="tri">Tri-Channel RGB</option>
-          <option value="crimson">Crimson &amp; Iron</option>
-          <option value="graphite">Archival Graphite</option>
-          <option value="custom">Custom Color</option>
-        </select>
-        <input id="sigilColorPicker" type="color" value="#9e2a2b" title="Custom Sigil Color" />
-      </label>
-
-      <label>Dispersion:
-        <input id="dispersionSlider" type="range" min="0" max="200" value="100" />
-        <span id="dispersionVal" class="val-readout">100%</span>
-      </label>
-
-      <label>Pull:
-        <input id="forceSlider" type="range" min="10" max="100" value="55" />
-      </label>
-    </div>
-
-    <!-- Row 3: Enclosing Geometric Frame, Tempo, 6-Slot Studio Snapshot Bank & Export/Load Settings -->
-    <div class="controls-row">
-      <label>Bound:
-        <select id="boundShapeSelect">
-          <option value="circle">Circle</option>
-          <option value="triangleUp">Triangle (Upright)</option>
-          <option value="triangleDown">Triangle (Inverted)</option>
-          <option value="square">Square Frame</option>
-          <option value="diamond">Diamond</option>
-          <option value="pentagon">Pentagon</option>
-          <option value="hexagon">Hexagon</option>
-          <option value="heptagon">Heptagon</option>
-          <option value="octagon">Octagon</option>
-          <option value="vesica">Vesica Piscis</option>
-          <option value="none">None</option>
-        </select>
-      </label>
-
-      <label>Bound Size:
-        <input id="boundScaleSlider" type="range" min="40" max="135" value="88" />
-        <span id="boundScaleVal" class="val-readout">88%</span>
-      </label>
-
-      <label>Bound Rot:
-        <input id="boundRotSlider" type="range" min="0" max="360" value="0" />
-        <span id="boundRotVal" class="val-readout">0°</span>
-      </label>
-
-      <label>Bound Width:
-        <input id="boundWidthSlider" type="range" min="10" max="120" value="28" />
-        <span id="boundWidthVal" class="val-readout">2.8px</span>
-      </label>
-
-      <label>Bound Color:
-        <select id="boundColorSelect">
-          <option value="#1864ab">Prussian Cobalt</option>
-          <option value="#8c5a19">Alchemical Ochre</option>
-          <option value="#2b8a3e">Verdigris</option>
-          <option value="#9e2a2b">Vermilion</option>
-          <option value="#22201d">Iron Charcoal</option>
-          <option value="custom">Custom Color</option>
-        </select>
-        <input id="boundColorPicker" type="color" value="#1864ab" title="Custom Boundary Color" />
-      </label>
-
-      <label>Tempo:
-        <input id="speedSlider" type="range" min="0" max="100" value="42" />
-        <span id="speedVal" class="val-readout">42%</span>
-      </label>
-
-      <div class="preset-group" aria-label="6-Slot Studio Snapshot Bank">
-        <span class="preset-label">Presets:</span>
-        <button class="preset-slot" data-slot="0" title="Save or Recall Snapshot 1">1</button>
-        <button class="preset-slot" data-slot="1" title="Save or Recall Snapshot 2">2</button>
-        <button class="preset-slot" data-slot="2" title="Save or Recall Snapshot 3">3</button>
-        <button class="preset-slot" data-slot="3" title="Save or Recall Snapshot 4">4</button>
-        <button class="preset-slot" data-slot="4" title="Save or Recall Snapshot 5">5</button>
-        <button class="preset-slot" data-slot="5" title="Save or Recall Snapshot 6">6</button>
-        <button id="savePresetSlotBtn" class="preset-slot primary" style="color:#fff;" title="Save or Overwrite Selected Snapshot Slot">Save #1</button>
-        <button id="clearPresetSlotBtn" class="preset-slot" title="Clear Selected Snapshot Slot">Clear</button>
+        <div class="toolbar-group">
+          <span class="group-label">STAGE</span>
+          <button id="randomizeBtn" class="accent">Randomize Sigil</button>
+          <button id="straightenBtn">Straighten</button>
+          <button id="centerAllBtn">Center All</button>
+          <button id="resetColorsBtn">Reset Colors</button>
+          <button id="loadSettingsBtn" class="active-toggle" title="Load a previously exported .json settings file">Import</button>
+          <button id="exportSettingsBtn" class="primary" title="Export all current settings & custom assets to a .json file">Export</button>
+          <input id="loadSettingsFileInput" type="file" accept=".json,application/json" style="display:none;" aria-label="Load Settings JSON File" />
+        </div>
       </div>
 
-      <button id="exportSettingsBtn" class="primary" title="Export all current settings & custom assets to a .json file">Export Settings</button>
-      <button id="loadSettingsBtn" class="active-toggle" title="Load a previously exported .json settings file">Load Settings</button>
-      <input id="loadSettingsFileInput" type="file" accept=".json,application/json" style="display:none;" aria-label="Load Settings JSON File" />
+      <!-- TAB 2: MATTER -->
+      <div class="tab-panel" id="tab-matter" role="tabpanel">
+        <div class="toolbar-group">
+          <span class="group-label">MATTER &amp; CONTINUUM</span>
+          <label title="0% Pure Macro Celestial <-> 50% Isomorphic Equilibrium <-> 100% Pure Micro Atomic">Scale:
+            <input id="scaleContinuumSlider" type="range" min="0" max="100" value="50" />
+            <span id="scaleContinuumVal" class="val-readout">50% EQ</span>
+          </label>
+
+          <label>Element:
+            <select id="elementSelect" aria-label="Four Classical Elements">
+              <option value="all" selected>All 4 Unified</option>
+              <option value="earth">Earth · Terra</option>
+              <option value="water">Water · Aqua</option>
+              <option value="fire">Fire · Ignis</option>
+              <option value="air">Air · Aer</option>
+            </select>
+          </label>
+
+          <label title="Adjust opacity of the Four Classical Elements geometric layer">Elem Opacity:
+            <input id="elemOpacitySlider" type="range" min="0" max="100" value="45" />
+            <span id="elemOpacityVal" class="val-readout">45%</span>
+          </label>
+
+          <label>Material:
+            <select id="materialSelect" aria-label="Studio Material Molecular Substrate">
+              <option value="telluricQuartz" selected>Telluric Earth &amp; Quartz (SiO₄·Fe₂O₃)</option>
+              <option value="rustOxide">Oxidized Rust Particles (α-Fe₂O₃)</option>
+              <option value="chromaticPowder">Chromatic Interference Powder (Thin-Film)</option>
+              <option value="graphiteAsh">Graphite &amp; Carbon Ash (C₆)</option>
+              <option value="acrylicWatercolor">Acrylic &amp; Watercolor Emulsion (H₂O)</option>
+              <option value="prismacolorWax">Prismacolor Wax-Oil (CₙH₂ₙ₊₂)</option>
+              <option value="woodFabric">Cellulose Wood &amp; Woven Fabric (β-D-Glucose)</option>
+            </select>
+          </label>
+
+          <label title="Adjust opacity of the Studio Material substrate texture and molecular vertex lattices">Mat Opacity:
+            <input id="matOpacitySlider" type="range" min="0" max="100" value="65" />
+            <span id="matOpacityVal" class="val-readout">65%</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- TAB 3: MOTION & STYLE (FRAME ON TOP) -->
+      <div class="tab-panel" id="tab-motion" role="tabpanel">
+        <div class="toolbar-group">
+          <span class="group-label">FRAME</span>
+          <label>Bound:
+            <select id="boundShapeSelect">
+              <option value="circle">Circle</option>
+              <option value="triangleUp">Triangle (Upright)</option>
+              <option value="triangleDown">Triangle (Inverted)</option>
+              <option value="square">Square Frame</option>
+              <option value="diamond">Diamond</option>
+              <option value="pentagon">Pentagon</option>
+              <option value="hexagon">Hexagon</option>
+              <option value="heptagon">Heptagon</option>
+              <option value="octagon">Octagon</option>
+              <option value="vesica">Vesica Piscis</option>
+              <option value="none">None</option>
+            </select>
+          </label>
+
+          <label>Bound Size:
+            <input id="boundScaleSlider" type="range" min="40" max="135" value="88" />
+            <span id="boundScaleVal" class="val-readout">88%</span>
+          </label>
+
+          <label>Bound Rot:
+            <input id="boundRotSlider" type="range" min="0" max="360" value="0" />
+            <span id="boundRotVal" class="val-readout">0°</span>
+          </label>
+
+          <label>Bound Width:
+            <input id="boundWidthSlider" type="range" min="10" max="120" value="28" />
+            <span id="boundWidthVal" class="val-readout">2.8px</span>
+          </label>
+
+          <label>Bound Color:
+            <select id="boundColorSelect">
+              <option value="#1864ab">Prussian Cobalt</option>
+              <option value="#8c5a19">Alchemical Ochre</option>
+              <option value="#2b8a3e">Verdigris</option>
+              <option value="#9e2a2b">Vermilion</option>
+              <option value="#22201d">Iron Charcoal</option>
+              <option value="custom">Custom Color</option>
+            </select>
+            <input id="boundColorPicker" type="color" value="#1864ab" title="Custom Boundary Color" />
+          </label>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="group-label">MOTION</span>
+          <label>Drag:
+            <select id="dragMode">
+              <option value="bend">Bend Lines</option>
+              <option value="moveSigil">Move Sigil</option>
+              <option value="moveBound">Move Bound</option>
+            </select>
+          </label>
+
+          <label>Plate:
+            <input id="plateOpacitySlider" type="range" min="0" max="100" value="22" />
+            <span id="plateOpacityVal" class="val-readout">22%</span>
+          </label>
+
+          <label>Sigil Size:
+            <input id="sigilScaleSlider" type="range" min="30" max="160" value="100" />
+            <span id="sigilScaleVal" class="val-readout">100%</span>
+          </label>
+
+          <label>Sigil Rot:
+            <input id="sigilRotSlider" type="range" min="0" max="360" value="0" />
+            <span id="sigilRotVal" class="val-readout">0°</span>
+          </label>
+
+          <label>Rot Spd:
+            <input id="autoRotSpeedSlider" type="range" min="1" max="100" value="25" title="Auto-Rotate Speed" />
+            <span id="autoRotSpeedVal" class="val-readout">25%</span>
+          </label>
+
+          <label>Tempo:
+            <input id="speedSlider" type="range" min="0" max="100" value="42" />
+            <span id="speedVal" class="val-readout">42%</span>
+          </label>
+
+          <button id="audioToggleBtn">Audio: Off</button>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="group-label">STYLE</span>
+          <label>Sigil Ink:
+            <select id="sigilInkSelect">
+              <option value="dispersion">Pulsar Dispersion RGB</option>
+              <option value="tri">Tri-Channel RGB</option>
+              <option value="crimson">Crimson &amp; Iron</option>
+              <option value="graphite">Archival Graphite</option>
+              <option value="custom">Custom Color</option>
+            </select>
+            <input id="sigilColorPicker" type="color" value="#9e2a2b" title="Custom Sigil Color" />
+          </label>
+
+          <label>Dispersion:
+            <input id="dispersionSlider" type="range" min="0" max="200" value="100" />
+            <span id="dispersionVal" class="val-readout">100%</span>
+          </label>
+
+          <label>Pull:
+            <input id="forceSlider" type="range" min="10" max="100" value="55" />
+          </label>
+        </div>
+      </div>
+
+      <!-- TAB 4: EXPORT & I/O -->
+      <div class="tab-panel" id="tab-export" role="tabpanel">
+        <div class="toolbar-group">
+          <span class="group-label">EXPORT &amp; I/O</span>
+          <button id="saveBtn" class="primary">Save Image</button>
+          <button id="saveSvgBtn">Save SVG</button>
+          <label>Clip:
+            <select id="videoDurationSelect" aria-label="Video Clip Duration">
+              <option value="5">5s</option>
+              <option value="10" selected>10s</option>
+              <option value="15">15s</option>
+              <option value="0">Manual Stop</option>
+            </select>
+          </label>
+          <button id="recordBtn" class="accent">Record Clip</button>
+          <button id="shareQrBtn" class="active-toggle">Share / QR</button>
+          <button id="scopeToggleBtn" class="active-toggle">Scope: On</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -719,12 +1031,49 @@ R O T A S"></textarea>
 <script>
 (function () {
   // =========================================================================
-  // 1. STORAGE KEYS, CANONICAL DEPLOYMENT URL & BUILT-IN ATNF/HEASARC CATALOG
+  // 1. STORAGE KEYS, SKIN & TAB SWITCHING, AND BUILT-IN ATNF/HEASARC CATALOG
   // =========================================================================
   const CANONICAL_DEPLOY_URL = 'https://davidasenecal.github.io/Tri-Channel-Fourier-Epicycle-Animation-IOS-Photo-Export/index8.html';
   const STORAGE_KEY_PULSARS = 'celestial_sigil_custom_pulsars_v1';
-  const STORAGE_KEY_PRESETS = 'celestial_atomic_studio_presets_v8';
   const STORAGE_KEY_SQUARE = 'celestial_sigil_custom_square_v5';
+  const STORAGE_KEY_SKIN = 'celestial_sigil_skin_v1';
+
+  // Skin selector initialization & persistence
+  const skinSelect = document.getElementById('skinSelect');
+  function applyUiSkin(skinName) {
+    const valid = ['teal', 'oxblood', 'indigo', 'sage'].includes(skinName) ? skinName : 'teal';
+    document.body.setAttribute('data-skin', valid);
+    if (skinSelect) skinSelect.value = valid;
+    try {
+      if (window.localStorage) window.localStorage.setItem(STORAGE_KEY_SKIN, valid);
+    } catch (e) {}
+  }
+  try {
+    const savedSkin = window.localStorage && window.localStorage.getItem(STORAGE_KEY_SKIN);
+    applyUiSkin(savedSkin || 'teal');
+  } catch (e) {
+    applyUiSkin('teal');
+  }
+  if (skinSelect) {
+    skinSelect.addEventListener('change', () => applyUiSkin(skinSelect.value));
+  }
+
+  // Single-row 4-tab bar switcher
+  const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
+  const tabPanels = Array.from(document.querySelectorAll('.tab-panel'));
+  tabButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-tab');
+      tabButtons.forEach((b) => {
+        const isActive = b === btn;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+      tabPanels.forEach((p) => {
+        p.classList.toggle('active', p.id === targetId);
+      });
+    });
+  });
 
   let activeSigilSeed = 0;
 
@@ -2501,52 +2850,11 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   exitExhibitionBtn.addEventListener('click', () => setExhibitionMode(false));
 
   // =========================================================================
-  // 11. 6-SLOT STUDIO SNAPSHOT BANK + PORTABLE .JSON EXPORT / LOAD SETTINGS
+  // 11. PORTABLE .JSON EXPORT / LOAD SETTINGS (PRESETS BANK REMOVED)
   // =========================================================================
-  let studioPresets = [null, null, null, null, null, null];
-  let selectedPresetSlot = 0;
-  const presetSlotButtons = Array.from(document.querySelectorAll('.preset-slot[data-slot]'));
-  const savePresetSlotBtn = document.getElementById('savePresetSlotBtn');
-  const clearPresetSlotBtn = document.getElementById('clearPresetSlotBtn');
   const exportSettingsBtn = document.getElementById('exportSettingsBtn');
   const loadSettingsBtn = document.getElementById('loadSettingsBtn');
   const loadSettingsFileInput = document.getElementById('loadSettingsFileInput');
-
-  function loadStoredPresets() {
-    try {
-      const raw = window.localStorage && window.localStorage.getItem(STORAGE_KEY_PRESETS);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length === 6) {
-        studioPresets = parsed;
-      }
-    } catch (e) {}
-  }
-
-  function saveStoredPresets() {
-    try {
-      if (window.localStorage) {
-        window.localStorage.setItem(STORAGE_KEY_PRESETS, JSON.stringify(studioPresets));
-      }
-    } catch (e) {}
-  }
-
-  function refreshPresetButtonsUI() {
-    presetSlotButtons.forEach((btn, idx) => {
-      const hasData = Boolean(studioPresets[idx]);
-      btn.classList.toggle('occupied', hasData);
-      btn.classList.toggle('saved-slot', hasData);
-      btn.classList.toggle('selected-slot', idx === selectedPresetSlot);
-      btn.title = hasData
-        ? `Slot ${idx + 1} (Saved) — Click to load, or click Overwrite to update`
-        : `Slot ${idx + 1} (Empty) — Click to save current state`;
-    });
-    if (savePresetSlotBtn) {
-      savePresetSlotBtn.textContent = studioPresets[selectedPresetSlot]
-        ? `Overwrite #${selectedPresetSlot + 1}`
-        : `Save #${selectedPresetSlot + 1}`;
-    }
-  }
 
   function captureCurrentStateObject() {
     return {
@@ -2739,40 +3047,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       }
     }
   }
-
-  loadStoredPresets();
-  refreshPresetButtonsUI();
-
-  presetSlotButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const slot = parseInt(btn.dataset.slot, 10);
-      selectedPresetSlot = slot;
-      if (!studioPresets[slot]) {
-        studioPresets[slot] = captureCurrentStateObject();
-        saveStoredPresets();
-        refreshPresetButtonsUI();
-        showToast(`Saved studio snapshot to Preset #${slot + 1}.`);
-      } else {
-        applyStateObject(studioPresets[slot]);
-        refreshPresetButtonsUI();
-        showToast(`Loaded Preset #${slot + 1}.`);
-      }
-    });
-  });
-
-  savePresetSlotBtn.addEventListener('click', () => {
-    studioPresets[selectedPresetSlot] = captureCurrentStateObject();
-    saveStoredPresets();
-    refreshPresetButtonsUI();
-    showToast(`Saved current state to Preset #${selectedPresetSlot + 1}.`);
-  });
-
-  clearPresetSlotBtn.addEventListener('click', () => {
-    studioPresets[selectedPresetSlot] = null;
-    saveStoredPresets();
-    refreshPresetButtonsUI();
-    showToast(`Cleared Preset #${selectedPresetSlot + 1}.`);
-  });
 
   // External JSON Export & Load Settings with structured naming convention
   function buildSettingsExportFilename() {
@@ -4961,9 +5235,9 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const y0 = canvas.height - boxH - pad;
 
     ctx.save();
-    ctx.fillStyle = 'rgba(244, 241, 232, 0.90)';
-    ctx.strokeStyle = '#2b2823';
-    ctx.lineWidth = 1.3;
+    ctx.fillStyle = 'rgba(244, 241, 232, 0.72)';
+    ctx.strokeStyle = 'rgba(43, 40, 35, 0.45)';
+    ctx.lineWidth = 1.1;
     ctx.fillRect(x0, y0, boxW, boxH);
     ctx.strokeRect(x0, y0, boxW, boxH);
 
