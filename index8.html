@@ -87,7 +87,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding-bottom: env(safe-area-inset-bottom);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
       overscroll-behavior: none;
     }
 
@@ -126,15 +126,16 @@
     }
 
     /* =====================================================================
-       HEADER & 2-ROW TABBED INSPECTOR
+       HEADER & 2-ROW TABBED INSPECTOR (CANVAS ABOVE HEADER)
        ===================================================================== */
     header {
       width: 100%;
       max-width: 1380px;
-      padding: calc(10px + env(safe-area-inset-top)) 10px 8px;
+      padding: 10px 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 6px;
+      border-top: 1px solid var(--border-subtle);
       border-bottom: 1px solid var(--border-subtle);
       background: var(--panel-bg);
       box-shadow: var(--shadow-sm);
@@ -189,6 +190,13 @@
       color: var(--text-muted);
       letter-spacing: 0.02em;
       line-height: 1.3;
+    }
+
+    .skin-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
     }
 
     .quick-actions {
@@ -346,6 +354,44 @@
       color: var(--text-main);
     }
 
+    /* CONSISTENT FULL-WIDTH FRAME SECTION ALIGNMENT */
+    .frame-top-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+    .frame-top-grid > label {
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .frame-top-grid > label > select {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+    }
+    .frame-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .frame-slider-row .frame-slider-label {
+      flex: 0 0 82px;
+      white-space: nowrap;
+    }
+    .frame-slider-row input[type="range"] {
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+    }
+    .frame-slider-row .val-readout {
+      flex: 0 0 44px;
+      min-width: 44px;
+      text-align: right;
+    }
+
     input[type="range"] {
       width: 56px;
       accent-color: var(--accent);
@@ -439,11 +485,64 @@
       font-weight: 600;
     }
 
-    button.audio-active {
-      background: #8c5a19;
-      border-color: #d99b38;
+    /* MATCHED LIGHTER BLUE STYLING FOR AUDIO & SCOPE TOGGLES */
+    #audioToggleBtn,
+    #scopeToggleBtn {
+      background: #228be6;
+      border-color: #4dabf7;
       color: #ffffff;
       font-weight: 600;
+    }
+
+    #audioToggleBtn:hover,
+    #scopeToggleBtn:hover {
+      background: #339af0;
+      border-color: #74c0fc;
+    }
+
+    #audioToggleBtn.audio-active,
+    #scopeToggleBtn.active-toggle {
+      background: #228be6;
+      border-color: #74c0fc;
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 0 10px rgba(77, 171, 247, 0.35);
+    }
+
+    /* MATCHED LIGHTER BLUE STYLING FOR DRAG ROW & SELECT */
+    #tab-motion label:has(#dragMode) {
+      background: #228be6;
+      border: 1px solid #4dabf7;
+      color: #ffffff;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    #tab-motion label:has(#dragMode):hover {
+      background: #339af0;
+      border-color: #74c0fc;
+    }
+
+    #tab-motion label:has(#dragMode) .frame-slider-label {
+      color: #ffffff;
+    }
+
+    #dragMode {
+      background: #228be6;
+      border: 1px solid #4dabf7;
+      color: #ffffff;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    #dragMode:hover {
+      background: #339af0;
+      border-color: #74c0fc;
+    }
+
+    #dragMode option {
+      background: #14353d;
+      color: #ffffff;
     }
 
     @keyframes recPulse {
@@ -459,7 +558,7 @@
     canvas#canvas {
       background: #f4f1e8;
       box-shadow: 0 14px 44px rgba(0, 0, 0, 0.62);
-      margin: 10px auto 18px;
+      margin: calc(10px + env(safe-area-inset-top)) auto 12px;
       max-width: 96vw;
       max-height: 62vh;
       width: auto;
@@ -640,6 +739,10 @@
 <body data-skin="teal">
   <button id="exitExhibitionBtn" aria-label="Exit Exhibition Mode">✕ Exit Exhibition</button>
 
+  <!-- CANVAS ABOVE HEADER -->
+  <canvas id="canvas" width="750" height="1035"></canvas>
+  <div id="videoRecordMount" aria-hidden="true"></div>
+
   <header>
     <!-- ROW 1: BRAND TITLE, SKIN SELECTOR + EXHIBITION, AND QUICK ACTIONS -->
     <div class="header-top">
@@ -659,13 +762,14 @@
             </select>
           </label>
           <button id="exhibitionBtn">Exhibition Mode</button>
+          <button id="shareQrBtn" class="active-toggle">Share / QR</button>
         </div>
       </div>
 
       <div class="quick-actions">
         <button id="pauseBtn" class="primary">Pause</button>
         <button id="autoRotBtn" title="Cycle Sigil Auto-Rotation: Off / CW / CCW">Auto-Rot: Off</button>
-        <button id="fitBtn">Fit</button>
+        <button id="randomizeBtn" class="accent">Randomize Sigil</button>
         <button id="randomizeAllBtn">Randomize All</button>
       </div>
     </div>
@@ -673,9 +777,9 @@
     <!-- SINGLE-ROW 4-TAB BAR -->
     <nav class="tab-bar" role="tablist" aria-label="Inspector Tabs">
       <button class="tab-btn active" data-tab="tab-source" role="tab" aria-selected="true" type="button">SOURCE</button>
-      <button class="tab-btn" data-tab="tab-matter" role="tab" aria-selected="false" type="button">MATTER</button>
       <button class="tab-btn" data-tab="tab-motion" role="tab" aria-selected="false" type="button">MOTION &amp; STYLE</button>
-      <button class="tab-btn" data-tab="tab-export" role="tab" aria-selected="false" type="button">EXPORT &amp; I/O</button>
+      <button class="tab-btn" data-tab="tab-matter" role="tab" aria-selected="false" type="button">MATTER</button>
+      <button class="tab-btn" data-tab="tab-export" role="tab" aria-selected="false" type="button">EXPORT I&amp;O</button>
     </nav>
 
     <!-- ROW 2: ACTIVE TAB PANELS -->
@@ -695,13 +799,8 @@
 
         <div class="toolbar-group">
           <span class="group-label">STAGE</span>
-          <button id="randomizeBtn" class="accent">Randomize Sigil</button>
           <button id="straightenBtn">Straighten</button>
           <button id="centerAllBtn">Center All</button>
-          <button id="resetColorsBtn">Reset Colors</button>
-          <button id="loadSettingsBtn" class="active-toggle" title="Load a previously exported .json settings file">Import</button>
-          <button id="exportSettingsBtn" class="primary" title="Export all current settings & custom assets to a .json file">Export</button>
-          <input id="loadSettingsFileInput" type="file" accept=".json,application/json" style="display:none;" aria-label="Load Settings JSON File" />
         </div>
       </div>
 
@@ -724,11 +823,6 @@
             </select>
           </label>
 
-          <label title="Adjust opacity of the Four Classical Elements geometric layer">Elem Opacity:
-            <input id="elemOpacitySlider" type="range" min="0" max="100" value="45" />
-            <span id="elemOpacityVal" class="val-readout">45%</span>
-          </label>
-
           <label>Material:
             <select id="materialSelect" aria-label="Studio Material Molecular Substrate">
               <option value="telluricQuartz" selected>Telluric Earth &amp; Quartz (SiO₄·Fe₂O₃)</option>
@@ -740,8 +834,24 @@
               <option value="woodFabric">Cellulose Wood &amp; Woven Fabric (β-D-Glucose)</option>
             </select>
           </label>
+        </div>
 
-          <label title="Adjust opacity of the Studio Material substrate texture and molecular vertex lattices">Mat Opacity:
+        <div class="toolbar-group">
+          <span class="group-label">OPACITY</span>
+          <label class="frame-slider-row" title="Adjust opacity of the background architectural schematic plate">
+            <span class="frame-slider-label">Plate Opacity:</span>
+            <input id="plateOpacitySlider" type="range" min="0" max="100" value="22" />
+            <span id="plateOpacityVal" class="val-readout">22%</span>
+          </label>
+
+          <label class="frame-slider-row" title="Adjust opacity of the Four Classical Elements geometric layer">
+            <span class="frame-slider-label">Elem Opacity:</span>
+            <input id="elemOpacitySlider" type="range" min="0" max="100" value="45" />
+            <span id="elemOpacityVal" class="val-readout">45%</span>
+          </label>
+
+          <label class="frame-slider-row" title="Adjust opacity of the Studio Material substrate texture and molecular vertex lattices">
+            <span class="frame-slider-label">Mat Opacity:</span>
             <input id="matOpacitySlider" type="range" min="0" max="100" value="65" />
             <span id="matOpacityVal" class="val-readout">65%</span>
           </label>
@@ -752,9 +862,10 @@
       <div class="tab-panel" id="tab-motion" role="tabpanel">
         <div class="toolbar-group">
           <span class="group-label">FRAME</span>
-          <label>Bound:
-            <select id="boundShapeSelect">
-              <option value="circle">Circle</option>
+          <label class="frame-slider-row">
+            <span class="frame-slider-label">Bound:</span>
+            <select id="boundShapeSelect" aria-label="Select Bounding Shape" style="flex: 1 1 auto; width: 100%; min-width: 0;">
+              <option value="circle" selected>Circle</option>
               <option value="triangleUp">Triangle (Upright)</option>
               <option value="triangleDown">Triangle (Inverted)</option>
               <option value="square">Square Frame</option>
@@ -764,27 +875,21 @@
               <option value="heptagon">Heptagon</option>
               <option value="octagon">Octagon</option>
               <option value="vesica">Vesica Piscis</option>
+              <option value="nonagon">Nonagon (9-Sided)</option>
+              <option value="decagon">Decagon (10-Sided)</option>
+              <option value="dodecagon">Dodecagon (12-Sided)</option>
+              <option value="hexagram">Hexagram (Star)</option>
+              <option value="octagram">Octagram (8-Pt Star)</option>
+              <option value="doubleCircle">Double Circle (Ring)</option>
+              <option value="crescent">Lunar Crescent</option>
+              <option value="astrolabe">Astrolabe Reticle</option>
               <option value="none">None</option>
             </select>
           </label>
 
-          <label>Bound Size:
-            <input id="boundScaleSlider" type="range" min="40" max="135" value="88" />
-            <span id="boundScaleVal" class="val-readout">88%</span>
-          </label>
-
-          <label>Bound Rot:
-            <input id="boundRotSlider" type="range" min="0" max="360" value="0" />
-            <span id="boundRotVal" class="val-readout">0°</span>
-          </label>
-
-          <label>Bound Width:
-            <input id="boundWidthSlider" type="range" min="10" max="120" value="28" />
-            <span id="boundWidthVal" class="val-readout">2.8px</span>
-          </label>
-
-          <label>Bound Color:
-            <select id="boundColorSelect">
+          <label class="frame-slider-row">
+            <span class="frame-slider-label">Color:</span>
+            <select id="boundColorSelect" aria-label="Select Boundary Color" style="flex: 1 1 auto; width: 100%; min-width: 0;">
               <option value="#1864ab">Prussian Cobalt</option>
               <option value="#8c5a19">Alchemical Ochre</option>
               <option value="#2b8a3e">Verdigris</option>
@@ -792,69 +897,97 @@
               <option value="#22201d">Iron Charcoal</option>
               <option value="custom">Custom Color</option>
             </select>
-            <input id="boundColorPicker" type="color" value="#1864ab" title="Custom Boundary Color" />
+            <input id="boundColorPicker" type="color" value="#1864ab" title="Custom Boundary Color" style="flex: 0 0 auto;" />
+          </label>
+
+          <label class="frame-slider-row">
+            <span class="frame-slider-label">Bound Width:</span>
+            <input id="boundWidthSlider" type="range" min="10" max="120" value="28" />
+            <span id="boundWidthVal" class="val-readout">2.8px</span>
+          </label>
+
+          <label class="frame-slider-row">
+            <span class="frame-slider-label">Bound Size:</span>
+            <input id="boundScaleSlider" type="range" min="40" max="135" value="88" />
+            <span id="boundScaleVal" class="val-readout">88%</span>
+          </label>
+
+          <label class="frame-slider-row">
+            <span class="frame-slider-label">Bound Rot:</span>
+            <input id="boundRotSlider" type="range" min="0" max="360" value="0" />
+            <span id="boundRotVal" class="val-readout">0°</span>
           </label>
         </div>
 
         <div class="toolbar-group">
           <span class="group-label">MOTION</span>
-          <label>Drag:
-            <select id="dragMode">
+          <label class="frame-slider-row">
+            <span class="frame-slider-label">Drag:</span>
+            <select id="dragMode" style="flex: 1 1 auto; width: 100%; min-width: 0;">
               <option value="bend">Bend Lines</option>
               <option value="moveSigil">Move Sigil</option>
               <option value="moveBound">Move Bound</option>
             </select>
           </label>
 
-          <label>Plate:
-            <input id="plateOpacitySlider" type="range" min="0" max="100" value="22" />
-            <span id="plateOpacityVal" class="val-readout">22%</span>
-          </label>
-
-          <label>Sigil Size:
-            <input id="sigilScaleSlider" type="range" min="30" max="160" value="100" />
-            <span id="sigilScaleVal" class="val-readout">100%</span>
-          </label>
-
-          <label>Sigil Rot:
-            <input id="sigilRotSlider" type="range" min="0" max="360" value="0" />
-            <span id="sigilRotVal" class="val-readout">0°</span>
-          </label>
-
-          <label>Rot Spd:
-            <input id="autoRotSpeedSlider" type="range" min="1" max="100" value="25" title="Auto-Rotate Speed" />
-            <span id="autoRotSpeedVal" class="val-readout">25%</span>
-          </label>
-
-          <label>Tempo:
-            <input id="speedSlider" type="range" min="0" max="100" value="42" />
-            <span id="speedVal" class="val-readout">42%</span>
-          </label>
-
-          <button id="audioToggleBtn">Audio: Off</button>
-        </div>
-
-        <div class="toolbar-group">
-          <span class="group-label">STYLE</span>
-          <label>Sigil Ink:
-            <select id="sigilInkSelect">
+          <label class="frame-slider-row">
+            <span class="frame-slider-label">Sigil Color:</span>
+            <select id="sigilInkSelect" style="flex: 1 1 auto; width: 100%; min-width: 0;">
               <option value="dispersion">Pulsar Dispersion RGB</option>
               <option value="tri">Tri-Channel RGB</option>
               <option value="crimson">Crimson &amp; Iron</option>
               <option value="graphite">Archival Graphite</option>
               <option value="custom">Custom Color</option>
             </select>
-            <input id="sigilColorPicker" type="color" value="#9e2a2b" title="Custom Sigil Color" />
+            <input id="sigilColorPicker" type="color" value="#9e2a2b" title="Custom Sigil Color" style="flex: 0 0 auto;" />
           </label>
 
-          <label>Dispersion:
+          <label class="frame-slider-row">
+            <span class="frame-slider-label">Sigil Size:</span>
+            <input id="sigilScaleSlider" type="range" min="30" max="160" value="100" />
+            <span id="sigilScaleVal" class="val-readout">100%</span>
+          </label>
+
+          <label class="frame-slider-row">
+            <span class="frame-slider-label">Sigil Rot:</span>
+            <input id="sigilRotSlider" type="range" min="0" max="360" value="0" />
+            <span id="sigilRotVal" class="val-readout">0°</span>
+          </label>
+
+          <label class="frame-slider-row">
+            <span class="frame-slider-label">Rot Spd:</span>
+            <input id="autoRotSpeedSlider" type="range" min="1" max="100" value="25" title="Auto-Rotate Speed" />
+            <span id="autoRotSpeedVal" class="val-readout">25%</span>
+          </label>
+
+          <label class="frame-slider-row">
+            <span class="frame-slider-label">Tempo:</span>
+            <input id="speedSlider" type="range" min="0" max="100" value="42" />
+            <span id="speedVal" class="val-readout">42%</span>
+          </label>
+
+          <button id="fitBtn">Fit</button>
+          <button id="resetColorsBtn">Reset Colors</button>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="group-label">STYLE</span>
+          <label class="frame-slider-row">
+            <span class="frame-slider-label">Dispersion:</span>
             <input id="dispersionSlider" type="range" min="0" max="200" value="100" />
             <span id="dispersionVal" class="val-readout">100%</span>
           </label>
 
-          <label>Pull:
+          <label class="frame-slider-row">
+            <span class="frame-slider-label">Pull:</span>
             <input id="forceSlider" type="range" min="10" max="100" value="55" />
+            <span id="forceVal" class="val-readout">55%</span>
           </label>
+
+          <div style="display: flex; flex-direction: column; gap: 6px; width: 100%;">
+            <button id="audioToggleBtn" style="width: 100%;">Audio: Off</button>
+            <button id="scopeToggleBtn" class="active-toggle" style="width: 100%;">Scope: On</button>
+          </div>
         </div>
       </div>
 
@@ -862,26 +995,29 @@
       <div class="tab-panel" id="tab-export" role="tabpanel">
         <div class="toolbar-group">
           <span class="group-label">EXPORT &amp; I/O</span>
-          <button id="saveBtn" class="primary">Save Image</button>
-          <button id="saveSvgBtn">Save SVG</button>
-          <label>Clip:
-            <select id="videoDurationSelect" aria-label="Video Clip Duration">
-              <option value="5">5s</option>
-              <option value="10" selected>10s</option>
-              <option value="15">15s</option>
-              <option value="0">Manual Stop</option>
-            </select>
-          </label>
-          <button id="recordBtn" class="accent">Record Clip</button>
-          <button id="shareQrBtn" class="active-toggle">Share / QR</button>
-          <button id="scopeToggleBtn" class="active-toggle">Scope: On</button>
+          <div class="controls-row">
+            <button id="recordBtn" class="accent" style="flex: 1 1 0;">Record Clip</button>
+            <label style="flex: 1 1 0; justify-content: space-between;">Clip:
+              <select id="videoDurationSelect" aria-label="Video Clip Duration" style="flex: 1 1 auto;">
+                <option value="5">5s</option>
+                <option value="10" selected>10s</option>
+                <option value="15">15s</option>
+                <option value="0">Manual Stop</option>
+              </select>
+            </label>
+          </div>
+          <div class="controls-row">
+            <button id="saveBtn" class="primary" style="width: 100%; flex: 1 1 100%;">Save Image</button>
+          </div>
+          <div class="controls-row">
+            <button id="loadSettingsBtn" class="active-toggle" style="flex: 1 1 0;" title="Load a previously exported .json settings file">Import</button>
+            <button id="exportSettingsBtn" class="primary" style="flex: 1 1 0;" title="Export all current settings &amp; custom assets to a .json file">Export</button>
+          </div>
+          <input id="loadSettingsFileInput" type="file" accept=".json,application/json" style="display:none;" aria-label="Load Settings JSON File" />
         </div>
       </div>
     </div>
   </header>
-
-  <canvas id="canvas" width="750" height="1035"></canvas>
-  <div id="videoRecordMount" aria-hidden="true"></div>
 
   <!-- Custom CSV / JSON Pulsar Data Importer Modal -->
   <div id="importModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="importerModalTitle">
@@ -1009,6 +1145,7 @@ R O T A S"></textarea>
     <div class="modal-actions">
       <button id="sharePhotosBtn" class="primary">Share to Photos</button>
       <button id="downloadPngBtn">Download PNG</button>
+      <button id="saveSvgBtn">Save SVG</button>
       <button id="closeModalBtn">Close</button>
     </div>
   </div>
@@ -2121,6 +2258,7 @@ R O T A S"></textarea>
   const dispersionSlider = document.getElementById('dispersionSlider');
   const dispersionVal = document.getElementById('dispersionVal');
   const forceSlider = document.getElementById('forceSlider');
+  const forceVal = document.getElementById('forceVal');
 
   const boundShapeSelect = document.getElementById('boundShapeSelect');
   const boundScaleSlider = document.getElementById('boundScaleSlider');
@@ -2250,39 +2388,6 @@ R O T A S"></textarea>
 
   function getActiveTranslation() {
     return currentTranslation || pickRandomTranslation();
-  }
-
-  function pickRandomTranslation(plate, rngFn) {
-    const rand = rngFn || Math.random;
-    const pool = Array.isArray(plate.translations) && plate.translations.length > 0
-      ? plate.translations
-      : ['Geometry reveals the hidden harmony within every cycle.'];
-    if (pool.length === 1) {
-      currentTranslation = pool[0];
-      return currentTranslation;
-    }
-    let next = pool[Math.floor(rand() * pool.length)];
-    let guard = 0;
-    while (next === currentTranslation && guard < 12) {
-      next = pool[Math.floor(rand() * pool.length)];
-      guard++;
-    }
-    currentTranslation = next;
-    return currentTranslation;
-  }
-
-  function getActiveSquareRows() {
-    if (customMagickSquare && Array.isArray(customMagickSquare.rows) && customMagickSquare.rows.length > 0) {
-      return customMagickSquare.rows;
-    }
-    return currentPlate.squareRows;
-  }
-
-  function getActiveTranslation() {
-    if (customMagickSquare && customMagickSquare.translation && customMagickSquare.translation.trim().length > 0) {
-      return customMagickSquare.translation.trim();
-    }
-    return currentTranslation;
   }
 
   function rebuildPulsarDropdown(selectIdToActivate) {
@@ -2634,7 +2739,7 @@ R O T A S"></textarea>
   });
 
   // =========================================================================
-  // 7. CUSTOM MAGICK SQUARE & POETIC STAMP EDITOR
+  // 7. CUSTOM MAGICK SQUARE & POETIC STAMP EDITOR (DUPLICATE-FREE)
   // =========================================================================
   const squareModal = document.getElementById('squareModal');
   const closeSquareModalBtn = document.getElementById('closeSquareModalBtn');
@@ -2746,50 +2851,6 @@ R O T A S"></textarea>
     showToast('Restored plate default Latin Magick Square with random interpretation.');
   });
 
-  document.getElementById('presetSolisBtn').addEventListener('click', () => {
-    squareGridTextarea.value = 'S O L I S\nO R I G O\nL I B E R\nI G N I S\nS O L I S';
-    squareTranslationInput.value = 'From the origin of solar fire, a free spark returns to the sun.';
-  });
-
-  document.getElementById('presetAmorBtn').addEventListener('click', () => {
-    squareGridTextarea.value = 'A M O R\nM O D O\nO D O M\nR O M A';
-    squareTranslationInput.value = 'Love held in true measure becomes the silent axis of every threshold.';
-  });
-
-  document.getElementById('presetLuxBtn').addEventListener('click', () => {
-    squareGridTextarea.value = 'L U X\nU N A\nX A L';
-    squareTranslationInput.value = 'One clear light binds the upper and lower chambers into harmony.';
-  });
-
-  document.getElementById('applyCustomSquareBtn').addEventListener('click', () => {
-    const rawLines = squareGridTextarea.value
-      .split(/\r?\n/)
-      .map(formatSquareRow)
-      .filter(Boolean)
-      .slice(0, 6);
-    if (rawLines.length < 2) {
-      showToast('Enter at least 2 rows for your Magick Square grid.');
-      return;
-    }
-    const trans = squareTranslationInput.value.trim() || getActiveTranslation();
-    customMagickSquare = {
-      rows: rawLines,
-      translation: trans
-    };
-    saveStoredCustomSquare();
-    updateSquareButtonBadge();
-    squareModal.classList.remove('open');
-    showToast('Custom Magick Square & poetic stamp applied.');
-  });
-
-  document.getElementById('usePlateDefaultSquareBtn').addEventListener('click', () => {
-    customMagickSquare = null;
-    saveStoredCustomSquare();
-    updateSquareButtonBadge();
-    squareModal.classList.remove('open');
-    showToast('Restored plate default Latin Magick Square.');
-  });
-
   // =========================================================================
   // 8. PULSAR IMPORTER MODAL INTERACTIONS
   // =========================================================================
@@ -2890,7 +2951,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   });
 
   // =========================================================================
-  // 9. APPLICATION STATE & WEB AUDIO API SONIFIER (MACRO PULSAR + MICRO BALMER)
+  // 9. APPLICATION STATE & WEB AUDIO API SONIFIER (FM-PLUCKED HARP CHIMES)
   // =========================================================================
   let anchorNodes = [];
   let sigilSegments = [];
@@ -3115,7 +3176,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   exitExhibitionBtn.addEventListener('click', () => setExhibitionMode(false));
 
   // =========================================================================
-  // 11. PORTABLE .JSON EXPORT / LOAD SETTINGS (PRESETS BANK REMOVED)
+  // 11. PORTABLE .JSON EXPORT / LOAD SETTINGS
   // =========================================================================
   const exportSettingsBtn = document.getElementById('exportSettingsBtn');
   const loadSettingsBtn = document.getElementById('loadSettingsBtn');
@@ -3229,7 +3290,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       generateClosedGeometricSigil(useRand, Number(st.seed) || 1);
     }
 
-    // Only modify Fit/Fitted when explicitly provided (Randomize All omits isFitted to preserve user choice)
     if (st.isFitted !== undefined) {
       isFitted = Boolean(st.isFitted);
       fitBlend = isFitted ? 1 : 0;
@@ -3275,7 +3335,10 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       dispersionSlider.value = st.dispersion;
       dispersionVal.textContent = `${st.dispersion}%`;
     }
-    if (st.force !== undefined) forceSlider.value = st.force;
+    if (st.force !== undefined) {
+      forceSlider.value = st.force;
+      if (forceVal) forceVal.textContent = `${st.force}%`;
+    }
 
     if (st.boundShape) boundShapeSelect.value = st.boundShape;
     if (st.boundScale !== undefined) {
@@ -3313,7 +3376,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     }
   }
 
-  // External JSON Export & Load Settings with structured naming convention
   function buildSettingsExportFilename() {
     const plateCode = customVectorSigilOverride ? 'CUSTOM-SVG' : getActivePlate().code;
     const rawPsr = String(currentPulsar.bName || 'PULSAR')
@@ -3338,8 +3400,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const jsonStr = JSON.stringify(payload, null, 2);
     const filename = buildSettingsExportFilename();
     try {
-      // Strictly one single <a download="...json"> click using application/octet-stream so iOS/Safari
-      // preserves the exact .json extension and never emits a duplicate .txt file.
       const blob = new Blob([jsonStr], { type: 'application/octet-stream' });
       const objUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -3421,6 +3481,10 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
 
   dispersionSlider.addEventListener('input', () => {
     dispersionVal.textContent = `${dispersionSlider.value}%`;
+  });
+
+  forceSlider.addEventListener('input', () => {
+    if (forceVal) forceVal.textContent = `${forceSlider.value}%`;
   });
 
   speedSlider.addEventListener('input', () => {
@@ -3773,13 +3837,25 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const margin = 0.88;
     const effR = Math.max(24, baseR - strokePad);
 
-    if (type === 'circle') {
+    if (type === 'circle' || type === 'doubleCircle' || type === 'astrolabe') {
+      const ringR = type === 'doubleCircle' ? effR * 0.84 : (type === 'astrolabe' ? effR * 0.86 : effR);
       let maxDist = 1;
       for (let i = 0; i < relPts.length; i++) {
         const d = Math.hypot(relPts[i].rx, relPts[i].ry);
         if (d > maxDist) maxDist = d;
       }
-      const s = (effR * margin) / maxDist;
+      const s = (ringR * margin) / maxDist;
+      return { scale: s, tx: cx, ty: cy };
+    }
+
+    if (type === 'crescent') {
+      const innerR = effR * 0.68;
+      let maxDist = 1;
+      for (let i = 0; i < relPts.length; i++) {
+        const d = Math.hypot(relPts[i].rx, relPts[i].ry);
+        if (d > maxDist) maxDist = d;
+      }
+      const s = (innerR * margin) / maxDist;
       return { scale: s, tx: cx, ty: cy };
     }
 
@@ -3810,9 +3886,12 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     else if (type === 'square') verts = getPolygonVertices(cx, cy, effR * 1.06, 4, -Math.PI / 4 + rotRad);
     else if (type === 'diamond') verts = getPolygonVertices(cx, cy, effR * 1.04, 4, rotRad);
     else if (type === 'pentagon') verts = getPolygonVertices(cx, cy, effR, 5, -Math.PI / 2 + rotRad);
-    else if (type === 'hexagon') verts = getPolygonVertices(cx, cy, effR, 6, -Math.PI / 2 + rotRad);
+    else if (type === 'hexagon' || type === 'hexagram') verts = getPolygonVertices(cx, cy, effR, 6, -Math.PI / 2 + rotRad);
     else if (type === 'heptagon') verts = getPolygonVertices(cx, cy, effR, 7, -Math.PI / 2 + rotRad);
-    else if (type === 'octagon') verts = getPolygonVertices(cx, cy, effR, 8, -Math.PI / 8 + rotRad);
+    else if (type === 'octagon' || type === 'octagram') verts = getPolygonVertices(cx, cy, effR, 8, -Math.PI / 8 + rotRad);
+    else if (type === 'nonagon') verts = getPolygonVertices(cx, cy, effR, 9, -Math.PI / 2 + rotRad);
+    else if (type === 'decagon') verts = getPolygonVertices(cx, cy, effR, 10, -Math.PI / 2 + rotRad);
+    else if (type === 'dodecagon') verts = getPolygonVertices(cx, cy, effR, 12, -Math.PI / 2 + rotRad);
 
     let sMax = 10;
     for (let e = 0; e < verts.length; e++) {
@@ -4324,7 +4403,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   }
 
   // =========================================================================
-  // 15. CLEAN LAYERED VECTOR SVG EXPORT (FOR CONCEPTS & STENCIL CUTTING)
+  // 15. CLEAN LAYERED VECTOR SVG EXPORT (ALL 19 BOUNDING SHAPES)
   // =========================================================================
   function buildLayeredSvgDocument() {
     const activePl = getActivePlate();
@@ -4458,6 +4537,43 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           const tw = k % 3 === 0 ? Math.max(1.6, mainWidth * 0.65) : subWidth;
           svgLines.push(`    <line x1="${(cx + tickInner * Math.cos(a)).toFixed(2)}" y1="${(cy + tickInner * Math.sin(a)).toFixed(2)}" x2="${(cx + tickOuter * Math.cos(a)).toFixed(2)}" y2="${(cy + tickOuter * Math.sin(a)).toFixed(2)}" stroke-width="${tw.toFixed(2)}" />`);
         }
+      } else if (type === 'doubleCircle') {
+        const innerR = Math.max(16, baseR * 0.84);
+        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${innerR.toFixed(2)}" stroke-width="${Math.max(1.1, mainWidth * 0.68).toFixed(2)}" />`);
+        for (let k = 0; k < 24; k++) {
+          const a = (k * Math.PI) / 12 + rotRad;
+          svgLines.push(`    <line x1="${(cx + innerR * Math.cos(a)).toFixed(2)}" y1="${(cy + innerR * Math.sin(a)).toFixed(2)}" x2="${(cx + baseR * Math.cos(a)).toFixed(2)}" y2="${(cy + baseR * Math.sin(a)).toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.65" />`);
+        }
+      } else if (type === 'crescent') {
+        const ox = cx + baseR * 0.24 * Math.cos(rotRad);
+        const oy = cy + baseR * 0.24 * Math.sin(rotRad);
+        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+        svgLines.push(`    <circle cx="${ox.toFixed(2)}" cy="${oy.toFixed(2)}" r="${(baseR * 0.78).toFixed(2)}" stroke-width="${Math.max(1.0, mainWidth * 0.62).toFixed(2)}" stroke-opacity="0.72" />`);
+        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${(baseR * 1.04).toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.32" />`);
+      } else if (type === 'astrolabe') {
+        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${(baseR * 0.86).toFixed(2)}" stroke-width="${Math.max(0.9, mainWidth * 0.48).toFixed(2)}" stroke-opacity="0.62" />`);
+        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${(baseR * 0.42).toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.38" />`);
+        for (let k = 0; k < 4; k++) {
+          const a = rotRad + (k * Math.PI) / 2;
+          svgLines.push(`    <line x1="${(cx + baseR * 0.14 * Math.cos(a)).toFixed(2)}" y1="${(cy + baseR * 0.14 * Math.sin(a)).toFixed(2)}" x2="${(cx + baseR * 1.08 * Math.cos(a)).toFixed(2)}" y2="${(cy + baseR * 1.08 * Math.sin(a)).toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.7" />`);
+        }
+        for (let k = 0; k < 36; k++) {
+          const a = rotRad + (k * Math.PI) / 18;
+          const tIn = k % 3 === 0 ? baseR * 0.86 : baseR * 0.93;
+          svgLines.push(`    <line x1="${(cx + tIn * Math.cos(a)).toFixed(2)}" y1="${(cy + tIn * Math.sin(a)).toFixed(2)}" x2="${(cx + baseR * Math.cos(a)).toFixed(2)}" y2="${(cy + baseR * Math.sin(a)).toFixed(2)}" stroke-width="${(k % 3 === 0 ? subWidth * 1.25 : subWidth * 0.7).toFixed(2)}" stroke-opacity="0.7" />`);
+        }
+      } else if (type === 'hexagram') {
+        svgLines.push(`    <polygon points="${svgPolyPoints(3, -Math.PI / 2 + rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+        svgLines.push(`    <polygon points="${svgPolyPoints(3, Math.PI / 2 + rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.4" />`);
+        appendVertexCircles(6, -Math.PI / 2 + rotRad, baseR);
+      } else if (type === 'octagram') {
+        svgLines.push(`    <polygon points="${svgPolyPoints(4, -Math.PI / 4 + rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+        svgLines.push(`    <polygon points="${svgPolyPoints(4, rotRad, baseR)}" stroke-width="${mainWidth.toFixed(2)}" />`);
+        svgLines.push(`    <circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${baseR.toFixed(2)}" stroke-width="${subWidth.toFixed(2)}" stroke-opacity="0.4" />`);
+        appendVertexCircles(8, -Math.PI / 4 + rotRad, baseR);
       } else if (type === 'vesica') {
         const rV = baseR * 0.78;
         const offset = rV * 0.56;
@@ -4475,7 +4591,10 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           pentagon: { sides: 5, ang: -Math.PI / 2 + rotRad, rad: baseR, insetMult: 1.15 },
           hexagon: { sides: 6, ang: -Math.PI / 2 + rotRad, rad: baseR, insetMult: 1.1 },
           heptagon: { sides: 7, ang: -Math.PI / 2 + rotRad, rad: baseR, insetMult: 1.1 },
-          octagon: { sides: 8, ang: -Math.PI / 8 + rotRad, rad: baseR, insetMult: 1.05 }
+          octagon: { sides: 8, ang: -Math.PI / 8 + rotRad, rad: baseR, insetMult: 1.05 },
+          nonagon: { sides: 9, ang: -Math.PI / 2 + rotRad, rad: baseR, insetMult: 1.02 },
+          decagon: { sides: 10, ang: -Math.PI / 2 + rotRad, rad: baseR, insetMult: 1.0 },
+          dodecagon: { sides: 12, ang: -Math.PI / 2 + rotRad, rad: baseR, insetMult: 0.96 }
         };
         const cfg = polyMap[type];
         if (cfg) {
@@ -4533,6 +4652,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let currentSvgDataUrl = '';
 
   saveSvgBtn.addEventListener('click', () => {
+    exportModal.classList.remove('open');
     currentSvgMarkup = buildLayeredSvgDocument();
     currentSvgDataUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(currentSvgMarkup)));
     svgPreview.src = currentSvgDataUrl;
@@ -5300,7 +5420,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   }, { passive: false });
 
   // =========================================================================
-  // 18. BOUNDARY & LIVE FOLDED PULSE OSCILLOSCOPE RENDERERS
+  // 18. BOUNDARY (ALL 19 SHAPES) & LIVE FOLDED PULSE OSCILLOSCOPE RENDERERS
   // =========================================================================
   function drawEnclosingBoundary(overallPulseEnergy) {
     const { type, cx, cy, baseR, rotRad } = getBoundMetrics();
@@ -5404,6 +5524,114 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       drawPoly(8, -Math.PI / 8 + rotRad, r, mainWidth, 1);
       drawPoly(8, -Math.PI / 8 + rotRad, Math.max(12, r - insetOffset * 1.05), subWidth, 0.45);
       drawVertexDots(8, -Math.PI / 8 + rotRad, r);
+    } else if (type === 'nonagon') {
+      drawPoly(9, -Math.PI / 2 + rotRad, r, mainWidth, 1);
+      drawPoly(9, -Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 1.02), subWidth, 0.45);
+      drawVertexDots(9, -Math.PI / 2 + rotRad, r);
+    } else if (type === 'decagon') {
+      drawPoly(10, -Math.PI / 2 + rotRad, r, mainWidth, 1);
+      drawPoly(10, -Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 1.0), subWidth, 0.45);
+      drawVertexDots(10, -Math.PI / 2 + rotRad, r);
+    } else if (type === 'dodecagon') {
+      drawPoly(12, -Math.PI / 2 + rotRad, r, mainWidth, 1);
+      drawPoly(12, -Math.PI / 2 + rotRad, Math.max(12, r - insetOffset * 0.96), subWidth, 0.45);
+      drawVertexDots(12, -Math.PI / 2 + rotRad, r);
+    } else if (type === 'hexagram') {
+      drawPoly(3, -Math.PI / 2 + rotRad, r, mainWidth, 1);
+      drawPoly(3, Math.PI / 2 + rotRad, r, mainWidth, 1);
+      ctx.save();
+      ctx.globalAlpha = 0.4;
+      ctx.lineWidth = subWidth;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.restore();
+      drawVertexDots(6, -Math.PI / 2 + rotRad, r);
+    } else if (type === 'octagram') {
+      drawPoly(4, -Math.PI / 4 + rotRad, r, mainWidth, 1);
+      drawPoly(4, rotRad, r, mainWidth, 1);
+      ctx.save();
+      ctx.globalAlpha = 0.4;
+      ctx.lineWidth = subWidth;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.restore();
+      drawVertexDots(8, -Math.PI / 4 + rotRad, r);
+    } else if (type === 'doubleCircle') {
+      const innerR = Math.max(16, r * 0.84);
+      ctx.lineWidth = mainWidth;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.lineWidth = Math.max(1.1, mainWidth * 0.68);
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerR, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.save();
+      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = subWidth;
+      for (let k = 0; k < 24; k++) {
+        const a = (k * Math.PI) / 12 + rotRad;
+        ctx.beginPath();
+        ctx.moveTo(cx + innerR * Math.cos(a), cy + innerR * Math.sin(a));
+        ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (type === 'crescent') {
+      const ox = cx + r * 0.24 * Math.cos(rotRad);
+      const oy = cy + r * 0.24 * Math.sin(rotRad);
+      ctx.lineWidth = mainWidth;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.save();
+      ctx.globalAlpha = 0.72;
+      ctx.lineWidth = Math.max(1.0, mainWidth * 0.62);
+      ctx.beginPath();
+      ctx.arc(ox, oy, r * 0.78, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.globalAlpha = 0.32;
+      ctx.lineWidth = subWidth;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.04, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.restore();
+    } else if (type === 'astrolabe') {
+      ctx.lineWidth = mainWidth;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.save();
+      ctx.globalAlpha = 0.62;
+      ctx.lineWidth = Math.max(0.9, mainWidth * 0.48);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.86, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.globalAlpha = 0.38;
+      ctx.lineWidth = subWidth;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.42, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.globalAlpha = 0.7;
+      for (let k = 0; k < 4; k++) {
+        const a = rotRad + (k * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + r * 0.14 * Math.cos(a), cy + r * 0.14 * Math.sin(a));
+        ctx.lineTo(cx + r * 1.08 * Math.cos(a), cy + r * 1.08 * Math.sin(a));
+        ctx.stroke();
+      }
+      for (let k = 0; k < 36; k++) {
+        const a = rotRad + (k * Math.PI) / 18;
+        const tIn = k % 3 === 0 ? r * 0.86 : r * 0.93;
+        ctx.lineWidth = k % 3 === 0 ? subWidth * 1.25 : subWidth * 0.7;
+        ctx.beginPath();
+        ctx.moveTo(cx + tIn * Math.cos(a), cy + tIn * Math.sin(a));
+        ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+        ctx.stroke();
+      }
+      ctx.restore();
     } else if (type === 'vesica') {
       const rV = r * 0.78;
       const offset = rV * 0.56;
@@ -6286,7 +6514,12 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const elements = ['all', 'earth', 'water', 'fire', 'air'];
     const materials = Object.keys(STUDIO_MATERIALS);
     const inks = ['dispersion', 'tri', 'crimson', 'graphite', 'custom'];
-    const boundShapes = ['circle', 'triangleUp', 'triangleDown', 'square', 'diamond', 'pentagon', 'hexagon', 'heptagon', 'octagon', 'vesica', 'none'];
+    const boundShapes = [
+      'circle', 'triangleUp', 'triangleDown', 'square', 'diamond',
+      'pentagon', 'hexagon', 'heptagon', 'octagon', 'vesica',
+      'nonagon', 'decagon', 'dodecagon', 'hexagram', 'octagram',
+      'doubleCircle', 'crescent', 'astrolabe', 'none'
+    ];
     const boundColors = ['#1864ab', '#8c5a19', '#2b8a3e', '#9e2a2b', '#22201d', 'custom'];
     const autoDirs = ['off', 'cw', 'ccw'];
 
@@ -6297,7 +6530,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     customVectorSigilOverride = null;
     importVecBtn.textContent = 'Import SVG';
 
-    // Intentionally omits isFitted so Fit/Fitted state remains untouched
     applyStateObject({
       plateIdx,
       pulsarId: allPulsars[psrIdx].id,
