@@ -1233,6 +1233,7 @@ R O T A S"></textarea>
 
   <div id="toastNotice"></div>
 
+<script src="./qrcode-generator.js"></script>
 <script>
 (function () {
   // =========================================================================
@@ -5450,11 +5451,13 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   }
 
   function renderQrOntoCanvas(targetCanvas, text) {
-    const matrix = QR_GENERATOR.encodeMatrix(text);
-    const n = matrix.length;
+    const qr = qrcode(0, 'M');
+    qr.addData(text, 'Byte');
+    qr.make();
+    const n = qr.getModuleCount();
     const quiet = 4;
     const totalModules = n + quiet * 2;
-    const pxSize = 360;
+    const pxSize = 720;
     targetCanvas.width = pxSize;
     targetCanvas.height = pxSize;
     const qctx = targetCanvas.getContext('2d');
@@ -5466,7 +5469,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     qctx.fillStyle = '#141311';
     for (let r = 0; r < n; r++) {
       for (let c = 0; c < n; c++) {
-        if (matrix[r][c]) {
+        if (qr.isDark(r, c)) {
           const x = Math.floor((c + quiet) * cell);
           const y = Math.floor((r + quiet) * cell);
           const w = Math.ceil((c + quiet + 1) * cell) - x;
