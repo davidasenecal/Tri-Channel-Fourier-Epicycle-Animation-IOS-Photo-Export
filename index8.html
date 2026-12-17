@@ -472,14 +472,11 @@
         <span id="sigilRotVal" class="val-readout">0°</span>
       </label>
 
-      <label>Auto-Rot:
-        <select id="autoRotateSelect" aria-label="Sigil Auto-Rotate Direction">
-          <option value="off" selected>Off</option>
-          <option value="cw">CW</option>
-          <option value="ccw">CCW</option>
-        </select>
-        <input id="autoRotateSpeedSlider" type="range" min="1" max="100" value="25" title="Auto-Rotate Speed" />
-        <span id="autoRotateSpeedVal" class="val-readout">25%</span>
+      <button id="autoRotBtn" title="Cycle Sigil Auto-Rotation: Off / CW / CCW">Auto-Rot: Off</button>
+
+      <label>Rot Spd:
+        <input id="autoRotSpeedSlider" type="range" min="1" max="100" value="25" title="Auto-Rotate Speed" />
+        <span id="autoRotSpeedVal" class="val-readout">25%</span>
       </label>
 
       <label>Sigil Ink:
@@ -1630,9 +1627,9 @@ R O T A S"></textarea>
   const sigilScaleVal = document.getElementById('sigilScaleVal');
   const sigilRotSlider = document.getElementById('sigilRotSlider');
   const sigilRotVal = document.getElementById('sigilRotVal');
-  const autoRotateSelect = document.getElementById('autoRotateSelect');
-  const autoRotateSpeedSlider = document.getElementById('autoRotateSpeedSlider');
-  const autoRotateSpeedVal = document.getElementById('autoRotateSpeedVal');
+  const autoRotBtn = document.getElementById('autoRotBtn');
+  const autoRotSpeedSlider = document.getElementById('autoRotSpeedSlider');
+  const autoRotSpeedVal = document.getElementById('autoRotSpeedVal');
   const sigilInkSelect = document.getElementById('sigilInkSelect');
   const sigilColorPicker = document.getElementById('sigilColorPicker');
   const dispersionSlider = document.getElementById('dispersionSlider');
@@ -2328,6 +2325,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let sigilOffset = { x: 0, y: 0 };
   let sigilUserScale = 1.0;
   let sigilAngleDeg = 0;
+  let sigilAutoRotDir = 'off';
   let boundOffset = { x: 0, y: 0 };
   let boundAngleDeg = 0;
 
@@ -2547,8 +2545,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       sigilScale: parseInt(sigilScaleSlider.value, 10),
       sigilRot: sigilAngleDeg,
       sigilOffset: { x: Number(sigilOffset.x) || 0, y: Number(sigilOffset.y) || 0 },
-      autoRotateDir: autoRotateSelect.value,
-      autoRotateSpeed: parseInt(autoRotateSpeedSlider.value, 10),
+      autoRotDir: sigilAutoRotDir,
+      autoRotSpeed: parseInt(autoRotSpeedSlider.value, 10),
       sigilInk: sigilInkSelect.value,
       sigilColor: sigilColorPicker.value,
       dispersion: parseInt(dispersionSlider.value, 10),
@@ -2663,13 +2661,14 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       sigilRotSlider.value = Math.round(sigilAngleDeg);
       sigilRotVal.textContent = `${Math.round(sigilAngleDeg)}°`;
     }
-    if (st.autoRotateDir && ['off', 'cw', 'ccw'].includes(st.autoRotateDir)) {
-      autoRotateSelect.value = st.autoRotateDir;
+    if (st.autoRotDir && ['off', 'cw', 'ccw'].includes(st.autoRotDir)) {
+      sigilAutoRotDir = st.autoRotDir;
+      updateAutoRotButtonUI();
     }
-    if (st.autoRotateSpeed !== undefined) {
-      const ars = Math.max(1, Math.min(100, Number(st.autoRotateSpeed) || 25));
-      autoRotateSpeedSlider.value = ars;
-      autoRotateSpeedVal.textContent = `${ars}%`;
+    if (st.autoRotSpeed !== undefined) {
+      const ars = Math.max(1, Math.min(100, Number(st.autoRotSpeed) || 25));
+      autoRotSpeedSlider.value = ars;
+      autoRotSpeedVal.textContent = `${ars}%`;
     }
     if (st.sigilOffset) {
       sigilOffset = { x: Number(st.sigilOffset.x) || 0, y: Number(st.sigilOffset.y) || 0 };
@@ -2879,8 +2878,28 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     sigilRotVal.textContent = `${sigilAngleDeg}°`;
   });
 
-  autoRotateSpeedSlider.addEventListener('input', () => {
-    autoRotateSpeedVal.textContent = `${autoRotateSpeedSlider.value}%`;
+  function updateAutoRotButtonUI() {
+    if (sigilAutoRotDir === 'cw') {
+      autoRotBtn.textContent = 'Auto-Rot: CW ↻';
+      autoRotBtn.classList.add('active-toggle');
+    } else if (sigilAutoRotDir === 'ccw') {
+      autoRotBtn.textContent = 'Auto-Rot: CCW ↺';
+      autoRotBtn.classList.add('active-toggle');
+    } else {
+      autoRotBtn.textContent = 'Auto-Rot: Off';
+      autoRotBtn.classList.remove('active-toggle');
+    }
+  }
+
+  autoRotBtn.addEventListener('click', () => {
+    if (sigilAutoRotDir === 'off') sigilAutoRotDir = 'cw';
+    else if (sigilAutoRotDir === 'cw') sigilAutoRotDir = 'ccw';
+    else sigilAutoRotDir = 'off';
+    updateAutoRotButtonUI();
+  });
+
+  autoRotSpeedSlider.addEventListener('input', () => {
+    autoRotSpeedVal.textContent = `${autoRotSpeedSlider.value}%`;
   });
 
   boundScaleSlider.addEventListener('input', () => {
@@ -4305,6 +4324,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       po: parseInt(plateOpacitySlider.value, 10),
       ss: parseInt(sigilScaleSlider.value, 10),
       sr: sigilAngleDeg,
+      ard: sigilAutoRotDir,
+      ars: parseInt(autoRotSpeedSlider.value, 10),
       so: [Math.round(sigilOffset.x), Math.round(sigilOffset.y)],
       si: sigilInkSelect.value,
       sc: sigilColorPicker.value,
@@ -4355,6 +4376,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         plateOpacity: c.po,
         sigilScale: c.ss,
         sigilRot: c.sr,
+        autoRotDir: c.ard,
+        autoRotSpeed: c.ars,
         sigilOffset: Array.isArray(c.so) ? { x: c.so[0], y: c.so[1] } : undefined,
         sigilInk: c.si,
         sigilColor: c.sc,
@@ -5592,10 +5615,9 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       if (drawReveal < 1) {
         drawReveal = Math.min(1, drawReveal + 0.028);
       }
-      const rotDir = autoRotateSelect.value;
-      if (rotDir !== 'off') {
-        const degPerSec = (parseInt(autoRotateSpeedSlider.value, 10) / 100) * 90;
-        const deltaDeg = degPerSec * dt * (rotDir === 'cw' ? 1 : -1);
+      if (sigilAutoRotDir !== 'off') {
+        const degPerSec = (parseInt(autoRotSpeedSlider.value, 10) / 100) * 90;
+        const deltaDeg = degPerSec * dt * (sigilAutoRotDir === 'cw' ? 1 : -1);
         sigilAngleDeg = ((sigilAngleDeg + deltaDeg) % 360 + 360) % 360;
         const rounded = Math.round(sigilAngleDeg) % 360;
         sigilRotSlider.value = rounded;
@@ -5675,7 +5697,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       sigilScale: 65 + Math.floor(Math.random() * 66),
       sigilRot: Math.floor(Math.random() * 361),
       sigilOffset: { x: 0, y: 0 },
-      autoRotateDir: autoDirs[Math.floor(Math.random() * autoDirs.length)],
+      autoRotDir: autoDirs[Math.floor(Math.random() * autoDirs.length)],
       sigilInk: inks[Math.floor(Math.random() * inks.length)],
       sigilColor: randomRichHexColor(),
       dispersion: 30 + Math.floor(Math.random() * 151),
