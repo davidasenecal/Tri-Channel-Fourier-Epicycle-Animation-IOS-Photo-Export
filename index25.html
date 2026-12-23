@@ -888,6 +888,26 @@
     #explorerActionStatus{min-height:1.4em}
     #explorerAudio[aria-pressed="true"]{background:#21639d;border-color:#60a5fa;color:#fff}
     #explorerStatus{min-height:1.4em}
+    .explorer-panel .explorer-actions button{height:auto;min-height:54px;flex-direction:column;gap:4px;padding:8px 6px;line-height:1.2;text-align:center}
+    .explorer-actions small{display:block;font-size:11px;font-weight:400;line-height:1.25;color:inherit;opacity:.9}
+    .explorer-section-title{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:700;margin:5px 0 0}
+    .explorer-panel details{border:1px solid var(--border-subtle);border-radius:var(--radius);background:var(--ctrl-bg);padding:10px}
+    .explorer-panel details summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:700;color:var(--accent);min-height:30px;list-style:none}
+    .explorer-panel details summary::-webkit-details-marker{display:none}
+    .explorer-panel details summary::after{content:'+';font-size:22px}
+    .explorer-panel details[open] summary::after{content:'−'}
+    .explorer-rotation-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+    .explorer-rotation-fields .rotation-speed{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:8px;align-items:center}
+    .explorer-rotation-fields input[type=range]{width:100%;min-width:0}
+    .explorer-rotation-fields output{color:var(--accent);text-align:right}
+    #explorerAudioPanel{padding:10px;border:1px solid var(--border-subtle);border-radius:var(--radius);background:var(--ctrl-bg)}
+    #explorerAudioPanel[hidden]{display:none!important}
+    #explorerAudioPlayer{display:block;width:100%;height:48px;margin:8px 0}
+    #explorerAudioStatus{color:var(--text-main)}
+    #explorerActionStatus:empty{display:none}
+    .explorer-panel .explorer-name-row{display:flex;gap:6px;align-items:center}
+    .explorer-panel .explorer-name-row input{flex:1 1 0;width:0}
+    .explorer-panel .explorer-name-row button{flex:0 0 auto;min-height:48px}
     #daguerreotypeOptions[hidden]{display:none!important}
     #daguerreotypeOptions{width:100%}
     #matter-section-base select{flex:1 1 auto;min-width:0}
@@ -906,7 +926,11 @@
 
   <section id="explorerPanel" class="explorer-only explorer-panel" aria-label="Explorer Mode">
     <h2>Create Your Cosmic Signature</h2>
-    <p>Let geometry, matter and time collaborate. Choose a theme inspired by David’s artwork, then generate a sigil or touch the image to alter it.</p>
+    <p>Let geometry, matter and time collaborate. Choose a theme, optionally enter a word, and generate your sigil. Drag the artwork to interact with it.</p>
+    <details>
+      <summary>How to use Explorer Mode</summary>
+      <p>Start with a theme inspired by David’s artwork. Type a name or word to reproduce a signature, or leave the field blank for a new design. Choose from four variations, compare two words, change the motion, or listen to a synthesized star signal. Save or share your favorite result. Artist Mode opens the full creative studio.</p>
+    </details>
     <label for="explorerTheme">Artistic theme</label>
     <select id="explorerTheme">
       <option value="elemental">Elemental Collaborativism</option>
@@ -918,23 +942,49 @@
     </select>
     <p id="explorerThemeNote"></p>
     <label for="explorerName">Name or word (optional)</label>
-    <input id="explorerName" type="text" maxlength="80" placeholder="Enter a name for a repeatable signature" autocomplete="off" />
+    <div class="explorer-name-row"><input id="explorerName" type="text" maxlength="80" placeholder="Enter a name or word" autocomplete="off" /><button id="clearExplorerName" type="button">Clear</button></div>
     <button id="explorerGenerate" type="button">Generate My Sigil</button>
+    <div class="explorer-section-title">Explore designs</div>
     <div class="explorer-actions">
-      <button id="explorerMystery" type="button">Mystery Sigil</button>
-      <button id="explorerDaily" type="button">Daily Sigil</button>
-      <button id="explorerFour" type="button" aria-haspopup="dialog">Choose from Four</button>
-      <button id="explorerMatch" type="button" aria-haspopup="dialog">Sigil Match</button>
-      <button id="explorerAudio" type="button" aria-pressed="false">Hear Your Star</button>
-      <button id="explorerPause" type="button">Pause Motion</button>
-      <button id="explorerSave" class="primary" type="button">Save Artwork</button>
-      <button id="explorerSaveGrid" class="primary" type="button">Save 4-Sigil Square</button>
-      <button id="explorerShare" type="button">Share / QR</button>
-      <button id="explorerRecord" class="accent" type="button">Record 10s Clip</button>
+      <button id="explorerMystery" type="button" aria-label="Mystery Sigil">Mystery Sigil<small>Surprise me with a new theme</small></button>
+      <button id="explorerDaily" type="button" aria-label="Daily Sigil">Daily Sigil<small>Today's shared design</small></button>
+      <button id="explorerFour" type="button" aria-haspopup="dialog" aria-label="Choose from Four">Choose from Four<small>Pick your favorite variation</small></button>
+      <button id="explorerMatch" type="button" aria-haspopup="dialog" aria-label="Sigil Match">Sigil Match<small>Compare two words or names</small></button>
+    </div>
+    <div class="explorer-section-title">Listen &amp; interact</div>
+    <div class="explorer-actions">
+      <button id="explorerAudio" type="button" aria-pressed="false"><span id="explorerAudioLabel">Hear Your Star</span><small>Play a synthesized pulsar</small></button>
+      <button id="explorerPause" type="button"><span id="explorerPauseLabel">Pause Motion</span><small>Freeze or resume the artwork</small></button>
+    </div>
+    <div id="explorerAudioPanel" hidden>
+      <p id="explorerAudioSource"></p>
+      <audio id="explorerAudioPlayer" controls playsinline preload="metadata" aria-label="Synthesized star audio"></audio>
+      <p id="explorerAudioStatus" role="status" aria-live="polite">Tap Play on the audio player to listen.</p>
+      <p>Artistic sonification, not a recording from space. Use your device’s media volume. This sample plays independently of the artwork.</p>
+      <button id="explorerCloseAudio" type="button">Close audio player</button>
+    </div>
+    <label for="explorerDrag">Touch mode — drag on the artwork</label>
+    <select id="explorerDrag"><option value="bend">Bend Lines</option><option value="moveSigil">Move Sigil</option><option value="moveBound">Move Boundary</option></select>
+    <details id="explorerRotation">
+      <summary>Rotation</summary>
+      <p>Spin the sigil and its primary boundary independently. Choose a direction and adjust the speed. Resume Motion if paused.</p>
+      <div class="explorer-rotation-fields">
+        <label for="explorerSigilRotation">Sigil rotation</label>
+        <select id="explorerSigilRotation"><option value="off">Off</option><option value="cw">Clockwise ↻</option><option value="ccw">Counterclockwise ↺</option></select>
+        <div class="rotation-speed"><label for="explorerSigilSpeed">Speed</label><input id="explorerSigilSpeed" type="range" min="1" max="100" value="25"/><output id="explorerSigilSpeedValue">25%</output></div>
+        <label for="explorerBoundaryRotation">Boundary rotation</label>
+        <select id="explorerBoundaryRotation"><option value="off">Off</option><option value="cw">Clockwise ↻</option><option value="ccw">Counterclockwise ↺</option></select>
+        <div class="rotation-speed"><label for="explorerBoundarySpeed">Speed</label><input id="explorerBoundarySpeed" type="range" min="1" max="100" value="25"/><output id="explorerBoundarySpeedValue">25%</output></div>
+      </div>
+    </details>
+    <div class="explorer-section-title">Save &amp; share</div>
+    <div class="explorer-actions">
+      <button id="explorerSave" class="primary" type="button" aria-label="Save Artwork">Save Artwork<small>Export a still image</small></button>
+      <button id="explorerSaveGrid" class="primary" type="button" aria-label="Save 4-Sigil Square">Save 4-Sigil Square<small>Export four designs in one image</small></button>
+      <button id="explorerShare" type="button" aria-label="Share / QR">Share / QR<small>Share this design</small></button>
+      <button id="explorerRecord" class="accent" type="button"><span id="explorerRecordLabel">Record 10s Clip</span><small>Save a short animation</small></button>
     </div>
     <p id="explorerActionStatus" role="status" aria-live="polite"></p>
-    <label for="explorerDrag">Touch mode</label>
-    <select id="explorerDrag"><option value="bend">Bend Lines</option><option value="moveSigil">Move Sigil</option><option value="moveBound">Move Boundary</option></select>
     <dialog id="explorerDialog" aria-labelledby="explorerDialogTitle">
       <div class="dialog-heading"><h2 id="explorerDialogTitle">Choose a Sigil</h2><div class="dialog-tools"><button type="button" id="clearMatch" hidden>Clear</button><button type="button" class="dialog-dismiss" id="closeExplorerDialog" autofocus>Close</button></div></div>
       <p id="matchExplanation" hidden>Enter two words or names to generate two repeatable designs using the same artistic theme. Compare the shapes visually, then tap either design to make it your artwork. This is not a compatibility or personality test.</p>
@@ -8343,15 +8393,57 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       nebulaId:'none',nebulaOpacity:35,speed:42,showScope:false,customSquare:null,randomSquareOnExport:false,flowImpulses:[],customVectorSvgMarkup:null};
   }
   function updateExplorerNote(){const t=EXPLORER_THEMES[explorerTheme.value];$id('explorerThemeNote').textContent=t.note;}
+  const explorerAudioPlayer=$id('explorerAudioPlayer'),explorerAudioPanel=$id('explorerAudioPanel'),explorerAudioStatus=$id('explorerAudioStatus');
+  let explorerAudioUrl=null,explorerAudioKey=null;
   function updateExplorerControls(){
-    $id('explorerAudio').textContent=audioEnabled?'Mute Star':'Hear Your Star';
-    $id('explorerAudio').setAttribute('aria-pressed',String(audioEnabled));
-    $id('explorerPause').textContent=isPaused?'Resume Motion':'Pause Motion';
-    $id('explorerRecord').textContent=isRecordingVideo?recordBtn.textContent:'Record 10s Clip';
+    const playing=!explorerAudioPlayer.paused&&!explorerAudioPlayer.ended;
+    $id('explorerAudioLabel').textContent=playing?'Mute Star':'Hear Your Star';
+    $id('explorerAudio').setAttribute('aria-pressed',String(playing));
+    $id('explorerPauseLabel').textContent=isPaused?'Resume Motion':'Pause Motion';
+    $id('explorerRecordLabel').textContent=isRecordingVideo?recordBtn.textContent:'Record 10s Clip';
     $id('explorerDrag').value=dragModeSelect.value;
+    $id('explorerSigilRotation').value=sigilAutoRotDir;
+    $id('explorerBoundaryRotation').value=boundAutoRotDir;
+    $id('explorerSigilSpeed').value=autoRotSpeedSlider.value;
+    $id('explorerBoundarySpeed').value=boundAutoRotSpeedSlider.value;
+    $id('explorerSigilSpeedValue').textContent=autoRotSpeedSlider.value+'%';
+    $id('explorerBoundarySpeedValue').textContent=boundAutoRotSpeedSlider.value+'%';
   }
+  function stopExplorerAudio(){
+    explorerAudioPlayer.pause();explorerAudioPanel.hidden=true;
+    explorerAudioPlayer.removeAttribute('src');explorerAudioPlayer.load();
+    if(explorerAudioUrl)URL.revokeObjectURL(explorerAudioUrl);
+    explorerAudioUrl=null;explorerAudioKey=null;updateExplorerControls();
+  }
+  // Generate a short, audible PCM WAV using catalog pulse rate, dispersion and mapped pitch.
+  // Native HTML audio gives iOS visitors an explicit system playback control.
+  function createStarWav(pulsar){
+    const rate=24000,seconds=8,frames=rate*seconds,buffer=new ArrayBuffer(44+frames*2),view=new DataView(buffer);
+    const put=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i));};
+    put(0,'RIFF');view.setUint32(4,36+frames*2,true);put(8,'WAVE');put(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);put(36,'data');view.setUint32(40,frames*2,true);
+    const p0=Math.max(.001,Number(pulsar.p0)||.1),pulseRate=Math.max(.75,Math.min(4,1.5+.55*Math.log10(1/p0)));
+    const root=Math.max(130,Math.min(350,Number(pulsar.audioBaseHz)||220)),dm=Math.min(1,Math.max(0,(Number(pulsar.dm)||0)/250));
+    const lag=[0,.08+.12*dm,.16+.16*dm],freq=[root,root*1.5,root*2];
+    for(let i=0;i<frames;i++){
+      const t=i/rate;let sum=0;
+      for(let c=0;c<3;c++){
+        const phase=((t*pulseRate-lag[c]+1)%1),env=(1-Math.exp(-phase*65))*Math.exp(-phase*(5+c*1.6));
+        const wave=.82*Math.sin(2*Math.PI*freq[c]*t)+.18*Math.sin(4*Math.PI*freq[c]*t);
+        sum+=wave*env*(c===0?.48:.24);
+      }
+      const fade=Math.min(1,t/.025,(seconds-t)/.1);
+      view.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,sum*fade))*30000),true);
+    }
+    return new Blob([buffer],{type:'audio/wav'});
+  }
+  $id('clearExplorerName').addEventListener('click',()=>{explorerName.value='';});
+  $id('explorerSigilRotation').addEventListener('change',e=>{sigilAutoRotDir=e.target.value;updateAutoRotButtonUI();updateExplorerControls();});
+  $id('explorerBoundaryRotation').addEventListener('change',e=>{boundAutoRotDir=e.target.value;updateBoundAutoRotButtonUI();updateExplorerControls();});
+  $id('explorerSigilSpeed').addEventListener('input',e=>{autoRotSpeedSlider.value=e.target.value;autoRotSpeedSlider.dispatchEvent(new Event('input'));updateExplorerControls();});
+  $id('explorerBoundarySpeed').addEventListener('input',e=>{setBoundAutoRotSpeed(e.target.value);updateExplorerControls();});
   function setExplorerMode(enabled){
     document.body.classList.toggle('explorer-mode',enabled);
+    if(!enabled)stopExplorerAudio();
     if(enabled && document.body.classList.contains('preview-pinned')){
       document.body.classList.remove('preview-pinned');$id('pinPreviewBtn').textContent='Pin Preview';$id('pinPreviewBtn').setAttribute('aria-pressed','false');
     }
@@ -8362,6 +8454,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   $id('returnExplorerMode').addEventListener('click',()=>setExplorerMode(true));
   function applyExplorerDesign(theme,seed,remember=true){
     if(remember)rememberRandomization();
+    stopExplorerAudio();
     customVectorSigilOverride=null;importVecBtn.textContent='Import SVG';
     applyStateObject(explorerProfile(theme,seed));
     rotationPhase=0;rotationCycles=0;drawReveal=1;prevBandIntensities=[0,0,0];
@@ -8369,7 +8462,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     $id('explorerPoem').textContent='“'+getActiveTranslation()+'”';
     $id('explorerStatus').textContent=EXPLORER_THEMES[theme].name+' · '+currentPulsar.bName+' · catalog period '+currentPulsar.p0+' s';
     explorerChoices.hidden=true;
-    render(performance.now(),true);
+    updateExplorerControls();render(performance.now(),true);
   }
   function generateExplorerFromInput(){
     const theme=explorerTheme.value,name=explorerName.value.trim();
@@ -8465,21 +8558,29 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     if(!a||!b){dialogStatus.textContent='Enter both names or words first.';return;}
     runExplorerComparison([a,b].map(name=>({theme,seed:explorerSeedFromName(name,theme),label:name})));
   });
-  $id('explorerAudio').addEventListener('click',async()=>{
-    const btn=$id('explorerAudio');if(audioStarting)return;
-    const starting=!audioEnabled;
-    btn.disabled=true;actionStatus.textContent=starting?'Starting star audio…':'Muting star audio…';
+  $id('explorerAudio').addEventListener('click',()=>{
+    if(!explorerAudioPlayer.paused){explorerAudioPlayer.pause();return;}
+    if(audioEnabled)initOrToggleAudio();
+    explorerAudioPanel.hidden=false;
+    explorerAudioStatus.textContent='Loading star sample…';
     try{
-      const on=await initOrToggleAudio();
-      updateExplorerControls();
-      if(on){
-        // Audition immediately, even when the artwork is paused.
-        triggerBandAudioPing(0,1,true);
-        actionStatus.textContent=isPaused?'Star sample played. Resume Motion for continuous sound.':'Star audio is on. If you hear nothing, check your media volume and silent mode.';
-      }else actionStatus.textContent=starting?'Audio could not start. Tap Hear Your Star again and check your sound settings.':'Star audio is muted.';
-    }catch(e){console.error(e);actionStatus.textContent='Audio unavailable. Check sound settings and try again.';}
-    finally{btn.disabled=false;}
+      const key=currentPulsar.id+'|'+currentPulsar.p0+'|'+currentPulsar.dm;
+      if(key!==explorerAudioKey){
+        if(explorerAudioUrl)URL.revokeObjectURL(explorerAudioUrl);
+        explorerAudioUrl=URL.createObjectURL(createStarWav(currentPulsar));explorerAudioKey=key;
+        explorerAudioPlayer.src=explorerAudioUrl;
+      }
+      $id('explorerAudioSource').textContent=currentPulsar.bName+' · catalog period '+currentPulsar.p0+' s · 8-second sample';
+      if(explorerAudioPlayer.ended)explorerAudioPlayer.currentTime=0;
+      const result=explorerAudioPlayer.play();
+      if(result&&typeof result.catch==='function')result.catch(()=>{explorerAudioStatus.textContent='Tap the Play triangle in the audio player. If silent, check media volume or open in Safari.';updateExplorerControls();});
+    }catch(e){console.error(e);explorerAudioStatus.textContent='Unable to create audio. Try another star.';}
   });
+  explorerAudioPlayer.addEventListener('playing',()=>{explorerAudioStatus.textContent='Playing the star sample.';updateExplorerControls();});
+  explorerAudioPlayer.addEventListener('pause',()=>{explorerAudioStatus.textContent='Paused. Tap Play to listen again.';updateExplorerControls();});
+  explorerAudioPlayer.addEventListener('ended',()=>{explorerAudioStatus.textContent='Sample complete. Tap Play to hear it again.';updateExplorerControls();});
+  explorerAudioPlayer.addEventListener('error',()=>{if(!explorerAudioPanel.hidden)explorerAudioStatus.textContent='Playback failed. Try the Play control or open this page in Safari.';updateExplorerControls();});
+  $id('explorerCloseAudio').addEventListener('click',stopExplorerAudio);
   $id('explorerPause').addEventListener('click',()=>{pauseBtn.click();updateExplorerControls();});
   $id('explorerDrag').addEventListener('change',()=>{dragModeSelect.value=$id('explorerDrag').value;dragModeSelect.dispatchEvent(new Event('change'));});
   $id('explorerSave').addEventListener('click',()=>saveBtn.click());
