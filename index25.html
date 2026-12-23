@@ -880,6 +880,10 @@
     #explorerDialog .dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
     #explorerDialog .dialog-heading h2{font-size:19px}
     #explorerDialog .dialog-dismiss{flex:0 0 auto;min-width:76px}
+    #explorerDialog .dialog-tools{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+    #explorerDialog #clearMatch[hidden],#explorerDialog #matchExplanation[hidden]{display:none!important}
+    #explorerDialog #clearMatch{min-width:60px}
+    #explorerDialog .dialog-heading h2{min-width:0;overflow-wrap:anywhere}
     #explorerDialog p{margin:8px 0}
     #explorerActionStatus{min-height:1.4em}
     #explorerAudio[aria-pressed="true"]{background:#21639d;border-color:#60a5fa;color:#fff}
@@ -932,7 +936,8 @@
     <label for="explorerDrag">Touch mode</label>
     <select id="explorerDrag"><option value="bend">Bend Lines</option><option value="moveSigil">Move Sigil</option><option value="moveBound">Move Boundary</option></select>
     <dialog id="explorerDialog" aria-labelledby="explorerDialogTitle">
-      <div class="dialog-heading"><h2 id="explorerDialogTitle">Choose a Sigil</h2><button type="button" class="dialog-dismiss" id="closeExplorerDialog" autofocus>Close</button></div>
+      <div class="dialog-heading"><h2 id="explorerDialogTitle">Choose a Sigil</h2><div class="dialog-tools"><button type="button" id="clearMatch" hidden>Clear</button><button type="button" class="dialog-dismiss" id="closeExplorerDialog" autofocus>Close</button></div></div>
+      <p id="matchExplanation" hidden>Enter two words or names to generate two repeatable designs using the same artistic theme. Compare the shapes visually, then tap either design to make it your artwork. This is not a compatibility or personality test.</p>
       <p id="explorerDialogStatus" role="status" aria-live="polite"></p>
     <div id="explorerMatchFields" hidden>
       <input id="matchNameA" type="text" maxlength="80" placeholder="First name or word" aria-label="First signature name" />
@@ -8421,14 +8426,22 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   function openExplorerDialog(title,match){
     $id('explorerDialogTitle').textContent=title;dialogStatus.textContent='';
     explorerChoices.hidden=true;matchFields.hidden=!match;
+    $id('clearMatch').hidden=!match;$id('matchExplanation').hidden=!match;
     explorerChoiceGrid.replaceChildren();
     if(!explorerDialog.open)explorerDialog.showModal();
   }
   let comparisonBusy=false;
+  $id('clearMatch').addEventListener('click',()=>{
+    if(comparisonBusy)return;
+    $id('matchNameA').value='';$id('matchNameB').value='';
+    explorerChoiceGrid.replaceChildren();explorerChoices.hidden=true;
+    matchFields.hidden=false;dialogStatus.textContent='';
+    explorerDialog.scrollTop=0;
+  });
   async function runExplorerComparison(entries){
     if(comparisonBusy)return;
     if(isRecordingVideo){dialogStatus.textContent='Stop recording before comparing sigils.';return;}
-    comparisonBusy=true;$id('makeMatch').disabled=true;
+    comparisonBusy=true;$id('makeMatch').disabled=true;$id('clearMatch').disabled=true;
     dialogStatus.textContent='Generating '+entries.length+' sigil designs…';
     // Give the modal a chance to paint before rendering the canvases.
     await new Promise(resolve=>setTimeout(resolve,60));
@@ -8437,7 +8450,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       showExplorerComparisons(entries);
       dialogStatus.textContent='';matchFields.hidden=true;
     }catch(e){console.error(e);dialogStatus.textContent='Could not render the designs. Try again or choose another theme.';}
-    finally{comparisonBusy=false;$id('makeMatch').disabled=false;}
+    finally{comparisonBusy=false;$id('makeMatch').disabled=false;$id('clearMatch').disabled=false;}
   }
   $id('explorerFour').addEventListener('click',()=>{
     const theme=explorerTheme.value,seen=new Set(),entries=[];
@@ -8445,7 +8458,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     openExplorerDialog('Choose from Four',false);runExplorerComparison(entries);
   });
   $id('explorerMatch').addEventListener('click',()=>{
-    openExplorerDialog('Sigil Match',true);dialogStatus.textContent='Enter two names or words to compare their artistic signatures.';
+    openExplorerDialog('Sigil Match',true);
   });
   $id('makeMatch').addEventListener('click',()=>{
     const a=$id('matchNameA').value.trim(),b=$id('matchNameB').value.trim(),theme=explorerTheme.value;
