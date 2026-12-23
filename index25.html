@@ -874,7 +874,15 @@
     .explorer-choice-grid button{height:auto;padding:5px;display:flex;flex-direction:column;gap:6px;align-items:center}
     .explorer-choice-grid img{width:100%;height:auto;max-height:240px;object-fit:contain;background:var(--panel-bg)}
     #explorerChoices[hidden],#explorerMatchFields[hidden]{display:none!important}
-    #explorerMatchFields{display:flex;flex-direction:column;gap:5px}
+    #explorerMatchFields{display:flex;flex-direction:column;gap:8px}
+    #explorerDialog{width:min(94vw,650px);max-width:94vw;max-height:88vh;max-height:88dvh;overflow:auto;margin:auto;padding:16px;background:var(--panel-elevated);color:var(--text-main);border:1px solid var(--accent);border-radius:10px;box-shadow:0 12px 50px rgba(0,0,0,.65)}
+    #explorerDialog::backdrop{background:rgba(0,0,0,.68)}
+    #explorerDialog .dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+    #explorerDialog .dialog-heading h2{font-size:19px}
+    #explorerDialog .dialog-dismiss{flex:0 0 auto;min-width:76px}
+    #explorerDialog p{margin:8px 0}
+    #explorerActionStatus{min-height:1.4em}
+    #explorerAudio[aria-pressed="true"]{background:#21639d;border-color:#60a5fa;color:#fff}
     #explorerStatus{min-height:1.4em}
     #daguerreotypeOptions[hidden]{display:none!important}
     #daguerreotypeOptions{width:100%}
@@ -911,17 +919,21 @@
     <div class="explorer-actions">
       <button id="explorerMystery" type="button">Mystery Sigil</button>
       <button id="explorerDaily" type="button">Daily Sigil</button>
-      <button id="explorerFour" type="button">Choose from Four</button>
-      <button id="explorerMatch" type="button">Sigil Match</button>
-      <button id="explorerAudio" type="button">Hear Your Star</button>
+      <button id="explorerFour" type="button" aria-haspopup="dialog">Choose from Four</button>
+      <button id="explorerMatch" type="button" aria-haspopup="dialog">Sigil Match</button>
+      <button id="explorerAudio" type="button" aria-pressed="false">Hear Your Star</button>
       <button id="explorerPause" type="button">Pause Motion</button>
       <button id="explorerSave" class="primary" type="button">Save Artwork</button>
       <button id="explorerSaveGrid" class="primary" type="button">Save 4-Sigil Square</button>
       <button id="explorerShare" type="button">Share / QR</button>
       <button id="explorerRecord" class="accent" type="button">Record 10s Clip</button>
     </div>
+    <p id="explorerActionStatus" role="status" aria-live="polite"></p>
     <label for="explorerDrag">Touch mode</label>
     <select id="explorerDrag"><option value="bend">Bend Lines</option><option value="moveSigil">Move Sigil</option><option value="moveBound">Move Boundary</option></select>
+    <dialog id="explorerDialog" aria-labelledby="explorerDialogTitle">
+      <div class="dialog-heading"><h2 id="explorerDialogTitle">Choose a Sigil</h2><button type="button" class="dialog-dismiss" id="closeExplorerDialog" autofocus>Close</button></div>
+      <p id="explorerDialogStatus" role="status" aria-live="polite"></p>
     <div id="explorerMatchFields" hidden>
       <input id="matchNameA" type="text" maxlength="80" placeholder="First name or word" aria-label="First signature name" />
       <input id="matchNameB" type="text" maxlength="80" placeholder="Second name or word" aria-label="Second signature name" />
@@ -931,6 +943,7 @@
       <p>Tap a design to make it your active artwork.</p>
       <div class="explorer-choice-grid" id="explorerChoiceGrid"></div>
     </div>
+    </dialog>
     <div id="explorerPoem" class="explorer-note" aria-live="polite"></div>
     <p id="explorerStatus" aria-live="polite"></p>
     <p>Names seed the geometry locally; these are artistic interpretations, not personality readings. <a href="https://davidasenecal.github.io/David-Website/#ideas" target="_blank" rel="noopener">Explore the ideas behind the artwork.</a> · <a href="./index24.html">Original Artist Engine (V24)</a></p>
@@ -3818,7 +3831,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       bandpass.Q.value = 1.4;
 
       noiseGainNode = audioCtx.createGain();
-      noiseGainNode.gain.value = 0.008;
+      noiseGainNode.gain.value = 0;
 
       whiteNoise.connect(bandpass);
       bandpass.connect(noiseGainNode);
@@ -3826,25 +3839,31 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       noiseGainNode.connect(mediaAudioDest);
       whiteNoise.start();
     }
-    if (audioCtx.state === 'suspended') {
-      try {
-        const res = audioCtx.resume();
-        if (res && typeof res.catch === 'function') res.catch(() => {});
-      } catch (e) {}
-    }
+    if (audioCtx.state !== 'running') return audioCtx.resume();
+    return Promise.resolve();
   }
 
-  function initOrToggleAudio() {
+  let audioStarting=false;
+  async function initOrToggleAudio() {
+    if(audioStarting)return audioEnabled;
     if (!audioEnabled) {
+      audioStarting=true;
+      let timer;
       try {
-        ensureAudioContext();
-        if (noiseGainNode) noiseGainNode.gain.setTargetAtTime(0.008, audioCtx.currentTime, 0.05);
+        // Call synchronously from the trusted tap, before yielding to a promise.
+        const resume=ensureAudioContext();
+        await Promise.race([resume,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Audio start timed out')),3500);})]);
+        if(audioCtx.state!=='running')throw new Error('Audio context did not start');
+        if (noiseGainNode) noiseGainNode.gain.setTargetAtTime(isPaused?0:0.008, audioCtx.currentTime, 0.05);
         audioEnabled = true;
         audioToggleBtn.textContent = 'Audio: On';
         audioToggleBtn.classList.add('audio-active');
       } catch (e) {
-        showToast('Web Audio is unavailable in this browser context.');
-      }
+        audioEnabled=false;
+        if(noiseGainNode&&audioCtx)noiseGainNode.gain.setTargetAtTime(0,audioCtx.currentTime,0.04);
+        console.warn('Unable to start audio:',e);
+        showToast('Audio could not start. Tap again or check your sound settings.');
+      } finally {clearTimeout(timer);audioStarting=false;}
     } else {
       audioEnabled = false;
       audioToggleBtn.textContent = 'Audio: Off';
@@ -3853,10 +3872,11 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         noiseGainNode.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.04);
       }
     }
+    return audioEnabled;
   }
 
-  function triggerBandAudioPing(channel, peakAmplitude) {
-    if (!audioEnabled || !audioCtx || isPaused || audioCtx.state !== 'running') return;
+  function triggerBandAudioPing(channel, peakAmplitude, audition=false) {
+    if (!audioEnabled || !audioCtx || (isPaused&&!audition) || audioCtx.state !== 'running') return;
     const now = audioCtx.currentTime;
     const root = currentPulsar.audioBaseHz;
     const scaleFrac = parseInt(scaleContinuumSlider.value, 10) / 100;
@@ -8320,6 +8340,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   function updateExplorerNote(){const t=EXPLORER_THEMES[explorerTheme.value];$id('explorerThemeNote').textContent=t.note;}
   function updateExplorerControls(){
     $id('explorerAudio').textContent=audioEnabled?'Mute Star':'Hear Your Star';
+    $id('explorerAudio').setAttribute('aria-pressed',String(audioEnabled));
     $id('explorerPause').textContent=isPaused?'Resume Motion':'Pause Motion';
     $id('explorerRecord').textContent=isRecordingVideo?recordBtn.textContent:'Record 10s Clip';
     $id('explorerDrag').value=dragModeSelect.value;
@@ -8390,23 +8411,62 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const button=document.createElement('button');button.type='button';
       const img=document.createElement('img');img.src=src;img.alt='Sigil design '+entry.label;
       const label=document.createElement('span');label.textContent=entry.label;
-      button.append(img,label);button.addEventListener('click',()=>applyExplorerDesign(entry.theme,entry.seed));
+      button.append(img,label);button.addEventListener('click',()=>{applyExplorerDesign(entry.theme,entry.seed);$id('explorerDialog').close();$id('explorerActionStatus').textContent=entry.label+' selected.';document.getElementById('canvas').scrollIntoView({block:'center'});});
       explorerChoiceGrid.appendChild(button);
     }
     explorerChoices.hidden=false;
   }
+  const explorerDialog=$id('explorerDialog'),dialogStatus=$id('explorerDialogStatus'),matchFields=$id('explorerMatchFields'),actionStatus=$id('explorerActionStatus');
+  $id('closeExplorerDialog').addEventListener('click',()=>explorerDialog.close());
+  function openExplorerDialog(title,match){
+    $id('explorerDialogTitle').textContent=title;dialogStatus.textContent='';
+    explorerChoices.hidden=true;matchFields.hidden=!match;
+    explorerChoiceGrid.replaceChildren();
+    if(!explorerDialog.open)explorerDialog.showModal();
+  }
+  let comparisonBusy=false;
+  async function runExplorerComparison(entries){
+    if(comparisonBusy)return;
+    if(isRecordingVideo){dialogStatus.textContent='Stop recording before comparing sigils.';return;}
+    comparisonBusy=true;$id('makeMatch').disabled=true;
+    dialogStatus.textContent='Generating '+entries.length+' sigil designs…';
+    // Give the modal a chance to paint before rendering the canvases.
+    await new Promise(resolve=>setTimeout(resolve,60));
+    try{
+      if(!explorerDialog.open)return;
+      showExplorerComparisons(entries);
+      dialogStatus.textContent='';matchFields.hidden=true;
+    }catch(e){console.error(e);dialogStatus.textContent='Could not render the designs. Try again or choose another theme.';}
+    finally{comparisonBusy=false;$id('makeMatch').disabled=false;}
+  }
   $id('explorerFour').addEventListener('click',()=>{
     const theme=explorerTheme.value,seen=new Set(),entries=[];
     while(entries.length<4){const seed=randomExplorerSeed();if(seen.has(seed))continue;seen.add(seed);entries.push({theme,seed,label:'Design '+(entries.length+1)});}
-    try{showExplorerComparisons(entries);}catch(e){console.error(e);showToast('Could not create the four choices.');}
+    openExplorerDialog('Choose from Four',false);runExplorerComparison(entries);
   });
-  $id('explorerMatch').addEventListener('click',()=>{$id('explorerMatchFields').hidden=!$id('explorerMatchFields').hidden;});
+  $id('explorerMatch').addEventListener('click',()=>{
+    openExplorerDialog('Sigil Match',true);dialogStatus.textContent='Enter two names or words to compare their artistic signatures.';
+  });
   $id('makeMatch').addEventListener('click',()=>{
     const a=$id('matchNameA').value.trim(),b=$id('matchNameB').value.trim(),theme=explorerTheme.value;
-    if(!a||!b){showToast('Enter both names or words first.');return;}
-    try{showExplorerComparisons([a,b].map(name=>({theme,seed:explorerSeedFromName(name,theme),label:name})));}catch(e){console.error(e);showToast('Could not compare the signatures.');}
+    if(!a||!b){dialogStatus.textContent='Enter both names or words first.';return;}
+    runExplorerComparison([a,b].map(name=>({theme,seed:explorerSeedFromName(name,theme),label:name})));
   });
-  $id('explorerAudio').addEventListener('click',()=>{audioToggleBtn.click();updateExplorerControls();});
+  $id('explorerAudio').addEventListener('click',async()=>{
+    const btn=$id('explorerAudio');if(audioStarting)return;
+    const starting=!audioEnabled;
+    btn.disabled=true;actionStatus.textContent=starting?'Starting star audio…':'Muting star audio…';
+    try{
+      const on=await initOrToggleAudio();
+      updateExplorerControls();
+      if(on){
+        // Audition immediately, even when the artwork is paused.
+        triggerBandAudioPing(0,1,true);
+        actionStatus.textContent=isPaused?'Star sample played. Resume Motion for continuous sound.':'Star audio is on. If you hear nothing, check your media volume and silent mode.';
+      }else actionStatus.textContent=starting?'Audio could not start. Tap Hear Your Star again and check your sound settings.':'Star audio is muted.';
+    }catch(e){console.error(e);actionStatus.textContent='Audio unavailable. Check sound settings and try again.';}
+    finally{btn.disabled=false;}
+  });
   $id('explorerPause').addEventListener('click',()=>{pauseBtn.click();updateExplorerControls();});
   $id('explorerDrag').addEventListener('change',()=>{dragModeSelect.value=$id('explorerDrag').value;dragModeSelect.dispatchEvent(new Event('change'));});
   $id('explorerSave').addEventListener('click',()=>saveBtn.click());
