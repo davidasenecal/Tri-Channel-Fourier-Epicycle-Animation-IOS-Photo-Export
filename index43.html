@@ -1364,17 +1364,22 @@ body > .sigil-brand-banner .sigil-brand-title{font:600 23px/1.05 Georgia,serif;l
 body > .sigil-brand-banner .sigil-brand-credit{font:400 12px/1.4 system-ui,sans-serif;letter-spacing:0;color:var(--text-muted)}
 .masthead-return{position:relative;z-index:1;flex:0 0 auto;min-height:36px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:7px 9px;border:1px solid var(--border-subtle);border-radius:6px;color:var(--accent);font:500 12px/1.2 system-ui,sans-serif;text-decoration:none;background:var(--panel-bg)}
 .masthead-return:hover,.masthead-return:focus-visible{border-color:var(--accent);color:var(--accent)}
-/* One compact, non-wrapping transfer row; the website link lives in the masthead. */
-.engine-brand .loom-actions{display:grid;grid-template-columns:minmax(0,.68fr) minmax(0,1.36fr) minmax(0,1.3fr);gap:5px;width:100%}
-.engine-brand .loom-actions > button,.engine-brand .loom-actions > .companion-open{
+/* Keep generation first. One shared row moves beneath each mode's generation controls. */
+#companionActions{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.28fr) minmax(0,1.2fr);gap:5px;width:100%;margin:0;container-type:inline-size}
+#companionActions > button,#companionActions > .companion-open{
   box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;
   min-height:42px;height:42px;padding:5px 2px;border-radius:6px;
-  font:650 clamp(9.5px,2.75vw,13px)/1.15 system-ui,sans-serif;
-  letter-spacing:0;white-space:nowrap;text-align:center;text-decoration:none
+  font:650 clamp(8.5px,2.55vw,13px)/1.15 system-ui,sans-serif;
+  font-size:clamp(8.5px,2.95cqw,13px);
+  letter-spacing:0;white-space:nowrap;text-align:center;text-decoration:none;box-shadow:none;text-shadow:none
 }
-.engine-brand .loom-actions > .companion-open{max-width:none;background:transparent;border:1px solid var(--border-subtle);color:var(--studio-teal)}
-.engine-brand .loom-actions > .companion-open:hover,.engine-brand .loom-actions > .companion-open:focus-visible{border-color:var(--studio-teal);background:var(--panel-elevated);text-decoration:none}
-@media(max-width:350px){.engine-brand .loom-actions{gap:4px}.engine-brand .loom-actions > button,.engine-brand .loom-actions > .companion-open{font-size:9.5px;padding-inline:1px}}
+#companionActions > #sendToLoomBtn{background:#a1d1c8;border-color:#a1d1c8;color:#172b28}
+#companionActions > #sendFourToLoomBtn{background:#263b39;border-color:#568b81;color:#c6e7e0}
+#companionActions > .companion-open{max-width:none;background:transparent;border:1px solid var(--border-subtle);color:var(--studio-teal)}
+#companionActions > .companion-open:hover,#companionActions > .companion-open:focus-visible{border-color:var(--studio-teal);background:var(--panel-elevated);text-decoration:none}
+body:not(.sigil-ready) #companionActions > *{font-size:clamp(11px,3.5cqw,13px)}
+body.mode-chooser #companionActions{display:none!important}
+@media(max-width:350px){#companionActions{gap:4px}#companionActions > button,#companionActions > .companion-open{padding-inline:1px}}
 body.exhibition-mode > .sigil-brand-banner{display:none!important}
 @media(max-width:599px){body > .sigil-brand-banner{gap:7px;padding:8px 9px;min-height:72px}body > .sigil-brand-banner .sigil-brand-logo{width:29px;height:29px}body > .sigil-brand-banner .sigil-brand-content{gap:7px}body > .sigil-brand-banner .sigil-brand-kicker{font-size:8px;letter-spacing:.04em;line-height:1.25}body > .sigil-brand-banner .sigil-brand-title{font-size:20px}body > .sigil-brand-banner .sigil-brand-credit{font-size:10px} .masthead-return{font-size:10.5px;padding:6px;min-height:36px;white-space:nowrap;text-align:center;max-width:none;flex-shrink:0}}
 @media(max-width:999px){
@@ -1394,10 +1399,13 @@ body.exhibition-mode > .sigil-brand-banner{display:none!important}
 
 
 /* Progressive disclosure: distinguish mode selection from a user-created design. */
-body:not(.mode-chooser) .engine-brand .mode-category[aria-pressed="false"]{color:#898e8c}
-body:not(.mode-chooser) .engine-brand .mode-category[aria-pressed="false"]:hover,
-body:not(.mode-chooser) .engine-brand .mode-category[aria-pressed="false"]:focus-visible{color:var(--text-main)}
-body:not(.sigil-ready) .engine-brand .loom-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+body:not(.mode-chooser) .engine-brand .mode-category[aria-pressed="false"]{
+  background:transparent!important;color:#747c7b!important;border-color:transparent!important
+}
+body:not(.mode-chooser) .engine-brand .mode-category[aria-pressed="false"] .mode-name{color:#747c7b!important}
+body:not(.mode-chooser) .engine-brand .mode-category[aria-pressed="false"] .mode-subtitle{color:#6f7776!important}
+body:not(.mode-chooser) .engine-brand .mode-category[aria-pressed="false"]:focus-visible{outline:2px solid var(--studio-teal);outline-offset:2px}
+body:not(.sigil-ready) #companionActions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 body:not(.sigil-ready) #sendToLoomBtn,
 body:not(.sigil-ready) #explorerPanel .requires-sigil{display:none!important}
 body:not(.sigil-ready) #explorerPanel .explorer-essentials{grid-template-columns:minmax(0,1fr)}
@@ -1477,11 +1485,6 @@ body > .sigil-brand-banner .sigil-brand-content{flex:1 1 0}
         <span class="mode-begin">Begin Manifestation</span>
       </button>
     </nav>
-    <div class="loom-actions" aria-label="Aetheric Loom transfers">
-      <button id="sendFourToLoomBtn" class="companion-send" type="button" title="Preview four variations for Aetheric Loom" aria-label="Preview four variations for Aetheric Loom">Preview 4</button>
-      <button id="sendToLoomBtn" class="companion-send" type="button" title="Send current design to Aetheric Loom" aria-label="Send current design to Aetheric Loom">Send to Aetheric Loom</button>
-      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=19" target="_self">Open Aetheric Loom</a>
-    </div>
   </div>
   <div id="videoRecordMount" aria-hidden="true"></div>
 
@@ -1500,6 +1503,11 @@ body > .sigil-brand-banner .sigil-brand-content{flex:1 1 0}
     <label for="explorerName">Name or word (optional)</label>
     <div class="explorer-name-row"><input id="explorerName" type="text" maxlength="80" placeholder="Enter a name or word" autocomplete="off" /><button id="clearExplorerName" type="button">Clear</button></div>
     <button id="explorerGenerate" type="button">Generate My Sigil</button>
+    <div id="companionActions" class="loom-actions" aria-label="Aetheric Loom transfers">
+      <button id="sendFourToLoomBtn" class="companion-send" type="button" title="Preview four variations for Aetheric Loom" aria-label="Preview four variations for Aetheric Loom">Preview 4 Designs</button>
+      <button id="sendToLoomBtn" class="companion-send" type="button" title="Send current design to Aetheric Loom" aria-label="Send current design to Aetheric Loom">Send to Aetheric Loom</button>
+      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=20" target="_self">Open Aetheric Loom</a>
+    </div>
     <div class="explorer-actions explorer-essentials">
       <button id="explorerPause" type="button"><span id="explorerPauseLabel">Pause Motion</span></button>
       <button id="explorerSave" class="primary requires-sigil" type="button" aria-label="Save Artwork">Save Artwork</button>
@@ -9537,6 +9545,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   function setExplorerMode(enabled){
     document.body.classList.remove('mode-chooser');
     document.body.classList.toggle('explorer-mode',enabled);
+    (enabled?$id('explorerGenerate'):document.querySelector('header .header-top > .quick-actions')).after($id('companionActions'));
     $id('returnExplorerMode').setAttribute('aria-pressed',String(enabled));
     $id('enterArtistMode').setAttribute('aria-pressed',String(!enabled));
     if(!enabled)stopExplorerAudio();
@@ -9783,7 +9792,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           updateQuadControls();
         }catch(e){tile.api=null;label.textContent='Preview failed';quadStatus.textContent='A preview could not load. Tap Randomize Four to retry.';updateQuadControls();}
       });
-      const url=new URL(location.pathname,location.origin);url.searchParams.set('quadTile','1');url.searchParams.set('variationEngine','2');url.searchParams.set('v','19');frame.src=url.href;
+      const url=new URL(location.pathname,location.origin);url.searchParams.set('quadTile','1');url.searchParams.set('variationEngine','2');url.searchParams.set('v','20');frame.src=url.href;
       card.append(frame,button);quadGrid.append(card);
     });
     quadLoadTimer=setTimeout(()=>{if(quadModalOpen&&generation===quadGeneration&&!quadReady())quadStatus.textContent='Preview is taking longer than expected. Tap Randomize Four to retry.';},18000);
@@ -9925,7 +9934,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let loomWindow = null;
   var pendingLoomTransfer = null;
   const loomOpenLink=$id('openAethericLoomLink');
-  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=19';
+  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=20';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -9977,7 +9986,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     sendToLoomBtn.disabled = false;
     sendFourToLoomBtn.disabled = false;
     sendToLoomBtn.textContent = 'Send to Aetheric Loom';
-    sendFourToLoomBtn.textContent = 'Preview 4';
+    sendFourToLoomBtn.textContent = 'Preview 4 Designs';
     $id('quadSendOne').textContent='Send selected to Aetheric Loom';
     $id('quadSendFour').textContent='Send 4 to Aetheric Loom';
     updateQuadControls();
@@ -10064,7 +10073,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=19');
+      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=20');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
