@@ -1151,6 +1151,15 @@
     #quadModal .loom-actions{margin:0}
     @media(max-width:350px){.sigil-brand-content{padding:5px 7px;gap:5px}.sigil-brand-kicker{font-size:8px}.loom-actions .companion-send{font-size:12px}}
 
+
+    .engine-brand .companion-open{box-sizing:border-box;width:100%;max-width:540px;min-height:43px;display:flex;align-items:center;justify-content:center;background:#26343c;border:1px solid #69bacb;border-radius:7px;font-size:14px;color:#d8f7ff;padding:8px 12px}
+    #loomReplaceModal{z-index:1900;background:#070b14d9;padding:16px}
+    #loomReplaceModal .loom-replace-panel{width:min(100%,460px);background:#18242d;border:1px solid #76d1de;border-radius:12px;padding:16px;display:grid;gap:10px;color:#f8fafc}
+    #loomReplaceModal h2{margin:0;color:#f5c97a;font-size:18px}
+    #loomReplaceModal p{margin:0;font-size:14px;line-height:1.4;color:#d4e0e5}
+    #loomReplacementSlots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    #loomReplacementSlots button{min-height:58px;white-space:normal;overflow-wrap:anywhere;background:#294957;color:#f8fafc;border:1px solid #75bcca;font-size:13px}
+    #loomReplaceCancel{min-height:44px}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -1191,7 +1200,7 @@
       <button id="sendToLoomBtn" class="companion-send" type="button">Send design to Aetheric Loom</button>
       <button id="sendFourToLoomBtn" class="companion-send" type="button">Preview 4 for Aetheric Loom</button>
     </div>
-    <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/" target="_blank" rel="noopener noreferrer">Open Aetheric Loom</a>
+    <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/#companion" target="AethericLoomCompanion" rel="opener">Open Aetheric Loom</a>
     <a class="back-to-art" href="https://davidasenecal.github.io/David-Website/#interactive">Return to art website</a>
   </div>
   <div id="videoRecordMount" aria-hidden="true"></div>
@@ -2041,6 +2050,15 @@ R O T A S"></textarea>
         <button id="quadImageOne" type="button" class="primary">Save Selected Image</button><button id="quadVideoOne" type="button" class="accent">Record Selected Video</button>
         <button id="quadImageAll" type="button" class="primary">Save Four-Panel Image</button><button id="quadVideoAll" type="button" class="accent">Record Four-Panel Video</button>
       </div>
+    </div>
+  </div>
+
+  <div id="loomReplaceModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="loomReplaceTitle">
+    <div class="loom-replace-panel">
+      <h2 id="loomReplaceTitle">Aetheric Loom sources are full</h2>
+      <p>Select a source to replace with this design. The other three sources are kept.</p>
+      <div id="loomReplacementSlots"></div>
+      <button id="loomReplaceCancel" type="button">Cancel transfer</button>
     </div>
   </div>
 
@@ -9393,37 +9411,64 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     else{$id('quadVideoAll').textContent='Record Four-Panel Video';$id('quadVideoOne').textContent='Record Selected Video';}
     $id('quadPause').textContent=quadPaused?'Resume Preview':'Pause Preview';$id('quadPause').setAttribute('aria-pressed',String(quadPaused));
   }
-  function quadProfile(theme,seed,index){
-    const r=createSeededRng(seed),state=explorerProfile(theme,seed);
-    const spin=r()>.5?'cw':'ccw';
-    const colorEnds={elemental:'#f4f1e8',hidden:'#c6b694',paranoid:'#98adb9',hybrid:'#a2b49f',daguerreotype:'#777875',celestial:'#cbdce7'};
-    // Themes bring a distinct material, ink palette, geometry and base color.
-    state.backgroundGradient={mode:index===0?'solid':index%2?'linear':'radial',end:colorEnds[theme],angle:Math.round(r()*360),x:30+Math.round(r()*40),y:30+Math.round(r()*40),radius:75+Math.round(r()*45)};
-    state.autoRotDir=spin;state.autoRotSpeed=12+Math.round(r()*32);
-    state.boundAutoRotDir=index%2?'ccw':'cw';state.boundAutoRotSpeed=10+Math.round(r()*20);
-    state.boundSpinAxis=spatialShapes.includes(state.boundShape)?'xyz':'z';
-    state.speed=28+Math.round(r()*45);state.sigilRot=Math.round(r()*360);state.randomSquareOnExport=randomMagickSquareOnExport;
-    return state;
-  }
+  // Four related variations start with an immutable snapshot of the artwork
+  // currently in the main engine, including imported SVG, plate, pulsar and geometry.
+  let quadBaseSnapshot=null;
+  const quadVariationNames=['Chromatic','Architectural','Nocturne','Radiant'];
   function quadEntries(){
-    const themes=shuffledCopy(Object.keys(EXPLORER_THEMES)).slice(0,4),seen=new Set();
-    return themes.map((theme,index)=>{
-      let seed;do{seed=randomExplorerSeed();}while(seen.has(seed));seen.add(seed);
-      return {theme,seed,index,state:quadProfile(theme,seed,index)};
+    const base=quadBaseSnapshot||JSON.parse(JSON.stringify(historySnapshot()));
+    const palettes=[
+      ['#f3e7d0','#172c49','#ad3f36','#b68a37'],
+      ['#dce8e3','#173e44','#476b9b','#8d5c37'],
+      ['#172533','#e1b96f','#74c8cb','#af85bc'],
+      ['#eee1ce','#7d264b','#29675e','#b3873a']
+    ];
+    const shapes=[['doubleCircle','hexagram','astrolabe'],['cube','octahedron','diamond'],['sphere','torus','orbitals'],['rosette','seedLife','pentagram']];
+    const limit=(n,min,max)=>Math.max(min,Math.min(max,n));
+    const pick=(arr,r)=>arr[Math.floor(r()*arr.length)];
+    const mix=(hex,target,t)=>{
+      if(!/^#[0-9a-f]{6}$/i.test(hex||''))return target;
+      return '#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-t)+parseInt(target.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+    };
+    return quadVariationNames.map((name,index)=>{
+      const seed=randomExplorerSeed(),r=createSeededRng(seed),entry=JSON.parse(JSON.stringify(base)),st=entry.state;
+      const p=palettes[index],original=st.baseColor||'#f4f1e8';
+      st.baseColor=index===2?mix(original,p[0],.96):mix(original,p[0],.65+r()*.27);
+      st.backgroundGradient={mode:index===0?'linear':index===1?'solid':'radial',end:index===2?'#080d16':mix(st.baseColor,p[3],.22+r()*.18),angle:Math.round(r()*360),x:30+Math.round(r()*40),y:30+Math.round(r()*40),radius:80+Math.round(r()*45)};
+      st.sigilInk=index===0?'tri':'custom';st.sigilColor=mix(st.sigilColor,p[1],.77);
+      st.sigilThickness=Math.round(limit((Number(st.sigilThickness)||100)*[.7,1.35,.95,1.8][index]*(.85+r()*.3),35,275));
+      st.sigilOpacity=100;st.sigilScale=Math.round(limit((Number(st.sigilScale)||100)*[1.12,.86,1.22,.75][index]*(.92+r()*.16),45,155));
+      st.sigilRot=((Number(st.sigilRot)||0)+[16,80,150,240][index]+Math.round(r()*35))%360;
+      st.boundShape=pick(shapes[index],r);st.boundColorSelect='custom';st.boundColor=p[2];st.boundOpacity=[80,95,65,85][index];
+      st.doubleCircleInnerColor=p[2];st.doubleCircleOuterColor=p[3];st.compoundColor1=p[2];st.compoundColor2=p[3];
+      st.boundScale=Math.round(limit((Number(st.boundScale)||90)*[1.1,.85,1.2,.95][index],45,130));st.boundRot=Math.round(r()*360);
+      st.boundTiltX=15+Math.round(r()*55);st.boundTiltY=10+Math.round(r()*50);st.boundSpinAxis=spatialShapes.includes(st.boundShape)?'xyz':'z';
+      st.autoRotDir=index%2?'ccw':'cw';st.autoRotSpeed=10+Math.round(r()*34);st.boundAutoRotDir=index%2?'cw':'ccw';st.boundAutoRotSpeed=8+Math.round(r()*28);
+      st.speed=25+Math.round(r()*45);st.dispersion=Math.round(limit((Number(st.dispersion)||100)*(.68+r()*.65),0,200));
+      st.secondaryBoundary={...st.secondaryBoundary,Shape:pick(['circle','diamond','hexagon','none'],r),Color:p[3],Size:75+Math.round(r()*40),Opacity:30+Math.round(r()*40),AutoDir:index%2?'ccw':'cw'};
+      if(index===2){st.plateOpacity=Math.round((Number(st.plateOpacity)||0)*.45);st.matOpacity=Math.round(limit((Number(st.matOpacity)||0)+12,0,100));}
+      if(index===3){st.plateOpacity=Math.round(limit((Number(st.plateOpacity)||0)*1.3,0,100));}
+      // Affine reshaping retains the main sigil's connections, not unrelated seeds.
+      if(!entry.custom){
+        const cx=entry.centroid.x,cy=entry.centroid.y,stretch=[1.08,.82,1.19,.94][index],shear=[.09,-.19,.24,-.12][index]*(.65+r()*.7);
+        entry.segments=entry.segments.map(seg=>({...seg,pts:seg.pts.map(pt=>{const x=pt.bx-cx,y=pt.by-cy;return {...pt,bx:cx+x*stretch+y*shear,by:cy+y/stretch};})}));
+      }
+      entry.scale=st.sigilScale/100;entry.reveal=1;entry.phase=0;entry.cycles=0;
+      return {theme:entry.theme,seed,index,name,state:st,snapshot:entry};
     });
   }
   function setQuadSelection(index){
     if(quadRecording)return;quadSelected=index;updateQuadControls();
-    if(quadReady())quadStatus.textContent='Design '+(index+1)+' selected · '+EXPLORER_THEMES[quadTiles[index].entry.theme].name;
+    if(quadReady())quadStatus.textContent='Design '+(index+1)+' selected · '+quadTiles[index].entry.name;
   }
   function clearQuadTiles(){clearTimeout(quadLoadTimer);quadGeneration++;quadTiles=[];quadGrid.replaceChildren();}
   function setQuadPaused(paused){
     quadPaused=paused;for(const t of quadTiles)if(t.api)t.api.pause(paused);updateQuadControls();
   }
   function configureQuadTile(tile,entry){
-    tile.entry=entry;tile.label.textContent='Design '+(tile.index+1)+' · '+EXPLORER_THEMES[entry.theme].name;
+    tile.entry=entry;tile.label.textContent='Design '+(tile.index+1)+' · '+entry.name;
     tile.button.setAttribute('aria-label','Select '+tile.label.textContent);
-    tile.api.configure(entry.theme,entry.state);tile.api.pause(quadPaused);
+    tile.api.configure(entry.theme,entry.state,entry.snapshot);tile.api.pause(quadPaused);
   }
   function regenerateQuad(){
     if(quadRecording)return;
@@ -9451,7 +9496,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           updateQuadControls();
         }catch(e){tile.api=null;label.textContent='Preview failed';quadStatus.textContent='A preview could not load. Tap Randomize Four to retry.';updateQuadControls();}
       });
-      const url=new URL(location.pathname,location.origin);url.searchParams.set('quadTile','1');frame.src=url.href;
+      const url=new URL(location.pathname,location.origin);url.searchParams.set('quadTile','1');url.searchParams.set('variationEngine','2');frame.src=url.href;
       card.append(frame,button);quadGrid.append(card);
     });
     quadLoadTimer=setTimeout(()=>{if(quadModalOpen&&generation===quadGeneration&&!quadReady())quadStatus.textContent='Preview is taking longer than expected. Tap Randomize Four to retry.';},18000);
@@ -9460,13 +9505,14 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   function openQuadPreview(){
     if(isRecordingVideo){showToast('Stop the current recording before opening the four-panel preview.');return;}
     if(quadModalOpen)return;
+    quadBaseSnapshot=JSON.parse(JSON.stringify(historySnapshot()));
     quadModalOpen=true;quadModal.classList.add('open');
     const duration=Number(videoDurationSelect.value);$id('quadDuration').value=duration===5||duration===15?String(duration):'10';
     regenerateQuad();$id('quadClose').focus();
   }
   function closeQuadPreview(){
     if(quadRecording)return;
-    quadModalOpen=false;quadModal.classList.remove('open');clearQuadTiles();quadPaused=false;lastFrameTime=performance.now();render(performance.now(),true);
+    quadModalOpen=false;quadBaseSnapshot=null;quadModal.classList.remove('open');clearQuadTiles();quadPaused=false;lastFrameTime=performance.now();render(performance.now(),true);
   }
   function quadExportPlan(all,video){
     if(!quadReady())throw Error('The preview is not ready');
@@ -9574,7 +9620,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     document.body.classList.add('quad-tile-mode');let archivalCanvas=null;
     window.__quadTileEngine={
       canvas,
-      configure(theme,state){customVectorSigilOverride=null;explorerTheme.value=theme;applyStateObject(state);drawReveal=1;fitBlend=isFitted?1:0;rotationPhase=0;rotationCycles=0;hideGuidesForExport=true;render(performance.now(),true);},
+      configure(theme,state,entry){hideGuidesForExport=true;if(entry){restoreHistoryEntry(JSON.parse(JSON.stringify(entry)));}else{customVectorSigilOverride=null;explorerTheme.value=theme;applyStateObject(state);}drawReveal=1;fitBlend=isFitted?1:0;rotationPhase=0;rotationCycles=0;render(performance.now(),true);},
       pause(on){isPaused=Boolean(on);},
       stamp(quote){return {quote,rows:randomMagickSquareOnExport?nextExportSquare():getActiveSquareRows().slice()};},
       composite(stamp){if(!archivalCanvas)archivalCanvas=document.createElement('canvas');if(archivalCanvas.width!==canvas.width)archivalCanvas.width=canvas.width;if(archivalCanvas.height!==canvas.height+EXPORT_FOOTER_HEIGHT)archivalCanvas.height=canvas.height+EXPORT_FOOTER_HEIGHT;drawArchivalCompositeOnto(archivalCanvas.getContext('2d'),archivalCanvas.width,archivalCanvas.height,stamp);return archivalCanvas;},
@@ -9589,7 +9635,10 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   const SIGIL_TAB_NAME = 'CelestialSigilEngineCompanion';
   const LOOM_TAB_NAME = 'AethericLoomCompanion';
   let loomWindow = null;
+  let loomLinkRequestedAt=0;
   var pendingLoomTransfer = null;
+  const loomOpenLink=$id('openAethericLoomLink');
+  function updateLoomLink(url){try{const u=new URL(url);if(u.origin===LOOM_ORIGIN&&u.pathname==='/'){u.hash='companion';loomOpenLink.href=u.href;}}catch(_) {}}
 
   function focusLoomCompanion() {
     if (!loomWindow || loomWindow.closed) return false;
@@ -9614,10 +9663,36 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     return tab;
   }
 
-  document.getElementById('openAethericLoomLink').addEventListener('click', (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    try { if (openLoomCompanion()) event.preventDefault(); } catch (_) {}
+  // Actual native navigation to a fragment on the named companion document:
+  // same-document navigation preserves the existing composition even on iOS.
+  loomOpenLink.addEventListener('click',()=>{
+    window.name=SIGIL_TAB_NAME;loomLinkRequestedAt=Date.now();
+    // Do not cancel native navigation or depend on window.focus().
   });
+
+  function offerLoomReplacement(packet,slots){
+    const modal=$id('loomReplaceModal'),grid=$id('loomReplacementSlots');grid.replaceChildren();
+    const choices=Array.isArray(slots)?slots.filter(x=>x&&/^[A-D]$/.test(x.label)&&Number.isInteger(x.revision)):[];
+    if(!choices.length){showToast('Aetheric Loom is full. Clear or swap a source, then send again.');return;}
+    choices.forEach(choice=>{
+      const btn=document.createElement('button');btn.type='button';btn.textContent='Replace '+choice.label+' · '+String(choice.name||'Existing source').slice(0,45);
+      btn.addEventListener('click',()=>{
+        modal.classList.remove('open');
+        if(!openLoomCompanion()){showToast('Open Aetheric Loom, then send again.');return;}
+        sendToLoomBtn.disabled=true;sendFourToLoomBtn.disabled=true;$id('quadSendOne').disabled=true;$id('quadSendFour').disabled=true;
+        startLoomPacket({...packet,id:newLoomId(),replaceSlot:choice.label,replaceRevision:choice.revision},1);
+      });grid.append(btn);
+    });
+    modal.classList.add('open');$id('loomReplaceCancel').focus();
+  }
+  $id('loomReplaceCancel').addEventListener('click',()=>{$id('loomReplaceModal').classList.remove('open');showToast('Transfer cancelled · existing sources preserved');});
+  function newLoomId(){return crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);}
+  function startLoomPacket(packet,count){
+    const deliver=()=>{try{loomWindow.postMessage(packet,LOOM_ORIGIN);}catch(_){}};
+    pendingLoomTransfer={id:packet.id,count,packet,timer:setInterval(deliver,1000),
+      timeout:setTimeout(()=>finishLoomTransfer('No confirmation from Aetheric Loom. Sign in or allow pop-ups, then retry.'),60000)};
+    deliver();
+  }
 
   function finishLoomTransfer(message) {
     if (pendingLoomTransfer) {
@@ -9641,7 +9716,9 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const msg = event.data;
     if (event.origin !== LOOM_ORIGIN || !event.source || !msg) return;
     if ((msg.type === 'aetheric-loom:companion-ready' || msg.type === 'aetheric-loom:companion-hello') &&
-        (event.source === loomWindow || event.source === window.opener)) {
+        (event.source === loomWindow || event.source === window.opener || (loomLinkRequestedAt>0&&Date.now()-loomLinkRequestedAt<120000))) {
+      loomLinkRequestedAt=0;
+      updateLoomLink(msg.loomUrl);
       loomWindow = event.source;
       window.name = SIGIL_TAB_NAME;
       if (msg.type === 'aetheric-loom:companion-ready') {
@@ -9650,6 +9727,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       return;
     }
     if (!p || event.source !== loomWindow || msg.type !== 'aetheric-loom:import-result' || msg.id !== p.id) return;
+    updateLoomLink(msg.loomUrl);
+    if(p.count===1&&msg.reason==='full'&&Array.isArray(msg.slots)){const packet=p.packet;finishLoomTransfer('Choose a source to replace in Aetheric Loom');offerLoomReplacement(packet,msg.slots);return;}
     if (msg.ok && p.count === 4 && msg.count === 4) {
       finishLoomTransfer('Four designs sent to Aetheric Loom · Sources A–D');
     } else if (msg.ok && p.count === 1 && /^[A-D]$/.test(msg.slot)) {
@@ -9678,15 +9757,9 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         finishLoomTransfer('Design set is too large for direct transfer. Use PNG export.'); return;
       }
       loomWindow.focus();
-      const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
-      const packet = count === 4 ? { type: 'aetheric-loom:import-sigils', id, pngs } :
-        { type: 'aetheric-loom:import-sigil', id, png: pngs[0] };
-      const deliver = () => {
-        try { loomWindow.postMessage(packet, LOOM_ORIGIN); } catch (_) {}
-      };
-      pendingLoomTransfer = { id, count, timer: setInterval(deliver, 1000),
-        timeout: setTimeout(() => finishLoomTransfer('No confirmation from Aetheric Loom. Sign in or allow pop-ups, then retry.'), 60000) };
-      deliver();
+      const id=newLoomId();
+      const packet=count===4?{type:'aetheric-loom:import-sigils',id,pngs}:{type:'aetheric-loom:import-sigil',id,png:pngs[0]};
+      startLoomPacket(packet,count);
     } catch (_) { finishLoomTransfer('Could not capture or send the design. Try PNG export.'); }
   }
   sendToLoomBtn.addEventListener('click', () => sendDesignsToLoom(1));
