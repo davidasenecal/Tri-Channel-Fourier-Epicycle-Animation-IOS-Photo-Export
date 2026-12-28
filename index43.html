@@ -1354,17 +1354,41 @@ body.mode-chooser .engine-brand .mode-category:hover,body.mode-chooser .engine-b
 body.mode-chooser .engine-brand .mode-category:hover .mode-begin,body.mode-chooser .engine-brand .mode-category:focus-visible .mode-begin{background:var(--mode-ink);color:var(--mode-base)}
 @media(max-width:380px){body.mode-chooser .engine-brand .mode-categories{gap:7px}body.mode-chooser .engine-brand .mode-categories > .mode-category{padding:13px 7px 8px;gap:9px}body.mode-chooser .engine-brand .mode-category .mode-begin{font-size:10.5px}}
 
+
+/* Studio masthead: identity and return navigation always precede the artwork. */
+body > .sigil-brand-banner{display:flex;justify-content:space-between;gap:12px;width:calc(100% - 24px);max-width:776px;margin:10px auto 0;padding:10px 12px;min-height:72px;box-sizing:border-box;background:var(--panel-bg);border:1px solid var(--border-subtle);border-radius:10px}
+body > .sigil-brand-banner .sigil-brand-content{justify-content:flex-start;min-width:0;gap:10px;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+body > .sigil-brand-banner .sigil-brand-logo{width:38px;height:38px;filter:none}
+body > .sigil-brand-banner .sigil-brand-kicker{color:var(--text-muted);font-size:10px;font-weight:600;letter-spacing:.09em}
+body > .sigil-brand-banner .sigil-brand-title{font:600 23px/1.05 Georgia,serif;letter-spacing:.035em;text-transform:none;color:var(--text-main);text-shadow:none;margin:0}
+body > .sigil-brand-banner .sigil-brand-credit{font:400 12px/1.4 system-ui,sans-serif;letter-spacing:0;color:var(--text-muted)}
+.masthead-return{position:relative;z-index:1;flex:0 0 auto;min-height:36px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:7px 9px;border:1px solid var(--border-subtle);border-radius:6px;color:var(--accent);font:500 12px/1.2 system-ui,sans-serif;text-decoration:none;background:var(--panel-bg)}
+.masthead-return:hover,.masthead-return:focus-visible{border-color:var(--accent);color:var(--accent)}
+.engine-brand .companion-navigation{grid-template-columns:minmax(0,1fr)}
+body.exhibition-mode > .sigil-brand-banner{display:none!important}
+@media(max-width:599px){body > .sigil-brand-banner{gap:7px;padding:8px 9px;min-height:72px}body > .sigil-brand-banner .sigil-brand-logo{width:29px;height:29px}body > .sigil-brand-banner .sigil-brand-content{gap:7px}body > .sigil-brand-banner .sigil-brand-kicker{font-size:8px;letter-spacing:.04em;line-height:1.25}body > .sigil-brand-banner .sigil-brand-title{font-size:20px}body > .sigil-brand-banner .sigil-brand-credit{font-size:10px} .masthead-return{font-size:10.5px;padding:6px;min-height:36px;white-space:normal;text-align:center;max-width:92px}}
+@media(max-width:999px){
+ body.preview-pinned:not(.exhibition-mode){--masthead-h:82px;--pin-art-height:min(39dvh,max(110px,calc(100dvh - 365px)));padding-top:calc(var(--masthead-h) + var(--pin-art-height) + 112px + env(safe-area-inset-top))}
+ body.preview-pinned:not(.exhibition-mode) > .sigil-brand-banner{position:fixed;top:env(safe-area-inset-top);z-index:32;left:50%;transform:translateX(-50%);margin:0;height:var(--masthead-h)}
+ body.preview-pinned:not(.exhibition-mode) canvas#canvas{top:calc(var(--masthead-h) + env(safe-area-inset-top));max-height:var(--pin-art-height)}
+ body.preview-pinned:not(.exhibition-mode) .persistent-controls{top:calc(var(--masthead-h) + var(--pin-art-height) + 8px + env(safe-area-inset-top))}
+}
+@media(min-width:1000px){
+ body:not(.exhibition-mode):not(.quad-tile-mode){grid-template-rows:auto auto 1fr;row-gap:0}
+ body:not(.exhibition-mode):not(.quad-tile-mode) > .sigil-brand-banner{grid-column:1/-1;grid-row:1;max-width:none;width:100%;margin:0 0 14px;min-height:68px}
+ body:not(.exhibition-mode):not(.quad-tile-mode) > .sigil-hero{grid-row:2/4;min-height:calc(100dvh - 140px)}
+ body:not(.exhibition-mode):not(.quad-tile-mode) .sigil-hero canvas#canvas{max-height:calc(100dvh - 170px)}
+ body:not(.exhibition-mode):not(.quad-tile-mode) > .engine-brand{grid-row:2}
+ body:not(.exhibition-mode):not(.quad-tile-mode) > header,body:not(.exhibition-mode):not(.quad-tile-mode) > #explorerPanel{grid-row:3}
+}
+
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
   <button id="exitExhibitionBtn" aria-label="Exit Exhibition Mode">✕ Exit Exhibition</button>
 
-  <!-- The live artwork is the full-bleed masthead, before all identity and controls. -->
-  <div id="sigilHero" class="sigil-hero">
-    <canvas id="canvas" width="750" height="1035" aria-label="Interactive animated sigil artwork"></canvas>
-  </div>
-  <div class="engine-brand" aria-label="David A Senecal · Sigil Engine">
-    <div class="sigil-brand-banner" role="banner" aria-label="Celestial &amp; Atomic Schematic Sigil Engine — David A Senecal">
+  <!-- Studio identity and website return precede the live artwork. -->
+  <div class="sigil-brand-banner" role="banner" aria-label="Celestial &amp; Atomic Schematic Sigil Engine — David A Senecal">
     <svg class="sigil-brand-bg" viewBox="0 0 600 58" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 14 H135 L165 29 H215 M600 44 H455 L425 29 H385" stroke="#38bdf8" stroke-opacity=".45" stroke-width="1.2" fill="none"/>
       <path d="M0 44 H145 L175 29 H215" stroke="#34d399" stroke-opacity=".4" stroke-width="1.2" fill="none"/>
@@ -1381,10 +1405,15 @@ body.mode-chooser .engine-brand .mode-category:hover .mode-begin,body.mode-choos
       <div class="sigil-brand-text">
         <span class="sigil-brand-kicker">CELESTIAL &amp; ATOMIC SCHEMATIC</span>
         <h1 class="sigil-brand-title" aria-label="Celestial &amp; Atomic Schematic Sigil Engine">Sigil Engine</h1>
-        <a class="sigil-brand-credit" href="https://davidasenecal.github.io/David-Website/">Created by David A Senecal</a>
+        <span class="sigil-brand-credit">Created by David A Senecal</span>
       </div>
     </div>
+    <a class="masthead-return" href="https://davidasenecal.github.io/David-Website/#interactive">Return to website</a>
   </div>
+  <div id="sigilHero" class="sigil-hero">
+    <canvas id="canvas" width="750" height="1035" aria-label="Interactive animated sigil artwork"></canvas>
+  </div>
+  <div class="engine-brand" aria-label="David A Senecal · Sigil Engine">
     <nav class="mode-categories" aria-label="Choose a creative mode">
       <button id="returnExplorerMode" class="mode-category mode-acolyte" type="button" aria-pressed="false" aria-label="Acolyte — Exploration Mode">
         <svg class="mode-emblem" viewBox="0 0 112 112" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
@@ -1411,9 +1440,8 @@ body.mode-chooser .engine-brand .mode-category:hover .mode-begin,body.mode-choos
       <button id="sendToLoomBtn" class="companion-send" type="button">Send design to Aetheric Loom</button>
       <button id="sendFourToLoomBtn" class="companion-send" type="button">Preview 4 for Aetheric Loom</button>
     </div>
-    <nav class="companion-navigation" aria-label="Companion applications and artist website">
-      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=16" target="_self">Open Aetheric Loom</a>
-      <a class="back-to-art" href="https://davidasenecal.github.io/David-Website/#interactive">Return to art website</a>
+    <nav class="companion-navigation" aria-label="Companion application">
+      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=17" target="_self">Open Aetheric Loom</a>
     </nav>
   </div>
   <div id="videoRecordMount" aria-hidden="true"></div>
@@ -9857,7 +9885,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let loomWindow = null;
   var pendingLoomTransfer = null;
   const loomOpenLink=$id('openAethericLoomLink');
-  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=16';
+  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=17';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -9996,7 +10024,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=16');
+      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=17');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
