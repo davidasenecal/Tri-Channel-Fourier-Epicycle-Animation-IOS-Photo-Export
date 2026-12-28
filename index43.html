@@ -1324,6 +1324,10 @@ body.preview-pinned:not(.exhibition-mode) .persistent-controls{max-width:800px;l
  body.preview-pinned:not(.exhibition-mode) .persistent-controls{position:static;transform:none;padding:0;background:transparent;border:0}
 }
 
+/* Keep the landing screen focused on choosing a creative mode. */
+body.mode-chooser .engine-brand .loom-actions,
+body.mode-chooser .engine-brand .companion-navigation{display:none!important}
+
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -1365,7 +1369,7 @@ body.preview-pinned:not(.exhibition-mode) .persistent-controls{max-width:800px;l
       <button id="sendFourToLoomBtn" class="companion-send" type="button">Preview 4 for Aetheric Loom</button>
     </div>
     <nav class="companion-navigation" aria-label="Companion applications and artist website">
-      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=14" target="_self">Open Aetheric Loom</a>
+      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=15" target="_self">Open Aetheric Loom</a>
       <a class="back-to-art" href="https://davidasenecal.github.io/David-Website/#interactive">Return to art website</a>
     </nav>
   </div>
@@ -9810,7 +9814,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let loomWindow = null;
   var pendingLoomTransfer = null;
   const loomOpenLink=$id('openAethericLoomLink');
-  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=14';
+  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=15';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -9949,7 +9953,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=14');
+      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=15');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
