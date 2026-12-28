@@ -1365,12 +1365,12 @@ body > .sigil-brand-banner .sigil-brand-credit{font:400 12px/1.4 system-ui,sans-
 .masthead-return{position:relative;z-index:1;flex:0 0 auto;min-height:36px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:7px 9px;border:1px solid var(--border-subtle);border-radius:6px;color:var(--accent);font:500 12px/1.2 system-ui,sans-serif;text-decoration:none;background:var(--panel-bg)}
 .masthead-return:hover,.masthead-return:focus-visible{border-color:var(--accent);color:var(--accent)}
 /* Keep generation first. One shared row moves beneath each mode's generation controls. */
-#companionActions{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.28fr) minmax(0,1.2fr);gap:5px;width:100%;margin:0;container-type:inline-size}
+#companionActions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:8px;width:100%;margin:0;container-type:inline-size}
 #companionActions > button,#companionActions > .companion-open{
   box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;
-  min-height:42px;height:42px;padding:5px 2px;border-radius:6px;
-  font:650 clamp(8.5px,2.55vw,13px)/1.15 system-ui,sans-serif;
-  font-size:clamp(8.5px,2.95cqw,13px);
+  min-height:42px;height:42px;padding:5px 8px;border-radius:6px;
+  font:650 clamp(10px,3.15vw,13px)/1.15 system-ui,sans-serif;
+  font-size:clamp(10px,3.6cqw,13px);
   letter-spacing:0;white-space:nowrap;text-align:center;text-decoration:none;box-shadow:none;text-shadow:none
 }
 #companionActions > #sendToLoomBtn{background:#a1d1c8;border-color:#a1d1c8;color:#172b28}
@@ -1379,7 +1379,7 @@ body > .sigil-brand-banner .sigil-brand-credit{font:400 12px/1.4 system-ui,sans-
 #companionActions > .companion-open:hover,#companionActions > .companion-open:focus-visible{border-color:var(--studio-teal);background:var(--panel-elevated);text-decoration:none}
 body:not(.sigil-ready) #companionActions > *{font-size:clamp(11px,3.5cqw,13px)}
 body.mode-chooser #companionActions{display:none!important}
-@media(max-width:350px){#companionActions{gap:4px}#companionActions > button,#companionActions > .companion-open{padding-inline:1px}}
+@media(max-width:350px){#companionActions{gap:5px}#companionActions > button{padding-inline:5px}}
 body.exhibition-mode > .sigil-brand-banner{display:none!important}
 @media(max-width:599px){body > .sigil-brand-banner{gap:7px;padding:8px 9px;min-height:72px}body > .sigil-brand-banner .sigil-brand-logo{width:29px;height:29px}body > .sigil-brand-banner .sigil-brand-content{gap:7px}body > .sigil-brand-banner .sigil-brand-kicker{font-size:8px;letter-spacing:.04em;line-height:1.25}body > .sigil-brand-banner .sigil-brand-title{font-size:20px}body > .sigil-brand-banner .sigil-brand-credit{font-size:10px} .masthead-return{font-size:10.5px;padding:6px;min-height:36px;white-space:nowrap;text-align:center;max-width:none;flex-shrink:0}}
 @media(max-width:999px){
@@ -1405,7 +1405,7 @@ body:not(.mode-chooser) .engine-brand .mode-category[aria-pressed="false"]{
 body:not(.mode-chooser) .engine-brand .mode-category[aria-pressed="false"] .mode-name{color:#747c7b!important}
 body:not(.mode-chooser) .engine-brand .mode-category[aria-pressed="false"] .mode-subtitle{color:#6f7776!important}
 body:not(.mode-chooser) .engine-brand .mode-category[aria-pressed="false"]:focus-visible{outline:2px solid var(--studio-teal);outline-offset:2px}
-body:not(.sigil-ready) #companionActions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+body:not(.sigil-ready) #companionActions{grid-template-columns:minmax(0,1fr)}
 body:not(.sigil-ready) #sendToLoomBtn,
 body:not(.sigil-ready) #explorerPanel .requires-sigil{display:none!important}
 body:not(.sigil-ready) #explorerPanel .explorer-essentials{grid-template-columns:minmax(0,1fr)}
@@ -1508,15 +1508,15 @@ body > .sigil-brand-banner .sigil-brand-content{flex:1 1 0}
       <option value="paranoid">Paranoid Cosmology</option>
       <option value="hybrid">Hybrid Topography</option>
       <option value="daguerreotype">Daguerreotype Park · New Artificial History</option>
+      <option value="spirit">Spirit Photography</option>
       <option value="celestial">Celestial &amp; Atomic</option>
     </select>
     <label for="explorerName">Name or word (optional)</label>
     <div class="explorer-name-row"><input id="explorerName" type="text" maxlength="80" placeholder="Enter a name or word" autocomplete="off" /><button id="clearExplorerName" type="button">Clear</button></div>
     <button id="explorerGenerate" type="button">Generate My Sigil</button>
     <div id="companionActions" class="loom-actions" aria-label="Aetheric Loom transfers">
-      <button id="sendFourToLoomBtn" class="companion-send" type="button" title="Preview four variations for Aetheric Loom" aria-label="Preview four variations for Aetheric Loom">Preview 4 Designs</button>
+      <button id="sendFourToLoomBtn" class="companion-send" type="button" title="Preview four variations for Aetheric Loom" aria-label="Preview four variations for Aetheric Loom">Preview 4 Variations</button>
       <button id="sendToLoomBtn" class="companion-send" type="button" title="Send current design to Aetheric Loom" aria-label="Send current design to Aetheric Loom">Send to Aetheric Loom</button>
-      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=21" target="_self">Open Aetheric Loom</a>
     </div>
     <div class="explorer-actions explorer-essentials">
       <button id="explorerPause" type="button"><span id="explorerPauseLabel">Pause Motion</span></button>
@@ -9471,6 +9471,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     paranoid:{name:'Paranoid Cosmology',note:'Ash, dust and synthetic tensions meet angular geometry and the uncertainty of an immense cosmos.',material:'graphiteAsh',base:'#dce5eb',ink:'#26201e',bound:'#22201d',shapes:['octahedron','tesseract','cube'],plate:2,scale:25,element:'air',surface:'plain',mat:75,elem:32,plateOpacity:22},
     hybrid:{name:'Hybrid Topography',note:'A layered terrain emerges between organic material, projection and perception.',material:'woodFabric',base:'#d9e2d6',ink:'#3e6346',bound:'#2b8a3e',shapes:['seedLife','rosette','ellipsoid'],plate:5,scale:60,element:'earth',surface:'plain',mat:62,elem:48,plateOpacity:34},
     daguerreotype:{name:'Daguerreotype Park',note:'New Artificial History: spectral silver tones, traces of tarnish and digital erosion turn a living signal into a relic of its own future.',material:'graphiteAsh',base:'#b7b7af',ink:'#343438',bound:'#49494b',shapes:['doubleCircle','astrolabe','sphere'],plate:1,scale:35,element:'air',surface:'daguerreotype',mat:42,elem:26,plateOpacity:34},
+    spirit:{name:'Spirit Photography',note:'Evoking early spirit photographs, spectral traces and the appearance of ectoplasm recall the emergence of an artwork and the imagined ghost in the machine. An artistic interpretation, not a claim of supernatural evidence.',material:'acrylicWatercolor',base:'#56575d',ink:'#f1ebe2',bound:'#bbc2c4',shapes:['vesica','sphere','ellipsoid','doubleCircle'],plate:1,scale:40,element:'air',surface:'daguerreotype',mat:33,elem:18,plateOpacity:15,gradient:{mode:'radial',end:'#151719',x:48,y:44,radius:72},patina:48,opacity:88,thickness:112,boundOpacity:46,secondary:{Shape:'ellipsoid',Color:'#d4d0ca',Size:120,Thickness:11,X:39,Y:25,Z:0,Speed:12,AutoDir:'cw',SpinAxis:'xyz',Opacity:24},speed:26},
     celestial:{name:'Celestial & Atomic',note:'Real catalogued pulsars drive artistic motion as a schematic bridges macro and micro worlds.',material:'chromaticPowder',base:'#f4f1e8',ink:'#1864ab',bound:'#1864ab',shapes:['orbitals','sphere','circle'],plate:0,scale:50,element:'all',surface:'plain',mat:48,elem:45,plateOpacity:22}
   };
   const explorerTheme=$id('explorerTheme'),explorerName=$id('explorerName'),explorerChoices=$id('explorerChoices'),explorerChoiceGrid=$id('explorerChoiceGrid');
@@ -9488,15 +9489,15 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const rotation=Math.floor(r()*30)-15;
     return {plateIdx:t.plate,pulsarId:psr.id,seed,isRandomized:true,isFitted:true,scaleContinuum:t.scale,
       element:t.element,elemOpacity:t.elem,material:t.material,matOpacity:t.mat,materialOffset:{x:0,y:0},materialScale:1,plateOpacity:t.plateOpacity,
-      baseColor:t.base,surfaceMode:t.surface,daguerreotypeAmount:65,
-      sigilOpacity:100,sigilThickness:100,boundOpacity:72,sigilScale:100,sigilRot:rotation,sigilOffset:{x:0,y:0},autoRotDir:'off',autoRotSpeed:25,
+      baseColor:t.base,backgroundGradient:t.gradient,surfaceMode:t.surface,daguerreotypeAmount:t.patina??65,
+      sigilOpacity:t.opacity??100,sigilThickness:t.thickness??100,boundOpacity:t.boundOpacity??72,sigilScale:100,sigilRot:rotation,sigilOffset:{x:0,y:0},autoRotDir:'off',autoRotSpeed:25,
       sigilInk:themeKey==='celestial'?'dispersion':'custom',sigilColor:t.ink,dispersion:100,force:55,
       boundShape:shape,innerPolygonLines:true,innerPolygonLineWidth:1.8,boundScale:92,boundRot:0,boundTiltX:30,boundTiltY:20,boundSpinAxis:'z',
       boundAutoRotDir:'off',boundAutoRotSpeed:25,doubleCircleInnerScale:100,doubleCircleOuterScale:110,doubleCircleInnerWidth:1.9,doubleCircleOuterWidth:1.2,
       compoundSize1:78,compoundSize2:shape==='crescent'?24:56,compoundWidth1:1.8,compoundWidth2:1.4,compoundColor1:t.bound,compoundColor2:t.ink,
       boundOffset:{x:0,y:0},boundWidth:20,boundColorSelect:'custom',boundColor:t.bound,doubleCircleInnerColor:t.bound,doubleCircleOuterColor:t.ink,
-      secondaryBoundary:{Shape:'none',Color:t.ink,Size:110,Thickness:16,X:30,Y:0,Z:0,Speed:25,AutoDir:'off',SpinAxis:'z',Opacity:55},
-      nebulaId:'none',nebulaOpacity:35,speed:42,showScope:false,customSquare:null,randomSquareOnExport:false,flowImpulses:[],customVectorSvgMarkup:null};
+      secondaryBoundary:t.secondary?{...t.secondary}:{Shape:'none',Color:t.ink,Size:110,Thickness:16,X:30,Y:0,Z:0,Speed:25,AutoDir:'off',SpinAxis:'z',Opacity:55},
+      nebulaId:'none',nebulaOpacity:35,speed:t.speed??42,showScope:false,customSquare:null,randomSquareOnExport:false,flowImpulses:[],customVectorSvgMarkup:null};
   }
   function updateExplorerNote(){const t=EXPLORER_THEMES[explorerTheme.value];$id('explorerThemeNote').textContent=t.note;}
   const explorerAudioPlayer=$id('explorerAudioPlayer'),explorerAudioPanel=$id('explorerAudioPanel'),explorerAudioStatus=$id('explorerAudioStatus');
@@ -9724,7 +9725,9 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   const quadVariationNames=['Chromatic','Architectural','Nocturne','Radiant'];
   function quadEntries(){
     const base=quadBaseSnapshot||JSON.parse(JSON.stringify(historySnapshot()));
-    const palettes=[
+    const spirit=base.theme==='spirit';
+    const names=spirit?['Silver Plate','Double Exposure','Nocturne','Ectoplasmic Trace']:quadVariationNames;
+    const palettes=spirit?[['#d4d0c8','#35353a','#6b6b73','#a59d91'],['#a6a9ad','#25272e','#6a7076','#c5c6cc'],['#24272f','#e0d9cd','#a6b3b9','#b5aa9d'],['#443f3c','#f2e9db','#b6aa9c','#796d65']]:[
       ['#f3e7d0','#172c49','#ad3f36','#b68a37'],
       ['#dce8e3','#173e44','#476b9b','#8d5c37'],
       ['#172533','#e1b96f','#74c8cb','#af85bc'],
@@ -9737,12 +9740,12 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       if(!/^#[0-9a-f]{6}$/i.test(hex||''))return target;
       return '#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-t)+parseInt(target.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
     };
-    return quadVariationNames.map((name,index)=>{
+    return names.map((name,index)=>{
       const seed=randomExplorerSeed(),r=createSeededRng(seed),entry=JSON.parse(JSON.stringify(base)),st=entry.state;
       const p=palettes[index],original=st.baseColor||'#f4f1e8';
       st.baseColor=index===2?mix(original,p[0],.96):mix(original,p[0],.65+r()*.27);
       st.backgroundGradient={mode:index===0?'linear':index===1?'solid':'radial',end:index===2?'#080d16':mix(st.baseColor,p[3],.22+r()*.18),angle:Math.round(r()*360),x:30+Math.round(r()*40),y:30+Math.round(r()*40),radius:80+Math.round(r()*45)};
-      st.sigilInk=index===0?'tri':'custom';st.sigilColor=mix(st.sigilColor,p[1],.77);
+      st.sigilInk=index===0&&!spirit?'tri':'custom';st.sigilColor=mix(st.sigilColor,p[1],spirit?.92:.77);
       st.sigilThickness=Math.round(limit((Number(st.sigilThickness)||100)*[.7,1.35,.95,1.8][index]*(.85+r()*.3),35,275));
       st.sigilOpacity=100;st.sigilScale=Math.round(limit((Number(st.sigilScale)||100)*[1.12,.86,1.22,.75][index]*(.92+r()*.16),45,155));
       st.sigilRot=((Number(st.sigilRot)||0)+[16,80,150,240][index]+Math.round(r()*35))%360;
@@ -9803,7 +9806,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           updateQuadControls();
         }catch(e){tile.api=null;label.textContent='Preview failed';quadStatus.textContent='A preview could not load. Tap Randomize Four to retry.';updateQuadControls();}
       });
-      const url=new URL(location.pathname,location.origin);url.searchParams.set('quadTile','1');url.searchParams.set('variationEngine','2');url.searchParams.set('v','21');frame.src=url.href;
+      const url=new URL(location.pathname,location.origin);url.searchParams.set('quadTile','1');url.searchParams.set('variationEngine','2');url.searchParams.set('v','22');frame.src=url.href;
       card.append(frame,button);quadGrid.append(card);
     });
     quadLoadTimer=setTimeout(()=>{if(quadModalOpen&&generation===quadGeneration&&!quadReady())quadStatus.textContent='Preview is taking longer than expected. Tap Randomize Four to retry.';},18000);
@@ -9944,8 +9947,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   const LOOM_TAB_NAME = 'AethericLoomCompanion';
   let loomWindow = null;
   var pendingLoomTransfer = null;
-  const loomOpenLink=$id('openAethericLoomLink');
-  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=21';
+  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=22';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -9960,9 +9962,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_ORIGIN+'/?resume=1&v=12');}catch(_){}
     return tab;
   }
-
-  // Follow a real same-tab link, leaving the prior Sigil page in browser history.
-  loomOpenLink.addEventListener('click',rememberSigilComposition);
 
   function offerLoomReplacement(packet,slots){
     const modal=$id('loomReplaceModal'),grid=$id('loomReplacementSlots');grid.replaceChildren();
@@ -9997,7 +9996,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     sendToLoomBtn.disabled = false;
     sendFourToLoomBtn.disabled = false;
     sendToLoomBtn.textContent = 'Send to Aetheric Loom';
-    sendFourToLoomBtn.textContent = 'Preview 4 Designs';
+    sendFourToLoomBtn.textContent = 'Preview 4 Variations';
     $id('quadSendOne').textContent='Send selected to Aetheric Loom';
     $id('quadSendFour').textContent='Send 4 to Aetheric Loom';
     updateQuadControls();
@@ -10084,7 +10083,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=21');
+      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=22');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
