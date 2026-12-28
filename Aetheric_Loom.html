@@ -369,7 +369,7 @@
     }
     .quick-bg-blend-bar {
       display: grid;
-      grid-template-columns: auto 1fr minmax(120px, 1.1fr);
+      grid-template-columns: auto auto 1fr minmax(116px, 1.05fr);
       align-items: center;
       gap: 8px;
       padding: 6px 10px 6px;
@@ -379,6 +379,10 @@
     .quick-bg-chip {
       width: 36px; height: 36px; border-radius: 10px;
       border: 1.5px solid rgba(255,255,255,0.22); padding: 0; cursor: pointer;
+    }
+    .bg-color-input {
+      width: 36px; height: 36px; border: 1.5px solid rgba(255,255,255,0.22);
+      border-radius: 10px; background: transparent; padding: 0; cursor: pointer;
     }
     .quick-match-btn {
       height: 36px; padding: 0 12px; border-radius: 10px;
@@ -799,7 +803,7 @@
         <path d="M600 38 H455 L425 26 H385" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1.2" fill="none" />
       </svg>
       <div class="brand-header-content">
-        <svg class="brand-logo" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <svg class="brand-logo" width="30" height="30" viewBox="0 0 48 48" fill="none" aria-hidden="true">
           <polygon points="24,3 43,13.8 43,34.2 24,45 5,34.2 5,13.8" stroke="#38bdf8" stroke-width="1.8" />
           <circle cx="24" cy="24" r="13" stroke="#7dd3fc" stroke-width="1.2" stroke-dasharray="4 3" />
           <polygon points="24,9 37,32 11,32" stroke="#34d399" stroke-width="1.4" fill="none" />
@@ -854,6 +858,7 @@
         </div>
         <div class="quick-bg-blend-bar" aria-label="Background color and blend mode">
           <button id="quick-bg-chip" class="quick-bg-chip" type="button" title="Cycle background swatch" style="background:#f2eadb;"></button>
+          <input id="bg-picker" class="bg-color-input" type="color" value="#f2eadb" aria-label="Background Color Picker" title="Pick custom background color" />
           <button id="btn-match-bg-top" class="quick-match-btn" type="button">Match Video BG</button>
           <select id="blend-select-top" class="quick-blend-select" aria-label="Global Blend Mode"></select>
         </div>
@@ -894,6 +899,10 @@
                   <option value="12">12x</option>
                 </select>
               </div>
+            </div>
+            <div class="slider-box">
+              <div class="slider-top"><span>BG Brightness / Darkness</span><span id="val-bg-shade" class="mono">0%</span></div>
+              <input id="slider-bg-shade" type="range" min="-85" max="85" step="1" value="0" />
             </div>
           </div>
 
@@ -971,7 +980,7 @@
             </div>
           </details>
 
-          <!-- Lowered Sources (A–D) & Feathered Paper Luma-Key (no threshold slider) -->
+          <!-- Lowered Sources (A–D) & Feathered Paper Luma-Key -->
           <div class="glass-group">
             <div class="card-header">
               <span class="card-title">Sources (A–D) &amp; Feathered Paper Luma-Key</span>
@@ -1102,6 +1111,7 @@
         pingPong: false,
         globalBlend: "source-over",
         canvasBase: "#f2eadb",
+        bgShade: 0,
         globalLumaKey: false,
         globalLumaThreshold: 205,
         sliceMode: "off",
@@ -1226,7 +1236,6 @@
         });
       }
 
-      /* Centered, crisp demo sigils */
       function drawDemoSigil(slot, t) {
         const ctx = slot.demoCtx, s = slot.demoCanvas.width, cx = s / 2, cy = s / 2;
         ctx.clearRect(0, 0, s, s);
@@ -1272,7 +1281,6 @@
         ctx.restore();
       }
 
-      /* Feathered Paper Luma-Key for both Images and Videos */
       function applyFeatheredLumaKey(slot, src) {
         const vw = src.videoWidth || src.naturalWidth || src.width || 0;
         const vh = src.videoHeight || src.naturalHeight || src.height || 0;
@@ -1475,7 +1483,7 @@
 
         if (state.sliceGap > 0) {
           ctx.save();
-          ctx.strokeStyle = state.canvasBase;
+          ctx.strokeStyle = getEffectiveBgHex();
           ctx.lineWidth = state.sliceGap;
           ctx.stroke();
           ctx.restore();
@@ -1508,43 +1516,30 @@
         if (m === "horizontal-strips" || m === "bsp-strips") {
           const bh = h / count;
           for (let i = 0; i < count; i++) {
-            mainCtx.save();
-            mainCtx.beginPath();
+            mainCtx.save(); mainCtx.beginPath();
             mainCtx.rect(0, i * bh, w, bh * (m === "bsp-strips" ? (0.65 + 0.35 * Math.abs(Math.sin(i * 1.7))) : 1) + 0.6);
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op, { dx: Math.sin(t + i) * w * 0.03 });
-            mainCtx.restore();
+            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op, { dx: Math.sin(t + i) * w * 0.03 }); mainCtx.restore();
           }
         } else if (m === "vertical-strips") {
           const cw = w / count;
           for (let i = 0; i < count; i++) {
-            mainCtx.save();
-            mainCtx.beginPath();
-            mainCtx.rect(i * cw, 0, cw + 0.6, h);
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op, { dy: Math.sin(t + i) * h * 0.03 });
-            mainCtx.restore();
+            mainCtx.save(); mainCtx.beginPath(); mainCtx.rect(i * cw, 0, cw + 0.6, h);
+            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op, { dy: Math.sin(t + i) * h * 0.03 }); mainCtx.restore();
           }
         } else if (m === "venetian-tilt") {
           const bh = h / count, tilt = Math.sin(t * 1.1) * bh * 0.38;
           for (let i = -1; i <= count; i++) {
             const y0 = i * bh;
-            mainCtx.save();
-            mainCtx.beginPath();
-            mainCtx.moveTo(0, y0 + tilt); mainCtx.lineTo(w, y0 - tilt);
-            mainCtx.lineTo(w, y0 + bh - tilt); mainCtx.lineTo(0, y0 + bh + tilt);
-            mainCtx.closePath();
-            drawShard(mainCtx, pick(Math.abs(i)), w, h, Math.abs(i), t, pulse, op);
-            mainCtx.restore();
+            mainCtx.save(); mainCtx.beginPath();
+            mainCtx.moveTo(0, y0 + tilt); mainCtx.lineTo(w, y0 - tilt); mainCtx.lineTo(w, y0 + bh - tilt); mainCtx.lineTo(0, y0 + bh + tilt);
+            mainCtx.closePath(); drawShard(mainCtx, pick(Math.abs(i)), w, h, Math.abs(i), t, pulse, op); mainCtx.restore();
           }
         } else if (m === "diagonal-ribbons") {
           const sp = Math.hypot(w, h) * 1.1, bw = sp / count;
           for (let i = 0; i < count; i++) {
-            mainCtx.save();
-            mainCtx.translate(cx, cy); mainCtx.rotate(Math.PI / 4);
-            mainCtx.beginPath();
-            mainCtx.rect(-sp / 2 + i * bw, -sp / 2, bw + 0.7, sp);
-            mainCtx.rotate(-Math.PI / 4); mainCtx.translate(-cx, -cy);
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op);
-            mainCtx.restore();
+            mainCtx.save(); mainCtx.translate(cx, cy); mainCtx.rotate(Math.PI / 4); mainCtx.beginPath();
+            mainCtx.rect(-sp / 2 + i * bw, -sp / 2, bw + 0.7, sp); mainCtx.rotate(-Math.PI / 4); mainCtx.translate(-cx, -cy);
+            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
           }
         } else if (m === "grid-checker") {
           const n = Math.max(2, Math.round(Math.sqrt(count))), cw = w / n, ch = h / n;
@@ -1556,12 +1551,10 @@
           let idx = 0;
           const q = (x, y, sz, d) => {
             if (d < 2 && Math.sin(t + x * 0.01 + y * 0.01 + d) > 0.12) {
-              const hs = sz / 2;
-              q(x, y, hs, d + 1); q(x + hs, y, hs, d + 1); q(x, y + hs, hs, d + 1); q(x + hs, y + hs, hs, d + 1);
+              const hs = sz / 2; q(x, y, hs, d + 1); q(x + hs, y, hs, d + 1); q(x, y + hs, hs, d + 1); q(x + hs, y + hs, hs, d + 1);
             } else {
               mainCtx.save(); mainCtx.beginPath(); mainCtx.rect(x, y, sz, sz);
-              drawShard(mainCtx, pick(idx), w, h, idx, t, pulse, op); mainCtx.restore();
-              idx++;
+              drawShard(mainCtx, pick(idx), w, h, idx, t, pulse, op); mainCtx.restore(); idx++;
             }
           };
           q(0, 0, w, 0);
@@ -1575,8 +1568,7 @@
               if (k === 0) mainCtx.moveTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
               else mainCtx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
             }
-            mainCtx.closePath();
-            drawShard(mainCtx, pick(r), w, h, r, t, pulse, op, { rot }); mainCtx.restore();
+            mainCtx.closePath(); drawShard(mainCtx, pick(r), w, h, r, t, pulse, op, { rot }); mainCtx.restore();
           }
         } else if (m === "aperture-blades") {
           const b = Math.max(5, Math.min(16, count));
@@ -1587,8 +1579,7 @@
             mainCtx.moveTo(cx + Math.cos(a0) * maxR * open, cy + Math.sin(a0) * maxR * open);
             mainCtx.lineTo(cx + Math.cos(a0 + 0.35) * maxR, cy + Math.sin(a0 + 0.35) * maxR);
             mainCtx.lineTo(cx + Math.cos(a1) * maxR, cy + Math.sin(a1) * maxR);
-            mainCtx.closePath();
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
+            mainCtx.closePath(); drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
           }
         } else if (m === "concentric-rings") {
           const rings = Math.max(3, Math.min(14, Math.round(count / 1.6)));
@@ -1601,8 +1592,7 @@
             const a0 = t * 0.24 + (i * Math.PI * 2) / count, a1 = a0 + (Math.PI * 2) / count;
             mainCtx.save(); mainCtx.beginPath(); mainCtx.moveTo(cx, cy);
             mainCtx.quadraticCurveTo(cx + Math.cos(a0 + 0.35) * maxR * 0.55, cy + Math.sin(a0 + 0.35) * maxR * 0.55, cx + Math.cos(a0) * maxR, cy + Math.sin(a0) * maxR);
-            mainCtx.arc(cx, cy, maxR, a0, a1); mainCtx.closePath();
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
+            mainCtx.arc(cx, cy, maxR, a0, a1); mainCtx.closePath(); drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
           }
         } else if (m === "hex-tess") {
           const cols = Math.max(2, Math.round(Math.sqrt(count))), r = (w / cols) * 0.62, hw = Math.sqrt(3) * r, rs = 1.5 * r;
@@ -1615,9 +1605,7 @@
               if (k === 0) mainCtx.moveTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r);
               else mainCtx.lineTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r);
             }
-            mainCtx.closePath();
-            drawShard(mainCtx, pick(idx), w, h, idx, t, pulse, op); mainCtx.restore();
-            idx++;
+            mainCtx.closePath(); drawShard(mainCtx, pick(idx), w, h, idx, t, pulse, op); mainCtx.restore(); idx++;
           }
         } else if (m === "chevron-loom") {
           const bh = h / Math.max(4, count), hw = w / 2, pk = bh * 1.3;
@@ -1638,8 +1626,7 @@
             for (let si = 0; si < segs; si++) {
               const a0 = spin + (si * Math.PI * 2) / segs, a1 = a0 + (Math.PI * 2) / segs;
               mainCtx.save(); mainCtx.beginPath(); mainCtx.arc(cx, cy, ro, a0, a1); mainCtx.arc(cx, cy, rIn, a1, a0, true);
-              mainCtx.closePath(); drawShard(mainCtx, pick(idx), w, h, idx, t, pulse, op, { rot: spin * 0.4 }); mainCtx.restore();
-              idx++;
+              mainCtx.closePath(); drawShard(mainCtx, pick(idx), w, h, idx, t, pulse, op, { rot: spin * 0.4 }); mainCtx.restore(); idx++;
             }
           }
         } else if (m === "harmonic-wave") {
@@ -1663,8 +1650,7 @@
             shards.forEach((sh) => {
               const L = clipPoly(sh.poly, l.x1 * w + wob, l.y1 * h, l.x2 * w - wob, l.y2 * h, true);
               const R = clipPoly(sh.poly, l.x1 * w + wob, l.y1 * h, l.x2 * w - wob, l.y2 * h, false);
-              if (L.length >= 3) next.push({ poly: L });
-              if (R.length >= 3) next.push({ poly: R });
+              if (L.length >= 3) next.push({ poly: L }); if (R.length >= 3) next.push({ poly: R });
             });
             if (next.length) shards = next.slice(0, count);
           });
@@ -1677,18 +1663,14 @@
           for (let i = 0; i < count; i++) {
             mainCtx.save(); mainCtx.beginPath();
             if (m === "wedges") {
-              const tw = t * 0.25;
-              mainCtx.moveTo(cx, cy);
-              mainCtx.arc(cx, cy, maxR, tw + (i * Math.PI * 2) / count, tw + ((i + 1) * Math.PI * 2) / count);
-              mainCtx.closePath();
+              const tw = t * 0.25; mainCtx.moveTo(cx, cy);
+              mainCtx.arc(cx, cy, maxR, tw + (i * Math.PI * 2) / count, tw + ((i + 1) * Math.PI * 2) / count); mainCtx.closePath();
             } else {
-              const px = (0.2 + ((i * 73) % 60) / 100) * w;
-              const py = (0.2 + ((i * 41) % 60) / 100) * h;
+              const px = (0.2 + ((i * 73) % 60) / 100) * w, py = (0.2 + ((i * 41) % 60) / 100) * h;
               const r = (Math.min(w, h) / Math.sqrt(count)) * 0.85;
               for (let k = 0; k < 6; k++) {
                 const a = (k * Math.PI) / 3 + i * 0.25;
-                if (k === 0) mainCtx.moveTo(px + Math.cos(a) * r, py + Math.sin(a) * r);
-                else mainCtx.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r);
+                if (k === 0) mainCtx.moveTo(px + Math.cos(a) * r, py + Math.sin(a) * r); else mainCtx.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r);
               }
               mainCtx.closePath();
             }
@@ -1698,18 +1680,38 @@
         mainCtx.restore();
       }
 
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || "#f2eadb");
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [242, 234, 219];
+      }
+      function rgbToHex(r, g, b) {
+        const c = (n) => clamp(Math.round(n), 0, 255).toString(16).padStart(2, "0");
+        return `#${c(r)}${c(g)}${c(b)}`;
+      }
+      function getEffectiveBgHex() {
+        const [r, g, b] = hexToRgb(state.canvasBase);
+        const pct = clamp(state.bgShade, -85, 85);
+        if (pct >= 0) {
+          const t = pct / 100;
+          return rgbToHex(r + (255 - r) * t, g + (255 - g) * t, b + (255 - b) * t);
+        }
+        const t = Math.abs(pct) / 100;
+        return rgbToHex(r * (1 - t), g * (1 - t), b * (1 - t));
+      }
+
       function renderComposite() {
         const s = renderSize, cx = s / 2, cy = s / 2;
         const pulse = 1 + Math.sin(state.globalTime * 2.1) * ((state.pulse / 100) * 0.14);
+        const effBg = getEffectiveBgHex();
         mainCtx.save();
         mainCtx.setTransform(1, 0, 0, 1, 0, 0);
-        mainCtx.fillStyle = state.canvasBase;
+        mainCtx.fillStyle = effBg;
         mainCtx.fillRect(0, 0, s, s);
 
         if (state.sliceMode !== "off") {
           drawSlices(s, s);
         } else {
-          workCtx.fillStyle = state.canvasBase;
+          workCtx.fillStyle = effBg;
           workCtx.fillRect(0, 0, s, s);
           state.slots.forEach((slot) => {
             const d = getSlotDrawable(slot);
@@ -1795,8 +1797,7 @@
             applySynthTimbre();
           }
           if (synth.ctx.state === "suspended") synth.ctx.resume().catch(() => {});
-          state.audioEnabled = true;
-          toast("Harmonic Synth ON");
+          state.audioEnabled = true; toast("Harmonic Synth ON");
         } else {
           state.audioEnabled = false;
           if (synth.gain) synth.gain.gain.setTargetAtTime(0.0001, synth.ctx.currentTime, 0.05);
@@ -1860,12 +1861,12 @@
       }
 
       function syncQuickBlendUI() {
-        const chip = byId("quick-bg-chip");
-        if (chip) chip.style.background = state.canvasBase;
+        const effBg = getEffectiveBgHex();
+        const chip = byId("quick-bg-chip"); if (chip) chip.style.background = effBg;
+        const picker = byId("bg-picker"); if (picker) picker.value = state.canvasBase;
+        const frame = byId("canvas-frame"); if (frame) frame.style.background = effBg;
         const sel = byId("blend-select-top");
-        if (sel && !sel.options.length) {
-          sel.innerHTML = BLENDS.map((m) => `<option value="${m}">${m}</option>`).join("");
-        }
+        if (sel && !sel.options.length) sel.innerHTML = BLENDS.map((m) => `<option value="${m}">${m}</option>`).join("");
         if (sel) sel.value = state.globalBlend;
       }
 
@@ -1876,9 +1877,7 @@
             `<button class="quick-swatch-dot ${state.canvasBase.toLowerCase() === sw.hex.toLowerCase() ? "active" : ""}" type="button" style="background:${sw.hex}" title="${sw.name}" data-bg="${sw.hex}"></button>`
           ).join("");
           strip.querySelectorAll("[data-bg]").forEach((b) => b.addEventListener("click", () => {
-            state.canvasBase = b.dataset.bg;
-            byId("canvas-frame").style.background = state.canvasBase;
-            renderSwatches();
+            state.canvasBase = b.dataset.bg; renderSwatches();
           }));
         }
         syncQuickBlendUI();
@@ -1922,10 +1921,11 @@
           applyTempoToVideos();
           byId("fold-select").value = String(state.kaleido);
           byId("slider-tempo").value = String(state.tempo);
+          const shadeSl = byId("slider-bg-shade"); if (shadeSl) shadeSl.value = String(state.bgShade || 0);
           setText("val-tempo", `${Number(state.tempo).toFixed(2)}×`);
           setText("val-tempo-sum", `${Number(state.tempo).toFixed(2)}×`);
           setText("val-fold", `${state.kaleido}x`);
-          byId("canvas-frame").style.background = state.canvasBase;
+          setText("val-bg-shade", `${(state.bgShade || 0) > 0 ? "+" : ""}${state.bgShade || 0}%`);
           renderSwatches(); renderSliceModes(); toast("Preset loaded");
         }));
         el.querySelectorAll("[data-dlj]").forEach((b) => b.addEventListener("click", () => {
@@ -2043,18 +2043,20 @@
 
       function doRoll() {
         state.rollHistory.push({
-          globalBlend: state.globalBlend, canvasBase: state.canvasBase,
+          globalBlend: state.globalBlend, canvasBase: state.canvasBase, bgShade: state.bgShade,
           sliceMode: state.sliceMode, kaleido: state.kaleido, rotSpeed: state.rotSpeed
         });
         if (state.rollHistory.length > 12) state.rollHistory.shift();
         byId("btn-undo").disabled = false;
         state.globalBlend = ["source-over", "multiply", "screen", "hard-light", "difference"][Math.floor(Math.random() * 5)];
         state.canvasBase = BG_SWATCHES[Math.floor(Math.random() * BG_SWATCHES.length)].hex;
+        state.bgShade = 0;
+        const shadeSl = byId("slider-bg-shade"); if (shadeSl) shadeSl.value = "0";
+        setText("val-bg-shade", "0%");
         state.sliceMode = pickBalancedSliceMode();
         state.kaleido = [1, 2, 4, 6, 8, 12][Math.floor(Math.random() * 6)];
         rebuildCuts(Math.floor(Math.random() * 1e9));
         byId("fold-select").value = String(state.kaleido);
-        byId("canvas-frame").style.background = state.canvasBase;
         setText("val-fold", `${state.kaleido}x`);
         renderSwatches(); renderSliceModes();
         toast(`🎲 ${state.globalBlend} · ${state.sliceMode}`);
@@ -2065,8 +2067,17 @@
       on("quick-bg-chip", "click", () => {
         const idx = BG_SWATCHES.findIndex((s) => s.hex.toLowerCase() === state.canvasBase.toLowerCase());
         state.canvasBase = BG_SWATCHES[(idx + 1) % BG_SWATCHES.length].hex;
-        byId("canvas-frame").style.background = state.canvasBase;
         renderSwatches();
+      });
+      on("bg-picker", "input", (e) => {
+        state.canvasBase = e.target.value; state.bgShade = 0;
+        const shadeSl = byId("slider-bg-shade"); if (shadeSl) shadeSl.value = "0";
+        setText("val-bg-shade", "0%"); renderSwatches();
+      });
+      on("slider-bg-shade", "input", (e) => {
+        state.bgShade = Number(e.target.value);
+        setText("val-bg-shade", `${state.bgShade > 0 ? "+" : ""}${state.bgShade}%`);
+        syncQuickBlendUI();
       });
       on("btn-match-bg-top", "click", () => {
         const c = document.createElement("canvas"); c.width = 16; c.height = 16;
@@ -2088,17 +2099,17 @@
         const med = (a) => a.sort((x,y)=>x-y)[Math.floor(a.length/2)];
         const toHex = (n) => clamp(Math.round(n),0,255).toString(16).padStart(2,"0");
         state.canvasBase = `#${toHex(med(rs))}${toHex(med(gs))}${toHex(med(bs))}`;
-        byId("canvas-frame").style.background = state.canvasBase;
-        renderSwatches(); toast(`Matched BG: ${state.canvasBase}`);
+        state.bgShade = 0;
+        const shadeSl = byId("slider-bg-shade"); if (shadeSl) shadeSl.value = "0";
+        setText("val-bg-shade", "0%"); renderSwatches(); toast(`Matched BG: ${state.canvasBase}`);
       });
       on("btn-undo", "click", () => {
-        const prev = state.rollHistory.pop();
-        if (!prev) return;
-        Object.assign(state, prev);
-        byId("btn-undo").disabled = !state.rollHistory.length;
+        const prev = state.rollHistory.pop(); if (!prev) return;
+        Object.assign(state, prev); byId("btn-undo").disabled = !state.rollHistory.length;
         byId("fold-select").value = String(state.kaleido);
-        byId("canvas-frame").style.background = state.canvasBase;
+        const shadeSl = byId("slider-bg-shade"); if (shadeSl) shadeSl.value = String(state.bgShade || 0);
         setText("val-fold", `${state.kaleido}x`);
+        setText("val-bg-shade", `${(state.bgShade || 0) > 0 ? "+" : ""}${state.bgShade || 0}%`);
         renderSwatches(); renderSliceModes(); toast("Undid roll");
       });
 
@@ -2242,7 +2253,7 @@
 
       on("btn-save-preset", "click", () => {
         const inp = byId("preset-name"), list = loadLib(), name = inp.value.trim() || `Mix #${list.length + 1}`;
-        list.unshift({ name, globalBlend: state.globalBlend, canvasBase: state.canvasBase, sliceMode: state.sliceMode, sliceCount: state.sliceCount, sliceGap: state.sliceGap, sliceScatter: state.sliceScatter, sliceAngle: state.sliceAngle, kaleido: state.kaleido, rotSpeed: state.rotSpeed, tempo: state.tempo, pulse: state.pulse });
+        list.unshift({ name, globalBlend: state.globalBlend, canvasBase: state.canvasBase, bgShade: state.bgShade, sliceMode: state.sliceMode, sliceCount: state.sliceCount, sliceGap: state.sliceGap, sliceScatter: state.sliceScatter, sliceAngle: state.sliceAngle, kaleido: state.kaleido, rotSpeed: state.rotSpeed, tempo: state.tempo, pulse: state.pulse });
         saveLib(list); inp.value = ""; renderLib(); toast(`Saved "${name}"`);
       });
 
@@ -2301,7 +2312,6 @@
       resizeCanvas();
       rebuildCuts(state.sliceSeed);
       state.slots.forEach((s) => drawDemoSigil(s, 0));
-      byId("canvas-frame").style.background = state.canvasBase;
       renderSlots();
       renderSwatches();
       renderSliceModes();
