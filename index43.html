@@ -1200,7 +1200,7 @@
       <button id="sendToLoomBtn" class="companion-send" type="button">Send design to Aetheric Loom</button>
       <button id="sendFourToLoomBtn" class="companion-send" type="button">Preview 4 for Aetheric Loom</button>
     </div>
-    <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/#companion" target="AethericLoomCompanion" rel="opener">Open Aetheric Loom</a>
+    <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=12" target="_self">Open Aetheric Loom</a>
     <a class="back-to-art" href="https://davidasenecal.github.io/David-Website/#interactive">Return to art website</a>
   </div>
   <div id="videoRecordMount" aria-hidden="true"></div>
@@ -9635,40 +9635,26 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   const SIGIL_TAB_NAME = 'CelestialSigilEngineCompanion';
   const LOOM_TAB_NAME = 'AethericLoomCompanion';
   let loomWindow = null;
-  let loomLinkRequestedAt=0;
   var pendingLoomTransfer = null;
   const loomOpenLink=$id('openAethericLoomLink');
-  function updateLoomLink(url){try{const u=new URL(url);if(u.origin===LOOM_ORIGIN&&u.pathname==='/'){u.hash='companion';loomOpenLink.href=u.href;}}catch(_) {}}
-
-  function focusLoomCompanion() {
-    if (!loomWindow || loomWindow.closed) return false;
-    // An empty URL activates the existing named tab without reloading its composition.
-    try {
-      const selected = window.open('', LOOM_TAB_NAME);
-      if (selected && selected !== loomWindow) {
-        try { if (selected.location.href === 'about:blank') selected.close(); } catch (_) {}
-      }
-    } catch (_) {}
-    try { loomWindow.focus(); return true; } catch (_) { return false; }
-  }
+  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=12';
+  const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
+  function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
+  function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
 
   function openLoomCompanion() {
-    window.name = SIGIL_TAB_NAME;
-    if (focusLoomCompanion()) return loomWindow;
-    const tab = window.open('', LOOM_TAB_NAME);
-    if (!tab) return null;
-    loomWindow = tab;
-    try { if (tab.location.href === 'about:blank') tab.location.replace(LOOM_ORIGIN + '/'); } catch (_) {}
-    try { tab.focus(); } catch (_) {}
+    window.name=SIGIL_TAB_NAME;
+    // Reuse a reachable receiver without relying on focus or tab selection.
+    if(loomWindow&&!loomWindow.closed)return loomWindow;
+    const tab=window.open('',LOOM_TAB_NAME);
+    if(!tab)return null;
+    loomWindow=tab;
+    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_ORIGIN+'/?resume=1&v=12');}catch(_){}
     return tab;
   }
 
-  // Actual native navigation to a fragment on the named companion document:
-  // same-document navigation preserves the existing composition even on iOS.
-  loomOpenLink.addEventListener('click',()=>{
-    window.name=SIGIL_TAB_NAME;loomLinkRequestedAt=Date.now();
-    // Do not cancel native navigation or depend on window.focus().
-  });
+  // Follow a real same-tab link, leaving the prior Sigil page in browser history.
+  loomOpenLink.addEventListener('click',rememberSigilComposition);
 
   function offerLoomReplacement(packet,slots){
     const modal=$id('loomReplaceModal'),grid=$id('loomReplacementSlots');grid.replaceChildren();
@@ -9716,9 +9702,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const msg = event.data;
     if (event.origin !== LOOM_ORIGIN || !event.source || !msg) return;
     if ((msg.type === 'aetheric-loom:companion-ready' || msg.type === 'aetheric-loom:companion-hello') &&
-        (event.source === loomWindow || event.source === window.opener || (loomLinkRequestedAt>0&&Date.now()-loomLinkRequestedAt<120000))) {
-      loomLinkRequestedAt=0;
-      updateLoomLink(msg.loomUrl);
+        (event.source === loomWindow || event.source === window.opener)) {
       loomWindow = event.source;
       window.name = SIGIL_TAB_NAME;
       if (msg.type === 'aetheric-loom:companion-ready') {
@@ -9727,12 +9711,15 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       return;
     }
     if (!p || event.source !== loomWindow || msg.type !== 'aetheric-loom:import-result' || msg.id !== p.id) return;
-    updateLoomLink(msg.loomUrl);
     if(p.count===1&&msg.reason==='full'&&Array.isArray(msg.slots)){const packet=p.packet;finishLoomTransfer('Choose a source to replace in Aetheric Loom');offerLoomReplacement(packet,msg.slots);return;}
     if (msg.ok && p.count === 4 && msg.count === 4) {
       finishLoomTransfer('Four designs sent to Aetheric Loom · Sources A–D');
+      if(msg.persisted===true)goToLoom();
+      else showToast('Designs received, but the local session could not be saved. Keep the receiving tab open.');
     } else if (msg.ok && p.count === 1 && /^[A-D]$/.test(msg.slot)) {
       finishLoomTransfer('Sent to Aetheric Loom · Source ' + msg.slot);
+      if(msg.persisted===true)goToLoom();
+      else showToast('Design received, but the local session could not be saved. Keep the receiving tab open.');
     } else {
       finishLoomTransfer(msg.reason === 'full' ? 'Aetheric Loom is full. Clear a source and send again.' :
         msg.reason === 'cancelled' ? 'Transfer cancelled; existing sources preserved.' :
@@ -9756,7 +9743,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           pngs.reduce((sum,png)=>sum+png.size,0) > 48 * 1024 * 1024) {
         finishLoomTransfer('Design set is too large for direct transfer. Use PNG export.'); return;
       }
-      loomWindow.focus();
       const id=newLoomId();
       const packet=count===4?{type:'aetheric-loom:import-sigils',id,pngs}:{type:'aetheric-loom:import-sigil',id,png:pngs[0]};
       startLoomPacket(packet,count);
@@ -9773,14 +9759,21 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   }
 
   // Initialize from URL permalink hash if present, otherwise load Plate I
+  let roundtripRestore=null;
+  if(!quadTileMode&&!location.hash){try{const raw=sessionStorage.getItem(SIGIL_SESSION_KEY);if(raw){roundtripRestore=JSON.parse(raw);sessionStorage.removeItem(SIGIL_SESSION_KEY);}}catch(_) {}}
   if (!restoreStateFromUrlHash()) {
     loadPlate(0);
+    if(roundtripRestore&&roundtripRestore.entry){try{restoreHistoryEntry(roundtripRestore.entry);}catch(_){roundtripRestore=null;}}
   }
   document.querySelectorAll('header .layer-toggle').forEach(btn=>{const slider=btn.parentElement.querySelector('input[type=range]');if(slider)slider.dispatchEvent(new Event('input'));});
   const launchMode=new URLSearchParams(location.search).get('mode');
   if(launchMode==='creator'||launchMode==='artist')setExplorerMode(false);
   else if(launchMode==='explorer'||/^#s=/.test(location.hash))setExplorerMode(true);
+  else if(roundtripRestore?.mode==='creator')setExplorerMode(false);
+  else if(roundtripRestore?.mode==='explorer')setExplorerMode(true);
   else {updateExplorerNote();updateExplorerControls();}
+  if(roundtripRestore&&Boolean(roundtripRestore.paused)!==isPaused)pauseBtn.click();
+  window.addEventListener('pageshow',e=>{if(e.persisted){try{sessionStorage.removeItem(SIGIL_SESSION_KEY);}catch(_) {}}});
 
   // Pointer feedback also works during iOS touch presses, including dynamic buttons.
   const pressedButtons=new Map();
