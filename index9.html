@@ -94,7 +94,8 @@
     /* =====================================================================
        EXHIBITION MODE
        ===================================================================== */
-    body.exhibition-mode header {
+    body.exhibition-mode header,
+    body.exhibition-mode .sigil-brand-banner {
       display: none;
     }
     body.exhibition-mode canvas#canvas {
@@ -125,6 +126,74 @@
       gap: 6px;
     }
 
+    /* Companion instrument banner — matches the Aetheric Loom header. */
+    .sigil-brand-banner {
+      position: relative;
+      width: 100%;
+      max-width: 1380px;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
+      background: radial-gradient(circle at 50% 50%, var(--accent-tint), #070b14 78%);
+      border-bottom: 1px solid var(--border-subtle);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .sigil-brand-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.78;
+    }
+    .sigil-brand-content {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      max-width: 100%;
+      padding: 5px 14px;
+      border-radius: 14px 4px 14px 4px;
+      background: rgba(7,11,20,0.84);
+      border: 1px solid var(--border-strong);
+    }
+    .sigil-brand-logo {
+      width: 31px;
+      height: 31px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 5px rgba(56,189,248,0.38));
+    }
+    .sigil-brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      align-items: flex-start;
+      line-height: 1.15;
+    }
+    .sigil-brand-kicker {
+      color: #c4d5df;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+    }
+    .sigil-brand-title {
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-shadow: 0 0 10px rgba(56,189,248,0.32);
+    }
+    .sigil-brand-credit {
+      color: var(--text-muted);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+      margin-top: 2px;
+    }
     /* =====================================================================
        HEADER & 2-ROW TABBED INSPECTOR (CANVAS ABOVE HEADER)
        ===================================================================== */
@@ -625,7 +694,7 @@
     canvas#canvas {
       background: #f4f1e8;
       box-shadow: 0 14px 44px rgba(0, 0, 0, 0.62);
-      margin: calc(10px + env(safe-area-inset-top)) auto 12px;
+      margin: 10px auto 12px;
       max-width: 96vw;
       max-height: 62vh;
       width: auto;
@@ -806,6 +875,28 @@
 <body data-skin="teal">
   <button id="exitExhibitionBtn" aria-label="Exit Exhibition Mode">✕ Exit Exhibition</button>
 
+  <div class="sigil-brand-banner" role="banner" aria-label="Celestial &amp; Atomic Schematic Sigil Engine — David A Senecal">
+    <svg class="sigil-brand-bg" viewBox="0 0 600 58" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 14 H135 L165 29 H215 M600 44 H455 L425 29 H385" stroke="#38bdf8" stroke-opacity=".45" stroke-width="1.2" fill="none"/>
+      <path d="M0 44 H145 L175 29 H215" stroke="#34d399" stroke-opacity=".4" stroke-width="1.2" fill="none"/>
+      <path d="M600 14 H465 L435 29 H385" stroke="#f5b942" stroke-opacity=".45" stroke-width="1.2" fill="none"/>
+    </svg>
+    <div class="sigil-brand-content">
+      <svg class="sigil-brand-logo" width="31" height="31" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="24" cy="24" r="21" stroke="#38bdf8" stroke-width="1.6"/>
+        <circle cx="24" cy="24" r="13" stroke="#7dd3fc" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <polygon points="24,6 41,34 7,34" stroke="#34d399" stroke-width="1.4"/>
+        <polygon points="24,42 41,14 7,14" stroke="#f5b942" stroke-width="1.4"/>
+        <circle cx="24" cy="24" r="3" fill="#38bdf8"/>
+      </svg>
+      <div class="sigil-brand-text">
+        <span class="sigil-brand-kicker">CELESTIAL &amp; ATOMIC SCHEMATIC</span>
+        <span class="sigil-brand-title">SIGIL ENGINE</span>
+        <span class="sigil-brand-credit">Created by David A Senecal</span>
+      </div>
+    </div>
+  </div>
+
   <!-- CANVAS ABOVE HEADER -->
   <canvas id="canvas" width="750" height="1035"></canvas>
   <div id="videoRecordMount" aria-hidden="true"></div>
@@ -815,18 +906,16 @@
     <div class="header-top">
       <div class="brand-row">
         <div class="title-group">
-          <span class="title-main">Celestial &amp; Atomic Schematic Sigil Engine</span>
-          <span class="title-sub">David A Senecal</span>
           <span class="title-meta">ATNF/HEASARC Pulsars · Macro–Micro Scale Continuum · 4 Elements · Studio Materials · SVG Importer · Magick Square &amp; QR</span>
           <nav class="companion-nav" aria-label="Companion instrument and artist website">
-            <a href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site" target="_blank" rel="noopener noreferrer">Aetheric Loom · private preview</a>
+            <a id="openAethericLoomLink" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site" target="_blank" rel="noopener noreferrer">Aetheric Loom · private preview</a>
             <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
           </nav>
         </div>
       </div>
       <div class="loom-actions" role="group" aria-label="Send designs to Aetheric Loom">
-        <button id="sendToLoomBtn" type="button" class="companion-send">Send design to Loom</button>
-        <button id="sendFourToLoomBtn" type="button" class="companion-send" title="Send current composition plus three variations">Send 4 to Loom</button>
+        <button id="sendToLoomBtn" type="button" class="companion-send">Send design to Aetheric Loom</button>
+        <button id="sendFourToLoomBtn" type="button" class="companion-send" title="Send current composition plus three variations">Send 4 to Aetheric Loom</button>
       </div>
       <div class="skin-wrap">
           <label for="skinSelect">Skin:
@@ -7332,8 +7421,38 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   const LOOM_ORIGIN = 'https://aetheric-loom-preview.fuzzytomato64.chatgpt.site';
   const sendToLoomBtn = document.getElementById('sendToLoomBtn');
   const sendFourToLoomBtn = document.getElementById('sendFourToLoomBtn');
+  const SIGIL_TAB_NAME = 'CelestialSigilEngineCompanion';
+  const LOOM_TAB_NAME = 'AethericLoomCompanion';
   let loomWindow = null;
   let pendingLoomTransfer = null;
+
+  function focusLoomCompanion() {
+    if (!loomWindow || loomWindow.closed) return false;
+    // An empty URL activates the existing named tab without reloading its composition.
+    try {
+      const selected = window.open('', LOOM_TAB_NAME);
+      if (selected && selected !== loomWindow) {
+        try { if (selected.location.href === 'about:blank') selected.close(); } catch (_) {}
+      }
+    } catch (_) {}
+    try { loomWindow.focus(); return true; } catch (_) { return false; }
+  }
+
+  function openLoomCompanion() {
+    window.name = SIGIL_TAB_NAME;
+    if (focusLoomCompanion()) return loomWindow;
+    const tab = window.open('', LOOM_TAB_NAME);
+    if (!tab) return null;
+    loomWindow = tab;
+    try { if (tab.location.href === 'about:blank') tab.location.replace(LOOM_ORIGIN + '/'); } catch (_) {}
+    try { tab.focus(); } catch (_) {}
+    return tab;
+  }
+
+  document.getElementById('openAethericLoomLink').addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    try { if (openLoomCompanion()) event.preventDefault(); } catch (_) {}
+  });
 
   function captureFourLoomDesigns() {
     // Render on an independent canvas, preserving the live design and transport.
@@ -7375,24 +7494,33 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     }
     sendToLoomBtn.disabled = false;
     sendFourToLoomBtn.disabled = false;
-    sendToLoomBtn.textContent = 'Send design to Loom';
-    sendFourToLoomBtn.textContent = 'Send 4 to Loom';
+    sendToLoomBtn.textContent = 'Send design to Aetheric Loom';
+    sendFourToLoomBtn.textContent = 'Send 4 to Aetheric Loom';
     showToast(message);
   }
 
   window.addEventListener('message', (event) => {
     const p = pendingLoomTransfer;
     const msg = event.data;
-    if (!p || event.origin !== LOOM_ORIGIN || event.source !== loomWindow ||
-        !msg || msg.type !== 'aetheric-loom:import-result' || msg.id !== p.id) return;
+    if (event.origin !== LOOM_ORIGIN || !event.source || !msg) return;
+    if ((msg.type === 'aetheric-loom:companion-ready' || msg.type === 'aetheric-loom:companion-hello') &&
+        (event.source === loomWindow || event.source === window.opener)) {
+      loomWindow = event.source;
+      window.name = SIGIL_TAB_NAME;
+      if (msg.type === 'aetheric-loom:companion-ready') {
+        try { loomWindow.postMessage({ type: 'sigil-engine:companion-hello' }, LOOM_ORIGIN); } catch (_) {}
+      }
+      return;
+    }
+    if (!p || event.source !== loomWindow || msg.type !== 'aetheric-loom:import-result' || msg.id !== p.id) return;
     if (msg.ok && p.count === 4 && msg.count === 4) {
       finishLoomTransfer('Four designs sent to Aetheric Loom · Sources A–D');
     } else if (msg.ok && p.count === 1 && /^[A-D]$/.test(msg.slot)) {
       finishLoomTransfer('Sent to Aetheric Loom · Source ' + msg.slot);
     } else {
-      finishLoomTransfer(msg.reason === 'full' ? 'Loom is full. Clear a source and send again.' :
+      finishLoomTransfer(msg.reason === 'full' ? 'Aetheric Loom is full. Clear a source and send again.' :
         msg.reason === 'cancelled' ? 'Transfer cancelled; existing sources preserved.' :
-        'Loom could not import the designs. Try again or use PNG export.');
+        'Aetheric Loom could not import the designs. Try again or use PNG export.');
     }
   });
 
@@ -7403,8 +7531,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     (count === 4 ? sendFourToLoomBtn : sendToLoomBtn).textContent = 'Sending…';
     try {
       // Open synchronously, before the extra rendering work, for mobile popup support.
-      if (!loomWindow || loomWindow.closed) loomWindow = window.open(LOOM_ORIGIN + '/', 'AethericLoomCompanion');
-      if (!loomWindow) { finishLoomTransfer('Allow pop-ups to send to Aetheric Loom.'); return; }
+      if (!openLoomCompanion()) { finishLoomTransfer('Allow pop-ups to send to Aetheric Loom.'); return; }
       const pngs = count === 4 ? captureFourLoomDesigns() : [dataUrlToBlob(canvas.toDataURL('image/png'))];
       if (pngs.some(png => !png.size || png.size > 16 * 1024 * 1024) ||
           pngs.reduce((sum,png)=>sum+png.size,0) > 48 * 1024 * 1024) {
@@ -7418,12 +7545,17 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         try { loomWindow.postMessage(packet, LOOM_ORIGIN); } catch (_) {}
       };
       pendingLoomTransfer = { id, count, timer: setInterval(deliver, 1000),
-        timeout: setTimeout(() => finishLoomTransfer('No confirmation from Loom. Sign in or allow pop-ups, then retry.'), 60000) };
+        timeout: setTimeout(() => finishLoomTransfer('No confirmation from Aetheric Loom. Sign in or allow pop-ups, then retry.'), 60000) };
       deliver();
     } catch (_) { finishLoomTransfer('Could not capture or send the design. Try PNG export.'); }
   }
   sendToLoomBtn.addEventListener('click', () => sendDesignsToLoom(1));
   sendFourToLoomBtn.addEventListener('click', () => sendDesignsToLoom(4));
+
+  // Recognize an Aetheric Loom tab that opened this Sigil Engine.
+  if (window.opener) {
+    try { window.opener.postMessage({ type: 'sigil-engine:companion-ready' }, LOOM_ORIGIN); } catch (_) {}
+  }
 
   // Initialize from URL permalink hash if present, otherwise load Plate I
   if (!restoreStateFromUrlHash()) {
