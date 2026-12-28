@@ -1227,6 +1227,103 @@
     #tab-export .export-stack-row.export-pair > button{width:100%;min-width:0;min-height:40px;white-space:normal;padding:5px 6px;font-size:12px;font-weight:650;border-radius:5px}
     #quadModal .loom-actions .companion-send{min-height:40px;border-radius:5px;font-size:12px;padding:5px 7px}
     @media(max-width:350px){.engine-brand{--brand-control-height:41px}.engine-brand .mode-categories > button,.engine-brand .loom-actions > button,.engine-brand .companion-navigation > a{font-size:11.5px;padding:4px}}
+
+/* Studio edition — shared visual system for the two instruments. */
+:root{--radius:8px;--app-bg-gradient:#171a1b;--panel-bg:#202426;--panel-elevated:#2a3032;--ctrl-bg:#292e30;--ctrl-hover:#353c3e;--border-subtle:#424849;--border-strong:#a58c65;--accent:#e3bd83;--accent-tint:#3b3328;--text-main:#f0eee8;--text-muted:#b9bfbc;--shadow-sm:none;--studio-teal:#9bd3ca;--studio-gold:#dfb678}
+body[data-skin]{--radius:8px;color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body[data-skin="gallery"]{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+html,body{padding-bottom:24px}
+body:not(.preview-pinned):not(.exhibition-mode):not(.quad-tile-mode) .sigil-hero{background:var(--app-bg-gradient);padding:12px 12px 4px}
+body:not(.preview-pinned):not(.exhibition-mode):not(.quad-tile-mode) .sigil-hero canvas#canvas{border-radius:4px;box-shadow:0 3px 16px #0004;max-width:100%;max-height:70dvh}
+.engine-brand{--brand-control-width:760px;--brand-control-height:42px;--brand-control-gap:6px;max-width:800px;padding:14px 12px 10px;gap:8px;font-family:inherit}
+.engine-brand .sigil-brand-banner{max-width:760px;width:100%;min-height:68px;background:var(--panel-bg);border:1px solid var(--border-subtle);border-radius:10px;padding:12px 14px;justify-content:flex-start}
+.sigil-brand-bg{opacity:.15}
+.engine-brand .sigil-brand-content{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;gap:12px;justify-content:flex-start}
+.sigil-brand-logo{width:38px;height:38px;filter:none}
+.engine-brand .sigil-brand-kicker{color:var(--text-muted);font-size:10px;font-weight:600;letter-spacing:.09em}
+.engine-brand .sigil-brand-text h1{font:600 23px/1.05 Georgia,serif;letter-spacing:.035em;text-transform:none;color:var(--text-main);text-shadow:none}
+.engine-brand .sigil-brand-credit{font:400 12px/1.4 system-ui,sans-serif;letter-spacing:0;color:var(--text-muted)}
+.engine-brand .mode-categories{background:var(--panel-bg);padding:4px;border:1px solid var(--border-subtle);border-radius:10px;gap:4px}
+.engine-brand .mode-categories > button{font:600 14px/1.15 system-ui,sans-serif;border-radius:6px;min-height:40px}
+.engine-brand #returnExplorerMode,.engine-brand #enterArtistMode{background:transparent;border-color:transparent;color:var(--text-muted);box-shadow:none}
+.engine-brand #returnExplorerMode[aria-pressed="true"],.engine-brand #enterArtistMode[aria-pressed="true"]{background:var(--studio-gold);color:#211d16;outline:none;border-color:var(--studio-gold);box-shadow:none}
+.engine-brand #returnExplorerMode:hover,.engine-brand #enterArtistMode:hover{border-color:var(--studio-gold)}
+.engine-brand .loom-actions{grid-template-columns:1fr 1fr;gap:6px}
+.engine-brand .loom-actions > button,#quadModal .loom-actions .companion-send{font:650 13px/1.2 system-ui,sans-serif;min-height:44px;border-radius:7px;padding:7px 8px;text-shadow:none;box-shadow:none}
+.engine-brand #sendToLoomBtn,#quadSendFour{background:#a1d1c8;border-color:#a1d1c8;color:#172b28}
+.engine-brand #sendFourToLoomBtn,#quadSendOne{background:#263b39;border-color:#568b81;color:#c6e7e0}
+.engine-brand .companion-navigation{gap:6px}
+.engine-brand .companion-navigation > a{font:500 13px/1.2 system-ui,sans-serif;min-height:36px;padding:6px 5px;border-radius:6px}
+.engine-brand .companion-navigation > .companion-open{background:transparent;border-color:var(--border-subtle);color:var(--studio-teal)}
+.engine-brand .companion-navigation > .back-to-art{background:transparent;border-color:transparent;color:var(--text-muted)}
+.engine-brand .mode-description{font-size:12px}
+body > header{max-width:800px;background:transparent;border:0;box-shadow:none;padding:4px 12px 20px;gap:9px;overflow:visible}
+header .header-top > .quick-actions{max-width:none;gap:6px;grid-template-columns:minmax(0,.85fr) minmax(0,1.2fr) minmax(0,1.05fr)}
+header .header-top > .quick-actions > button{font:600 13px/1.2 system-ui,sans-serif;min-height:42px;border-radius:7px;text-shadow:none;box-shadow:none}
+button.primary,button.accent,#randomizeAllBtn,#randomSquarePresetBtn,#quadGenerate{color:var(--text-main);background:var(--ctrl-bg);border-color:var(--border-subtle);box-shadow:none;text-shadow:none}
+#randomizeAllBtn,#randomSquarePresetBtn,#quadGenerate,#explorerGenerate{background:var(--studio-gold);border-color:var(--studio-gold);color:#211d16}
+#randomizeAllBtn:hover,#randomSquarePresetBtn:hover,#quadGenerate:hover{background:#eed09f;border-color:#eed09f;color:#211d16}
+#randomizeBtn{background:var(--accent-tint);border-color:var(--border-strong);color:var(--accent)}
+button.active-toggle,#audioToggleBtn,#scopeToggleBtn{background:var(--ctrl-bg);border-color:var(--border-subtle);color:var(--text-main)}
+#scopeToggleBtn.active-toggle,#audioToggleBtn.audio-active,button[aria-pressed="true"]:not(.mode-category):not(.object-move-btn){background:#304944;border-color:#6ea99a;color:#c3eee2;box-shadow:none}
+#pauseBtn.paused-state,button.paused-state{background:#493130;border-color:#a9766f;color:#f2d9d6}
+.persistent-controls{gap:6px}
+.persistent-controls .quick-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.persistent-controls .quick-actions > button{font-size:12px;min-height:38px;border-radius:7px}
+.persistent-controls label:has(#dragMode),#dragMode{background:var(--accent-tint);border:1px solid var(--border-strong);color:var(--accent);font-weight:600;min-height:39px}
+.persistent-controls label:has(#dragMode){padding:3px 8px}
+.persistent-controls label:has(#dragMode) .frame-slider-label{color:var(--accent)}
+#dragMode{border:0;background:transparent}
+.persistent-controls label:has(#dragMode):hover,#dragMode:hover{background:var(--accent-tint);color:var(--accent);border-color:var(--accent)}
+.tab-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--panel-bg);padding:4px;border:1px solid var(--border-subtle);border-radius:9px}
+.tab-bar .tab-btn{height:40px;border:0;border-radius:5px;background:transparent;color:var(--text-muted);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;outline:0}
+.tab-bar .tab-btn.active{background:var(--accent-tint);color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+.tab-panels{background:transparent;border:0;padding:0;border-radius:0}
+.motion-disclosure{background:var(--panel-bg);border-color:var(--border-subtle);border-radius:8px}
+.motion-disclosure > summary{min-height:44px;padding:8px 12px;font-size:13px;letter-spacing:.01em;text-transform:none;color:var(--text-main)}
+.motion-disclosure[open] > summary{color:var(--accent);background:var(--accent-tint)}
+.motion-disclosure > .toolbar-group{padding:10px;gap:6px}
+button,label,select{font-family:inherit;font-size:13px}
+header .toolbar-group button{min-height:36px;height:auto;padding:6px 9px;white-space:normal}
+header label,header select{min-height:36px;height:auto;line-height:1.25}
+header .frame-slider-row .frame-slider-label{flex-basis:99px;font-size:12px}
+header .val-readout{font-size:12px}
+header .group-label{font-size:12px;letter-spacing:.045em}
+header .catalog-note{font-size:12px}
+#tab-export .export-stack-row.export-pair > button{min-height:42px;font:600 13px/1.2 system-ui,sans-serif;border-radius:7px}
+#tab-export .export-stack-row.export-pair > #saveBtn,#tab-export .export-stack-row.export-pair > #exportSettingsBtn{background:#344540;border-color:#63877c;color:#d4f0e5}
+#tab-export #recordBtn{background:#493130;border-color:#93665f;color:#f1d4d1}
+.explorer-panel{max-width:776px;border:1px solid var(--border-subtle);border-radius:10px;padding:14px;margin:0 12px 20px;gap:10px;width:calc(100% - 24px)}
+.explorer-panel h2{font:600 23px/1.2 Georgia,serif;color:var(--text-main)}
+.explorer-panel button{font-size:14px}
+.explorer-panel .explorer-actions button{min-height:42px}
+.explorer-panel .explorer-disclosure>summary{font-size:14px;color:var(--text-main)}
+#quadModal{background:var(--app-bg-gradient);padding:14px}
+#quadModal .quad-workspace{gap:10px}
+#quadModal .quad-card{border:1px solid var(--border-subtle);border-radius:8px}
+#quadModal .quad-card.selected{border-color:var(--studio-gold);box-shadow:0 0 0 2px var(--studio-gold)}
+#quadModal .quad-card.selected .quad-select span{background:var(--studio-gold);color:#211d16}
+#quadModal .quad-select span{font-size:12px;padding:7px}
+#quadUse{background:var(--ctrl-bg);border-color:var(--border-strong);color:var(--accent);min-height:42px}
+#quadUse:not(:disabled):hover{background:var(--accent-tint);color:var(--accent)}
+#quadModal .quad-actions>*{min-height:40px;border-radius:7px}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--studio-teal);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+body.preview-pinned:not(.exhibition-mode){padding-top:calc(39dvh + 112px + env(safe-area-inset-top))}
+body.preview-pinned:not(.exhibition-mode) .persistent-controls{max-width:800px;left:50%;transform:translateX(-50%);border-bottom:1px solid var(--border-subtle)}
+@media(max-width:380px){.engine-brand .loom-actions > button{font-size:12px}.persistent-controls .quick-actions > button{font-size:11px}.engine-brand .sigil-brand-kicker{font-size:9px}header .frame-slider-row .frame-slider-label{flex-basis:84px}}
+@media(min-width:1000px){
+ body:not(.exhibition-mode):not(.quad-tile-mode){display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,460px);grid-template-rows:auto 1fr;align-items:start;align-content:start;gap:0 20px;max-width:1440px;margin:0 auto;padding:20px 22px 32px!important;min-height:100vh}
+ body:not(.exhibition-mode):not(.quad-tile-mode) > .sigil-hero{grid-column:1;grid-row:1/3;position:relative;top:auto;min-height:calc(100dvh - 52px);padding:16px;background:var(--panel-bg);border:1px solid var(--border-subtle);border-radius:12px}
+ body:not(.exhibition-mode):not(.quad-tile-mode) .sigil-hero canvas#canvas{position:static;left:auto;top:auto;transform:none;margin:0;max-height:calc(100dvh - 86px);max-width:100%;width:auto;height:auto;box-shadow:0 4px 16px #0004}
+ body:not(.exhibition-mode):not(.quad-tile-mode) > .engine-brand{grid-column:2;grid-row:1;padding:0 0 10px}
+ body:not(.exhibition-mode):not(.quad-tile-mode) > header,body:not(.exhibition-mode):not(.quad-tile-mode) > #explorerPanel{grid-column:2;grid-row:2;padding-inline:0;margin:0;width:100%}
+ body:not(.exhibition-mode):not(.quad-tile-mode) > #explorerPanel{padding:14px}
+
+ body.preview-pinned:not(.exhibition-mode):not(.quad-tile-mode) > .sigil-hero{display:flex;position:sticky;top:16px}
+ body.preview-pinned:not(.exhibition-mode) .persistent-controls{position:static;transform:none;padding:0;background:transparent;border:0}
+}
+
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -1253,7 +1350,7 @@
       </svg>
       <div class="sigil-brand-text">
         <span class="sigil-brand-kicker">CELESTIAL &amp; ATOMIC SCHEMATIC</span>
-        <h1 class="sigil-brand-title" aria-label="Celestial &amp; Atomic Schematic Sigil Engine">SIGIL ENGINE</h1>
+        <h1 class="sigil-brand-title" aria-label="Celestial &amp; Atomic Schematic Sigil Engine">Sigil Engine</h1>
         <a class="sigil-brand-credit" href="https://davidasenecal.github.io/David-Website/">Created by David A Senecal</a>
       </div>
     </div>
@@ -1268,7 +1365,7 @@
       <button id="sendFourToLoomBtn" class="companion-send" type="button">Preview 4 for Aetheric Loom</button>
     </div>
     <nav class="companion-navigation" aria-label="Companion applications and artist website">
-      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=13" target="_self">Open Aetheric Loom</a>
+      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=14" target="_self">Open Aetheric Loom</a>
       <a class="back-to-art" href="https://davidasenecal.github.io/David-Website/#interactive">Return to art website</a>
     </nav>
   </div>
@@ -1399,17 +1496,17 @@
     </div>
     <!-- SINGLE-ROW 4-TAB BAR -->
     <nav class="tab-bar" role="tablist" aria-label="Inspector Tabs">
-      <button class="tab-btn active" data-tab="tab-source" role="tab" aria-selected="true" type="button">SOURCE</button>
-      <button class="tab-btn" data-tab="tab-motion" role="tab" aria-selected="false" type="button">OBJECTS</button>
-      <button class="tab-btn" data-tab="tab-matter" role="tab" aria-selected="false" type="button">MATTER</button>
-      <button class="tab-btn" data-tab="tab-export" role="tab" aria-selected="false" type="button">EXPORT I&amp;O</button>
+      <button class="tab-btn active" data-tab="tab-source" role="tab" aria-selected="true" type="button">Sources</button>
+      <button class="tab-btn" data-tab="tab-motion" role="tab" aria-selected="false" type="button">Objects</button>
+      <button class="tab-btn" data-tab="tab-matter" role="tab" aria-selected="false" type="button">Materials</button>
+      <button class="tab-btn" data-tab="tab-export" role="tab" aria-selected="false" type="button">Export</button>
     </nav>
 
     <!-- ROW 2: ACTIVE TAB PANELS -->
     <div class="tab-panels">
       <!-- TAB 1: SOURCE -->
       <div class="tab-panel active" id="tab-source" role="tabpanel">
-        <details class="motion-disclosure" id="creatorSourceSection"><summary>PULSAR &amp; IMPORTS</summary><div class="toolbar-group source-stack">
+        <details class="motion-disclosure" id="creatorSourceSection"><summary>Pulsar &amp; imports</summary><div class="toolbar-group source-stack">
           <div class="source-select-row">
             <select id="pulsarSelect" aria-label="Select Radio Pulsar"></select>
           </div>
@@ -1418,7 +1515,7 @@
           <button id="squareEditorBtn">Magick Square</button>
           <small class="catalog-note">19 pulsars · <a href="https://www.jb.man.ac.uk/vlbi/inter/pulsars.html" target="_blank" rel="noopener">Jodrell Bank data</a> · synthetic pulse profiles</small>
         </div></details>
-        <details class="motion-disclosure"><summary>RANDOMIZATION LOCKS</summary><div class="toolbar-group">
+        <details class="motion-disclosure"><summary>Randomization locks</summary><div class="toolbar-group">
         <label class="frame-slider-row"><span class="frame-slider-label">Keep Plate</span><input type="checkbox" id="lockPlate" /></label>
 <label class="frame-slider-row"><span class="frame-slider-label">Keep Pulsar</span><input type="checkbox" id="lockPulsar" /></label>
 <label class="frame-slider-row"><span class="frame-slider-label">Keep Boundary</span><input type="checkbox" id="lockBoundary" /></label>
@@ -1427,7 +1524,7 @@
 <label class="frame-slider-row"><span class="frame-slider-label">Keep Opacity</span><input type="checkbox" id="lockOpacity" /></label>
 <label class="frame-slider-row"><span class="frame-slider-label">Keep Matter</span><input type="checkbox" id="lockMatter" /></label>
         </div></details>
-        <details class="motion-disclosure"><summary>STUDIO PRESETS</summary><div class="toolbar-group source-stack">
+        <details class="motion-disclosure"><summary>Studio presets</summary><div class="toolbar-group source-stack">
           <input id="presetName" type="text" maxlength="60" placeholder="Name your preset" aria-label="Preset name" />
           <button id="savePresetBtn" type="button">Save Current Preset</button>
           <select id="savedPresetSelect" aria-label="Saved studio presets"><option value="">Select saved preset</option></select>
@@ -1959,7 +2056,7 @@
       </div>
     </div>
     <details class="motion-disclosure" id="studioOptions">
-      <summary>STUDIO OPTIONS</summary>
+      <summary>Studio options</summary>
       <div class="toolbar-group source-stack">
         <div class="skin-wrap">
           <label for="skinSelect">Skin:
@@ -9713,7 +9810,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let loomWindow = null;
   var pendingLoomTransfer = null;
   const loomOpenLink=$id('openAethericLoomLink');
-  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=13';
+  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=14';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -9852,7 +9949,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=13');
+      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=14');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
