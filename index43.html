@@ -1365,7 +1365,7 @@ body > .sigil-brand-banner .sigil-brand-credit{font:400 12px/1.4 system-ui,sans-
 .masthead-return{position:relative;z-index:1;flex:0 0 auto;min-height:36px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:7px 9px;border:1px solid var(--border-subtle);border-radius:6px;color:var(--accent);font:500 12px/1.2 system-ui,sans-serif;text-decoration:none;background:var(--panel-bg)}
 .masthead-return:hover,.masthead-return:focus-visible{border-color:var(--accent);color:var(--accent)}
 /* One compact, non-wrapping transfer row; the website link lives in the masthead. */
-.engine-brand .loom-actions{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(0,.68fr) minmax(0,1.3fr);gap:5px;width:100%}
+.engine-brand .loom-actions{display:grid;grid-template-columns:minmax(0,.68fr) minmax(0,1.36fr) minmax(0,1.3fr);gap:5px;width:100%}
 .engine-brand .loom-actions > button,.engine-brand .loom-actions > .companion-open{
   box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;
   min-height:42px;height:42px;padding:5px 2px;border-radius:6px;
@@ -1376,7 +1376,7 @@ body > .sigil-brand-banner .sigil-brand-credit{font:400 12px/1.4 system-ui,sans-
 .engine-brand .loom-actions > .companion-open:hover,.engine-brand .loom-actions > .companion-open:focus-visible{border-color:var(--studio-teal);background:var(--panel-elevated);text-decoration:none}
 @media(max-width:350px){.engine-brand .loom-actions{gap:4px}.engine-brand .loom-actions > button,.engine-brand .loom-actions > .companion-open{font-size:9.5px;padding-inline:1px}}
 body.exhibition-mode > .sigil-brand-banner{display:none!important}
-@media(max-width:599px){body > .sigil-brand-banner{gap:7px;padding:8px 9px;min-height:72px}body > .sigil-brand-banner .sigil-brand-logo{width:29px;height:29px}body > .sigil-brand-banner .sigil-brand-content{gap:7px}body > .sigil-brand-banner .sigil-brand-kicker{font-size:8px;letter-spacing:.04em;line-height:1.25}body > .sigil-brand-banner .sigil-brand-title{font-size:20px}body > .sigil-brand-banner .sigil-brand-credit{font-size:10px} .masthead-return{font-size:10.5px;padding:6px;min-height:36px;white-space:normal;text-align:center;max-width:92px}}
+@media(max-width:599px){body > .sigil-brand-banner{gap:7px;padding:8px 9px;min-height:72px}body > .sigil-brand-banner .sigil-brand-logo{width:29px;height:29px}body > .sigil-brand-banner .sigil-brand-content{gap:7px}body > .sigil-brand-banner .sigil-brand-kicker{font-size:8px;letter-spacing:.04em;line-height:1.25}body > .sigil-brand-banner .sigil-brand-title{font-size:20px}body > .sigil-brand-banner .sigil-brand-credit{font-size:10px} .masthead-return{font-size:10.5px;padding:6px;min-height:36px;white-space:nowrap;text-align:center;max-width:none;flex-shrink:0}}
 @media(max-width:999px){
  body.preview-pinned:not(.exhibition-mode){--masthead-h:82px;--pin-art-height:min(39dvh,max(110px,calc(100dvh - 365px)));padding-top:calc(var(--masthead-h) + var(--pin-art-height) + 112px + env(safe-area-inset-top))}
  body.preview-pinned:not(.exhibition-mode) > .sigil-brand-banner{position:fixed;top:env(safe-area-inset-top);z-index:32;left:50%;transform:translateX(-50%);margin:0;height:var(--masthead-h)}
@@ -1390,6 +1390,26 @@ body.exhibition-mode > .sigil-brand-banner{display:none!important}
  body:not(.exhibition-mode):not(.quad-tile-mode) .sigil-hero canvas#canvas{max-height:calc(100dvh - 170px)}
  body:not(.exhibition-mode):not(.quad-tile-mode) > .engine-brand{grid-row:2}
  body:not(.exhibition-mode):not(.quad-tile-mode) > header,body:not(.exhibition-mode):not(.quad-tile-mode) > #explorerPanel{grid-row:3}
+}
+
+
+/* Progressive disclosure: distinguish mode selection from a user-created design. */
+body:not(.mode-chooser) .engine-brand .mode-category[aria-pressed="false"]{color:#898e8c}
+body:not(.mode-chooser) .engine-brand .mode-category[aria-pressed="false"]:hover,
+body:not(.mode-chooser) .engine-brand .mode-category[aria-pressed="false"]:focus-visible{color:var(--text-main)}
+body:not(.sigil-ready) .engine-brand .loom-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+body:not(.sigil-ready) #sendToLoomBtn,
+body:not(.sigil-ready) #explorerPanel .requires-sigil{display:none!important}
+body:not(.sigil-ready) #explorerPanel .explorer-essentials{grid-template-columns:minmax(0,1fr)}
+body > .sigil-brand-banner .sigil-brand-content{flex:1 1 0}
+@media(max-width:380px){
+  body > .sigil-brand-banner{gap:5px;padding-inline:7px}
+  body > .sigil-brand-banner .sigil-brand-logo{width:25px;height:25px}
+  body > .sigil-brand-banner .sigil-brand-content{gap:5px}
+  body > .sigil-brand-banner .sigil-brand-kicker{font-size:7.5px;letter-spacing:0}
+  body > .sigil-brand-banner .sigil-brand-title{font-size:18px;white-space:nowrap}
+  body > .sigil-brand-banner .sigil-brand-credit{font-size:9px;letter-spacing:0}
+  .masthead-return{font-size:10px;padding-inline:5px}
 }
 
 /* The selection button is a transparent hit target over each live preview.
@@ -1458,9 +1478,9 @@ body.exhibition-mode > .sigil-brand-banner{display:none!important}
       </button>
     </nav>
     <div class="loom-actions" aria-label="Aetheric Loom transfers">
-      <button id="sendToLoomBtn" class="companion-send" type="button" title="Send current design to Aetheric Loom" aria-label="Send current design to Aetheric Loom">Send to Aetheric Loom</button>
       <button id="sendFourToLoomBtn" class="companion-send" type="button" title="Preview four variations for Aetheric Loom" aria-label="Preview four variations for Aetheric Loom">Preview 4</button>
-      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=18" target="_self">Open Aetheric Loom</a>
+      <button id="sendToLoomBtn" class="companion-send" type="button" title="Send current design to Aetheric Loom" aria-label="Send current design to Aetheric Loom">Send to Aetheric Loom</button>
+      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=19" target="_self">Open Aetheric Loom</a>
     </div>
   </div>
   <div id="videoRecordMount" aria-hidden="true"></div>
@@ -1482,7 +1502,7 @@ body.exhibition-mode > .sigil-brand-banner{display:none!important}
     <button id="explorerGenerate" type="button">Generate My Sigil</button>
     <div class="explorer-actions explorer-essentials">
       <button id="explorerPause" type="button"><span id="explorerPauseLabel">Pause Motion</span></button>
-      <button id="explorerSave" class="primary" type="button" aria-label="Save Artwork">Save Artwork</button>
+      <button id="explorerSave" class="primary requires-sigil" type="button" aria-label="Save Artwork">Save Artwork</button>
     </div>
     <details class="explorer-disclosure">
       <summary>Explore designs</summary>
@@ -1496,7 +1516,7 @@ body.exhibition-mode > .sigil-brand-banner{display:none!important}
     </div>
       </div>
     </details>
-    <details class="explorer-disclosure">
+    <details class="explorer-disclosure requires-sigil">
       <summary>Motion &amp; sound</summary>
       <div class="explorer-disclosure-content">
     <div class="explorer-actions">
@@ -1531,7 +1551,7 @@ body.exhibition-mode > .sigil-brand-banner{display:none!important}
     </details>
       </div>
     </details>
-    <details class="explorer-disclosure">
+    <details class="explorer-disclosure requires-sigil">
       <summary>More export options</summary>
       <div class="explorer-disclosure-content">
     <div class="explorer-actions">
@@ -1557,7 +1577,7 @@ body.exhibition-mode > .sigil-brand-banner{display:none!important}
       <div class="explorer-choice-grid" id="explorerChoiceGrid"></div>
     </div>
     </dialog>
-    <details class="explorer-disclosure">
+    <details class="explorer-disclosure requires-sigil">
       <summary>About this sigil</summary>
       <div class="explorer-disclosure-content">
         <p id="explorerThemeNote"></p>
@@ -9011,8 +9031,9 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   // non-randomized initial plate or every imported SVG faithfully.
   const undoStack=[],redoStack=[],HISTORY_LIMIT=30;
   let historyBaseline=null,historyRestoring=false,controlEdit=null,historyRefreshTimer=0;
+  function setSigilReady(ready=true){document.body.classList.toggle('sigil-ready',Boolean(ready));}
   function historySnapshot(){
-    return {state:JSON.parse(JSON.stringify(studioSnapshot())),segments:sigilSegments,centroid:{...sigilCentroid},anchors:anchorNodes,
+    return {sigilReady:document.body.classList.contains('sigil-ready'),state:JSON.parse(JSON.stringify(studioSnapshot())),segments:sigilSegments,centroid:{...sigilCentroid},anchors:anchorNodes,
       custom:customVectorSigilOverride,style:currentSigilStyle,translation:currentTranslation,seed:activeSigilSeed,
       phase:rotationPhase,cycles:rotationCycles,reveal:drawReveal,fit:fitBlend,scale:sigilUserScale,
       prev:[...prevBandIntensities],theme:$id('explorerTheme').value};
@@ -9030,7 +9051,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     if(historyRestoring)return;
     undoStack.push(before||historySnapshot());
     if(undoStack.length>HISTORY_LIMIT)undoStack.shift();
-    redoStack.length=0;historyUI();refreshHistoryBaseline();
+    redoStack.length=0;setSigilReady();historyUI();refreshHistoryBaseline();
   }
   function rememberRandomization(){controlEdit=null;recordHistory(historySnapshot());}
   function restoreHistoryEntry(entry){
@@ -9057,11 +9078,11 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     historyRestoring=true;controlEdit=null;clearTimeout(historyRefreshTimer);
     const current=historySnapshot(),entry=from[from.length-1];
     try{
-      restoreHistoryEntry(entry);from.pop();to.push(current);if(to.length>HISTORY_LIMIT)to.shift();
+      restoreHistoryEntry(entry);setSigilReady(entry.sigilReady!==false);from.pop();to.push(current);if(to.length>HISTORY_LIMIT)to.shift();
       historyBaseline=historySnapshot();showToast(label);
     }catch(e){
       console.error('History restore failed',e);
-      try{restoreHistoryEntry(current);}catch(restoreError){console.error(restoreError);}
+      try{restoreHistoryEntry(current);setSigilReady(current.sigilReady!==false);}catch(restoreError){console.error(restoreError);}
       showToast('Could not restore that edit.');
     }finally{historyRestoring=false;historyUI();}
   }
@@ -9537,7 +9558,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     $id('explorerPoem').textContent='“'+getActiveTranslation()+'”';
     $id('explorerStatus').textContent=EXPLORER_THEMES[theme].name+' · '+currentPulsar.bName+' · catalog period '+currentPulsar.p0+' s';
     explorerChoices.hidden=true;
-    updateExplorerControls();render(performance.now(),true);
+    setSigilReady();updateExplorerControls();render(performance.now(),true);
   }
   function generateExplorerFromInput(remember=true){
     const theme=explorerTheme.value,name=explorerName.value.trim();
@@ -9762,7 +9783,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           updateQuadControls();
         }catch(e){tile.api=null;label.textContent='Preview failed';quadStatus.textContent='A preview could not load. Tap Randomize Four to retry.';updateQuadControls();}
       });
-      const url=new URL(location.pathname,location.origin);url.searchParams.set('quadTile','1');url.searchParams.set('variationEngine','2');url.searchParams.set('v','18');frame.src=url.href;
+      const url=new URL(location.pathname,location.origin);url.searchParams.set('quadTile','1');url.searchParams.set('variationEngine','2');url.searchParams.set('v','19');frame.src=url.href;
       card.append(frame,button);quadGrid.append(card);
     });
     quadLoadTimer=setTimeout(()=>{if(quadModalOpen&&generation===quadGeneration&&!quadReady())quadStatus.textContent='Preview is taking longer than expected. Tap Randomize Four to retry.';},18000);
@@ -9904,7 +9925,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let loomWindow = null;
   var pendingLoomTransfer = null;
   const loomOpenLink=$id('openAethericLoomLink');
-  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=18';
+  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=19';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -10032,7 +10053,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     return data;
   }
   async function sendDesignsToLoom(count,fromQuad=false){
-    if(pendingLoomTransfer||sendToLoomBtn.disabled||(fromQuad&&(!quadReady()||quadRecording)))return;
+    if(pendingLoomTransfer||sendToLoomBtn.disabled||(!fromQuad&&!document.body.classList.contains('sigil-ready'))||(fromQuad&&(!quadReady()||quadRecording)))return;
     sendToLoomBtn.disabled=true;sendFourToLoomBtn.disabled=true;
     const activeButton=fromQuad?$id(count===4?'quadSendFour':'quadSendOne'):sendToLoomBtn;
     activeButton.textContent='Preparing…';$id('quadSendOne').disabled=true;$id('quadSendFour').disabled=true;
@@ -10043,7 +10064,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=18');
+      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=19');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
@@ -10078,8 +10099,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   if(!quadTileMode&&!location.hash){try{const raw=sessionStorage.getItem(SIGIL_SESSION_KEY);if(raw){roundtripRestore=JSON.parse(raw);sessionStorage.removeItem(SIGIL_SESSION_KEY);}}catch(_) {}}
   if (!restoreStateFromUrlHash()) {
     loadPlate(0);
-    if(roundtripRestore&&roundtripRestore.entry){try{restoreHistoryEntry(roundtripRestore.entry);}catch(_){roundtripRestore=null;}}
-  }
+    if(roundtripRestore&&roundtripRestore.entry){try{restoreHistoryEntry(roundtripRestore.entry);setSigilReady(roundtripRestore.entry.sigilReady!==false);}catch(_){roundtripRestore=null;}}
+  }else{setSigilReady();}
   document.querySelectorAll('header .layer-toggle').forEach(btn=>{const slider=btn.parentElement.querySelector('input[type=range]');if(slider)slider.dispatchEvent(new Event('input'));});
   const launchMode=new URLSearchParams(location.search).get('mode');
   if(launchMode==='creator'||launchMode==='artist')setExplorerMode(false);
