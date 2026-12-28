@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-title" content="Aetheric Loom" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Aetheric Loom</title>
+  <title>Aetheric Loom — David A Senecal</title>
   <style>
     :root {
       --bg-root: #070b14;
@@ -21,9 +21,10 @@
       --muted: #94a3b8;
       --cyan: #38bdf8;
       --gold: #f5b942;
-      --emerald: #34d399;
       --magenta: #e879f9;
+      --emerald: #34d399;
       --rose: #fb7185;
+      --violet: #a78bfa;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
@@ -31,1014 +32,513 @@
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
       --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    button, label.btn-act, .tab-btn, .pill-btn, .dj-pad, .slot-tog, .slot-mini-btn, .swatch-btn {
-      touch-action: manipulation;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      max-width: 100vw;
-      overflow-x: hidden;
-      background: var(--bg-root);
-      color: var(--text);
+      margin: 0; padding: 0;
+      background: var(--bg-root); color: var(--text);
       font-family: var(--font-sans);
-      min-height: 100dvh;
-      overscroll-behavior-y: none;
+      height: 100dvh; max-height: 100dvh;
+      overflow: hidden; overscroll-behavior-y: none;
     }
-
-    /* Off-screen inline media bin prevents iOS Safari native full-screen player */
+    html.unpinned, body.unpinned {
+      height: auto !important; max-height: none !important; min-height: 100dvh;
+      overflow-y: auto !important; overflow-x: hidden;
+      -webkit-overflow-scrolling: touch; overscroll-behavior-y: auto;
+    }
+    /* Offscreen inline media bin prevents iOS Safari fullscreen takeover while decoding frames */
     #hidden-media-bin {
-      position: fixed;
-      left: -9999px;
-      top: 0;
-      width: 1px;
-      height: 1px;
-      opacity: 0.001;
-      pointer-events: none;
-      overflow: hidden;
-      clip-path: inset(100%);
-      -webkit-transform: translateZ(0);
-      transform: translateZ(0);
-      z-index: -1;
+      position: fixed; left: -9999px; top: 0;
+      width: 2px; height: 2px; opacity: 0.001;
+      pointer-events: none; overflow: hidden;
+      clip-path: inset(100%); z-index: -1;
     }
     #hidden-media-bin video,
-    #hidden-media-bin video::-webkit-media-controls {
-      display: none !important;
-      -webkit-appearance: none !important;
-      pointer-events: none !important;
+    #hidden-media-bin video::-webkit-media-controls,
+    #hidden-media-bin video::-webkit-media-controls-enclosure,
+    #hidden-media-bin video::-webkit-media-controls-panel {
+      display: block !important; width: 1px !important; height: 1px !important;
+      opacity: 0.001 !important; pointer-events: none !important; -webkit-appearance: none !important;
     }
-
-    .sr-file-input {
-      position: fixed;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-      pointer-events: none;
-      left: -9999px;
-      top: -9999px;
-    }
-
     .app-shell {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      max-width: 600px;
-      margin: 0 auto;
-      min-height: 100dvh;
-      padding-top: var(--safe-top);
-      padding-left: var(--safe-left);
-      padding-right: var(--safe-right);
-      padding-bottom: calc(28px + var(--safe-bottom));
-      overflow-x: hidden;
+      display: flex; flex-direction: column;
+      height: 100dvh; max-height: 100dvh; overflow: hidden;
+      max-width: 600px; margin: 0 auto;
+      padding-top: var(--safe-top); padding-left: var(--safe-left); padding-right: var(--safe-right);
     }
-    @media (min-width: 900px) {
-      body.creator-expanded .app-shell { max-width: 1060px; }
-    }
+    body.unpinned .app-shell { height: auto !important; max-height: none !important; overflow: visible !important; }
 
-    /* 1. Top Branded Header Banner */
-    .brand-header {
-      position: relative;
-      flex-shrink: 0;
-      width: 100%;
-      min-height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 6px 10px;
-      background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.14), #070b14 72%);
-      border-bottom: 1px solid rgba(30, 42, 66, 0.85);
+    /* Single-line tech-glyph header */
+    .brand-banner {
+      position: relative; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 6px 12px 6px;
+      background:
+        radial-gradient(ellipse 80% 120% at 50% -10%, rgba(56, 189, 248, 0.18), transparent 65%),
+        linear-gradient(180deg, rgba(11, 17, 34, 0.98), rgba(7, 11, 20, 0.98));
+      border-bottom: 1px solid rgba(56, 189, 248, 0.32);
+      box-shadow: 0 4px 20px rgba(2, 6, 15, 0.75), inset 0 -1px 0 rgba(232, 121, 249, 0.22);
       overflow: hidden;
-      z-index: 90;
     }
-    .brand-header-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+    .brand-banner::before {
+      content: ""; position: absolute; inset: 0;
+      background-image: repeating-linear-gradient(
+        0deg, rgba(56, 189, 248, 0.045) 0px, rgba(56, 189, 248, 0.045) 1px, transparent 1px, transparent 4px
+      );
       pointer-events: none;
-      opacity: 0.78;
     }
-    .brand-header-content {
-      position: relative;
-      z-index: 2;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      padding: 3px 12px;
-      border-radius: 10px;
-      background: rgba(7, 11, 20, 0.78);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      max-width: 100%;
+    .brand-banner::after {
+      content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--magenta), var(--gold), transparent);
+      opacity: 0.75;
     }
-    .brand-logo {
-      width: 28px;
-      height: 28px;
-      flex-shrink: 0;
-      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.5));
+    .brand-banner-inner {
+      position: relative; z-index: 1;
+      display: inline-flex; align-items: center; gap: 14px;
+      padding: 7px 16px; max-width: 100%;
+      border-radius: 14px 4px 14px 4px;
+      background: linear-gradient(135deg, rgba(10, 18, 34, 0.96), rgba(16, 26, 48, 0.92));
+      border: 1px solid rgba(56, 189, 248, 0.58);
+      box-shadow: 0 0 26px rgba(56, 189, 248, 0.2), inset 0 0 18px rgba(56, 189, 248, 0.08);
     }
-    .brand-text-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      line-height: 1.15;
-    }
+    .brand-glyph { filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.72)); flex-shrink: 0; }
     .brand-title {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.16em;
-      color: #f8fafc;
+      font-size: clamp(17px, 4.6vw, 22px); font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.05;
       white-space: nowrap;
-      text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+      background: linear-gradient(90deg, #f8fafc 0%, var(--cyan) 48%, #7dd3fc 78%, var(--emerald) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .brand-subtitle {
-      font-size: 8.5px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      white-space: nowrap;
-      margin-top: 2px;
+    .brand-sub {
+      font-size: 11px; color: #94a3b8; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+      line-height: 1.3; margin-top: 4px; white-space: nowrap;
     }
 
-    /* 2. Single-Row 6-Button Action Bar */
-    .top-actions-bar {
-      flex-shrink: 0;
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 4px;
+    .top-bar {
+      flex-shrink: 0; z-index: 90;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
       padding: 6px 8px;
-      width: 100%;
       background: rgba(7, 11, 20, 0.96);
       border-bottom: 1px solid var(--border);
-      z-index: 80;
     }
-    .btn-act {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      min-width: 0;
-      height: 31px;
-      padding: 0 2px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text);
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    body.unpinned .top-bar { position: sticky; top: 0; padding-top: calc(var(--safe-top) + 6px); }
+    .top-actions { display: flex; align-items: center; gap: 6px; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+    .top-actions::-webkit-scrollbar { display: none; }
+    .btn-top {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 36px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text);
+      font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; flex: 0 0 auto;
     }
-    .btn-act:active { transform: scale(0.95); }
-    .btn-act.import {
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(56, 189, 248, 0.12));
-      border-color: rgba(56, 189, 248, 0.72);
-      color: #e0f2fe;
-    }
-    .btn-act.active-emerald {
-      background: rgba(52, 211, 153, 0.18);
-      border-color: rgba(52, 211, 153, 0.72);
-      color: #d1fae5;
-    }
-    .btn-act.active-cyan {
-      background: rgba(56, 189, 248, 0.2);
-      border-color: rgba(56, 189, 248, 0.72);
-      color: #e0f2fe;
-    }
-    .btn-act.active-gold {
-      background: rgba(245, 185, 66, 0.18);
-      border-color: rgba(245, 185, 66, 0.68);
-      color: var(--gold);
-    }
-
-    /* Workbench Layout (stacks cleanly on mobile, side-by-side when Creator expanded on desktop) */
-    .workbench {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      flex: 1;
-    }
-    @media (min-width: 900px) {
-      body.creator-expanded .workbench {
-        display: grid;
-        grid-template-columns: 440px minmax(0, 1fr);
-        align-items: start;
-      }
-      body.creator-expanded .stage-column {
-        position: sticky;
-        top: 0;
-      }
-    }
-
-    /* 3. Square Canvas2D Stage */
-    .stage-column {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      background: var(--bg-root);
-      z-index: 40;
-    }
-    body.pinned-stage .stage-column {
-      position: sticky;
-      top: 0;
-    }
+    .btn-top:active { transform: scale(0.96); }
+    .btn-import-top { background: linear-gradient(135deg, rgba(14, 165, 233, 0.32), rgba(56, 189, 248, 0.14)); border-color: rgba(56, 189, 248, 0.72); color: #e0f2fe; }
+    .btn-demos.active { background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.72); color: #e0f2fe; }
+    .btn-audio-top.active { background: rgba(52, 211, 153, 0.22); border-color: rgba(52, 211, 153, 0.75); color: #d1fae5; }
+    .btn-pin.active { background: rgba(52, 211, 153, 0.18); border-color: rgba(52, 211, 153, 0.65); color: #a7f3d0; }
+    .btn-creator { background: rgba(245, 185, 66, 0.16); border-color: rgba(245, 185, 66, 0.65); color: var(--gold); }
+    .sr-file-input { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: -9999px; top: -9999px; }
 
     .stage-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 100%;
-      padding: 8px 10px 6px;
+      flex-shrink: 0; display: flex; flex-direction: column; align-items: center;
+      padding: 6px 10px 4px;
+      background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.12), transparent 70%), var(--bg-root);
     }
     .canvas-frame {
-      position: relative;
-      width: min(calc(100vw - 20px), 46dvh, 420px);
-      height: min(calc(100vw - 20px), 46dvh, 420px);
-      max-width: 100%;
-      border-radius: 13px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #f2eadb;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.62);
+      position: relative; display: block;
+      width: clamp(190px, 28dvh, 270px); height: clamp(190px, 28dvh, 270px);
+      min-width: 180px; min-height: 180px; flex-shrink: 0;
+      border-radius: 16px; overflow: hidden;
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      background: #0b111e;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.16), 0 12px 32px rgba(0, 0, 0, 0.72);
       cursor: pointer;
     }
-    .canvas-frame.drag-over {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28);
-    }
-    canvas#main-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
+    body.unpinned .canvas-frame { width: min(54dvh, 390px, calc(100vw - 24px)); height: min(54dvh, 390px, calc(100vw - 24px)); }
+    #main-canvas { display: block; width: 100%; height: 100%; }
+    #stage-hud {
+      position: absolute; left: 10px; bottom: 10px; pointer-events: none;
+      padding: 4px 9px; border-radius: 999px;
+      background: rgba(7, 11, 20, 0.78); border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #e0f2fe; font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
     }
     .rec-badge {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      display: none;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: rgba(7, 11, 20, 0.92);
-      border: 1px solid rgba(251, 113, 133, 0.78);
-      color: #fecdd3;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      z-index: 5;
+      position: absolute; top: 8px; right: 8px; display: none; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px; background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(251, 113, 133, 0.72); color: #fecdd3;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
     }
     .rec-badge.active { display: flex; }
-    .rec-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--rose);
-      animation: pulse 1s infinite;
-    }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .rec-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rose); }
 
-    /* 4. Compact Diagnostics Bar */
     .diag-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 0 10px 6px;
-      padding: 6px 10px;
-      border-radius: 9px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--muted);
+      flex-shrink: 0; display: flex; flex-direction: column; gap: 2px;
+      padding: 5px 10px; margin: 0 10px 4px; border-radius: 9px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 10px; color: var(--muted);
     }
-    .diag-summary {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .diag-fps {
-      color: var(--gold);
-      font-weight: 700;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
+    .diag-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .diag-slots { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; flex: 1; }
+    .diag-slot { display: inline-flex; align-items: center; gap: 3px; color: #cbd5e1; white-space: nowrap; }
+    .diag-dot { width: 6px; height: 6px; border-radius: 50%; background: #475569; }
+    .diag-dot.video { background: var(--emerald); }
+    .diag-dot.demo { background: var(--cyan); }
+    .diag-fps { color: var(--gold); font-weight: 700; }
 
-    /* 5. 3-Tab Navigation */
     .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      padding: 0 10px 8px;
-      border-bottom: 1px solid var(--border);
+      flex-shrink: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      padding: 4px 10px 6px; background: var(--bg-root); border-bottom: 1px solid var(--border);
     }
     .tab-btn {
-      height: 35px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--muted);
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-      white-space: nowrap;
+      height: 36px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg-surface); color: var(--muted);
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; cursor: pointer; white-space: nowrap;
     }
-    .tab-btn.active {
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(56, 189, 248, 0.08));
-      border-color: var(--border-strong);
-      color: #e0f2fe;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.16);
-    }
+    .tab-btn.active { background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(56, 189, 248, 0.08)); border-color: var(--border-strong); color: #e0f2fe; }
+    .tab-btn[data-tab="slice"].active { background: linear-gradient(135deg, rgba(232, 121, 249, 0.24), rgba(56, 189, 248, 0.08)); border-color: rgba(232, 121, 249, 0.72); color: #fae8ff; }
+    .tab-btn.roll-tab { background: rgba(139, 92, 246, 0.28); border-color: rgba(167, 139, 250, 0.72); color: #f5f3ff; }
+    .tab-btn.roll-tab:active { transform: scale(0.96); }
 
-    /* Panels & Glass-Group Cards */
-    .panels-column {
-      padding: 8px 10px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-    }
-    .tab-panel {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .tab-panel.active { display: flex; }
-
-    .glass-group,
-    details.glass-group {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    details.glass-group { padding: 0; overflow: hidden; }
-    details.glass-group > summary {
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px;
-      cursor: pointer;
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      background: var(--bg-surface);
-    }
-    details.glass-group > summary::-webkit-details-marker { display: none; }
-    details.glass-group[open] > summary {
-      border-bottom: 1px solid var(--border);
-      color: #a7f3d0;
-    }
-    .details-body {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .card-title {
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text);
-    }
-    .card-meta {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    /* Slot Pills A–D */
-    .slot-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 5px;
-    }
-    .slot-box {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 5px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .slot-tog {
-      height: 36px;
-      border-radius: 7px;
-      border: 1px dashed rgba(148, 163, 184, 0.4);
-      background: var(--bg-panel);
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding: 0 2px;
-    }
-    .slot-tog.demo {
-      border-style: solid;
-      border-color: rgba(56, 189, 248, 0.65);
-      background: rgba(56, 189, 248, 0.14);
-      color: #e0f2fe;
-    }
-    .slot-tog.loaded {
-      border-style: solid;
-      border-color: rgba(52, 211, 153, 0.72);
-      background: rgba(52, 211, 153, 0.16);
-      color: #d1fae5;
-    }
-    .slot-mini-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 3px;
-    }
-    .slot-mini-btn {
-      height: 24px;
-      min-width: 24px;
-      padding: 0 4px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text);
-      font-size: 9.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .slot-mini-btn.swap {
-      border-color: rgba(56, 189, 248, 0.45);
-      color: #bae6fd;
-      background: rgba(56, 189, 248, 0.1);
-      font-size: 9.5px;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .slot-mini-btn.del {
-      width: 24px;
-      padding: 0;
-      border-color: rgba(251, 113, 133, 0.45);
-      color: #fecdd3;
-      background: rgba(251, 113, 133, 0.12);
-    }
-    .slot-mini-btn:disabled { opacity: 0.35; pointer-events: none; }
-
-    /* Swatches & Controls */
-    .swatch-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .swatch-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      border: 2px solid var(--border);
-      cursor: pointer;
-      padding: 0;
-    }
-    .swatch-btn.active {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.32);
-    }
-
-    .row-flex {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-    .row-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 5px;
-    }
-    .row-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    .pill-btn {
-      min-height: 32px;
-      padding: 4px 8px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--muted);
-      font-size: 10.5px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .pill-btn:active { transform: scale(0.96); }
-    .pill-btn.active {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: var(--border-strong);
-      color: #e0f2fe;
-    }
-    .pill-btn.on {
-      background: rgba(52, 211, 153, 0.2);
-      border-color: rgba(52, 211, 153, 0.72);
-      color: #d1fae5;
-    }
-    .pill-btn.gold-on {
-      background: rgba(245, 185, 66, 0.2);
-      border-color: rgba(245, 185, 66, 0.72);
-      color: var(--gold);
-    }
-    .pill-btn:disabled { opacity: 0.38; pointer-events: none; }
-
-    .select-dark, .text-input {
-      height: 32px;
-      padding: 0 9px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 600;
-      outline: none;
-      min-width: 0;
-    }
-    .text-input { font-family: var(--font-mono); flex: 1; }
-
-    .slider-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px 10px;
-    }
-    .slider-box {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .slider-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    .mono { font-family: var(--font-mono); color: var(--text); }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--cyan);
-      cursor: pointer;
-      margin: 2px 0;
-    }
-    input[type="range"].gold-range { accent-color: var(--gold); }
-    input[type="range"].emerald-range { accent-color: var(--emerald); }
-
-    /* DJ Pads */
-    .dj-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-    }
-    .dj-pad {
-      position: relative;
-      height: 50px;
-      border-radius: 10px;
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      background: linear-gradient(180deg, #1b2435, #0f1623);
-      color: #e0f2fe;
-      font-size: 11px;
-      font-weight: 800;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1px;
-      cursor: pointer;
-    }
-    .dj-pad small {
-      font-size: 8.5px;
-      font-weight: 600;
-      color: var(--muted);
-      pointer-events: none;
-    }
-    .dj-pad span { pointer-events: none; }
-    .dj-pad.active {
-      border-color: var(--gold);
-      background: linear-gradient(135deg, rgba(245, 185, 66, 0.34), rgba(56, 189, 248, 0.24));
-      color: #fef9c3;
-    }
-    .dj-pad.latched {
-      border-color: var(--cyan);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.52);
-    }
-    .dj-pad.latched::after {
-      content: "LOCK";
-      position: absolute;
-      top: 4px;
-      right: 6px;
-      font-family: var(--font-mono);
-      font-size: 7.5px;
-      color: var(--gold);
-      font-weight: 800;
-    }
-
-    /* Export Buttons & Preset Library */
-    .btn-export {
-      min-height: 40px;
-      padding: 0 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text);
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .btn-export.emerald {
-      background: rgba(52, 211, 153, 0.2);
-      border-color: rgba(52, 211, 153, 0.78);
-      color: #d1fae5;
-    }
-    .btn-export.primary {
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(56, 189, 248, 0.14));
-      border-color: rgba(56, 189, 248, 0.75);
-      color: #e0f2fe;
-    }
-    .btn-export.recording {
-      background: rgba(251, 113, 133, 0.24);
-      border-color: var(--rose);
-      color: #fecdd3;
-    }
-    .download-link {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      min-height: 38px;
-      border-radius: 9px;
-      border: 1px solid rgba(52, 211, 153, 0.65);
-      background: rgba(52, 211, 153, 0.14);
-      color: #a7f3d0;
-      font-size: 11.5px;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .download-link.visible { display: flex; }
-
-    .lib-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .lib-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      font-size: 11px;
-    }
-    .lib-item-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
+    .quick-bg-blend-bar {
       flex-shrink: 0;
+      display: grid; grid-template-columns: auto 1fr minmax(128px, 1.1fr);
+      align-items: center; gap: 8px;
+      padding: 6px 10px 7px;
+      background: var(--bg-surface); border-bottom: 1px solid var(--border);
+    }
+    .quick-bg-chip {
+      width: 40px; height: 40px; border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      padding: 0; cursor: pointer;
+      box-shadow: inset 0 0 0 1px rgba(7, 11, 20, 0.45);
+    }
+    .quick-match-btn {
+      height: 40px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+      font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .quick-blend-select {
+      height: 40px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text);
+      font-size: 12px; font-weight: 700; padding: 0 10px; width: 100%;
+    }
+    .quick-swatch-strip {
+      flex-shrink: 0; display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px;
+      padding: 0 10px 6px;
+      background: var(--bg-surface); border-bottom: 1px solid var(--border);
+    }
+    .quick-swatch-dot {
+      height: 18px; border-radius: 5px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2); padding: 0; cursor: pointer;
+    }
+    .quick-swatch-dot.active { border-color: var(--cyan); box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.55); }
+
+    /* Smooth vertical scrolling inside the pinned workbench */
+    .panel-container {
+      flex: 1 1 auto; min-height: 170px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      touch-action: pan-y; overscroll-behavior-y: contain;
+      padding: 8px 10px calc(env(safe-area-inset-bottom, 0px) + 110px);
+    }
+    body.unpinned .panel-container { flex: 0 0 auto; overflow: visible !important; height: auto !important; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .panel-stack { display: flex; flex-direction: column; gap: 12px; }
+
+    .glass-group {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 13px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .group-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .group-title { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .helper-copy { margin: 0; font-size: 11px; line-height: 1.4; color: var(--muted); }
+
+    .slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .slot-card { display: flex; flex-direction: column; gap: 4px; }
+    .slot-btn {
+      min-height: 46px; padding: 6px 6px; border-radius: 10px; border: 1px dashed rgba(148, 163, 184, 0.45);
+      background: rgba(15, 23, 42, 0.65); color: var(--muted);
+      font-size: 11px; font-weight: 800; cursor: pointer; line-height: 1.2;
+    }
+    .slot-btn.loaded { border-style: solid; border-color: rgba(52, 211, 153, 0.7); background: rgba(52, 211, 153, 0.16); color: #d1fae5; }
+    .slot-btn.muted { opacity: 0.5; }
+    .slot-btn.demo { border-style: solid; border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); color: #bae6fd; }
+    .slot-actions { display: grid; grid-template-columns: 1fr auto; gap: 3px; }
+    .slot-mini {
+      height: 28px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg-surface); color: var(--muted); font-size: 9.5px; font-weight: 800; cursor: pointer;
+    }
+    .slot-mini.swap { border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; background: rgba(56, 189, 248, 0.1); padding: 0 5px; }
+    .slot-mini.del { width: 24px; border-color: rgba(251, 113, 133, 0.45); color: #fecdd3; background: rgba(251, 113, 133, 0.14); padding: 0; }
+    .slot-mini.del:disabled { opacity: 0.3; pointer-events: none; }
+
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .pill-btn {
+      min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-surface); color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer;
+      line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .pill-btn.active { background: rgba(56, 189, 248, 0.22); border-color: var(--border-strong); color: #e0f2fe; }
+    .pill-btn.on { background: rgba(52, 211, 153, 0.18); border-color: rgba(52, 211, 153, 0.6); color: #a7f3d0; }
+    .pill-btn.roll { background: rgba(139, 92, 246, 0.28); border-color: rgba(167, 139, 250, 0.72); color: #f5f3ff; }
+    .pill-btn.confirm { background: rgba(251, 113, 133, 0.34); border-color: var(--rose); color: #fff1f2; }
+
+    .slider-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 10px; }
+    .slider-box { display: flex; flex-direction: column; gap: 3px; }
+    .slider-label-row { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .slider-val { font-family: var(--font-mono); color: var(--text); }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 999px; background: #1e293b; outline: none; margin: 4px 0; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--cyan); border: 2px solid #070b14; cursor: pointer; }
+    select, .text-input {
+      height: 36px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg-input); color: var(--text); font-size: 11.5px; padding: 0 8px;
+    }
+
+    .dj-pad-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .dj-pad {
+      position: relative; min-height: 60px; padding: 8px 10px; border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.35); background: linear-gradient(180deg, #1b2435, #0f1623);
+      color: #e0f2fe; font-size: 12.5px; font-weight: 800;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
+      touch-action: none;
+    }
+    .dj-pad .pad-sub { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .dj-pad.active { border-color: var(--gold); background: linear-gradient(135deg, rgba(245, 185, 66, 0.36), rgba(56, 189, 248, 0.28)); color: #fef9c3; }
+    .dj-pad.latched { border-color: var(--cyan); box-shadow: 0 0 14px rgba(56, 189, 248, 0.5); }
+    .pad-lock { display: none; position: absolute; top: 4px; right: 6px; font-size: 8px; color: var(--gold); font-family: var(--font-mono); }
+    .dj-pad.latched .pad-lock { display: block; }
+
+    .btn-export {
+      height: 42px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-elevated); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .btn-export.primary { background: rgba(52, 211, 153, 0.18); border-color: var(--emerald); color: #d1fae5; }
+    .btn-export.rec { background: rgba(251, 113, 133, 0.22); border-color: var(--rose); color: #fecdd3; }
+    .library-item { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .library-item-name { font-size: 12px; font-weight: 800; }
+    .library-item-sub { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+      background: rgba(2, 6, 15, 0.82); z-index: 9999; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(460px, 100%); max-height: 85dvh; overflow-y: auto;
+      background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 14px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
     }
 
     .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(20px + var(--safe-bottom));
-      transform: translateX(-50%) translateY(16px);
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(12, 18, 32, 0.96);
-      border: 1px solid var(--border-strong);
-      color: #e0f2fe;
-      font-size: 11.5px;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.2s ease;
-      z-index: 9999;
-      max-width: calc(100vw - 24px);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      position: fixed; left: 50%; bottom: calc(var(--safe-bottom) + 84px);
+      transform: translateX(-50%) translateY(20px); padding: 8px 14px; border-radius: 999px;
+      background: rgba(12, 18, 32, 0.96); border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #e0f2fe; font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none;
+      transition: all 0.2s ease; z-index: 10000;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
-<body class="pinned-stage">
+<body>
   <div class="app-shell">
-    <!-- 1. Top Branded Header Banner -->
-    <header class="brand-header">
-      <svg class="brand-header-bg" viewBox="0 0 600 52" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 14 H135 L165 26 H215" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2" fill="none" />
-        <path d="M0 38 H145 L175 26 H215" stroke="#34d399" stroke-opacity="0.4" stroke-width="1.2" fill="none" />
-        <path d="M600 14 H465 L435 26 H385" stroke="#f5b942" stroke-opacity="0.42" stroke-width="1.2" fill="none" />
-        <path d="M600 38 H455 L425 26 H385" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1.2" fill="none" />
-      </svg>
-      <div class="brand-header-content">
-        <svg class="brand-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <circle cx="16" cy="16" r="13.5" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.82" />
-          <polygon points="16,3.5 27.5,22.5 4.5,22.5" stroke="#f5b942" stroke-width="1.5" fill="none" />
-          <polygon points="16,28.5 27.5,9.5 4.5,9.5" stroke="#34d399" stroke-width="1.5" fill="none" />
-          <circle cx="16" cy="16" r="2.7" fill="#38bdf8" />
+    <div class="brand-banner">
+      <div class="brand-banner-inner">
+        <svg class="brand-glyph" width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <polygon points="24,3 43,13.8 43,34.2 24,45 5,34.2 5,13.8" stroke="#38bdf8" stroke-width="1.8" />
+          <circle cx="24" cy="24" r="13" stroke="#7dd3fc" stroke-width="1.2" stroke-dasharray="4 3" />
+          <polygon points="24,9 37,32 11,32" stroke="#34d399" stroke-width="1.4" fill="none" />
+          <polygon points="24,39 37,16 11,16" stroke="#f5b942" stroke-width="1.4" fill="none" />
+          <line x1="24" y1="3" x2="24" y2="11" stroke="#38bdf8" stroke-width="1.6" />
+          <line x1="24" y1="37" x2="24" y2="45" stroke="#38bdf8" stroke-width="1.6" />
+          <circle cx="24" cy="24" r="4" fill="#38bdf8" />
         </svg>
-        <div class="brand-text-stack">
-          <span class="brand-title">AETHERIC LOOM</span>
-          <span class="brand-subtitle">Created by David A Senecal</span>
+        <div>
+          <div class="brand-title">Aetheric Loom</div>
+          <div class="brand-sub">Created by David A Senecal</div>
         </div>
+      </div>
+    </div>
+
+    <header class="top-bar">
+      <div class="top-actions">
+        <label class="btn-top btn-import-top" for="multi-file-input">+ Import</label>
+        <input id="multi-file-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" multiple />
+        <input id="single-slot-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" />
+        <button id="btn-demos" class="btn-top btn-demos active" type="button">Demos: ON</button>
+        <button id="btn-audio-top" class="btn-top btn-audio-top" type="button" aria-pressed="false">🔇 Audio</button>
+        <button id="btn-pin" class="btn-top btn-pin active" type="button">📌 Pin</button>
+        <button id="btn-play" class="btn-top" type="button">❚❚ Pause</button>
+        <button id="btn-creator" class="btn-top btn-creator" type="button">+ Creator</button>
       </div>
     </header>
 
-    <!-- 2. Single-Row 6-Button Action Bar -->
-    <nav class="top-actions-bar" aria-label="Primary actions">
-      <label class="btn-act import" for="multi-file-input">+ Import</label>
-      <input id="multi-file-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" multiple />
-      <input id="single-slot-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" />
-      <button id="btn-demos" class="btn-act active-emerald" type="button">Demos: ON</button>
-      <button id="btn-audio-top" class="btn-act" type="button">🔇 Audio</button>
-      <button id="btn-pin" class="btn-act active-emerald" type="button">📌 Pin</button>
-      <button id="btn-play" class="btn-act" type="button">❚❚ Pause</button>
-      <button id="btn-creator" class="btn-act active-gold" type="button">+ Creator</button>
+    <main class="stage-wrap">
+      <div id="canvas-frame" class="canvas-frame" title="Tap to import up to 4 videos/images">
+        <canvas id="main-canvas" width="560" height="560"></canvas>
+        <div id="stage-hud">OFF · 1.00×</div>
+        <div id="rec-badge" class="rec-badge"><span class="rec-dot"></span><span id="rec-timer">REC 00:00</span></div>
+      </div>
+    </main>
+
+    <div class="diag-bar">
+      <div class="diag-row">
+        <div id="diag-slots" class="diag-slots"></div>
+        <span id="diag-fps" class="diag-fps">60 FPS</span>
+      </div>
+      <div id="diag-msg">C2D · source-over · off · 1.00×</div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" type="button" data-tab="fx">FX &amp; REMIX</button>
+      <button class="tab-btn" type="button" data-tab="slice">✂ SLICE (18)</button>
+      <button class="tab-btn" type="button" data-tab="export">EXPORT</button>
+      <button id="btn-roll-nav" class="tab-btn roll-tab" type="button">🎲 Roll</button>
     </nav>
 
-    <div class="workbench">
-      <!-- Stage Column -->
-      <div class="stage-column">
-        <!-- 3. Square Canvas2D Stage -->
-        <main class="stage-wrap">
-          <div id="canvas-frame" class="canvas-frame" title="Tap or drop up to 4 videos/images into A–D">
-            <canvas id="main-canvas"></canvas>
-            <div id="rec-badge" class="rec-badge">
-              <span class="rec-dot"></span>
-              <span id="rec-timer">REC 00:00</span>
-            </div>
-          </div>
-        </main>
+    <div class="quick-bg-blend-bar" aria-label="Background color and blend mode">
+      <button id="quick-bg-chip" class="quick-bg-chip" type="button" title="Cycle background swatch" style="background:#f2eadb;"></button>
+      <button id="btn-match-bg-top" class="quick-match-btn" type="button">Match Video BG</button>
+      <select id="blend-select-top" class="quick-blend-select" aria-label="Global Blend Mode"></select>
+    </div>
+    <div id="quick-swatch-strip" class="quick-swatch-strip" aria-label="Background color presets"></div>
 
-        <!-- 4. Compact Diagnostics Bar -->
-        <div class="diag-bar">
-          <span id="diag-summary" class="diag-summary">C2D · source-over · off · 1.00×</span>
-          <span id="diag-fps" class="diag-fps">60 FPS</span>
-        </div>
-
-        <!-- 5. 3-Tab Navigation -->
-        <div class="tabs" role="tablist">
-          <button class="tab-btn active" type="button" data-tab="fx">FX &amp; REMIX</button>
-          <button class="tab-btn" type="button" data-tab="slice">✂ SLICE (18)</button>
-          <button class="tab-btn" type="button" data-tab="export">EXPORT</button>
-        </div>
-      </div>
-
-      <!-- Inspector Panels Column -->
-      <div class="panels-column">
-        <!-- TAB 1: FX & REMIX -->
-        <section class="tab-panel active" id="panel-fx">
-          <!-- Card 1: Sources & Feathered Paper Luma-Key -->
+    <div class="panel-container">
+      <section class="tab-panel active" id="tab-fx">
+        <div class="panel-stack">
           <div class="glass-group">
-            <div class="card-header">
-              <span class="card-title">Sources (A–D) &amp; Feathered Paper Luma-Key</span>
-              <span id="sources-count" class="card-meta">0/4</span>
-            </div>
-            <div id="slot-grid" class="slot-grid"></div>
-            <div class="row-grid-4">
-              <button id="btn-luma" class="pill-btn" type="button">Luma-Key: OFF</button>
-              <button id="btn-clear-slots" class="pill-btn" type="button">Clear A–D</button>
-              <button id="btn-roll" class="pill-btn active" type="button">🎲 Roll</button>
-              <button id="btn-undo" class="pill-btn" type="button" disabled>↩ Undo</button>
-            </div>
-            <div class="slider-box">
-              <div class="slider-top"><span>Luma Threshold (Feather 24)</span><span id="val-luma" class="mono">205</span></div>
-              <input id="slider-luma" type="range" min="80" max="254" step="1" value="205" />
-            </div>
-          </div>
-
-          <!-- Card 2: Background Base, Tempo & Blend -->
-          <div class="glass-group">
-            <div class="card-header">
-              <span class="card-title">Background Base, Tempo &amp; Blend</span>
-              <span id="val-tempo-sum" class="card-meta mono">1.00×</span>
-            </div>
-            <div id="bg-swatches" class="swatch-row"></div>
-            <div class="row-flex">
-              <label style="font-size:10.5px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;">
-                Custom Base <input id="bg-picker" type="color" value="#f2eadb" style="width:28px;height:28px;border:none;border-radius:6px;background:transparent;cursor:pointer;" />
-              </label>
-              <select id="blend-select" class="select-dark" style="flex:1;">
-                <option value="source-over">Normal (source-over)</option>
-                <option value="multiply">Multiply</option>
-                <option value="screen">Screen</option>
-                <option value="overlay">Overlay</option>
-                <option value="darken">Darken</option>
-                <option value="lighten">Lighten</option>
-                <option value="color-burn">Color Burn</option>
-                <option value="color-dodge">Color Dodge</option>
-                <option value="hard-light">Hard Light</option>
-                <option value="difference">Difference</option>
-              </select>
+            <div class="group-header">
+              <span class="group-title">Tempo, Rotation &amp; Background Dynamics</span>
+              <span id="val-tempo-badge" style="font-family:var(--font-mono);font-size:10px;color:var(--gold);">1.00×</span>
             </div>
             <div class="slider-grid">
               <div class="slider-box">
-                <div class="slider-top"><span>Tempo / Video Speed</span><span id="val-tempo" class="mono">1.00×</span></div>
+                <div class="slider-label-row"><span>Tempo / Video Speed</span><span id="val-tempo" class="slider-val">1.00×</span></div>
                 <input id="slider-tempo" type="range" min="0.25" max="2.5" step="0.05" value="1.0" />
               </div>
               <div class="slider-box">
-                <div class="slider-top"><span>Rotation Speed</span><span id="val-rot" class="mono">0.00</span></div>
+                <div class="slider-label-row"><span>BG Brightness</span><span id="val-bg-bright" class="slider-val">0%</span></div>
+                <input id="slider-bg-bright" type="range" min="-40" max="85" step="1" value="0" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-label-row"><span>Rotation Speed</span><span id="val-rot" class="slider-val">0.00</span></div>
                 <input id="slider-rot" type="range" min="-2" max="2" step="0.02" value="0" />
               </div>
               <div class="slider-box">
-                <div class="slider-top"><span>Pulse / Breathe</span><span id="val-pulse" class="mono">0%</span></div>
-                <input id="slider-pulse" class="gold-range" type="range" min="0" max="100" step="1" value="0" />
-              </div>
-              <div class="slider-box">
-                <div class="slider-top"><span>Kaleidoscope Fold</span><span id="val-fold" class="mono">1x</span></div>
-                <select id="fold-select" class="select-dark" style="height:28px;">
-                  <option value="1">1x</option>
-                  <option value="2">2x</option>
-                  <option value="4">4x</option>
-                  <option value="6">6x</option>
-                  <option value="8">8x</option>
-                  <option value="12">12x</option>
-                </select>
+                <div class="slider-label-row"><span>Pulse / Breathe</span><span id="val-pulse" class="slider-val">0%</span></div>
+                <input id="slider-pulse" type="range" min="0" max="100" step="1" value="0" />
               </div>
             </div>
           </div>
 
-          <!-- Card 3: DJ Pads -->
           <div class="glass-group">
-            <div class="card-header">
-              <span class="card-title">DJ Pads (Double-Tap Latch)</span>
-              <span id="latch-label" class="card-meta mono">OFF</span>
+            <div class="group-header">
+              <span class="group-title">DJ Pads (Double-Tap Latch)</span>
+              <span id="pads-status" style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">OFF</span>
             </div>
-            <div class="dj-grid">
-              <button class="dj-pad" type="button" data-pad="spin"><span>⚡ Spin Burst</span><small>4x Rot</small></button>
-              <button class="dj-pad" type="button" data-pad="mirror"><span>❖ Snap Mirror</span><small>4-Way</small></button>
-              <button class="dj-pad" type="button" data-pad="uvjolt"><span>💥 UV Jolt</span><small>Scramble</small></button>
-              <button class="dj-pad" type="button" data-pad="slotwhip"><span>🔄 Slot Whip</span><small>A→D Fast</small></button>
-              <button class="dj-pad" type="button" data-pad="chromatic"><span>🌈 RGB Split</span><small>Chroma</small></button>
-              <button class="dj-pad" type="button" data-pad="reverse"><span>⏪ Reverse</span><small>-3x</small></button>
+            <div class="dj-pad-grid">
+              <button class="dj-pad" type="button" data-pad="spin"><span class="pad-lock">LOCK</span><span>⚡ Spin Burst</span><span class="pad-sub">4x Rot</span></button>
+              <button class="dj-pad" type="button" data-pad="mirror"><span class="pad-lock">LOCK</span><span>❖ Snap Mirror</span><span class="pad-sub">4-Way</span></button>
+              <button class="dj-pad" type="button" data-pad="uvjolt"><span class="pad-lock">LOCK</span><span>💥 UV Jolt</span><span class="pad-sub">Scramble</span></button>
+              <button class="dj-pad" type="button" data-pad="slotwhip"><span class="pad-lock">LOCK</span><span>🔄 Slot Whip</span><span class="pad-sub">A→D Fast</span></button>
+              <button class="dj-pad" type="button" data-pad="chromatic"><span class="pad-lock">LOCK</span><span>🌈 RGB Split</span><span class="pad-sub">Chroma</span></button>
+              <button class="dj-pad" type="button" data-pad="reverse"><span class="pad-lock">LOCK</span><span>⏪ Reverse</span><span class="pad-sub">-3x</span></button>
             </div>
-            <div class="row-flex">
-              <button id="btn-latch" class="pill-btn" type="button" style="flex:1;">Latch Mode: OFF</button>
-              <button id="btn-unlock" class="pill-btn" type="button" style="flex:1;">Unlock All</button>
-              <button id="btn-pingpong" class="pill-btn" type="button" style="flex:1;">Ping-Pong: OFF</button>
+            <div class="row-3">
+              <button id="btn-latch" class="pill-btn" type="button">Latch Mode: OFF</button>
+              <button id="btn-unlock-pads" class="pill-btn" type="button">Unlock All</button>
+              <button id="btn-pingpong" class="pill-btn" type="button">Ping-Pong: OFF</button>
             </div>
           </div>
 
-          <!-- Card 4: Harmonic Synth (Opt-In Audio) -->
-          <details class="glass-group">
-            <summary>
-              <span>Harmonic Synth (Opt-In Audio)</span>
-              <span id="synth-readout" class="mono">D₁ · 220 HZ</span>
-            </summary>
-            <div class="details-body">
-              <div class="row-flex">
-                <button id="btn-audio-card" class="pill-btn" type="button">Audio: OFF</button>
-                <button id="btn-roll-audio" class="pill-btn active" type="button">🎲 Roll Audio</button>
-                <select id="synth-scale" class="select-dark" style="flex:1;">
-                  <option value="pentatonic">Pentatonic</option>
-                  <option value="lydian">Lydian</option>
-                  <option value="minor">Minor</option>
-                  <option value="dorian">Dorian</option>
-                </select>
-              </div>
-              <div class="row-flex">
-                <select id="synth-timbre" class="select-dark" style="flex:1;">
-                  <option value="pad">Warm Pad</option>
-                  <option value="bell">Crystal Bell</option>
-                  <option value="drone">Drone Choir</option>
-                  <option value="pulse">Analog Pulse</option>
-                </select>
-                <select id="synth-arp" class="select-dark" style="flex:1;">
-                  <option value="off">Arp OFF</option>
-                  <option value="up">Arp Up</option>
-                  <option value="down">Arp Down</option>
-                  <option value="pingpong">Ping-Pong</option>
-                  <option value="random">Random</option>
-                </select>
-              </div>
-              <div class="slider-grid">
-                <div class="slider-box">
-                  <div class="slider-top"><span>Master Volume</span><span id="val-vol" class="mono">32%</span></div>
-                  <input id="slider-vol" class="emerald-range" type="range" min="0" max="100" value="32" />
-                </div>
-                <div class="slider-box">
-                  <div class="slider-top"><span>Space / Echo</span><span id="val-space" class="mono">30%</span></div>
-                  <input id="slider-space" class="emerald-range" type="range" min="0" max="85" value="30" />
-                </div>
-                <div class="slider-box">
-                  <div class="slider-top"><span>Breathing LFO</span><span id="val-breath" class="mono">25%</span></div>
-                  <input id="slider-breath" class="emerald-range" type="range" min="0" max="100" value="25" />
-                </div>
-                <div class="slider-box">
-                  <div class="slider-top"><span>Arp Rate</span><span id="val-arp-rate" class="mono">1.0×</span></div>
-                  <input id="slider-arp-rate" class="emerald-range" type="range" min="0.5" max="4.0" step="0.1" value="1.0" />
-                </div>
-              </div>
-            </div>
-          </details>
-        </section>
-
-        <!-- TAB 2: ✂ SLICE (18) -->
-        <section class="tab-panel" id="panel-slice">
           <div class="glass-group">
-            <div class="card-header">
-              <span class="card-title">18 Procedural Slice Modes</span>
-              <span id="slice-active-label" class="card-meta mono">OFF</span>
+            <div class="group-header">
+              <span class="group-title">Harmonic Synth (Opt-In Audio)</span>
+              <span id="synth-readout" style="font-family:var(--font-mono);font-size:10px;color:var(--emerald);">D₁ · 220 HZ</span>
             </div>
-            <div id="slice-mode-grid" class="row-grid-2"></div>
-            <div class="slider-grid">
-              <div class="slider-box">
-                <div class="slider-top"><span>Count</span><span id="val-scount" class="mono">12</span></div>
-                <input id="slider-scount" type="range" min="3" max="32" value="12" />
-              </div>
-              <div class="slider-box">
-                <div class="slider-top"><span>Gap / Gutter</span><span id="val-sgap" class="mono">0px</span></div>
-                <input id="slider-sgap" type="range" min="0" max="16" value="0" />
-              </div>
-              <div class="slider-box">
-                <div class="slider-top"><span>Scatter</span><span id="val-sscatter" class="mono">0%</span></div>
-                <input id="slider-sscatter" type="range" min="0" max="100" value="0" />
-              </div>
-              <div class="slider-box">
-                <div class="slider-top"><span>Angle Lock</span><span id="val-sangle" class="mono">0°</span></div>
-                <input id="slider-sangle" type="range" min="0" max="180" value="0" />
-              </div>
+            <div class="row-3">
+              <button class="pill-btn active" type="button" data-scale="pentatonic">Pentatonic</button>
+              <button class="pill-btn" type="button" data-scale="lydian">Lydian</button>
+              <button class="pill-btn" type="button" data-scale="minor">Minor</button>
             </div>
             <div class="slider-box">
-              <div class="slider-top"><span>Slip UV</span><span id="val-slip" class="mono">0%</span></div>
-              <input id="slider-slip" type="range" min="0" max="100" value="0" />
-            </div>
-            <div class="row-flex">
-              <button id="btn-regen-cuts" class="pill-btn active" type="button" style="flex:1;">↻ Regenerate Cuts</button>
-              <button id="btn-mirror-shards" class="pill-btn" type="button" style="flex:1;">Mirror Shards: OFF</button>
-              <button id="btn-zoom-step" class="pill-btn" type="button" style="flex:1;">Zoom Aperture: OFF</button>
+              <div class="slider-label-row"><span>Volume</span><span id="val-vol" class="slider-val">32%</span></div>
+              <input id="slider-vol" type="range" min="0" max="100" step="1" value="32" />
             </div>
           </div>
-        </section>
 
-        <!-- TAB 3: EXPORT -->
-        <section class="tab-panel" id="panel-export">
-          <div class="glass-group">
-            <div class="card-header">
-              <span class="card-title">Branded Media Export &amp; Sequential JSON</span>
-              <span class="card-meta mono">AL-SEQ</span>
+          <div class="glass-group" style="margin-top:6px;">
+            <div class="group-header">
+              <span class="group-title">Sources (A–D) &amp; Feathered Paper Luma-Key</span>
+              <span id="sources-count" style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">0/4</span>
             </div>
-            <div class="row-grid-2">
-              <button id="btn-png" class="btn-export emerald" type="button">▣ Save PNG (Footer)</button>
-              <button id="btn-rec" class="btn-export primary" type="button">● Record Clip (Footer)</button>
+            <div id="slot-grid" class="slot-grid"></div>
+            <div class="row-3">
+              <button id="btn-luma" class="pill-btn" type="button">Luma-Key: OFF</button>
+              <button id="btn-clear-all" class="pill-btn" type="button">Clear A–D</button>
+              <button id="btn-undo" class="pill-btn" type="button" disabled>↩ Undo</button>
             </div>
-            <a id="dl-video" class="download-link" href="#" download="aetheric-loom-david-a-senecal.mp4">↓ Download Video</a>
-            <div class="row-flex">
-              <input id="preset-name" class="text-input" type="text" placeholder="Preset name…" />
-              <button id="btn-save-preset" class="btn-export primary" type="button" style="min-height:32px;">Save</button>
-              <button id="btn-export-json" class="btn-export" type="button" style="min-height:32px;">↓ Sequential JSON</button>
-            </div>
-            <div id="lib-list" class="lib-list"></div>
           </div>
-        </section>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-slice">
+        <div class="panel-stack">
+          <div class="glass-group">
+            <div class="group-header">
+              <span class="group-title">18 Procedural Slice Modes</span>
+              <span id="slice-mode-badge" style="font-family:var(--font-mono);font-size:10px;color:var(--magenta);">off</span>
+            </div>
+            <div id="slice-mode-grid" class="row-2"></div>
+            <div class="slider-grid">
+              <div class="slider-box">
+                <div class="slider-label-row"><span>Count</span><span id="val-slice-count" class="slider-val">12</span></div>
+                <input id="slider-slice-count" type="range" min="3" max="32" step="1" value="12" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-label-row"><span>Gap / Gutter</span><span id="val-slice-gap" class="slider-val">0px</span></div>
+                <input id="slider-slice-gap" type="range" min="0" max="16" step="1" value="0" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-label-row"><span>Scatter</span><span id="val-slice-scatter" class="slider-val">0%</span></div>
+                <input id="slider-slice-scatter" type="range" min="0" max="100" step="1" value="0" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-label-row"><span>Angle Lock</span><span id="val-slice-angle" class="slider-val">0°</span></div>
+                <input id="slider-slice-angle" type="range" min="0" max="180" step="1" value="0" />
+              </div>
+            </div>
+            <button id="btn-regen-cuts" class="pill-btn roll" type="button">↻ Regenerate Cuts</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-export">
+        <div class="panel-stack">
+          <div class="glass-group">
+            <div class="group-header">
+              <span class="group-title">Branded Media Export &amp; Sequential JSON</span>
+              <span style="font-family:var(--font-mono);font-size:10px;color:var(--cyan);">AL-SEQ</span>
+            </div>
+            <div class="row-2">
+              <button id="btn-save-png" class="btn-export primary" type="button">▣ Save PNG (Footer)</button>
+              <button id="btn-record" class="btn-export rec" type="button">● Record Clip (Footer)</button>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input id="preset-name" class="text-input" type="text" placeholder="Preset name..." style="flex:1;" />
+              <button id="btn-save-preset" class="pill-btn active" type="button">Save</button>
+              <button id="btn-export-seq-json" class="pill-btn" type="button">↓ Sequential JSON</button>
+            </div>
+            <div id="preset-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="creator-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Creator Notes">
+    <div class="modal-card">
+      <div class="group-header">
+        <span class="group-title" style="color:var(--gold);">Aetheric Loom · Creator Studio</span>
+        <button id="btn-close-creator" class="pill-btn" type="button">Close</button>
       </div>
+      <p class="helper-copy">Created by David A Senecal. Pure Canvas2D studio instrument with feathered Paper Luma-Key, 18 slice modes, global tempo sync, and sequential JSON exports.</p>
     </div>
   </div>
 
@@ -1046,1294 +546,1001 @@
   <div id="hidden-media-bin" aria-hidden="true"></div>
 
   <script>
-    (() => {
-      "use strict";
+  (() => {
+    "use strict";
 
-      const byId = (id) => document.getElementById(id);
-      const on = (id, ev, fn) => { const el = byId(id); if (el) el.addEventListener(ev, fn); return el; };
-      const setText = (id, v) => { const el = byId(id); if (el) el.textContent = String(v); };
-      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const BG_SWATCHES = [
+      "#ffffff", "#f2eadb", "#e2e8f0", "#94a3b8", "#334155", "#0b0e14",
+      "#dc2626", "#ea580c", "#eab308", "#16a34a", "#2563eb", "#7c3aed"
+    ];
+    const BLENDS = [
+      "source-over", "multiply", "screen", "overlay", "darken", "lighten",
+      "color-burn", "color-dodge", "hard-light", "difference"
+    ];
+    const SLICE_MODES = [
+      "off", "line-slice", "horizontal-strips", "vertical-strips", "diagonal-ribbons",
+      "grid-checker", "wedges", "voronoi", "concentric-rings", "spiral-blades",
+      "hex-tess", "chevron-loom", "astrolabe-rings", "harmonic-wave", "bsp-strips",
+      "star-burst", "aperture-blades", "venetian-tilt", "quadtree-pulse"
+    ];
+    const SLOT_LABELS = ["A", "B", "C", "D"];
+    const SLOT_COLORS = ["#38bdf8", "#f5b942", "#e879f9", "#34d399"];
+    const SEQ_KEY = "aetheric_loom_seq_v1";
+    const PRESET_KEY = "aetheric_loom_presets_v1";
 
-      const SLOT_LABELS = ["A", "B", "C", "D"];
-      const SLOT_COLORS = ["#38bdf8", "#f5b942", "#e879f9", "#34d399"];
-      const BG_SWATCHES = [
-        { hex: "#f2eadb", name: "Warm Paper" },
-        { hex: "#faf5ea", name: "Archival" },
-        { hex: "#ede4d3", name: "Cream" },
-        { hex: "#334155", name: "Slate" },
-        { hex: "#1e293b", name: "Charcoal" },
-        { hex: "#3b1214", name: "Deep Crimson" },
-        { hex: "#0f291e", name: "Forest" },
-        { hex: "#0f172a", name: "Midnight" },
-        { hex: "#070b14", name: "Obsidian" }
-      ];
-      const SLICE_MODES = [
-        "off", "line-slice", "horizontal-strips", "vertical-strips", "diagonal-ribbons",
-        "grid-checker", "wedges", "voronoi", "concentric-rings", "spiral-blades",
-        "hex-tess", "chevron-loom", "astrolabe-rings", "harmonic-wave", "bsp-strips",
-        "star-burst", "aperture-blades", "venetian-tilt", "quadtree-pulse"
-      ];
-      const LIB_KEY = "aetheric_loom_presets_v9";
-      const SEQ_KEY = "aetheric_loom_export_seq_v1";
+    const state = {
+      playing: true,
+      pinned: true,
+      showDemos: true,
+      activeTab: "fx",
+      globalBlend: "source-over",
+      canvasBase: "#f2eadb",
+      bgBrightness: 0,
+      tempo: 1.0,
+      rotSpeed: 0,
+      pulse: 0,
+      pingPong: false,
+      rotation: 0,
+      globalTime: 0,
+      spinMul: 1.0,
+      globalLumaKey: false,
+      globalLumaThreshold: 205,
+      sliceMode: "off",
+      sliceCount: 12,
+      sliceGap: 0,
+      sliceScatter: 0,
+      sliceAngle: 0,
+      sliceSeed: 1337,
+      latchMode: false,
+      pads: { spin: false, mirror: false, uvjolt: false, slotwhip: false, chromatic: false, reverse: false },
+      padLatched: { spin: false, mirror: false, uvjolt: false, slotwhip: false, chromatic: false, reverse: false },
+      audioEnabled: false,
+      audioVolume: 0.32,
+      synthScale: "pentatonic",
+      rollHistory: [],
+      singleTarget: null,
+      slots: []
+    };
 
-      const state = {
-        playing: true,
-        showDemos: true,
-        pinned: true,
-        creatorExpanded: false,
-        tab: "fx",
-        globalTime: 0,
-        rotation: 0,
-        rotSpeed: 0,
-        tempo: 1.0,
-        kaleido: 1,
-        pulse: 0,
-        pingPong: false,
-        globalBlend: "source-over",
-        canvasBase: "#f2eadb",
-        globalLumaKey: false,
-        globalLumaThreshold: 205,
-        sliceMode: "off",
-        sliceCount: 12,
-        sliceGap: 0,
-        sliceScatter: 0,
-        sliceAngle: 0,
-        slipUv: 0,
-        mirrorShards: false,
-        zoomAperture: false,
-        sliceSeed: 1337,
-        cutLines: [],
-        pads: { spin: false, mirror: false, uvjolt: false, slotwhip: false, chromatic: false, reverse: false },
-        padLatched: { spin: false, mirror: false, uvjolt: false, slotwhip: false, chromatic: false, reverse: false },
-        latchMode: false,
-        spinMul: 1.0,
-        rollHistory: [],
-        nextSlotPtr: 0,
-        swapTarget: null,
-        audioEnabled: false,
-        audioVolume: 0.32,
-        audioSpace: 30,
-        audioBreath: 25,
-        arpRate: 1.0,
-        synthScale: "pentatonic",
-        synthTimbre: "pad",
-        synthArp: "off",
-        slots: []
-      };
+    const byId = (id) => document.getElementById(id);
+    const toastEl = byId("toast");
+    const bin = byId("hidden-media-bin");
+    const mainCanvas = byId("main-canvas");
+    const mainCtx = mainCanvas.getContext("2d", { alpha: false });
+    const chromaCanvas = document.createElement("canvas");
+    const chromaCtx = chromaCanvas.getContext("2d");
 
-      let toastTimer = null;
-      function toast(msg) {
-        const el = byId("toast");
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    let toastTimer = null;
+    function toast(msg) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
+    }
+
+    let allowModalOpen = false;
+    function setModalOpen(el, open) {
+      if (!el) return;
+      if (open && !allowModalOpen) { el.classList.remove("open"); return; }
+      el.classList.toggle("open", Boolean(open));
+    }
+
+    const videoMeta = new WeakMap();
+    function getVideoMeta(v) {
+      let m = videoMeta.get(v);
+      if (!m) {
+        m = { attempts: 0, lastAttempt: 0, blocked: false, lastSeek: 0 };
+        videoMeta.set(v, m);
       }
+      return m;
+    }
 
-      function nextExportSeq() {
-        let n = 1;
+    function exitAnyFullscreen() {
+      try {
+        if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (_) {}
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      } catch (_) {}
+      state.slots.forEach((s) => {
+        const v = s.videoEl;
+        if (!v) return;
         try {
-          const prev = parseInt(localStorage.getItem(SEQ_KEY) || "0", 10);
-          n = Number.isFinite(prev) && prev >= 0 ? prev + 1 : 1;
-          localStorage.setItem(SEQ_KEY, String(n));
+          if (v.webkitDisplayingFullscreen && v.webkitExitFullscreen) v.webkitExitFullscreen();
         } catch (_) {}
-        const pad = String(n).padStart(3, "0");
-        return { n, pad, id: `AL-${pad}` };
-      }
+      });
+    }
 
-      function drawExportFooter(ctx, w, h) {
-        const barH = Math.max(26, Math.round(h * 0.048));
-        ctx.save();
-        ctx.fillStyle = "rgba(7, 11, 20, 0.9)";
-        ctx.fillRect(0, h - barH, w, barH);
-        ctx.fillStyle = "rgba(56, 189, 248, 0.55)";
-        ctx.fillRect(0, h - barH, w, 2);
-        ctx.font = `700 ${Math.max(10, Math.round(barH * 0.42))}px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif`;
-        ctx.fillStyle = "#f8fafc";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("Aetheric Loom · Created by David A Senecal", w / 2, h - barH / 2 + 0.5);
-        ctx.restore();
-      }
-
-      function mulberry32(a) {
-        return () => {
-          let t = (a += 0x6d2b79f5);
-          t = Math.imul(t ^ (t >>> 15), t | 1);
-          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
-      }
-
-      const mainCanvas = byId("main-canvas");
-      const mainCtx = mainCanvas.getContext("2d", { alpha: false });
-      const workCanvas = document.createElement("canvas");
-      const workCtx = workCanvas.getContext("2d");
-      const chromaCanvas = document.createElement("canvas");
-      const chromaCtx = chromaCanvas.getContext("2d");
-      const recCanvas = document.createElement("canvas");
-      const recCtx = recCanvas.getContext("2d");
-      let renderSize = 720;
-
-      function resizeCanvas() {
-        const frame = byId("canvas-frame");
-        if (!frame) return;
-        const rect = frame.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const side = Math.max(360, Math.min(900, Math.round(Math.max(rect.width, 320) * dpr)));
-        if (mainCanvas.width !== side || mainCanvas.height !== side) {
-          renderSize = side;
-          [mainCanvas, workCanvas, chromaCanvas].forEach((c) => { c.width = side; c.height = side; });
+    function safeInlinePlay(v, forceFromGesture = false) {
+      if (!v || !v.src || !state.playing) return;
+      const meta = getVideoMeta(v);
+      try {
+        if (v.webkitDisplayingFullscreen) {
+          meta.blocked = true;
+          try { v.pause(); } catch (_) {}
+          exitAnyFullscreen();
+          return;
         }
-      }
-
-      for (let i = 0; i < 4; i++) {
-        const demoCanvas = document.createElement("canvas");
-        demoCanvas.width = 512;
-        demoCanvas.height = 512;
-        const scratchCanvas = document.createElement("canvas");
-        scratchCanvas.width = 256;
-        scratchCanvas.height = 256;
-        state.slots.push({
-          id: i, label: SLOT_LABELS[i], color: SLOT_COLORS[i],
-          hasVideo: false, mediaType: null, name: "", ext: "", enabled: true,
-          videoEl: null, imageEl: null, blobUrl: null,
-          demoCanvas, demoCtx: demoCanvas.getContext("2d"),
-          scratchCanvas, scratchCtx: scratchCanvas.getContext("2d", { willReadFrequently: true }),
-          virtualTime: 0, dir: 1
-        });
-      }
-
-      /* Centered, crisp demo sigils (outerR = size * 0.20, inner inscribed polygon, 2.2px stroke) */
-      function drawDemoSigil(slot, t) {
-        const ctx = slot.demoCtx, s = slot.demoCanvas.width, cx = s / 2, cy = s / 2;
-        ctx.clearRect(0, 0, s, s);
-        ctx.save();
-        ctx.translate(cx, cy);
-        const outerR = s * (0.20 - slot.id * 0.012);
-        const innerR = outerR * 0.56;
-        const sides = [6, 4, 8, 3][slot.id];
-        const phase = t * (0.45 + slot.id * 0.12) * (slot.id % 2 === 0 ? 1 : -1);
-
-        ctx.strokeStyle = slot.color;
-        ctx.lineWidth = 1.8;
-        ctx.globalAlpha = 0.35;
-        ctx.beginPath();
-        ctx.arc(0, 0, outerR * 1.06, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.save();
-        ctx.globalAlpha = 0.92;
-        ctx.lineWidth = 2.2;
-        ctx.rotate(phase);
-        ctx.beginPath();
-        for (let i = 0; i <= sides; i++) {
-          const a = (i * Math.PI * 2) / sides;
-          if (i === 0) ctx.moveTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
-          else ctx.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
+        v.muted = true;
+        v.defaultMuted = true;
+        v.loop = true;
+        v.controls = false;
+        v.playsInline = true;
+        v.webkitPlaysInline = true;
+        const targetRate = Math.max(0.25, Math.min(2.5, state.tempo));
+        if (Math.abs((v.playbackRate || 1) - targetRate) > 0.02) {
+          try { v.playbackRate = targetRate; } catch (_) {}
         }
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.save();
-        ctx.globalAlpha = 0.78;
-        ctx.lineWidth = 1.6;
-        ctx.rotate(-phase + Math.PI / sides);
-        ctx.beginPath();
-        for (let i = 0; i <= sides; i++) {
-          const a = (i * Math.PI * 2) / sides;
-          if (i === 0) ctx.moveTo(Math.cos(a) * innerR, Math.sin(a) * innerR);
-          else ctx.lineTo(Math.cos(a) * innerR, Math.sin(a) * innerR);
+        if (meta.blocked && !forceFromGesture) return;
+        if (v.seeking || v.readyState < 2) return;
+        const now = performance.now();
+        if (v.paused) {
+          if (!forceFromGesture && meta.attempts >= 2) return;
+          if (!forceFromGesture && now - meta.lastAttempt < 2500) return;
+          meta.attempts += 1;
+          meta.lastAttempt = now;
+          const p = v.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => { meta.blocked = true; });
+          }
         }
-        ctx.stroke();
-        ctx.restore();
-        ctx.restore();
+      } catch (_) {
+        meta.blocked = true;
       }
+    }
 
-      /* Feathered Paper Luma-Key for both Images and Videos */
-      function applyFeatheredLumaKey(slot, src) {
-        const vw = src.videoWidth || src.naturalWidth || src.width || 0;
-        const vh = src.videoHeight || src.naturalHeight || src.height || 0;
-        if (!vw || !vh) return src;
-        const sc = Math.min(1, 420 / Math.max(vw, vh));
-        const sw = Math.max(1, Math.round(vw * sc));
-        const sh = Math.max(1, Math.round(vh * sc));
-        if (slot.scratchCanvas.width !== sw || slot.scratchCanvas.height !== sh) {
-          slot.scratchCanvas.width = sw;
-          slot.scratchCanvas.height = sh;
+    function applyTempoToVideos() {
+      const rate = Math.max(0.25, Math.min(2.5, state.tempo));
+      state.slots.forEach((s) => {
+        if (s.mediaType === "video" && s.videoEl) {
+          try { s.videoEl.playbackRate = rate; } catch (_) {}
         }
-        slot.scratchCtx.clearRect(0, 0, sw, sh);
-        slot.scratchCtx.drawImage(src, 0, 0, sw, sh);
-        const img = slot.scratchCtx.getImageData(0, 0, sw, sh);
-        const d = img.data, th = state.globalLumaThreshold, feather = 24;
+      });
+    }
+
+    for (let i = 0; i < 4; i++) {
+      const demo = document.createElement("canvas");
+      demo.width = 512; demo.height = 512;
+      const scratch = document.createElement("canvas");
+      scratch.width = 256; scratch.height = 256;
+      state.slots.push({
+        id: i, label: SLOT_LABELS[i], color: SLOT_COLORS[i],
+        hasMedia: false, mediaType: null, name: "", ext: "",
+        enabled: true, videoEl: null, imageEl: null, blobUrl: null,
+        demoCanvas: demo, demoCtx: demo.getContext("2d"),
+        scratchCanvas: scratch, scratchCtx: scratch.getContext("2d", { willReadFrequently: true }),
+        virtualTime: 0, dir: 1
+      });
+    }
+
+    function drawDemoSigil(slot, t) {
+      const ctx = slot.demoCtx;
+      const s = slot.demoCanvas.width;
+      const cx = s / 2, cy = s / 2;
+      ctx.clearRect(0, 0, s, s);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = slot.color;
+      ctx.lineWidth = 3;
+      const sides = [6, 4, 8, 3][slot.id] || 6;
+      const r = s * (0.34 - slot.id * 0.025);
+      ctx.rotate(t * (0.35 + slot.id * 0.1) * (slot.id % 2 ? -1 : 1));
+      ctx.beginPath();
+      for (let i = 0; i <= sides; i++) {
+        const a = (i * Math.PI * 2) / sides;
+        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function applyPaperLumaKey(slot, src) {
+      if (!src || !slot.scratchCtx) return src;
+      const sw = src.videoWidth || src.naturalWidth || src.width || 0;
+      const sh = src.videoHeight || src.naturalHeight || src.height || 0;
+      if (!sw || !sh) return src;
+      const sc = Math.min(1, 360 / Math.max(sw, sh));
+      const w = Math.max(1, Math.round(sw * sc));
+      const h = Math.max(1, Math.round(sh * sc));
+      if (slot.scratchCanvas.width !== w || slot.scratchCanvas.height !== h) {
+        slot.scratchCanvas.width = w; slot.scratchCanvas.height = h;
+      }
+      slot.scratchCtx.clearRect(0, 0, w, h);
+      slot.scratchCtx.drawImage(src, 0, 0, w, h);
+      try {
+        const img = slot.scratchCtx.getImageData(0, 0, w, h);
+        const d = img.data;
+        const th = state.globalLumaThreshold;
+        const feather = 24;
         for (let i = 0; i < d.length; i += 4) {
-          const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          if (l >= th) d[i + 3] = 0;
-          else if (l >= th - feather) d[i + 3] = Math.round(d[i + 3] * ((th - l) / feather));
+          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          if (lum >= th) d[i + 3] = 0;
+          else if (lum > th - feather) d[i + 3] = Math.round(d[i + 3] * ((th - lum) / feather));
         }
         slot.scratchCtx.putImageData(img, 0, 0);
         return slot.scratchCanvas;
+      } catch (_) {
+        return src;
       }
+    }
 
-      function getSlotDrawable(slot) {
-        if (!slot || !slot.enabled) return null;
-        if (!slot.hasVideo) return state.showDemos ? slot.demoCanvas : null;
-        if (slot.mediaType === "image" && slot.imageEl && slot.imageEl.complete && slot.imageEl.naturalWidth > 0) {
-          return state.globalLumaKey ? applyFeatheredLumaKey(slot, slot.imageEl) : slot.imageEl;
-        }
-        if (slot.videoEl && slot.videoEl.readyState >= 2) {
-          return state.globalLumaKey ? applyFeatheredLumaKey(slot, slot.videoEl) : slot.videoEl;
-        }
-        return null;
+    function getSlotDrawable(slot) {
+      if (!slot || !slot.enabled) return null;
+      if (!slot.hasMedia) return state.showDemos ? slot.demoCanvas : null;
+      let src = null;
+      if (slot.mediaType === "image" && slot.imageEl && slot.imageEl.complete) src = slot.imageEl;
+      else if (slot.videoEl && slot.videoEl.readyState >= 2) src = slot.videoEl;
+      if (!src) return null;
+      return state.globalLumaKey ? applyPaperLumaKey(slot, src) : src;
+    }
+
+    function hexToRgb(hex) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || "#f2eadb");
+      return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [242, 234, 219];
+    }
+    function rgbToHex(r, g, b) {
+      const c = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
+      return `#${c(r)}${c(g)}${c(b)}`;
+    }
+    function getEffectiveBgHex() {
+      const [r, g, b] = hexToRgb(state.canvasBase);
+      const pct = Math.max(-40, Math.min(85, state.bgBrightness));
+      if (pct >= 0) {
+        const t = pct / 100;
+        return rgbToHex(r + (255 - r) * t, g + (255 - g) * t, b + (255 - b) * t);
       }
+      const t = Math.abs(pct) / 100;
+      return rgbToHex(r * (1 - t), g * (1 - t), b * (1 - t));
+    }
 
-      function applyTempoToVideos() {
-        const rate = clamp(state.tempo, 0.25, 2.5);
-        state.slots.forEach((s) => {
-          if (s.videoEl) {
-            try { s.videoEl.playbackRate = rate; } catch (_) {}
-          }
-        });
-      }
-
-      function safeInlinePlay(v) {
-        if (!v || !v.src) return;
-        try {
-          v.muted = true;
-          v.defaultMuted = true;
-          v.loop = true;
-          v.playsInline = true;
-          v.webkitPlaysInline = true;
-          v.setAttribute("playsinline", "");
-          v.setAttribute("webkit-playsinline", "");
-          applyTempoToVideos();
-          if (v.paused) {
-            const p = v.play();
-            if (p && typeof p.catch === "function") p.catch(() => {});
-          }
-        } catch (_) {}
-      }
-
-      function revokeSlotMedia(s) {
-        if (s.videoEl) {
-          try { s.videoEl.pause(); s.videoEl.removeAttribute("src"); s.videoEl.load(); } catch (_) {}
-          if (s.videoEl.parentNode) s.videoEl.parentNode.removeChild(s.videoEl);
-          s.videoEl = null;
-        }
-        s.imageEl = null;
-        if (s.blobUrl) {
-          try { URL.revokeObjectURL(s.blobUrl); } catch (_) {}
-          s.blobUrl = null;
-        }
-      }
-
-      function loadFileIntoSlot(file, id) {
-        const s = state.slots[id];
-        if (!s || !file) return;
-        revokeSlotMedia(s);
-        const isImg = (file.type && file.type.startsWith("image/")) || /\.(jpg|jpeg|png|heic|webp)$/i.test(file.name || "");
-        s.hasVideo = true;
-        s.enabled = true;
-        s.name = file.name || `Slot ${s.label}`;
-        s.ext = ((file.name || "").split(".").pop() || (isImg ? "IMG" : "VID")).toUpperCase().slice(0, 4);
-        s.blobUrl = URL.createObjectURL(file);
-        s.virtualTime = 0;
-        if (isImg) {
-          s.mediaType = "image";
-          const img = new Image();
-          img.onload = () => { renderSlots(); toast(`Loaded ${s.label}: ${s.ext}`); };
-          img.src = s.blobUrl;
-          s.imageEl = img;
-        } else {
-          s.mediaType = "video";
-          const v = document.createElement("video");
-          v.controls = false;
-          v.muted = true;
-          v.defaultMuted = true;
-          v.loop = true;
-          v.playsInline = true;
-          v.webkitPlaysInline = true;
-          v.setAttribute("muted", "");
-          v.setAttribute("loop", "");
-          v.setAttribute("playsinline", "");
-          v.setAttribute("webkit-playsinline", "");
-          byId("hidden-media-bin").appendChild(v);
-          v.src = s.blobUrl;
-          v.load();
-          v.addEventListener("canplay", () => { if (state.playing && s.enabled) safeInlinePlay(v); renderSlots(); });
-          s.videoEl = v;
-        }
-        renderSlots();
-      }
-
-      function rebuildCuts(seed) {
-        state.sliceSeed = seed >>> 0;
-        const rng = mulberry32(state.sliceSeed);
-        state.cutLines = Array.from({ length: 6 }, (_, i) => {
-          const a = (i * 137.508 + rng() * 18) * (Math.PI / 180);
-          return {
-            x1: 0.5 - Math.cos(a) * 1.25, y1: 0.5 - Math.sin(a) * 1.25,
-            x2: 0.5 + Math.cos(a) * 1.25, y2: 0.5 + Math.sin(a) * 1.25,
-            color: SLOT_COLORS[i % 4], ph: rng() * Math.PI * 2
-          };
-        });
-      }
-
-      function clipPoly(poly, ax, ay, bx, by, left) {
-        const out = [];
-        const side = (px, py) => ((bx - ax) * (py - ay) - (by - ay) * (px - ax)) * (left ? 1 : -1);
-        for (let i = 0; i < poly.length; i++) {
-          const p = poly[i], q = poly[(i + 1) % poly.length];
-          const sp = side(p.x, p.y), sq = side(q.x, q.y);
-          if (sp >= 0) out.push(p);
-          if ((sp >= 0) !== (sq >= 0)) {
-            const t = Math.abs(sp - sq) < 1e-6 ? 0.5 : sp / (sp - sq);
-            out.push({ x: p.x + t * (q.x - p.x), y: p.y + t * (q.y - p.y) });
-          }
-        }
-        return out;
-      }
-
-      function drawShard(ctx, src, w, h, i, t, pulse, op, opts = {}) {
+    function matchVideoBackground() {
+      const sample = document.createElement("canvas");
+      sample.width = 24; sample.height = 24;
+      const sctx = sample.getContext("2d");
+      const rs = [], gs = [], bs = [];
+      state.slots.forEach((s) => {
+        if (!s.enabled || !s.hasMedia) return;
+        const src = s.mediaType === "image" ? s.imageEl : s.videoEl;
         if (!src) return;
-        const dw = src.videoWidth || src.naturalWidth || src.width || 1;
-        const dh = src.videoHeight || src.naturalHeight || src.height || 1;
-        const isDemo = state.slots.some((s) => s.demoCanvas === src);
-        const stepZoom = state.zoomAperture ? [0.85, 1.0, 1.22][i % 3] : 1.0;
-        const fit = isDemo
-          ? Math.min(w / dw, h / dh) * 0.72 * stepZoom
-          : Math.max(w / dw, h / dh) * (opts.scale || 1.08) * stepZoom;
+        sctx.clearRect(0, 0, 24, 24);
+        sctx.drawImage(src, 0, 0, 24, 24);
+        try {
+          const pts = [[0,0],[23,0],[0,23],[23,23],[12,0],[12,23],[0,12],[23,12]];
+          pts.forEach(([x,y]) => {
+            const px = sctx.getImageData(x, y, 1, 1).data;
+            rs.push(px[0]); gs.push(px[1]); bs.push(px[2]);
+          });
+        } catch (_) {}
+      });
+      if (!rs.length) { toast("Import media first to match BG"); return; }
+      const med = (arr) => arr.sort((a,b) => a-b)[Math.floor(arr.length/2)];
+      const hex = rgbToHex(med(rs), med(gs), med(bs));
+      state.canvasBase = hex;
+      state.bgBrightness = 0;
+      byId("slider-bg-bright").value = "0";
+      byId("val-bg-bright").textContent = "0%";
+      renderSwatches();
+      syncQuickChip();
+      toast(`Matched BG: ${hex}`);
+    }
 
-        const scatterAmt = isDemo ? 0 : (state.sliceScatter / 100) * 0.22;
-        const uvAmt = isDemo ? 0 : (state.pads.uvjolt ? 0.24 : (state.slipUv / 100) * 0.24);
-        const ang = i * 2.399 + t * 0.3;
-
-        ctx.save();
-        ctx.clip();
-        ctx.globalCompositeOperation = op;
-        ctx.translate(
-          w / 2 + Math.cos(ang) * w * scatterAmt + Math.sin(t * 1.4 + i) * w * uvAmt + (isDemo ? 0 : (opts.dx || 0)),
-          h / 2 + Math.sin(ang) * h * scatterAmt + Math.cos(t * 1.1 + i) * h * uvAmt + (isDemo ? 0 : (opts.dy || 0))
-        );
-        if (opts.rot) ctx.rotate(opts.rot);
-        if (state.mirrorShards && i % 2 === 1) ctx.scale(-1, 1);
-        ctx.scale(pulse, pulse);
-        ctx.drawImage(src, (-dw * fit) / 2, (-dh * fit) / 2, dw * fit, dh * fit);
-        ctx.restore();
-
-        if (state.sliceGap > 0) {
-          ctx.save();
-          ctx.strokeStyle = state.canvasBase;
-          ctx.lineWidth = state.sliceGap;
-          ctx.stroke();
-          ctx.restore();
+    let audioCtx = null, masterGain = null, oscA = null, oscB = null;
+    function toggleAudio() {
+      state.audioEnabled = !state.audioEnabled;
+      const btn = byId("btn-audio-top");
+      btn.textContent = state.audioEnabled ? "🔊 Audio" : "🔇 Audio";
+      btn.classList.toggle("active", state.audioEnabled);
+      if (state.audioEnabled) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC && !audioCtx) {
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = state.audioVolume * 0.14;
+          masterGain.connect(audioCtx.destination);
+          oscA = audioCtx.createOscillator(); oscA.type = "sine"; oscA.frequency.value = 220;
+          oscB = audioCtx.createOscillator(); oscB.type = "triangle"; oscB.frequency.value = 330;
+          oscA.connect(masterGain); oscB.connect(masterGain);
+          oscA.start(); oscB.start();
         }
-        ctx.save();
-        ctx.strokeStyle = SLOT_COLORS[i % 4];
-        ctx.lineWidth = 1.3;
-        ctx.stroke();
-        ctx.restore();
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      } else if (audioCtx && masterGain) {
+        masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
       }
+    }
 
-      function drawSlices(w, h) {
-        const pool = state.slots.filter((s) => s.enabled && (s.hasVideo || state.showDemos));
-        const act = pool.length ? pool : state.slots;
-        const whip = state.pads.slotwhip ? Math.floor(state.globalTime * 7) : 0;
-        const pick = (i) => getSlotDrawable(act[(i + whip) % act.length]);
-        const pulse = 1 + Math.sin(state.globalTime * 2.1) * ((state.pulse / 100) * 0.14);
-        const t = state.globalTime * 0.8;
-        const count = state.sliceCount;
-        const cx = w / 2, cy = h / 2, maxR = Math.hypot(w, h) * 0.56;
-        const m = state.sliceMode, op = state.globalBlend;
+    function loadFileIntoSlot(file, slotId) {
+      const slot = state.slots[slotId];
+      if (!slot || !file) return;
+      if (slot.videoEl) { try { slot.videoEl.pause(); } catch (_) {} if (slot.videoEl.parentNode) slot.videoEl.parentNode.removeChild(slot.videoEl); slot.videoEl = null; }
+      if (slot.blobUrl) { try { URL.revokeObjectURL(slot.blobUrl); } catch (_) {} }
+      const url = URL.createObjectURL(file);
+      slot.blobUrl = url; slot.hasMedia = true; slot.enabled = true;
+      slot.name = file.name || slot.label;
+      slot.ext = ((file.name || "").match(/\.([a-z0-9]+)$/i)?.[1] || "VID").toUpperCase();
+      const isImg = (file.type && file.type.startsWith("image/")) || /\.(png|jpe?g|webp|heic)$/i.test(file.name || "");
+      if (isImg) {
+        slot.mediaType = "image";
+        const img = new Image();
+        img.onload = () => { renderSlots(); updateDiag(); };
+        img.src = url;
+        slot.imageEl = img;
+      } else {
+        slot.mediaType = "video";
+        const v = document.createElement("video");
+        v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.webkitPlaysInline = true;
+        v.controls = false; v.disablePictureInPicture = true;
+        v.setAttribute("muted", ""); v.setAttribute("loop", ""); v.setAttribute("playsinline", "");
+        v.setAttribute("webkit-playsinline", "true"); v.setAttribute("x-webkit-airplay", "deny");
+        const onFs = (ev) => {
+          ev.preventDefault(); ev.stopPropagation();
+          const meta = getVideoMeta(v);
+          meta.blocked = true;
+          try { v.pause(); } catch (_) {}
+          try { if (v.webkitExitFullscreen) v.webkitExitFullscreen(); } catch (_) {}
+          exitAnyFullscreen();
+        };
+        v.addEventListener("webkitbeginfullscreen", onFs, true);
+        v.addEventListener("fullscreenchange", onFs, true);
+        v.addEventListener("webkitfullscreenchange", onFs, true);
+        bin.appendChild(v);
+        slot.videoEl = v;
+        v.src = url; v.load();
+        const kick = () => {
+          slot.virtualTime = v.currentTime || 0;
+          safeInlinePlay(v, true);
+          renderSlots();
+          updateDiag();
+        };
+        v.addEventListener("loadeddata", kick, { once: true });
+        v.addEventListener("canplay", kick, { once: true });
+      }
+      renderSlots(); updateDiag();
+    }
 
+    function clearSlot(slotId) {
+      const slot = state.slots[slotId];
+      if (!slot) return;
+      if (slot.videoEl) { try { slot.videoEl.pause(); } catch (_) {} if (slot.videoEl.parentNode) slot.videoEl.parentNode.removeChild(slot.videoEl); slot.videoEl = null; }
+      if (slot.blobUrl) { try { URL.revokeObjectURL(slot.blobUrl); } catch (_) {} }
+      slot.hasMedia = false; slot.mediaType = null; slot.name = ""; slot.ext = ""; slot.blobUrl = null; slot.imageEl = null;
+      renderSlots(); updateDiag();
+    }
+
+    function renderSlots() {
+      const grid = byId("slot-grid");
+      const loaded = state.slots.filter((s) => s.hasMedia).length;
+      byId("sources-count").textContent = `${loaded}/4`;
+      grid.innerHTML = state.slots.map((s) => {
+        const cls = s.hasMedia ? `slot-btn loaded ${s.enabled ? "" : "muted"}` : (state.showDemos && s.enabled ? "slot-btn demo" : "slot-btn");
+        const txt = s.hasMedia ? `${s.label}:${s.ext}` : `${s.label}:DEMO`;
+        return `
+          <div class="slot-card">
+            <button class="${cls}" type="button" data-toggle="${s.id}">${txt}</button>
+            <div class="slot-actions">
+              <button class="slot-mini swap" type="button" data-swap="${s.id}">⇄ Swap</button>
+              <button class="slot-mini del" type="button" data-del="${s.id}" ${s.hasMedia ? "" : "disabled"}>✕</button>
+            </div>
+          </div>`;
+      }).join("");
+      grid.querySelectorAll("[data-toggle]").forEach((b) => b.addEventListener("click", () => {
+        const s = state.slots[Number(b.dataset.toggle)];
+        s.enabled = !s.enabled;
+        renderSlots(); updateDiag();
+      }));
+      grid.querySelectorAll("[data-swap]").forEach((b) => b.addEventListener("click", () => {
+        state.singleTarget = Number(b.dataset.swap);
+        const inp = byId("single-slot-input"); inp.value = ""; inp.click();
+      }));
+      grid.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => clearSlot(Number(b.dataset.del))));
+    }
+
+    function renderSwatches() {
+      const strip = byId("quick-swatch-strip");
+      if (strip) {
+        strip.innerHTML = BG_SWATCHES.map((hex) => `<button class="quick-swatch-dot ${state.canvasBase.toLowerCase() === hex ? "active" : ""}" type="button" style="background:${hex};" data-hex="${hex}" aria-label="${hex}"></button>`).join("");
+        strip.querySelectorAll("[data-hex]").forEach((b) => b.addEventListener("click", () => {
+          state.canvasBase = b.dataset.hex;
+          renderSwatches();
+        }));
+      }
+      syncQuickChip();
+    }
+
+    function renderSliceModes() {
+      const grid = byId("slice-mode-grid");
+      grid.innerHTML = SLICE_MODES.map((m) => `<button class="pill-btn ${state.sliceMode === m ? "active" : ""}" type="button" data-sm="${m}">${m}</button>`).join("");
+      grid.querySelectorAll("[data-sm]").forEach((b) => b.addEventListener("click", () => {
+        state.sliceMode = b.dataset.sm;
+        byId("slice-mode-badge").textContent = state.sliceMode;
+        renderSliceModes(); updateDiag();
+      }));
+    }
+
+    function updateDiag() {
+      byId("diag-slots").innerHTML = state.slots.map((s) => {
+        const dot = s.enabled && s.hasMedia ? "video" : (s.enabled && state.showDemos ? "demo" : "");
+        const tag = s.hasMedia ? `${s.label}:${s.ext}` : `${s.label}:${s.enabled ? "DEMO" : "OFF"}`;
+        return `<span class="diag-slot"><span class="diag-dot ${dot}"></span>${tag}</span>`;
+      }).join("");
+      const revTag = state.pads.reverse ? " · REV -3×" : "";
+      byId("diag-msg").textContent = `C2D · ${state.globalBlend} · ${state.sliceMode} · ${state.tempo.toFixed(2)}×${revTag}`;
+      const hud = byId("stage-hud"); if (hud) hud.textContent = `${state.sliceMode.toUpperCase()} · ${state.tempo.toFixed(2)}×`;
+    }
+
+    function rollRemix() {
+      state.rollHistory.push({
+        globalBlend: state.globalBlend, canvasBase: state.canvasBase,
+        sliceMode: state.sliceMode, rotSpeed: state.rotSpeed, pulse: state.pulse
+      });
+      if (state.rollHistory.length > 12) state.rollHistory.shift();
+      byId("btn-undo").disabled = false;
+      state.globalBlend = BLENDS[Math.floor(Math.random() * BLENDS.length)];
+      state.sliceMode = SLICE_MODES[Math.floor(Math.random() * SLICE_MODES.length)];
+      state.sliceSeed = Math.floor(Math.random() * 1e9);
+      if (blendSelTop) blendSelTop.value = state.globalBlend;
+      byId("slice-mode-badge").textContent = state.sliceMode;
+      renderSliceModes(); updateDiag();
+      toast(`🎲 ${state.globalBlend} · ${state.sliceMode}`);
+    }
+
+    function undoRoll() {
+      const prev = state.rollHistory.pop();
+      if (!prev) return;
+      Object.assign(state, prev);
+      if (blendSelTop) blendSelTop.value = state.globalBlend;
+      byId("slice-mode-badge").textContent = state.sliceMode;
+      byId("btn-undo").disabled = state.rollHistory.length === 0;
+      renderSwatches(); renderSliceModes(); updateDiag();
+    }
+
+    function drawSlices(w, h) {
+      const active = state.slots.filter((s) => s.enabled && (s.hasMedia || state.showDemos));
+      const pool = active.length ? active : state.slots;
+      const count = state.sliceCount;
+      const gap = state.sliceGap;
+      const scatter = (state.sliceScatter / 100) * 28;
+      const cx = w / 2, cy = h / 2, maxR = Math.hypot(w, h) * 0.56;
+      const t = state.globalTime;
+
+      mainCtx.save();
+      mainCtx.translate(cx, cy);
+      mainCtx.rotate(state.rotation + (state.sliceAngle * Math.PI) / 180);
+      mainCtx.translate(-cx, -cy);
+
+      const drawSrcIntoClip = (src, ox = 0, oy = 0) => {
+        if (!src) return;
+        const sw = src.videoWidth || src.naturalWidth || src.width || 1;
+        const sh = src.videoHeight || src.naturalHeight || src.height || 1;
+        const fit = Math.max(w / sw, h / sh) * 1.08;
         mainCtx.save();
-        if (state.sliceAngle) {
-          mainCtx.translate(cx, cy);
-          mainCtx.rotate((state.sliceAngle * Math.PI) / 180);
-          mainCtx.translate(-cx, -cy);
-        }
-
-        if (m === "horizontal-strips" || m === "bsp-strips") {
-          const bh = h / count;
-          for (let i = 0; i < count; i++) {
-            mainCtx.save();
-            mainCtx.beginPath();
-            mainCtx.rect(0, i * bh, w, bh * (m === "bsp-strips" ? (0.65 + 0.35 * Math.abs(Math.sin(i * 1.7))) : 1) + 0.6);
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op, { dx: Math.sin(t + i) * w * 0.03 });
-            mainCtx.restore();
-          }
-        } else if (m === "vertical-strips") {
-          const cw = w / count;
-          for (let i = 0; i < count; i++) {
-            mainCtx.save();
-            mainCtx.beginPath();
-            mainCtx.rect(i * cw, 0, cw + 0.6, h);
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op, { dy: Math.sin(t + i) * h * 0.03 });
-            mainCtx.restore();
-          }
-        } else if (m === "venetian-tilt") {
-          const bh = h / count, tilt = Math.sin(t * 1.1) * bh * 0.38;
-          for (let i = -1; i <= count; i++) {
-            const y0 = i * bh;
-            mainCtx.save();
-            mainCtx.beginPath();
-            mainCtx.moveTo(0, y0 + tilt);
-            mainCtx.lineTo(w, y0 - tilt);
-            mainCtx.lineTo(w, y0 + bh - tilt);
-            mainCtx.lineTo(0, y0 + bh + tilt);
-            mainCtx.closePath();
-            drawShard(mainCtx, pick(Math.abs(i)), w, h, Math.abs(i), t, pulse, op);
-            mainCtx.restore();
-          }
-        } else if (m === "diagonal-ribbons") {
-          const sp = Math.hypot(w, h) * 1.1, bw = sp / count;
-          for (let i = 0; i < count; i++) {
-            mainCtx.save();
-            mainCtx.translate(cx, cy);
-            mainCtx.rotate(Math.PI / 4);
-            mainCtx.beginPath();
-            mainCtx.rect(-sp / 2 + i * bw, -sp / 2, bw + 0.7, sp);
-            mainCtx.rotate(-Math.PI / 4);
-            mainCtx.translate(-cx, -cy);
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op);
-            mainCtx.restore();
-          }
-        } else if (m === "grid-checker") {
-          const n = Math.max(2, Math.round(Math.sqrt(count))), cw = w / n, ch = h / n;
-          for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-            mainCtx.save();
-            mainCtx.beginPath();
-            mainCtx.rect(c * cw, r * ch, cw + 0.6, ch + 0.6);
-            drawShard(mainCtx, pick(r * 2 + c), w, h, r * n + c, t, pulse, op);
-            mainCtx.restore();
-          }
-        } else if (m === "quadtree-pulse") {
-          let idx = 0;
-          const q = (x, y, sz, d) => {
-            if (d < 2 && Math.sin(t + x * 0.01 + y * 0.01 + d) > 0.12) {
-              const hs = sz / 2;
-              q(x, y, hs, d + 1); q(x + hs, y, hs, d + 1); q(x, y + hs, hs, d + 1); q(x + hs, y + hs, hs, d + 1);
-            } else {
-              mainCtx.save();
-              mainCtx.beginPath();
-              mainCtx.rect(x, y, sz, sz);
-              drawShard(mainCtx, pick(idx), w, h, idx, t, pulse, op);
-              mainCtx.restore();
-              idx++;
-            }
-          };
-          q(0, 0, w, 0);
-        } else if (m === "star-burst") {
-          const rings = Math.max(3, Math.min(8, Math.round(count / 2)));
-          for (let r = rings; r >= 1; r--) {
-            const ro = (r / rings) * maxR, ri = ro * 0.6, pts = 6 + (r % 2) * 2, rot = t * 0.25 * (r % 2 ? -1 : 1);
-            mainCtx.save();
-            mainCtx.beginPath();
-            for (let k = 0; k < pts * 2; k++) {
-              const rad = k % 2 ? ri : ro, a = rot + (k * Math.PI) / pts;
-              if (k === 0) mainCtx.moveTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
-              else mainCtx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
-            }
-            mainCtx.closePath();
-            drawShard(mainCtx, pick(r), w, h, r, t, pulse, op, { rot });
-            mainCtx.restore();
-          }
-        } else if (m === "aperture-blades") {
-          const b = Math.max(5, Math.min(16, count));
-          const open = 0.22 + (0.24 + Math.sin(t * 1.2) * 0.1) * (1 + state.pulse / 160);
-          for (let i = 0; i < b; i++) {
-            const a0 = t * 0.2 + (i * Math.PI * 2) / b, a1 = a0 + (Math.PI * 2) / b + 0.28;
-            mainCtx.save();
-            mainCtx.beginPath();
-            mainCtx.moveTo(cx + Math.cos(a0) * maxR * open, cy + Math.sin(a0) * maxR * open);
-            mainCtx.lineTo(cx + Math.cos(a0 + 0.35) * maxR, cy + Math.sin(a0 + 0.35) * maxR);
-            mainCtx.lineTo(cx + Math.cos(a1) * maxR, cy + Math.sin(a1) * maxR);
-            mainCtx.closePath();
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op);
-            mainCtx.restore();
-          }
-        } else if (m === "concentric-rings") {
-          const rings = Math.max(3, Math.min(14, Math.round(count / 1.6)));
-          for (let i = rings; i >= 1; i--) {
-            mainCtx.save();
-            mainCtx.beginPath();
-            mainCtx.arc(cx, cy, (i / rings) * maxR, 0, Math.PI * 2);
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op, { rot: (i % 2 ? -1 : 1) * t * 0.25 });
-            mainCtx.restore();
-          }
-        } else if (m === "spiral-blades") {
-          for (let i = 0; i < count; i++) {
-            const a0 = t * 0.24 + (i * Math.PI * 2) / count, a1 = a0 + (Math.PI * 2) / count;
-            mainCtx.save();
-            mainCtx.beginPath();
-            mainCtx.moveTo(cx, cy);
-            mainCtx.quadraticCurveTo(
-              cx + Math.cos(a0 + 0.35) * maxR * 0.55,
-              cy + Math.sin(a0 + 0.35) * maxR * 0.55,
-              cx + Math.cos(a0) * maxR,
-              cy + Math.sin(a0) * maxR
-            );
-            mainCtx.arc(cx, cy, maxR, a0, a1);
-            mainCtx.closePath();
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op);
-            mainCtx.restore();
-          }
-        } else if (m === "hex-tess") {
-          const cols = Math.max(2, Math.round(Math.sqrt(count))), r = (w / cols) * 0.62, hw = Math.sqrt(3) * r, rs = 1.5 * r;
-          let idx = 0;
-          for (let row = -1; row <= Math.ceil(h / rs) + 1; row++) for (let col = -1; col <= cols + 1; col++) {
-            const hx = col * hw + (Math.abs(row) % 2 ? hw / 2 : 0), hy = row * rs;
-            mainCtx.save();
-            mainCtx.beginPath();
-            for (let k = 0; k < 6; k++) {
-              const a = (Math.PI / 3) * k - Math.PI / 6;
-              if (k === 0) mainCtx.moveTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r);
-              else mainCtx.lineTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r);
-            }
-            mainCtx.closePath();
-            drawShard(mainCtx, pick(idx), w, h, idx, t, pulse, op);
-            mainCtx.restore();
-            idx++;
-          }
-        } else if (m === "chevron-loom") {
-          const bh = h / Math.max(4, count), hw = w / 2, pk = bh * 1.3;
-          for (let i = -2; i < count + 2; i++) {
-            const y0 = i * bh, y1 = y0 + bh + 0.8, ev = i % 2 === 0;
-            mainCtx.save();
-            mainCtx.beginPath();
-            mainCtx.moveTo(0, y0); mainCtx.lineTo(hw, y0 + (ev ? pk : -pk));
-            mainCtx.lineTo(hw, y1 + (ev ? pk : -pk)); mainCtx.lineTo(0, y1);
-            mainCtx.closePath();
-            drawShard(mainCtx, pick(i * 2), w, h, i * 2, t, pulse, op);
-            mainCtx.restore();
-
-            mainCtx.save();
-            mainCtx.beginPath();
-            mainCtx.moveTo(hw, y0 + (ev ? pk : -pk)); mainCtx.lineTo(w, y0);
-            mainCtx.lineTo(w, y1); mainCtx.lineTo(hw, y1 + (ev ? pk : -pk));
-            mainCtx.closePath();
-            drawShard(mainCtx, pick(i * 2 + 1), w, h, i * 2 + 1, t, pulse, op);
-            mainCtx.restore();
-          }
-        } else if (m === "astrolabe-rings") {
-          const rings = Math.max(3, Math.min(7, Math.round(count / 3))), segs = 6;
-          let idx = 0;
-          for (let ri = rings; ri >= 1; ri--) {
-            const ro = (ri / rings) * maxR, rIn = ((ri - 1) / rings) * maxR, spin = (ri % 2 ? -1 : 1) * t * 0.2;
-            for (let si = 0; si < segs; si++) {
-              const a0 = spin + (si * Math.PI * 2) / segs, a1 = a0 + (Math.PI * 2) / segs;
-              mainCtx.save();
-              mainCtx.beginPath();
-              mainCtx.arc(cx, cy, ro, a0, a1);
-              mainCtx.arc(cx, cy, rIn, a1, a0, true);
-              mainCtx.closePath();
-              drawShard(mainCtx, pick(idx), w, h, idx, t, pulse, op, { rot: spin * 0.4 });
-              mainCtx.restore();
-              idx++;
-            }
-          }
-        } else if (m === "harmonic-wave") {
-          const bands = Math.max(4, Math.min(20, count)), bh = h / bands, amp = bh * 0.45;
-          for (let i = 0; i < bands; i++) {
-            mainCtx.save();
-            mainCtx.beginPath();
-            for (let s = 0; s <= 16; s++) {
-              const x = (s / 16) * w, y = i * bh + Math.sin((s / 16) * Math.PI * 2.5 + t + i * 0.65) * amp;
-              if (s === 0) mainCtx.moveTo(x, y); else mainCtx.lineTo(x, y);
-            }
-            for (let s = 16; s >= 0; s--) {
-              const x = (s / 16) * w, y = (i + 1) * bh + Math.sin((s / 16) * Math.PI * 2.5 + t + (i + 1) * 0.65) * amp;
-              mainCtx.lineTo(x, y);
-            }
-            mainCtx.closePath();
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op);
-            mainCtx.restore();
-          }
-        } else if (m === "line-slice") {
-          let shards = [{ poly: [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }] }];
-          state.cutLines.forEach((l) => {
-            const wob = Math.sin(t * 0.6 + l.ph) * w * 0.03, next = [];
-            shards.forEach((sh) => {
-              const L = clipPoly(sh.poly, l.x1 * w + wob, l.y1 * h, l.x2 * w - wob, l.y2 * h, true);
-              const R = clipPoly(sh.poly, l.x1 * w + wob, l.y1 * h, l.x2 * w - wob, l.y2 * h, false);
-              if (L.length >= 3) next.push({ poly: L });
-              if (R.length >= 3) next.push({ poly: R });
-            });
-            if (next.length) shards = next.slice(0, count);
-          });
-          shards.forEach((sh, i) => {
-            mainCtx.save();
-            mainCtx.beginPath();
-            sh.poly.forEach((p, k) => (k === 0 ? mainCtx.moveTo(p.x, p.y) : mainCtx.lineTo(p.x, p.y)));
-            mainCtx.closePath();
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op);
-            mainCtx.restore();
-          });
-        } else {
-          for (let i = 0; i < count; i++) {
-            mainCtx.save();
-            mainCtx.beginPath();
-            if (m === "wedges") {
-              const tw = t * 0.25;
-              mainCtx.moveTo(cx, cy);
-              mainCtx.arc(cx, cy, maxR, tw + (i * Math.PI * 2) / count, tw + ((i + 1) * Math.PI * 2) / count);
-              mainCtx.closePath();
-            } else {
-              const px = (0.2 + ((i * 73) % 60) / 100) * w;
-              const py = (0.2 + ((i * 41) % 60) / 100) * h;
-              const r = (Math.min(w, h) / Math.sqrt(count)) * 0.85;
-              for (let k = 0; k < 6; k++) {
-                const a = (k * Math.PI) / 3 + i * 0.25;
-                if (k === 0) mainCtx.moveTo(px + Math.cos(a) * r, py + Math.sin(a) * r);
-                else mainCtx.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r);
-              }
-              mainCtx.closePath();
-            }
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op);
-            mainCtx.restore();
-          }
-        }
+        mainCtx.clip();
+        mainCtx.globalCompositeOperation = state.globalBlend;
+        mainCtx.drawImage(src, cx - (sw * fit) / 2 + ox, cy - (sh * fit) / 2 + oy, sw * fit, sh * fit);
         mainCtx.restore();
-      }
-
-      function renderComposite() {
-        const s = renderSize, cx = s / 2, cy = s / 2;
-        const pulse = 1 + Math.sin(state.globalTime * 2.1) * ((state.pulse / 100) * 0.14);
-        mainCtx.save();
-        mainCtx.setTransform(1, 0, 0, 1, 0, 0);
-        mainCtx.fillStyle = state.canvasBase;
-        mainCtx.fillRect(0, 0, s, s);
-
-        if (state.sliceMode !== "off") {
-          drawSlices(s, s);
-        } else {
-          workCtx.fillStyle = state.canvasBase;
-          workCtx.fillRect(0, 0, s, s);
-          state.slots.forEach((slot) => {
-            const d = getSlotDrawable(slot);
-            if (!d) return;
-            const dw = d.videoWidth || d.naturalWidth || d.width || 1;
-            const dh = d.videoHeight || d.naturalHeight || d.height || 1;
-            const fit = Math.min(s / dw, s / dh) * (d === slot.demoCanvas ? 0.72 : 1.0);
-            workCtx.save();
-            workCtx.globalCompositeOperation = state.globalBlend;
-            workCtx.translate(cx, cy);
-            workCtx.rotate(state.rotation);
-            workCtx.scale(pulse, pulse);
-            workCtx.drawImage(d, (-dw * fit) / 2, (-dh * fit) / 2, dw * fit, dh * fit);
-            workCtx.restore();
-          });
-          const folds = state.kaleido;
-          if (folds === 1) {
-            mainCtx.drawImage(workCanvas, 0, 0);
-          } else {
-            const step = (Math.PI * 2) / folds, rad = s * 0.75;
-            for (let i = 0; i < folds; i++) {
-              mainCtx.save();
-              mainCtx.translate(cx, cy);
-              mainCtx.rotate(i * step);
-              mainCtx.beginPath();
-              mainCtx.moveTo(0, 0);
-              mainCtx.arc(0, 0, rad, -step / 2 - 0.01, step / 2 + 0.01);
-              mainCtx.closePath();
-              mainCtx.clip();
-              if (i % 2 === 1) mainCtx.scale(1, -1);
-              mainCtx.drawImage(workCanvas, -cx, -cy);
-              mainCtx.restore();
-            }
-          }
-        }
-
-        if (state.pads.mirror) {
-          const h = Math.ceil(s / 2);
-          chromaCtx.clearRect(0, 0, s, s);
-          chromaCtx.drawImage(mainCanvas, 0, 0);
-          mainCtx.save(); mainCtx.translate(s, 0); mainCtx.scale(-1, 1); mainCtx.drawImage(chromaCanvas, 0, 0, h, h, 0, 0, h, h); mainCtx.restore();
-          mainCtx.save(); mainCtx.translate(0, s); mainCtx.scale(1, -1); mainCtx.drawImage(chromaCanvas, 0, 0, h, h, 0, 0, h, h); mainCtx.restore();
-          mainCtx.save(); mainCtx.translate(s, s); mainCtx.scale(-1, -1); mainCtx.drawImage(chromaCanvas, 0, 0, h, h, 0, 0, h, h); mainCtx.restore();
-        }
-        if (state.pads.chromatic) {
-          const sh = Math.round(s * 0.02);
-          chromaCtx.clearRect(0, 0, s, s);
-          chromaCtx.drawImage(mainCanvas, 0, 0);
+        if (gap > 0) {
           mainCtx.save();
-          mainCtx.globalCompositeOperation = "screen";
-          mainCtx.globalAlpha = 0.4;
-          mainCtx.drawImage(chromaCanvas, sh, 0);
-          mainCtx.drawImage(chromaCanvas, -sh, sh * 0.4);
+          mainCtx.strokeStyle = getEffectiveBgHex();
+          mainCtx.lineWidth = gap;
+          mainCtx.stroke();
           mainCtx.restore();
         }
-
-        mainCtx.restore();
-        setText("diag-summary", `C2D · ${state.globalBlend} · ${state.sliceMode} · ${state.tempo.toFixed(2)}×`);
-      }
-
-      /* Opt-In Harmonic Synth (Strictly OFF by default for iOS Safari) */
-      const SCALES = {
-        pentatonic: [0, 2, 4, 7, 9],
-        lydian: [0, 2, 4, 6, 7],
-        minor: [0, 2, 3, 5, 7],
-        dorian: [0, 2, 3, 5, 7]
       };
-      const synth = { ctx: null, filter: null, gain: null, delay: null, fb: null, oscs: [], step: 0, dir: 1, lastTs: 0 };
 
-      function applySynthTimbre() {
-        if (!synth.oscs.length) return;
-        const t = state.synthTimbre;
-        synth.oscs[0].type = t === "pulse" ? "sawtooth" : "sine";
-        synth.oscs[1].type = t === "bell" ? "sine" : (t === "drone" ? "sawtooth" : "triangle");
-      }
-
-      function toggleAudio() {
-        if (!state.audioEnabled) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) { toast("Web Audio unavailable"); return; }
-          if (!synth.ctx) {
-            synth.ctx = new AC();
-            synth.filter = synth.ctx.createBiquadFilter();
-            synth.filter.type = "lowpass";
-            synth.filter.frequency.value = 1200;
-            synth.delay = synth.ctx.createDelay(1.0);
-            synth.delay.delayTime.value = 0.32;
-            synth.fb = synth.ctx.createGain();
-            synth.fb.gain.value = 0.3;
-            synth.gain = synth.ctx.createGain();
-            synth.gain.gain.value = 0.0001;
-            synth.filter.connect(synth.gain);
-            synth.filter.connect(synth.delay);
-            synth.delay.connect(synth.fb);
-            synth.fb.connect(synth.delay);
-            synth.delay.connect(synth.gain);
-            synth.gain.connect(synth.ctx.destination);
-            synth.oscs = [0, 1].map(() => {
-              const o = synth.ctx.createOscillator();
-              o.connect(synth.filter);
-              o.start();
-              return o;
-            });
-            applySynthTimbre();
-          }
-          if (synth.ctx.state === "suspended") synth.ctx.resume().catch(() => {});
-          state.audioEnabled = true;
-          toast("Harmonic Synth ON");
+      for (let i = 0; i < count; i++) {
+        const src = getSlotDrawable(pool[i % pool.length]);
+        const ang = (i * Math.PI * 2) / count;
+        const ox = Math.cos(ang) * scatter * Math.sin(t + i);
+        const oy = Math.sin(ang) * scatter * Math.cos(t + i);
+        mainCtx.beginPath();
+        if (state.sliceMode === "horizontal-strips") {
+          const bh = h / count;
+          mainCtx.rect(0, i * bh + gap * 0.5, w, Math.max(1, bh - gap));
+        } else if (state.sliceMode === "vertical-strips") {
+          const bw = w / count;
+          mainCtx.rect(i * bw + gap * 0.5, 0, Math.max(1, bw - gap), h);
+        } else if (state.sliceMode === "star-burst") {
+          const rIn = (i / count) * maxR * 0.35;
+          const rOut = ((i + 1) / count) * maxR;
+          mainCtx.moveTo(cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn);
+          mainCtx.arc(cx, cy, rOut, ang, ang + (Math.PI * 2) / count);
+          mainCtx.closePath();
+        } else if (state.sliceMode === "aperture-blades") {
+          const open = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * 1.4 + state.pulse * 0.05));
+          mainCtx.moveTo(cx, cy);
+          mainCtx.arc(cx, cy, maxR, ang, ang + (Math.PI * 2 / count) * open);
+          mainCtx.closePath();
+        } else if (state.sliceMode === "venetian-tilt") {
+          const bh = h / count;
+          const tilt = Math.sin(t * 1.2 + i * 0.4) * 28;
+          mainCtx.moveTo(0, i * bh); mainCtx.lineTo(w, i * bh + tilt);
+          mainCtx.lineTo(w, (i + 1) * bh + tilt); mainCtx.lineTo(0, (i + 1) * bh);
+          mainCtx.closePath();
+        } else if (state.sliceMode === "quadtree-pulse") {
+          const n = 4, qx = (i % n) * (w / n), qy = Math.floor(i / n) * (h / n);
+          const pulseR = 0.65 + 0.35 * Math.sin(t * 2 + i);
+          mainCtx.rect(qx, qy, (w / n) * pulseR, (h / n) * pulseR);
+        } else if (state.sliceMode === "concentric-rings") {
+          mainCtx.arc(cx, cy, ((count - i) / count) * maxR, 0, Math.PI * 2);
         } else {
-          state.audioEnabled = false;
-          if (synth.gain) synth.gain.gain.setTargetAtTime(0.0001, synth.ctx.currentTime, 0.05);
-          toast("Harmonic Synth OFF");
+          mainCtx.moveTo(cx, cy);
+          mainCtx.arc(cx, cy, maxR, ang, ang + (Math.PI * 2) / count);
+          mainCtx.closePath();
         }
-        const topBtn = byId("btn-audio-top");
-        const cardBtn = byId("btn-audio-card");
-        topBtn.textContent = state.audioEnabled ? "🔊 Audio" : "🔇 Audio";
-        topBtn.classList.toggle("active-emerald", state.audioEnabled);
-        cardBtn.textContent = state.audioEnabled ? "Audio: ON" : "Audio: OFF";
-        cardBtn.classList.toggle("on", state.audioEnabled);
+        drawSrcIntoClip(src, ox, oy);
+      }
+      mainCtx.restore();
+    }
+
+    function renderComposite() {
+      const w = mainCanvas.width, h = mainCanvas.height;
+      mainCtx.save();
+      mainCtx.setTransform(1, 0, 0, 1, 0, 0);
+      mainCtx.globalCompositeOperation = "source-over";
+      mainCtx.fillStyle = getEffectiveBgHex();
+      mainCtx.fillRect(0, 0, w, h);
+
+      if (state.sliceMode !== "off") {
+        drawSlices(w, h);
+      } else {
+        const pulse = 1 + Math.sin(state.globalTime * 2.1) * (state.pulse / 100) * 0.14;
+        state.slots.forEach((slot, i) => {
+          const src = getSlotDrawable(slot);
+          if (!src) return;
+          const sw = src.videoWidth || src.naturalWidth || src.width || 1;
+          const sh = src.videoHeight || src.naturalHeight || src.height || 1;
+          const fit = Math.min(w / sw, h / sh);
+          mainCtx.save();
+          mainCtx.globalCompositeOperation = state.globalBlend;
+          mainCtx.translate(w / 2, h / 2);
+          mainCtx.rotate(state.rotation + (i * 0.08));
+          mainCtx.scale(pulse, pulse);
+          mainCtx.drawImage(src, (-sw * fit) / 2, (-sh * fit) / 2, sw * fit, sh * fit);
+          mainCtx.restore();
+        });
       }
 
-      function updateSynth(now) {
-        const base = 220 * (1 + (state.kaleido - 1) * 0.08) * (state.pads.reverse ? 0.5 : 1);
-        setText("synth-readout", `D${state.kaleido} · ${Math.round(base)} HZ`);
-        if (!state.audioEnabled || !synth.ctx) return;
-        const sc = SCALES[state.synthScale] || SCALES.pentatonic;
-        const f = base * Math.pow(2, sc[synth.step % sc.length] / 12);
-        const nowT = synth.ctx.currentTime;
-        synth.gain.gain.setTargetAtTime(state.playing ? state.audioVolume * 0.18 : 0.0001, nowT, 0.06);
-        synth.fb.gain.setTargetAtTime((state.audioSpace / 100) * 0.65, nowT, 0.08);
-        const cutoff = clamp(900 + Math.sin(state.globalTime * 0.9) * (state.audioBreath * 8) + (state.pads.spin ? 1200 : 0), 260, 4200);
-        synth.filter.frequency.setTargetAtTime(cutoff, nowT, 0.08);
-        synth.oscs[0].frequency.setTargetAtTime(f, nowT, 0.1);
-        synth.oscs[1].frequency.setTargetAtTime(f * 1.5, nowT, 0.1);
-        if (state.synthArp !== "off" && now - synth.lastTs >= 320 / state.arpRate) {
-          synth.lastTs = now;
-          if (state.synthArp === "random") synth.step = Math.floor(Math.random() * sc.length);
-          else if (state.synthArp === "down") synth.step = (synth.step - 1 + sc.length) % sc.length;
-          else if (state.synthArp === "pingpong") {
-            synth.step += synth.dir;
-            if (synth.step >= sc.length - 1 || synth.step <= 0) synth.dir *= -1;
-          } else synth.step = (synth.step + 1) % sc.length;
+      if (state.pads.uvjolt) {
+        const jx = (Math.random() - 0.5) * w * 0.04;
+        const jy = (Math.random() - 0.5) * h * 0.04;
+        chromaCanvas.width = w; chromaCanvas.height = h;
+        chromaCtx.clearRect(0, 0, w, h); chromaCtx.drawImage(mainCanvas, 0, 0);
+        mainCtx.save(); mainCtx.globalCompositeOperation = "difference"; mainCtx.globalAlpha = 0.55;
+        mainCtx.drawImage(chromaCanvas, jx, jy); mainCtx.restore();
+      }
+      if (state.pads.slotwhip) {
+        const whipShift = Math.floor((state.globalTime * 12) % 4);
+        if (whipShift !== 0) {
+          const rot = state.slots.slice(whipShift).concat(state.slots.slice(0, whipShift));
+          const wSrc = getSlotDrawable(rot[0]);
+          if (wSrc) {
+            const sw = wSrc.videoWidth || wSrc.naturalWidth || wSrc.width || 1;
+            const sh = wSrc.videoHeight || wSrc.naturalHeight || wSrc.height || 1;
+            const fit = Math.min(w / sw, h / sh) * 0.94;
+            mainCtx.save(); mainCtx.globalCompositeOperation = "screen"; mainCtx.globalAlpha = 0.35;
+            mainCtx.translate(w / 2, h / 2);
+            mainCtx.rotate(state.rotation * 1.4 + whipShift * 0.5);
+            mainCtx.drawImage(wSrc, (-sw * fit) / 2, (-sh * fit) / 2, sw * fit, sh * fit);
+            mainCtx.restore();
+          }
         }
       }
+      if (state.pads.mirror) {
+        const half = Math.ceil(w / 2);
+        chromaCanvas.width = w; chromaCanvas.height = h;
+        chromaCtx.clearRect(0, 0, w, h); chromaCtx.drawImage(mainCanvas, 0, 0);
+        mainCtx.save(); mainCtx.translate(w, 0); mainCtx.scale(-1, 1); mainCtx.drawImage(chromaCanvas, 0, 0, half, half, 0, 0, half, half); mainCtx.restore();
+        mainCtx.save(); mainCtx.translate(0, h); mainCtx.scale(1, -1); mainCtx.drawImage(chromaCanvas, 0, 0, half, half, 0, 0, half, half); mainCtx.restore();
+        mainCtx.save(); mainCtx.translate(w, h); mainCtx.scale(-1, -1); mainCtx.drawImage(chromaCanvas, 0, 0, half, half, 0, 0, half, half); mainCtx.restore();
+      }
+      if (state.pads.chromatic) {
+        const sh = Math.round(w * 0.02);
+        chromaCanvas.width = w; chromaCanvas.height = h;
+        chromaCtx.clearRect(0, 0, w, h); chromaCtx.drawImage(mainCanvas, 0, 0);
+        mainCtx.save(); mainCtx.globalCompositeOperation = "screen"; mainCtx.globalAlpha = 0.4;
+        mainCtx.drawImage(chromaCanvas, sh, 0); mainCtx.drawImage(chromaCanvas, -sh, sh * 0.5); mainCtx.restore();
+      }
+      mainCtx.restore();
+    }
 
-      /* UI Builders */
-      function renderSlots() {
-        setText("sources-count", `${state.slots.filter((s) => s.hasVideo).length}/4`);
-        const grid = byId("slot-grid");
-        grid.innerHTML = state.slots.map((s) => {
-          const cls = s.hasVideo ? (s.enabled ? "loaded" : "") : (state.showDemos && s.enabled ? "demo" : "");
-          const lbl = s.hasVideo ? `${s.label}:${s.ext}` : (state.showDemos && s.enabled ? `${s.label}:DEMO` : `${s.label}:OFF`);
-          return `<div class="slot-box"><button class="slot-tog ${cls}" type="button" data-t="${s.id}">${lbl}</button><div class="slot-mini-row"><button class="slot-mini-btn swap" type="button" data-sw="${s.id}" aria-label="Swap Slot ${s.label}">⇄ Swap</button><button class="slot-mini-btn del" type="button" data-del="${s.id}" aria-label="Clear Slot ${s.label}" ${s.hasVideo ? "" : "disabled"}>✕</button></div></div>`;
-        }).join("");
-        grid.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => {
-          const s = state.slots[Number(b.dataset.t)];
-          s.enabled = !s.enabled;
-          if (s.videoEl) { if (s.enabled && state.playing) safeInlinePlay(s.videoEl); else try { s.videoEl.pause(); } catch (_) {} }
-          renderSlots();
-        }));
-        grid.querySelectorAll("[data-sw]").forEach((b) => b.addEventListener("click", () => {
-          state.swapTarget = Number(b.dataset.sw);
-          const inp = byId("single-slot-input");
-          inp.value = "";
-          inp.click();
-        }));
-        grid.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
-          const s = state.slots[Number(b.dataset.del)];
-          revokeSlotMedia(s);
-          s.hasVideo = false;
-          s.mediaType = null;
-          s.ext = "";
-          renderSlots();
-        }));
-      }
+    function getNextSeqCode() {
+      const n = (parseInt(localStorage.getItem(SEQ_KEY) || "0", 10) || 0) + 1;
+      localStorage.setItem(SEQ_KEY, String(n));
+      return `AL-${String(n).padStart(3, "0")}`;
+    }
 
-      function renderSwatches() {
-        const el = byId("bg-swatches");
-        el.innerHTML = BG_SWATCHES.map((sw) =>
-          `<button class="swatch-btn ${state.canvasBase.toLowerCase() === sw.hex.toLowerCase() ? "active" : ""}" type="button" style="background:${sw.hex}" title="${sw.name}" data-bg="${sw.hex}"></button>`
-        ).join("");
-        el.querySelectorAll("[data-bg]").forEach((b) => b.addEventListener("click", () => {
-          state.canvasBase = b.dataset.bg;
-          byId("bg-picker").value = state.canvasBase;
-          byId("canvas-frame").style.background = state.canvasBase;
-          renderSwatches();
-        }));
-      }
+    function saveBrandedPng() {
+      const w = mainCanvas.width, h = mainCanvas.height, footerH = 72;
+      const out = document.createElement("canvas");
+      out.width = w; out.height = h + footerH;
+      const octx = out.getContext("2d");
+      octx.fillStyle = "#070b14";
+      octx.fillRect(0, 0, w, h + footerH);
+      octx.drawImage(mainCanvas, 0, 0);
+      octx.fillStyle = "#f1f5f9";
+      octx.font = "bold 16px sans-serif";
+      octx.fillText("Aetheric Loom · Created by David A Senecal", 18, h + 32);
+      octx.fillStyle = "#94a3b8";
+      octx.font = "12px monospace";
+      octx.fillText(`${getNextSeqCode()} · ${state.globalBlend} · ${state.sliceMode} · ${state.tempo.toFixed(2)}×`, 18, h + 54);
+      const a = document.createElement("a");
+      a.href = out.toDataURL("image/png");
+      a.download = `${getNextSeqCode()}.png`;
+      a.click();
+      toast("Saved branded PNG");
+    }
 
-      function renderSliceModes() {
-        setText("slice-active-label", state.sliceMode.toUpperCase());
-        const grid = byId("slice-mode-grid");
-        grid.innerHTML = SLICE_MODES.map((m) =>
-          `<button class="pill-btn ${state.sliceMode === m ? "active" : ""}" type="button" data-sm="${m}">${m}</button>`
-        ).join("");
-        grid.querySelectorAll("[data-sm]").forEach((b) => b.addEventListener("click", () => {
-          state.sliceMode = b.dataset.sm;
-          if (state.sliceMode !== "off") rebuildCuts(state.sliceSeed);
-          renderSliceModes();
-        }));
-      }
-
-      function loadLib() {
-        try { return JSON.parse(localStorage.getItem(LIB_KEY) || "[]"); } catch (_) { return []; }
-      }
-      function saveLib(list) {
-        try { localStorage.setItem(LIB_KEY, JSON.stringify(list)); } catch (_) {}
-      }
-      function renderLib() {
-        const list = loadLib();
-        const el = byId("lib-list");
-        if (!list.length) {
-          el.innerHTML = `<div class="lib-item" style="color:var(--muted);">No presets saved yet.</div>`;
-          return;
-        }
-        el.innerHTML = list.map((p, i) =>
-          `<div class="lib-item">
-            <span><strong>${p.name}</strong> · ${p.sliceMode} · ${p.tempo}×</span>
-            <div class="lib-item-actions">
-              <button class="pill-btn" type="button" data-load="${i}" style="min-height:26px;padding:0 8px;">Load</button>
-              <button class="pill-btn" type="button" data-dlj="${i}" style="min-height:26px;padding:0 7px;">↓</button>
-              <button class="pill-btn" type="button" data-rm="${i}" style="min-height:26px;padding:0 7px;">×</button>
-            </div>
-          </div>`
-        ).join("");
-        el.querySelectorAll("[data-load]").forEach((b) => b.addEventListener("click", () => {
-          Object.assign(state, list[Number(b.dataset.load)]);
-          applyTempoToVideos();
-          byId("blend-select").value = state.globalBlend;
-          byId("fold-select").value = String(state.kaleido);
-          byId("slider-tempo").value = String(state.tempo);
-          setText("val-tempo", `${Number(state.tempo).toFixed(2)}×`);
-          setText("val-tempo-sum", `${Number(state.tempo).toFixed(2)}×`);
-          setText("val-fold", `${state.kaleido}x`);
-          renderSwatches();
-          renderSliceModes();
-          toast("Preset loaded");
-        }));
-        el.querySelectorAll("[data-dlj]").forEach((b) => b.addEventListener("click", () => {
-          const p = list[Number(b.dataset.dlj)];
-          const seq = nextExportSeq();
-          const slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "preset";
-          const fn = `aetheric-loom-preset-${seq.pad}-${slug}.json`;
-          const payload = { meta: { app: "Aetheric Loom", creator: "David A Senecal", exportId: seq.id, sequence: seq.n, exportedAt: new Date().toISOString() }, preset: p };
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
-          a.download = fn;
-          a.click();
-          toast(`Exported ${fn}`);
-        }));
-        el.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => {
-          const n = loadLib();
-          n.splice(Number(b.dataset.rm), 1);
-          saveLib(n);
-          renderLib();
-        }));
-      }
-
-      /* Event Wiring */
-      document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => {
-        state.tab = b.dataset.tab;
-        document.querySelectorAll(".tab-btn").forEach((x) => x.classList.toggle("active", x === b));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${state.tab}`));
+    function renderPresets() {
+      const list = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]");
+      const el = byId("preset-list");
+      el.innerHTML = list.map((p, idx) => `
+        <div class="library-item">
+          <div><div class="library-item-name">${p.name}</div><div class="library-item-sub">${p.code} · ${p.sliceMode} · ${p.tempo.toFixed(2)}×</div></div>
+          <button class="pill-btn" type="button" data-load="${idx}">Load</button>
+        </div>`).join("");
+      el.querySelectorAll("[data-load]").forEach((b) => b.addEventListener("click", () => {
+        const p = list[Number(b.dataset.load)];
+        if (!p) return;
+        if (typeof p.globalBlend === "string") state.globalBlend = p.globalBlend;
+        if (typeof p.canvasBase === "string") state.canvasBase = p.canvasBase;
+        if (typeof p.sliceMode === "string") state.sliceMode = p.sliceMode;
+        if (typeof p.tempo === "number") state.tempo = p.tempo;
+        if (typeof p.bgBrightness === "number") state.bgBrightness = p.bgBrightness;
+        if (typeof p.rotSpeed === "number") state.rotSpeed = p.rotSpeed;
+        if (typeof p.pulse === "number") state.pulse = p.pulse;
+        if (blendSelTop) blendSelTop.value = state.globalBlend;
+        byId("slider-tempo").value = String(state.tempo);
+        byId("val-tempo").textContent = `${state.tempo.toFixed(2)}×`;
+        byId("val-tempo-badge").textContent = `${state.tempo.toFixed(2)}×`;
+        byId("slice-mode-badge").textContent = state.sliceMode;
+        applyTempoToVideos(); renderSwatches(); renderSliceModes(); updateDiag();
+        toast(`Loaded ${p.name}`);
       }));
+    }
 
-      on("btn-demos", "click", (e) => {
-        state.showDemos = !state.showDemos;
-        e.currentTarget.textContent = `Demos: ${state.showDemos ? "ON" : "OFF"}`;
-        e.currentTarget.classList.toggle("active-emerald", state.showDemos);
-        renderSlots();
-      });
-      on("btn-pin", "click", (e) => {
-        state.pinned = !state.pinned;
-        document.body.classList.toggle("pinned-stage", state.pinned);
-        e.currentTarget.classList.toggle("active-emerald", state.pinned);
-        setTimeout(resizeCanvas, 60);
-      });
-      on("btn-play", "click", (e) => {
-        state.playing = !state.playing;
-        e.currentTarget.textContent = state.playing ? "❚❚ Pause" : "▶ Play";
-        e.currentTarget.classList.toggle("active-gold", !state.playing);
-        state.slots.forEach((s) => {
-          if (s.videoEl) { if (state.playing && s.enabled) safeInlinePlay(s.videoEl); else try { s.videoEl.pause(); } catch (_) {} }
-        });
-      });
-      on("btn-creator", "click", (e) => {
-        state.creatorExpanded = !state.creatorExpanded;
-        document.body.classList.toggle("creator-expanded", state.creatorExpanded);
-        e.currentTarget.classList.toggle("active-gold", !state.creatorExpanded);
-        e.currentTarget.classList.toggle("active-cyan", state.creatorExpanded);
-        setTimeout(resizeCanvas, 60);
-      });
-      on("btn-audio-top", "click", toggleAudio);
-      on("btn-audio-card", "click", toggleAudio);
+    const blendSelTop = byId("blend-select-top");
+    const blendOpts = BLENDS.map((m) => `<option value="${m}">${m}</option>`).join("");
+    if (blendSelTop) blendSelTop.innerHTML = blendOpts;
+    const syncBlendSelects = (val) => {
+      state.globalBlend = val;
+      if (blendSelTop) blendSelTop.value = val;
+      updateDiag();
+    };
+    if (blendSelTop) blendSelTop.addEventListener("change", () => syncBlendSelects(blendSelTop.value));
 
-      on("multi-file-input", "change", (e) => {
-        Array.from(e.target.files || []).slice(0, 4).forEach((f, i) => loadFileIntoSlot(f, (state.nextSlotPtr + i) % 4));
-        state.nextSlotPtr = (state.nextSlotPtr + 1) % 4;
-        e.target.value = "";
-      });
-      on("single-slot-input", "change", (e) => {
-        if (e.target.files && e.target.files[0] && state.swapTarget !== null) {
-          loadFileIntoSlot(e.target.files[0], state.swapTarget);
-        }
-        state.swapTarget = null;
-        e.target.value = "";
-      });
-
-      const canvasFrame = byId("canvas-frame");
-      canvasFrame.addEventListener("click", (e) => {
-        if (e.target.closest(".rec-badge")) return;
-        const inp = byId("multi-file-input");
-        inp.value = "";
-        inp.click();
-      });
-      ["dragenter", "dragover"].forEach((ev) => canvasFrame.addEventListener(ev, (e) => { e.preventDefault(); canvasFrame.classList.add("drag-over"); }));
-      ["dragleave", "drop"].forEach((ev) => canvasFrame.addEventListener(ev, (e) => { e.preventDefault(); canvasFrame.classList.remove("drag-over"); }));
-      canvasFrame.addEventListener("drop", (e) => {
-        const files = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
-        files.slice(0, 4).forEach((f, i) => loadFileIntoSlot(f, i));
-      });
-
-      on("btn-luma", "click", (e) => {
-        state.globalLumaKey = !state.globalLumaKey;
-        e.currentTarget.textContent = `Luma-Key: ${state.globalLumaKey ? "ON" : "OFF"}`;
-        e.currentTarget.classList.toggle("on", state.globalLumaKey);
-        if (state.globalLumaKey && (state.canvasBase === "#f2eadb" || state.canvasBase === "#faf5ea" || state.canvasBase === "#ede4d3")) {
-          toast("Tip: Try Slate or Obsidian base to see Paper Luma-Key clearly");
-        }
-      });
-      on("slider-luma", "input", (e) => {
-        state.globalLumaThreshold = Number(e.target.value);
-        setText("val-luma", e.target.value);
-      });
-      on("btn-clear-slots", "click", () => {
-        state.slots.forEach((s) => { revokeSlotMedia(s); s.hasVideo = false; s.mediaType = null; s.ext = ""; });
-        renderSlots();
-        toast("Cleared A–D");
-      });
-
-      on("btn-roll", "click", () => {
-        state.rollHistory.push({
-          globalBlend: state.globalBlend, canvasBase: state.canvasBase,
-          sliceMode: state.sliceMode, kaleido: state.kaleido, rotSpeed: state.rotSpeed
-        });
-        if (state.rollHistory.length > 12) state.rollHistory.shift();
-        byId("btn-undo").disabled = false;
-        state.globalBlend = ["source-over", "multiply", "screen", "hard-light", "difference"][Math.floor(Math.random() * 5)];
-        state.canvasBase = BG_SWATCHES[Math.floor(Math.random() * BG_SWATCHES.length)].hex;
-        state.sliceMode = SLICE_MODES[Math.floor(Math.random() * SLICE_MODES.length)];
-        state.kaleido = [1, 2, 4, 6, 8, 12][Math.floor(Math.random() * 6)];
-        rebuildCuts(Math.floor(Math.random() * 1e9));
-        byId("blend-select").value = state.globalBlend;
-        byId("fold-select").value = String(state.kaleido);
-        byId("bg-picker").value = state.canvasBase;
-        byId("canvas-frame").style.background = state.canvasBase;
-        setText("val-fold", `${state.kaleido}x`);
-        renderSwatches();
-        renderSliceModes();
-        toast(`🎲 ${state.globalBlend} · ${state.sliceMode}`);
-      });
-      on("btn-undo", "click", () => {
-        const prev = state.rollHistory.pop();
-        if (!prev) return;
-        Object.assign(state, prev);
-        byId("btn-undo").disabled = !state.rollHistory.length;
-        byId("blend-select").value = state.globalBlend;
-        byId("fold-select").value = String(state.kaleido);
-        byId("bg-picker").value = state.canvasBase;
-        byId("canvas-frame").style.background = state.canvasBase;
-        setText("val-fold", `${state.kaleido}x`);
-        renderSwatches();
-        renderSliceModes();
-        toast("Undid roll");
-      });
-
-      on("bg-picker", "input", (e) => {
-        state.canvasBase = e.target.value;
-        byId("canvas-frame").style.background = state.canvasBase;
+    const quickChip = byId("quick-bg-chip");
+    const syncQuickChip = () => {
+      if (quickChip) quickChip.style.background = getEffectiveBgHex();
+    };
+    if (quickChip) {
+      quickChip.addEventListener("click", () => {
+        const idx = BG_SWATCHES.findIndex((h) => h.toLowerCase() === state.canvasBase.toLowerCase());
+        const next = BG_SWATCHES[(idx + 1) % BG_SWATCHES.length];
+        state.canvasBase = next;
         renderSwatches();
       });
-      on("blend-select", "change", (e) => { state.globalBlend = e.target.value; });
-      on("slider-tempo", "input", (e) => {
-        state.tempo = Number(e.target.value);
-        setText("val-tempo", `${state.tempo.toFixed(2)}×`);
-        setText("val-tempo-sum", `${state.tempo.toFixed(2)}×`);
+    }
+    const matchBgTop = byId("btn-match-bg-top");
+    if (matchBgTop) matchBgTop.addEventListener("click", matchVideoBackground);
+
+    byId("multi-file-input").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 4);
+      e.target.value = "";
+      files.forEach((f, i) => loadFileIntoSlot(f, i));
+    });
+    byId("single-slot-input").addEventListener("change", (e) => {
+      const f = (e.target.files || [])[0];
+      const t = state.singleTarget;
+      e.target.value = ""; state.singleTarget = null;
+      if (f && t !== null) loadFileIntoSlot(f, t);
+    });
+    byId("canvas-frame").addEventListener("click", () => {
+      const inp = byId("multi-file-input"); inp.value = ""; inp.click();
+    });
+
+    byId("btn-demos").addEventListener("click", (e) => { state.showDemos = !state.showDemos; e.currentTarget.textContent = `Demos: ${state.showDemos ? "ON" : "OFF"}`; e.currentTarget.classList.toggle("active", state.showDemos); renderSlots(); updateDiag(); });
+    byId("btn-audio-top").addEventListener("click", toggleAudio);
+    byId("btn-pin").addEventListener("click", (e) => {
+      state.pinned = !state.pinned;
+      document.documentElement.classList.toggle("unpinned", !state.pinned);
+      document.body.classList.toggle("unpinned", !state.pinned);
+      e.currentTarget.textContent = state.pinned ? "📌 Pin" : "📌 Unpin";
+    });
+    byId("btn-play").addEventListener("click", (e) => {
+      state.playing = !state.playing;
+      e.currentTarget.textContent = state.playing ? "❚❚ Pause" : "▶ Play";
+      if (!state.playing) {
+        state.slots.forEach((s) => { if (s.videoEl) try { s.videoEl.pause(); } catch (_) {} });
+      } else {
         applyTempoToVideos();
-      });
-      on("slider-rot", "input", (e) => { state.rotSpeed = Number(e.target.value); setText("val-rot", state.rotSpeed.toFixed(2)); });
-      on("slider-pulse", "input", (e) => { state.pulse = Number(e.target.value); setText("val-pulse", `${state.pulse}%`); });
-      on("fold-select", "change", (e) => { state.kaleido = Number(e.target.value); setText("val-fold", `${state.kaleido}x`); });
-
-      /* DJ Pads with Double-Tap Latch */
-      const lastPadTap = {};
-      function syncPadUI() {
-        document.querySelectorAll("[data-pad]").forEach((p) => {
-          const k = p.dataset.pad;
-          p.classList.toggle("active", Boolean(state.pads[k]));
-          p.classList.toggle("latched", Boolean(state.padLatched[k]));
+        state.slots.forEach((s) => {
+          if (s.enabled && s.mediaType === "video" && s.videoEl) {
+            const meta = getVideoMeta(s.videoEl);
+            meta.attempts = 0;
+            safeInlinePlay(s.videoEl, true);
+          }
         });
-        const lockedCount = Object.values(state.padLatched).filter(Boolean).length;
-        setText("latch-label", state.latchMode ? "LATCH ON" : (lockedCount ? `${lockedCount} LOCKED` : "OFF"));
       }
+    });
+    byId("btn-creator").addEventListener("click", () => { allowModalOpen = true; setModalOpen(byId("creator-modal"), true); allowModalOpen = false; });
+    byId("btn-close-creator").addEventListener("click", () => setModalOpen(byId("creator-modal"), false));
+    byId("creator-modal").addEventListener("click", (ev) => {
+      if (ev.target === ev.currentTarget) setModalOpen(ev.currentTarget, false);
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") setModalOpen(byId("creator-modal"), false);
+    });
+
+    byId("btn-luma").addEventListener("click", (e) => { state.globalLumaKey = !state.globalLumaKey; e.currentTarget.textContent = `Luma-Key: ${state.globalLumaKey ? "ON" : "OFF"}`; e.currentTarget.classList.toggle("on", state.globalLumaKey); });
+
+    // Two-tap inline confirmation guard for Clear A-D
+    let clearConfirmTimer = null;
+    let clearArmed = false;
+    const clearBtn = byId("btn-clear-all");
+    clearBtn.addEventListener("click", () => {
+      if (!clearArmed) {
+        clearArmed = true;
+        clearBtn.textContent = "Are you sure?";
+        clearBtn.classList.add("confirm");
+        clearTimeout(clearConfirmTimer);
+        clearConfirmTimer = setTimeout(() => {
+          clearArmed = false;
+          clearBtn.textContent = "Clear A–D";
+          clearBtn.classList.remove("confirm");
+        }, 4000);
+        return;
+      }
+      clearTimeout(clearConfirmTimer);
+      clearArmed = false;
+      clearBtn.textContent = "Clear A–D";
+      clearBtn.classList.remove("confirm");
+      state.slots.forEach((_, i) => clearSlot(i));
+      toast("Cleared slots A–D");
+    });
+
+    byId("btn-roll-nav").addEventListener("click", rollRemix);
+    byId("btn-undo").addEventListener("click", undoRoll);
+
+    byId("slider-tempo").addEventListener("input", (e) => { state.tempo = Number(e.target.value); byId("val-tempo").textContent = `${state.tempo.toFixed(2)}×`; byId("val-tempo-badge").textContent = `${state.tempo.toFixed(2)}×`; applyTempoToVideos(); updateDiag(); });
+    byId("slider-bg-bright").addEventListener("input", (e) => { state.bgBrightness = Number(e.target.value); byId("val-bg-bright").textContent = `${state.bgBrightness > 0 ? "+" : ""}${state.bgBrightness}%`; syncQuickChip(); });
+    byId("slider-rot").addEventListener("input", (e) => { state.rotSpeed = Number(e.target.value); byId("val-rot").textContent = Number(e.target.value).toFixed(2); });
+    byId("slider-pulse").addEventListener("input", (e) => { state.pulse = Number(e.target.value); byId("val-pulse").textContent = `${state.pulse}%`; });
+
+    // pointerId-tracked DJ pads with double-tap latch support
+    const lastTap = {};
+    const activePointerByPad = {};
+    document.querySelectorAll("[data-pad]").forEach((pad) => {
+      const k = pad.dataset.pad;
+      pad.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        activePointerByPad[k] = e.pointerId;
+        try { pad.setPointerCapture(e.pointerId); } catch (_) {}
+        const now = performance.now();
+        if (state.latchMode || now - (lastTap[k] || 0) < 340) {
+          state.padLatched[k] = !state.padLatched[k];
+          state.pads[k] = state.padLatched[k];
+          lastTap[k] = 0;
+        } else {
+          lastTap[k] = now;
+          state.pads[k] = true;
+        }
+        syncPads();
+      });
+      const release = (e) => {
+        if (e && activePointerByPad[k] !== undefined && e.pointerId !== activePointerByPad[k]) return;
+        delete activePointerByPad[k];
+        if (!state.padLatched[k]) { state.pads[k] = false; syncPads(); }
+      };
+      pad.addEventListener("pointerup", release);
+      pad.addEventListener("pointercancel", release);
+      pad.addEventListener("lostpointercapture", release);
+    });
+    function syncPads() {
       document.querySelectorAll("[data-pad]").forEach((p) => {
         const k = p.dataset.pad;
-        const down = (e) => {
-          if (e && e.cancelable) e.preventDefault();
-          const now = performance.now();
-          if (state.latchMode || state.padLatched[k]) {
-            const nxt = !state.padLatched[k];
-            state.padLatched[k] = nxt;
-            state.pads[k] = nxt;
-          } else if (now - (lastPadTap[k] || 0) < 320) {
-            state.padLatched[k] = true;
-            state.pads[k] = true;
-            toast(`🔒 ${k.toUpperCase()} Locked ON`);
-          } else {
-            lastPadTap[k] = now;
-            state.pads[k] = true;
+        p.classList.toggle("active", Boolean(state.pads[k]));
+        p.classList.toggle("latched", Boolean(state.padLatched[k]));
+      });
+      const active = Object.keys(state.pads).filter((k) => state.pads[k]);
+      byId("pads-status").textContent = active.length ? active.join(",").toUpperCase() : "OFF";
+      if (state.pads.reverse) {
+        state.slots.forEach((s) => {
+          if (s.videoEl && Number.isFinite(s.videoEl.currentTime)) {
+            s.virtualTime = s.videoEl.currentTime;
           }
-          syncPadUI();
-        };
-        const up = () => {
-          if (!state.latchMode && !state.padLatched[k]) {
-            state.pads[k] = false;
-            syncPadUI();
-          }
-        };
-        p.addEventListener("pointerdown", down);
-        p.addEventListener("pointerup", up);
-        p.addEventListener("pointerleave", up);
-        p.addEventListener("pointercancel", up);
-      });
-      on("btn-latch", "click", (e) => {
-        state.latchMode = !state.latchMode;
-        e.currentTarget.textContent = `Latch Mode: ${state.latchMode ? "ON" : "OFF"}`;
-        e.currentTarget.classList.toggle("gold-on", state.latchMode);
-        syncPadUI();
-      });
-      on("btn-unlock", "click", () => {
-        Object.keys(state.padLatched).forEach((k) => { state.padLatched[k] = false; state.pads[k] = false; });
-        syncPadUI();
-        toast("Unlocked all DJ pads");
-      });
-      on("btn-pingpong", "click", (e) => {
-        state.pingPong = !state.pingPong;
-        e.currentTarget.textContent = `Ping-Pong: ${state.pingPong ? "ON" : "OFF"}`;
-        e.currentTarget.classList.toggle("on", state.pingPong);
-      });
-
-      /* Harmonic Synth Controls */
-      on("synth-scale", "change", (e) => { state.synthScale = e.target.value; });
-      on("synth-timbre", "change", (e) => { state.synthTimbre = e.target.value; applySynthTimbre(); });
-      on("synth-arp", "change", (e) => { state.synthArp = e.target.value; });
-      on("slider-vol", "input", (e) => { state.audioVolume = Number(e.target.value) / 100; setText("val-vol", `${e.target.value}%`); });
-      on("slider-space", "input", (e) => { state.audioSpace = Number(e.target.value); setText("val-space", `${e.target.value}%`); });
-      on("slider-breath", "input", (e) => { state.audioBreath = Number(e.target.value); setText("val-breath", `${e.target.value}%`); });
-      on("slider-arp-rate", "input", (e) => { state.arpRate = Number(e.target.value); setText("val-arp-rate", `${state.arpRate.toFixed(1)}×`); });
-      on("btn-roll-audio", "click", () => {
-        state.synthScale = ["pentatonic", "lydian", "minor", "dorian"][Math.floor(Math.random() * 4)];
-        state.synthTimbre = ["pad", "bell", "drone", "pulse"][Math.floor(Math.random() * 4)];
-        state.synthArp = ["off", "up", "down", "pingpong", "random"][Math.floor(Math.random() * 5)];
-        byId("synth-scale").value = state.synthScale;
-        byId("synth-timbre").value = state.synthTimbre;
-        byId("synth-arp").value = state.synthArp;
-        applySynthTimbre();
-        toast(`Audio: ${state.synthTimbre} · ${state.synthScale}`);
-      });
-
-      /* Slice Controls */
-      on("slider-scount", "input", (e) => { state.sliceCount = Number(e.target.value); setText("val-scount", e.target.value); rebuildCuts(state.sliceSeed); });
-      on("slider-sgap", "input", (e) => { state.sliceGap = Number(e.target.value); setText("val-sgap", `${e.target.value}px`); });
-      on("slider-sscatter", "input", (e) => { state.sliceScatter = Number(e.target.value); setText("val-sscatter", `${e.target.value}%`); });
-      on("slider-sangle", "input", (e) => { state.sliceAngle = Number(e.target.value); setText("val-sangle", `${e.target.value}°`); });
-      on("slider-slip", "input", (e) => { state.slipUv = Number(e.target.value); setText("val-slip", `${e.target.value}%`); });
-      on("btn-regen-cuts", "click", () => {
-        if (state.sliceMode === "off") state.sliceMode = "line-slice";
-        rebuildCuts(Math.floor(Math.random() * 1e9));
-        renderSliceModes();
-      });
-      on("btn-mirror-shards", "click", (e) => {
-        state.mirrorShards = !state.mirrorShards;
-        e.currentTarget.textContent = `Mirror Shards: ${state.mirrorShards ? "ON" : "OFF"}`;
-        e.currentTarget.classList.toggle("on", state.mirrorShards);
-      });
-      on("btn-zoom-step", "click", (e) => {
-        state.zoomAperture = !state.zoomAperture;
-        e.currentTarget.textContent = `Zoom Aperture: ${state.zoomAperture ? "ON" : "OFF"}`;
-        e.currentTarget.classList.toggle("on", state.zoomAperture);
-      });
-
-      /* Export Controls */
-      on("btn-png", "click", () => {
-        const out = document.createElement("canvas");
-        out.width = mainCanvas.width;
-        out.height = mainCanvas.height;
-        const ctx = out.getContext("2d");
-        ctx.drawImage(mainCanvas, 0, 0);
-        drawExportFooter(ctx, out.width, out.height);
-        out.toBlob((b) => {
-          if (!b) return;
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(b);
-          a.download = "aetheric-loom-david-a-senecal.png";
-          a.click();
-          toast("Saved PNG with creator footer");
-        }, "image/png");
-      });
-
-      let mr = null, recChunks = [], recTimer = null, recStart = 0;
-      on("btn-rec", "click", (e) => {
-        const btn = e.currentTarget, badge = byId("rec-badge"), dl = byId("dl-video");
-        if (mr && mr.state === "recording") { mr.stop(); return; }
-        try {
-          recCanvas.width = mainCanvas.width;
-          recCanvas.height = mainCanvas.height;
-          recCtx.drawImage(mainCanvas, 0, 0);
-          drawExportFooter(recCtx, recCanvas.width, recCanvas.height);
-          const stream = recCanvas.captureStream(30);
-          const mime = ["video/mp4", "video/webm;codecs=vp9", "video/webm"].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
-          mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-          recChunks = [];
-          mr.ondataavailable = (ev) => { if (ev.data.size > 0) recChunks.push(ev.data); };
-          mr.onstop = () => {
-            clearInterval(recTimer);
-            badge.classList.remove("active");
-            btn.classList.remove("recording");
-            btn.textContent = "● Record Clip (Footer)";
-            const blob = new Blob(recChunks, { type: mr.mimeType || "video/webm" });
-            dl.href = URL.createObjectURL(blob);
-            dl.download = (mr.mimeType || "").includes("mp4") ? "aetheric-loom-david-a-senecal.mp4" : "aetheric-loom-david-a-senecal.webm";
-            dl.classList.add("visible");
-            toast("Video ready with creator footer");
-          };
-          mr.start(200);
-          recStart = Date.now();
-          badge.classList.add("active");
-          btn.classList.add("recording");
-          btn.textContent = "■ Stop Recording";
-          recTimer = setInterval(() => {
-            const s = Math.floor((Date.now() - recStart) / 1000);
-            setText("rec-timer", `REC ${String((s / 60) | 0).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`);
-          }, 500);
-        } catch (_) { toast("Recording unavailable"); }
-      });
-
-      on("btn-save-preset", "click", () => {
-        const inp = byId("preset-name");
-        const list = loadLib();
-        const name = inp.value.trim() || `Mix #${list.length + 1}`;
-        list.unshift({
-          name, globalBlend: state.globalBlend, canvasBase: state.canvasBase,
-          sliceMode: state.sliceMode, sliceCount: state.sliceCount, sliceGap: state.sliceGap,
-          sliceScatter: state.sliceScatter, sliceAngle: state.sliceAngle,
-          kaleido: state.kaleido, rotSpeed: state.rotSpeed, tempo: state.tempo, pulse: state.pulse
         });
-        saveLib(list);
-        inp.value = "";
-        renderLib();
-        toast(`Saved "${name}"`);
-      });
+      }
+      updateDiag();
+    }
+    byId("btn-latch").addEventListener("click", (e) => { state.latchMode = !state.latchMode; e.currentTarget.textContent = `Latch Mode: ${state.latchMode ? "ON" : "OFF"}`; e.currentTarget.classList.toggle("on", state.latchMode); });
+    byId("btn-unlock-pads").addEventListener("click", () => { Object.keys(state.pads).forEach((k) => { state.pads[k] = false; state.padLatched[k] = false; }); syncPads(); });
+    byId("btn-pingpong").addEventListener("click", (e) => { state.pingPong = !state.pingPong; e.currentTarget.textContent = `Ping-Pong: ${state.pingPong ? "ON" : "OFF"}`; e.currentTarget.classList.toggle("on", state.pingPong); });
 
-      on("btn-export-json", "click", () => {
-        const seq = nextExportSeq();
-        const fn = `aetheric-loom-library-${seq.pad}.json`;
-        const payload = {
-          meta: { app: "Aetheric Loom", creator: "David A Senecal", exportId: seq.id, sequence: seq.n, exportedAt: new Date().toISOString() },
-          presets: loadLib()
+    document.querySelectorAll("[data-scale]").forEach((b) => b.addEventListener("click", () => {
+      state.synthScale = b.dataset.scale;
+      document.querySelectorAll("[data-scale]").forEach((x) => x.classList.toggle("active", x === b));
+    }));
+    byId("slider-vol").addEventListener("input", (e) => { state.audioVolume = Number(e.target.value) / 100; byId("val-vol").textContent = `${e.target.value}%`; if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(state.audioVolume * 0.14, audioCtx.currentTime, 0.05); });
+
+    document.querySelectorAll(".tab-btn[data-tab]").forEach((b) => b.addEventListener("click", () => {
+      state.activeTab = b.dataset.tab;
+      document.querySelectorAll(".tab-btn[data-tab]").forEach((x) => x.classList.toggle("active", x === b));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${state.activeTab}`));
+    }));
+
+    byId("slider-slice-count").addEventListener("input", (e) => { state.sliceCount = Number(e.target.value); byId("val-slice-count").textContent = e.target.value; });
+    byId("slider-slice-gap").addEventListener("input", (e) => { state.sliceGap = Number(e.target.value); byId("val-slice-gap").textContent = `${e.target.value}px`; });
+    byId("slider-slice-scatter").addEventListener("input", (e) => { state.sliceScatter = Number(e.target.value); byId("val-slice-scatter").textContent = `${e.target.value}%`; });
+    byId("slider-slice-angle").addEventListener("input", (e) => { state.sliceAngle = Number(e.target.value); byId("val-slice-angle").textContent = `${e.target.value}°`; });
+    byId("btn-regen-cuts").addEventListener("click", () => { if (state.sliceMode === "off") state.sliceMode = "star-burst"; state.sliceSeed = Math.floor(Math.random() * 1e9); renderSliceModes(); updateDiag(); });
+
+    byId("btn-save-png").addEventListener("click", saveBrandedPng);
+    byId("btn-save-preset").addEventListener("click", () => {
+      const list = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]");
+      const code = getNextSeqCode();
+      const name = byId("preset-name").value.trim() || `Mix ${code}`;
+      list.unshift({ name, code, globalBlend: state.globalBlend, canvasBase: state.canvasBase, sliceMode: state.sliceMode, tempo: state.tempo });
+      localStorage.setItem(PRESET_KEY, JSON.stringify(list));
+      byId("preset-name").value = "";
+      renderPresets();
+      toast(`Saved ${code}`);
+    });
+    byId("btn-export-seq-json").addEventListener("click", () => {
+      const code = getNextSeqCode();
+      const payload = { code, creator: "David A Senecal", app: "Aetheric Loom", state: { globalBlend: state.globalBlend, canvasBase: state.canvasBase, sliceMode: state.sliceMode, tempo: state.tempo } };
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+      a.download = `${code}.json`;
+      a.click();
+    });
+
+    let mediaRecorder = null, recChunks = [], recTimer = null, recStart = 0;
+    byId("btn-record").addEventListener("click", (e) => {
+      const btn = e.currentTarget, badge = byId("rec-badge");
+      if (!mainCanvas || typeof mainCanvas.captureStream !== "function") { toast("Recording unavailable"); return; }
+      if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); return; }
+      try {
+        const stream = mainCanvas.captureStream(30);
+        const mime = ["video/mp4", "video/webm;codecs=vp9", "video/webm"].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
+        mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        recChunks = [];
+        mediaRecorder.ondataavailable = (ev) => { if (ev.data.size > 0) recChunks.push(ev.data); };
+        mediaRecorder.onstop = () => {
+          clearInterval(recTimer);
+          badge.classList.remove("active");
+          btn.textContent = "● Record Clip (Footer)";
+          const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || "video/webm" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          const mimeNow = mediaRecorder.mimeType || "video/webm";
+          const extNow = mimeNow.includes("mp4") ? "mp4" : "webm";
+          a.download = `${getNextSeqCode()}.${extNow}`;
+          a.click();
+          toast("Clip exported");
         };
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
-        a.download = fn;
-        a.click();
-        toast(`Exported ${fn}`);
-      });
+        mediaRecorder.start(200); recStart = Date.now();
+        badge.classList.add("active");
+        btn.textContent = "■ Stop Recording";
+        recTimer = setInterval(() => {
+          const s = Math.floor((Date.now() - recStart) / 1000);
+          byId("rec-timer").textContent = `REC ${String(s / 60 | 0).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+        }, 500);
+      } catch (_) { toast("Recording unavailable"); }
+    });
 
-      /* 60 FPS Render Loop */
-      let lastTs = performance.now(), frames = 0, fpsLast = performance.now();
-      function loop(ts) {
+    function resize() {
+      const frame = byId("canvas-frame");
+      const rect = frame ? frame.getBoundingClientRect() : { width: 280, height: 280 };
+      const cssSide = rect.width > 20 ? rect.width : Math.min(window.innerWidth - 24, 340);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const side = Math.max(320, Math.min(900, Math.round(cssSide * dpr)));
+      if (mainCanvas.width !== side || mainCanvas.height !== side) {
+        mainCanvas.width = side;
+        mainCanvas.height = side;
+      }
+      renderComposite();
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    let lastTs = performance.now(), frames = 0, fpsTs = performance.now();
+    function loop(ts) {
+      try {
         const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
-        lastTs = ts;
-        frames++;
-        if (ts - fpsLast >= 500) {
-          setText("diag-fps", `${Math.round((frames * 1000) / (ts - fpsLast))} FPS`);
-          frames = 0;
-          fpsLast = ts;
-        }
+        lastTs = ts; frames++;
+        if (ts - fpsTs >= 500) { byId("diag-fps").textContent = `${Math.round((frames * 1000) / (ts - fpsTs))} FPS`; frames = 0; fpsTs = ts; }
+
         if (state.playing) {
           const rev = state.pads.reverse ? -3.0 : 1.0;
-          const tDt = dt * state.tempo;
+          const scaledDt = dt * state.tempo;
           state.spinMul += ((state.pads.spin ? 4.0 : 1.0) - state.spinMul) * (1 - Math.exp(-dt * 12));
-          state.globalTime += tDt * rev;
-          state.rotation += (rev < 0 ? -2.4 : state.rotSpeed) * state.spinMul * tDt;
+          state.globalTime += scaledDt * rev;
+          const baseRot = state.rotSpeed !== 0 ? state.rotSpeed : (state.spinMul > 1.05 ? 0.85 : 0);
+          state.rotation += baseRot * state.spinMul * scaledDt;
+
           state.slots.forEach((s) => {
             if (!s.enabled) return;
-            if (!s.hasVideo && state.showDemos) {
-              drawDemoSigil(s, state.globalTime);
-            } else if (s.mediaType === "video" && s.videoEl && (state.pingPong || state.pads.reverse)) {
+            if (!s.hasMedia) {
+              if (state.showDemos) drawDemoSigil(s, state.globalTime);
+            } else if (s.mediaType === "video" && s.videoEl) {
               const v = s.videoEl;
-              if (v.readyState >= 2 && Number.isFinite(v.duration) && v.duration > 0) {
-                s.virtualTime = (((s.virtualTime + tDt * rev) % v.duration) + v.duration) % v.duration;
-                try { v.currentTime = s.virtualTime; } catch (_) {}
+              const meta = getVideoMeta(v);
+              if (v.webkitDisplayingFullscreen) {
+                meta.blocked = true;
+                try { v.pause(); } catch (_) {}
+                exitAnyFullscreen();
+                return;
+              }
+              if (state.pingPong || state.pads.reverse || meta.blocked) {
+                if (!v.paused) try { v.pause(); } catch (_) {}
+                if (v.readyState >= 1 && !v.seeking) {
+                  const dur = (Number.isFinite(v.duration) && v.duration > 0) ? v.duration : Math.max(v.currentTime || 0, 1);
+                  if (!Number.isFinite(s.virtualTime) || (s.virtualTime === 0 && (v.currentTime || 0) > 0.05)) {
+                    s.virtualTime = v.currentTime || 0;
+                  }
+                  const scrubRev = state.pads.reverse ? -3.0 : 1.0;
+                  if (state.pingPong) {
+                    s.virtualTime += scaledDt * s.dir * scrubRev;
+                    if (s.virtualTime >= dur) { s.virtualTime = Math.max(0, dur - 0.02); s.dir = -1; }
+                    else if (s.virtualTime <= 0) { s.virtualTime = 0; s.dir = 1; }
+                  } else {
+                    s.virtualTime = (((s.virtualTime + scaledDt * scrubRev) % dur) + dur) % dur;
+                  }
+                  const nowMs = performance.now();
+                  const seekInterval = state.pads.reverse ? 65 : 140;
+                  if (nowMs - meta.lastSeek > seekInterval && Math.abs((v.currentTime || 0) - s.virtualTime) > 0.03) {
+                    meta.lastSeek = nowMs;
+                    try {
+                      if (typeof v.fastSeek === "function" && state.pads.reverse) v.fastSeek(s.virtualTime);
+                      else v.currentTime = s.virtualTime;
+                    } catch (_) {
+                      try { v.currentTime = s.virtualTime; } catch (__) {}
+                    }
+                  }
+                }
+              } else if (v.paused && meta.attempts < 2) {
+                safeInlinePlay(v, false);
               }
             }
           });
         }
-        updateSynth(ts);
         renderComposite();
-        if (mr && mr.state === "recording") {
-          recCtx.drawImage(mainCanvas, 0, 0);
-          drawExportFooter(recCtx, recCanvas.width, recCanvas.height);
-        }
-        requestAnimationFrame(loop);
-      }
-
-      window.addEventListener("resize", resizeCanvas);
-      resizeCanvas();
-      rebuildCuts(state.sliceSeed);
-      state.slots.forEach((s) => drawDemoSigil(s, 0));
-      renderSlots();
-      renderSwatches();
-      renderSliceModes();
-      renderLib();
+      } catch (_) {}
       requestAnimationFrame(loop);
-    })();
+    }
+
+    document.addEventListener("webkitbeginfullscreen", (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      exitAnyFullscreen();
+    }, true);
+    const nudgeVideos = () => {
+      exitAnyFullscreen();
+      if (!state.playing) return;
+      state.slots.forEach((s) => {
+        if (s.enabled && s.mediaType === "video" && s.videoEl && s.videoEl.paused) {
+          const meta = getVideoMeta(s.videoEl);
+          if (meta.attempts === 0) safeInlinePlay(s.videoEl, true);
+        }
+      });
+    };
+    document.addEventListener("pointerdown", nudgeVideos, { passive: true });
+
+    renderSwatches();
+    renderSlots();
+    renderSliceModes();
+    renderPresets();
+    updateDiag();
+    resize();
+    renderComposite();
+    setTimeout(resize, 80);
+    setTimeout(resize, 300);
+    requestAnimationFrame(loop);
+  })();
   </script>
 </body>
 </html>
