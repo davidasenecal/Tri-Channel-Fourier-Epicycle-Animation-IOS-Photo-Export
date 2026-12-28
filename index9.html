@@ -787,6 +787,7 @@
           <nav class="companion-nav" aria-label="Companion instrument and artist website">
             <a href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site" target="_blank" rel="noopener noreferrer">Aetheric Loom · private preview</a>
             <button id="sendToLoomBtn" type="button" class="companion-send">Send design to Loom</button>
+            <button id="sendFourToLoomBtn" type="button" class="companion-send" title="Send current composition plus three variations">Send 4 to Loom</button>
             <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
           </nav>
         </div>
@@ -2330,8 +2331,8 @@ R O T A S"></textarea>
   // =========================================================================
   // 5. DOM REFERENCES & POPULATE SELECTORS
   // =========================================================================
-  const canvas = document.getElementById('canvas');
-  const ctx = canvas.getContext('2d');
+  let canvas = document.getElementById('canvas');
+  let ctx = canvas.getContext('2d');
   const videoRecordMount = document.getElementById('videoRecordMount');
   const pauseBtn = document.getElementById('pauseBtn');
   const plateSelect = document.getElementById('plateSelect');
@@ -6845,11 +6846,11 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   // =========================================================================
   // 21. MAIN ANIMATION & RENDER LOOP
   // =========================================================================
-  function render(now) {
+  function render(now, captureOnly = false) {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
-    lastFrameTime = now;
+    if (!captureOnly) lastFrameTime = now;
 
-    if (isExhibitionMode && !isPaused) {
+    if (!captureOnly && isExhibitionMode && !isPaused) {
       const waveSc = Math.round(50 + Math.sin(now * 0.00035) * 40);
       scaleContinuumSlider.value = waveSc;
       updateScaleContinuumLabel(waveSc);
@@ -6906,7 +6907,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       evalPulseProfile(currentPulsar, rotationPhase, 2, dispScale, rotationCycles, true)
     ];
 
-    for (let ch = 0; ch < 3; ch++) {
+    if (!captureOnly) for (let ch = 0; ch < 3; ch++) {
       if (bandIntensities[ch] > 0.58 && prevBandIntensities[ch] <= 0.58) {
         triggerBandAudioPing(ch, bandIntensities[ch]);
       }
@@ -6916,8 +6917,10 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const overallEnergy = (bandIntensities[0] + bandIntensities[1] + bandIntensities[2]) / 3;
 
     const targetFit = isFitted ? 1 : 0;
-    fitBlend += (targetFit - fitBlend) * 0.16;
-    if (Math.abs(targetFit - fitBlend) < 0.002) fitBlend = targetFit;
+    if (!captureOnly) {
+      fitBlend += (targetFit - fitBlend) * 0.16;
+      if (Math.abs(targetFit - fitBlend) < 0.002) fitBlend = targetFit;
+    }
 
     drawEnclosingBoundary(overallEnergy);
 
@@ -7056,7 +7059,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
 
     drawPulseOscilloscope(dispScale);
 
-    if (isRecordingVideo && videoRecordCtx && videoRecordCanvas) {
+    if (!captureOnly && isRecordingVideo && videoRecordCtx && videoRecordCanvas) {
       drawArchivalCompositeOnto(videoRecordCtx, videoRecordCanvas.width, videoRecordCanvas.height);
       if (videoCaptureStream) {
         const vTracks = videoCaptureStream.getVideoTracks();
@@ -7071,7 +7074,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       }
     }
 
-    if (!isPaused) {
+    if (!captureOnly && !isPaused) {
       const spdMult = 0.25 + (parseInt(speedSlider.value, 10) / 100) * 1.9;
       const dPhase = currentPulsar.visualHz * spdMult * dt;
       rotationPhase += dPhase;
@@ -7092,7 +7095,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       }
     }
 
-    requestAnimationFrame(render);
+    if (!captureOnly) requestAnimationFrame(render);
   }
 
   function loadPlate(index) {
@@ -7288,11 +7291,45 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   });
 
 
-  // Direct, origin-checked transfer of the current canvas as a PNG.
+
+  // Direct, origin-checked single or four-design PNG transfer.
   const LOOM_ORIGIN = 'https://aetheric-loom-preview.fuzzytomato64.chatgpt.site';
   const sendToLoomBtn = document.getElementById('sendToLoomBtn');
+  const sendFourToLoomBtn = document.getElementById('sendFourToLoomBtn');
   let loomWindow = null;
   let pendingLoomTransfer = null;
+
+  function captureFourLoomDesigns() {
+    // Render on an independent canvas, preserving the live design and transport.
+    const original = { canvas, ctx, sigilSegments, sigilCentroid, currentSigilStyle,
+      activeSigilSeed, currentTranslation, drawReveal, sigilAngleDeg, hideGuidesForExport };
+    const scratch = document.createElement('canvas');
+    scratch.width = canvas.width;
+    scratch.height = canvas.height;
+    const scratchCtx = scratch.getContext('2d');
+    if (!scratchCtx) throw new Error('Canvas unavailable');
+    const pngs = [];
+    try {
+      canvas = scratch; ctx = scratchCtx; hideGuidesForExport = true;
+      for (let i = 0; i < 4; i++) {
+        if (i > 0) {
+          if (!customVectorSigilOverride && anchorNodes.length >= 4) {
+            generateClosedGeometricSigil(true);
+          } else {
+            // Preserve imported vector geometry; vary its orientation instead.
+            sigilAngleDeg = (original.sigilAngleDeg + i * 47) % 360;
+          }
+        }
+        drawReveal = 1;
+        render(performance.now(), true);
+        pngs.push(dataUrlToBlob(scratch.toDataURL('image/png')));
+      }
+      return pngs;
+    } finally {
+      ({ canvas, ctx, sigilSegments, sigilCentroid, currentSigilStyle, activeSigilSeed,
+        currentTranslation, drawReveal, sigilAngleDeg, hideGuidesForExport } = original);
+    }
+  }
 
   function finishLoomTransfer(message) {
     if (pendingLoomTransfer) {
@@ -7301,7 +7338,9 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       pendingLoomTransfer = null;
     }
     sendToLoomBtn.disabled = false;
+    sendFourToLoomBtn.disabled = false;
     sendToLoomBtn.textContent = 'Send design to Loom';
+    sendFourToLoomBtn.textContent = 'Send 4 to Loom';
     showToast(message);
   }
 
@@ -7310,41 +7349,45 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const msg = event.data;
     if (!p || event.origin !== LOOM_ORIGIN || event.source !== loomWindow ||
         !msg || msg.type !== 'aetheric-loom:import-result' || msg.id !== p.id) return;
-    if (msg.ok && /^[A-D]$/.test(msg.slot)) {
+    if (msg.ok && p.count === 4 && msg.count === 4) {
+      finishLoomTransfer('Four designs sent to Aetheric Loom · Sources A–D');
+    } else if (msg.ok && p.count === 1 && /^[A-D]$/.test(msg.slot)) {
       finishLoomTransfer('Sent to Aetheric Loom · Source ' + msg.slot);
     } else {
       finishLoomTransfer(msg.reason === 'full' ? 'Loom is full. Clear a source and send again.' :
-        'Loom could not import the design. Export PNG and import it manually.');
+        msg.reason === 'cancelled' ? 'Transfer cancelled; existing sources preserved.' :
+        'Loom could not import the designs. Try again or use PNG export.');
     }
   });
 
-  sendToLoomBtn.addEventListener('click', () => {
+  function sendDesignsToLoom(count) {
     if (pendingLoomTransfer || sendToLoomBtn.disabled) return;
-    // Capture before opening the companion tab, while the current design is visible.
-    let png;
-    try { png = dataUrlToBlob(canvas.toDataURL('image/png')); }
-    catch (_) { showToast('Could not capture this design. Try PNG export.'); return; }
-    if (!png.size || png.size > 16 * 1024 * 1024) {
-      showToast('Design too large for direct transfer. Use PNG export.'); return;
-    }
-    try {
-      if (!loomWindow || loomWindow.closed) {
-        loomWindow = window.open(LOOM_ORIGIN + '/', 'AethericLoomCompanion');
-      }
-      if (!loomWindow) { showToast('Allow pop-ups to send to Aetheric Loom.'); return; }
-      loomWindow.focus();
-    } catch (_) { showToast('Unable to open Loom. Use PNG export.'); return; }
-    const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
-    const packet = { type: 'aetheric-loom:import-sigil', id, png };
-    const deliver = () => {
-      try { loomWindow.postMessage(packet, LOOM_ORIGIN); } catch (_) {}
-    };
     sendToLoomBtn.disabled = true;
-    sendToLoomBtn.textContent = 'Sending…';
-    pendingLoomTransfer = { id, timer: setInterval(deliver, 700),
-      timeout: setTimeout(() => finishLoomTransfer('No confirmation from Loom. Sign in or allow pop-ups, then retry; PNG export still works.'), 45000) };
-    deliver();
-  });
+    sendFourToLoomBtn.disabled = true;
+    (count === 4 ? sendFourToLoomBtn : sendToLoomBtn).textContent = 'Sending…';
+    try {
+      // Open synchronously, before the extra rendering work, for mobile popup support.
+      if (!loomWindow || loomWindow.closed) loomWindow = window.open(LOOM_ORIGIN + '/', 'AethericLoomCompanion');
+      if (!loomWindow) { finishLoomTransfer('Allow pop-ups to send to Aetheric Loom.'); return; }
+      const pngs = count === 4 ? captureFourLoomDesigns() : [dataUrlToBlob(canvas.toDataURL('image/png'))];
+      if (pngs.some(png => !png.size || png.size > 16 * 1024 * 1024) ||
+          pngs.reduce((sum,png)=>sum+png.size,0) > 48 * 1024 * 1024) {
+        finishLoomTransfer('Design set is too large for direct transfer. Use PNG export.'); return;
+      }
+      loomWindow.focus();
+      const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
+      const packet = count === 4 ? { type: 'aetheric-loom:import-sigils', id, pngs } :
+        { type: 'aetheric-loom:import-sigil', id, png: pngs[0] };
+      const deliver = () => {
+        try { loomWindow.postMessage(packet, LOOM_ORIGIN); } catch (_) {}
+      };
+      pendingLoomTransfer = { id, count, timer: setInterval(deliver, 1000),
+        timeout: setTimeout(() => finishLoomTransfer('No confirmation from Loom. Sign in or allow pop-ups, then retry.'), 60000) };
+      deliver();
+    } catch (_) { finishLoomTransfer('Could not capture or send the design. Try PNG export.'); }
+  }
+  sendToLoomBtn.addEventListener('click', () => sendDesignsToLoom(1));
+  sendFourToLoomBtn.addEventListener('click', () => sendDesignsToLoom(4));
 
   // Initialize from URL permalink hash if present, otherwise load Plate I
   if (!restoreStateFromUrlHash()) {
