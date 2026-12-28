@@ -213,17 +213,30 @@
       border-bottom-color: var(--accent);
     }
 
-    .companion-nav .companion-send {
-      min-height: 26px;
-      padding: 3px 8px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      background: var(--ctrl-bg);
-      color: var(--accent);
-      font-size: 11px;
-      font-weight: 600;
+    .loom-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
     }
-    .companion-nav .companion-send:disabled { opacity: 0.55; }
+    .loom-actions .companion-send {
+      min-height: 40px;
+      padding: 6px 8px;
+      border: 1px solid #d69a43;
+      border-radius: var(--radius);
+      background: #3a3025;
+      color: #ffc05a;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.015em;
+      white-space: normal;
+    }
+    .loom-actions .companion-send:hover,
+    .loom-actions .companion-send:focus-visible {
+      background: #4c3c29;
+      border-color: #ffc05a;
+    }
+    .loom-actions .companion-send:disabled { opacity: 0.55; }
 
     .skin-wrap {
       display: flex;
@@ -786,8 +799,6 @@
           <span class="title-meta">ATNF/HEASARC Pulsars · Macro–Micro Scale Continuum · 4 Elements · Studio Materials · SVG Importer · Magick Square &amp; QR</span>
           <nav class="companion-nav" aria-label="Companion instrument and artist website">
             <a href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site" target="_blank" rel="noopener noreferrer">Aetheric Loom · private preview</a>
-            <button id="sendToLoomBtn" type="button" class="companion-send">Send design to Loom</button>
-            <button id="sendFourToLoomBtn" type="button" class="companion-send" title="Send current composition plus three variations">Send 4 to Loom</button>
             <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
           </nav>
         </div>
@@ -809,6 +820,10 @@
         <button id="pauseBtn" class="primary">Pause</button>
         <button id="randomizeBtn" class="accent">Randomize Sigil</button>
         <button id="randomizeAllBtn">Randomize All</button>
+      </div>
+      <div class="loom-actions" role="group" aria-label="Send designs to Aetheric Loom">
+        <button id="sendToLoomBtn" type="button" class="companion-send">Send design to Loom</button>
+        <button id="sendFourToLoomBtn" type="button" class="companion-send" title="Send current composition plus three variations">Send 4 to Loom</button>
       </div>
     </div>
 
