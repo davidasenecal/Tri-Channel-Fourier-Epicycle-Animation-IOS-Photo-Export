@@ -1036,7 +1036,122 @@
     }
     button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     @media(prefers-reduced-motion:reduce){button{transition:none}}
-  </style>
+      /* Companion instrument banner — matches the Aetheric Loom header. */
+    .sigil-brand-banner {
+      position: relative;
+      width: 100%;
+      max-width: 1380px;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
+      background: radial-gradient(circle at 50% 50%, var(--accent-tint), #070b14 78%);
+      border-bottom: 1px solid var(--border-subtle);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .sigil-brand-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.78;
+    }
+    .sigil-brand-content {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      max-width: 100%;
+      padding: 5px 14px;
+      border-radius: 14px 4px 14px 4px;
+      background: rgba(7,11,20,0.84);
+      border: 1px solid var(--border-strong);
+    }
+    .sigil-brand-logo {
+      width: 31px;
+      height: 31px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 5px rgba(56,189,248,0.38));
+    }
+    .sigil-brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      align-items: flex-start;
+      line-height: 1.15;
+    }
+    .sigil-brand-kicker {
+      color: #c4d5df;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+    }
+    .sigil-brand-title {
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-shadow: 0 0 10px rgba(56,189,248,0.32);
+    }
+    .sigil-brand-credit {
+      color: var(--text-muted);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .loom-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      width: 100%;
+      margin: 2px 0 4px;
+    }
+    .loom-actions .companion-send {
+      min-height: 44px;
+      padding: 6px 8px;
+      border: 1.5px solid;
+      border-radius: 6px;
+      color: #fff3d2;
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+      white-space: normal;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.32);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), 0 2px 5px rgba(0,0,0,0.3);
+    }
+    #sendToLoomBtn, #quadSendOne {
+      background: linear-gradient(135deg, #08637f, #116c7c);
+      border-color: #53d8e8;
+    }
+    #sendFourToLoomBtn, #quadSendFour {
+      background: linear-gradient(135deg, #683b9d, #51317c);
+      border-color: #c9a0ff;
+    }
+    .loom-actions .companion-send:hover,
+    .loom-actions .companion-send:focus-visible {
+      filter: brightness(1.16);
+      outline: 1px solid #fff3d2;
+      outline-offset: 1px;
+    }
+    .loom-actions .companion-send:disabled { opacity: 0.55; }
+
+
+    .engine-brand .sigil-brand-banner{box-sizing:border-box;min-height:58px;padding:7px 8px;border-radius:8px;border:1px solid #334653;background:radial-gradient(ellipse at center,#152b3a,#070b14 80%)}
+    .engine-brand .sigil-brand-text h1{font:800 15px/1.15 Arial,Helvetica,sans-serif;letter-spacing:.15em;color:#f8fafc;margin:0;text-align:left}
+    .engine-brand .sigil-brand-credit{color:#aebecb;text-decoration:none}
+    .engine-brand .loom-actions{max-width:540px;margin:0}
+    .engine-brand .companion-open{font-weight:700;color:#8ad8e6;text-decoration:none;font-size:12px;padding:4px 8px}
+    .engine-brand .companion-open:hover,.engine-brand .companion-open:focus-visible{text-decoration:underline}
+    #quadModal .loom-actions{margin:0}
+    @media(max-width:350px){.sigil-brand-content{padding:5px 7px;gap:5px}.sigil-brand-kicker{font-size:8px}.loom-actions .companion-send{font-size:12px}}
+
+</style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
   <button id="exitExhibitionBtn" aria-label="Exit Exhibition Mode">✕ Exit Exhibition</button>
@@ -1046,13 +1161,37 @@
     <canvas id="canvas" width="750" height="1035" aria-label="Interactive animated sigil artwork"></canvas>
   </div>
   <div class="engine-brand" aria-label="David A Senecal · Sigil Engine">
-    <a class="artist-name" href="https://davidasenecal.github.io/David-Website/">David A Senecal</a>
-    <h1>Celestial &amp; Atomic Schematic Sigil Engine</h1>
+    <div class="sigil-brand-banner" role="banner" aria-label="Celestial &amp; Atomic Schematic Sigil Engine — David A Senecal">
+    <svg class="sigil-brand-bg" viewBox="0 0 600 58" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 14 H135 L165 29 H215 M600 44 H455 L425 29 H385" stroke="#38bdf8" stroke-opacity=".45" stroke-width="1.2" fill="none"/>
+      <path d="M0 44 H145 L175 29 H215" stroke="#34d399" stroke-opacity=".4" stroke-width="1.2" fill="none"/>
+      <path d="M600 14 H465 L435 29 H385" stroke="#f5b942" stroke-opacity=".45" stroke-width="1.2" fill="none"/>
+    </svg>
+    <div class="sigil-brand-content">
+      <svg class="sigil-brand-logo" width="31" height="31" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="24" cy="24" r="21" stroke="#38bdf8" stroke-width="1.6"/>
+        <circle cx="24" cy="24" r="13" stroke="#7dd3fc" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <polygon points="24,6 41,34 7,34" stroke="#34d399" stroke-width="1.4"/>
+        <polygon points="24,42 41,14 7,14" stroke="#f5b942" stroke-width="1.4"/>
+        <circle cx="24" cy="24" r="3" fill="#38bdf8"/>
+      </svg>
+      <div class="sigil-brand-text">
+        <span class="sigil-brand-kicker">CELESTIAL &amp; ATOMIC SCHEMATIC</span>
+        <h1 class="sigil-brand-title" aria-label="Celestial &amp; Atomic Schematic Sigil Engine">SIGIL ENGINE</h1>
+        <a class="sigil-brand-credit" href="https://davidasenecal.github.io/David-Website/">Created by David A Senecal</a>
+      </div>
+    </div>
+  </div>
     <nav class="mode-categories" aria-label="Choose a creative mode">
       <button id="returnExplorerMode" class="mode-category" type="button" aria-pressed="false">Explorer Mode</button>
       <button id="enterArtistMode" class="mode-category" type="button" aria-pressed="false">Creator Mode</button>
     </nav>
     <div class="mode-description"><div>Make your own sigil.</div><div>Full artistic controls.</div></div>
+    <div class="loom-actions" aria-label="Aetheric Loom transfers">
+      <button id="sendToLoomBtn" class="companion-send" type="button">Send design to Aetheric Loom</button>
+      <button id="sendFourToLoomBtn" class="companion-send" type="button">Preview 4 for Aetheric Loom</button>
+    </div>
+    <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/" target="_blank" rel="noopener noreferrer">Open Aetheric Loom</a>
     <a class="back-to-art" href="https://davidasenecal.github.io/David-Website/#interactive">Return to art website</a>
   </div>
   <div id="videoRecordMount" aria-hidden="true"></div>
@@ -1891,6 +2030,10 @@ R O T A S"></textarea>
       <div class="quad-top"><h2 id="quadTitle">Four Live Sigils</h2><button id="quadClose" type="button">Close</button></div>
       <div id="quadGrid" aria-label="Four animated designs"></div>
       <p id="quadStatus" role="status" aria-live="polite">Generating four designs…</p>
+      <div class="loom-actions" aria-label="Send preview designs">
+        <button id="quadSendOne" class="companion-send" type="button" disabled>Send selected to Aetheric Loom</button>
+        <button id="quadSendFour" class="companion-send" type="button" disabled>Send 4 to Aetheric Loom</button>
+      </div>
       <button id="quadUse" type="button" disabled>Edit Selected Design in Creator Mode</button>
       <div class="quad-actions">
         <button id="quadGenerate" type="button">Randomize Four</button><button id="quadPause" type="button" aria-pressed="false">Pause Preview</button>
@@ -9242,6 +9385,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   function updateQuadControls(){
     const ready=quadReady(),rec=!!quadRecording;
     for(const id of quadOutputIds)$id(id).disabled=!ready||rec;
+    for(const id of ['quadSendOne','quadSendFour'])$id(id).disabled=!ready||rec||!!pendingLoomTransfer;
     $id('quadUse').textContent=ready?'Edit Design '+(quadSelected+1)+' in Creator Mode':'Edit Selected Design in Creator Mode';
     $id('quadGenerate').disabled=rec;$id('quadClose').disabled=rec;$id('quadPause').disabled=!ready||rec;$id('quadDuration').disabled=rec;
     for(const tile of quadTiles){tile.button.disabled=rec;tile.button.setAttribute('aria-pressed',String(tile.index===quadSelected));tile.card.classList.toggle('selected',tile.index===quadSelected);}
@@ -9436,6 +9580,123 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       composite(stamp){if(!archivalCanvas)archivalCanvas=document.createElement('canvas');if(archivalCanvas.width!==canvas.width)archivalCanvas.width=canvas.width;if(archivalCanvas.height!==canvas.height+EXPORT_FOOTER_HEIGHT)archivalCanvas.height=canvas.height+EXPORT_FOOTER_HEIGHT;drawArchivalCompositeOnto(archivalCanvas.getContext('2d'),archivalCanvas.width,archivalCanvas.height,stamp);return archivalCanvas;},
       snapshot(){return historySnapshot();}
     };
+  }
+
+  // Direct, origin-checked single or four-design PNG transfer.
+  const LOOM_ORIGIN = 'https://aetheric-loom-preview.fuzzytomato64.chatgpt.site';
+  const sendToLoomBtn = document.getElementById('sendToLoomBtn');
+  const sendFourToLoomBtn = document.getElementById('sendFourToLoomBtn');
+  const SIGIL_TAB_NAME = 'CelestialSigilEngineCompanion';
+  const LOOM_TAB_NAME = 'AethericLoomCompanion';
+  let loomWindow = null;
+  var pendingLoomTransfer = null;
+
+  function focusLoomCompanion() {
+    if (!loomWindow || loomWindow.closed) return false;
+    // An empty URL activates the existing named tab without reloading its composition.
+    try {
+      const selected = window.open('', LOOM_TAB_NAME);
+      if (selected && selected !== loomWindow) {
+        try { if (selected.location.href === 'about:blank') selected.close(); } catch (_) {}
+      }
+    } catch (_) {}
+    try { loomWindow.focus(); return true; } catch (_) { return false; }
+  }
+
+  function openLoomCompanion() {
+    window.name = SIGIL_TAB_NAME;
+    if (focusLoomCompanion()) return loomWindow;
+    const tab = window.open('', LOOM_TAB_NAME);
+    if (!tab) return null;
+    loomWindow = tab;
+    try { if (tab.location.href === 'about:blank') tab.location.replace(LOOM_ORIGIN + '/'); } catch (_) {}
+    try { tab.focus(); } catch (_) {}
+    return tab;
+  }
+
+  document.getElementById('openAethericLoomLink').addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    try { if (openLoomCompanion()) event.preventDefault(); } catch (_) {}
+  });
+
+  function finishLoomTransfer(message) {
+    if (pendingLoomTransfer) {
+      clearInterval(pendingLoomTransfer.timer);
+      clearTimeout(pendingLoomTransfer.timeout);
+      pendingLoomTransfer = null;
+    }
+    sendToLoomBtn.disabled = false;
+    sendFourToLoomBtn.disabled = false;
+    sendToLoomBtn.textContent = 'Send design to Aetheric Loom';
+    sendFourToLoomBtn.textContent = 'Preview 4 for Aetheric Loom';
+    $id('quadSendOne').textContent='Send selected to Aetheric Loom';
+    $id('quadSendFour').textContent='Send 4 to Aetheric Loom';
+    updateQuadControls();
+    if(quadModalOpen)quadStatus.textContent=message;
+    showToast(message);
+  }
+
+  window.addEventListener('message', (event) => {
+    const p = pendingLoomTransfer;
+    const msg = event.data;
+    if (event.origin !== LOOM_ORIGIN || !event.source || !msg) return;
+    if ((msg.type === 'aetheric-loom:companion-ready' || msg.type === 'aetheric-loom:companion-hello') &&
+        (event.source === loomWindow || event.source === window.opener)) {
+      loomWindow = event.source;
+      window.name = SIGIL_TAB_NAME;
+      if (msg.type === 'aetheric-loom:companion-ready') {
+        try { loomWindow.postMessage({ type: 'sigil-engine:companion-hello' }, LOOM_ORIGIN); } catch (_) {}
+      }
+      return;
+    }
+    if (!p || event.source !== loomWindow || msg.type !== 'aetheric-loom:import-result' || msg.id !== p.id) return;
+    if (msg.ok && p.count === 4 && msg.count === 4) {
+      finishLoomTransfer('Four designs sent to Aetheric Loom · Sources A–D');
+    } else if (msg.ok && p.count === 1 && /^[A-D]$/.test(msg.slot)) {
+      finishLoomTransfer('Sent to Aetheric Loom · Source ' + msg.slot);
+    } else {
+      finishLoomTransfer(msg.reason === 'full' ? 'Aetheric Loom is full. Clear a source and send again.' :
+        msg.reason === 'cancelled' ? 'Transfer cancelled; existing sources preserved.' :
+        'Aetheric Loom could not import the designs. Try again or use PNG export.');
+    }
+  });
+
+  function sendDesignsToLoom(count, fromQuad=false) {
+    if (pendingLoomTransfer || sendToLoomBtn.disabled || (fromQuad && (!quadReady() || quadRecording))) return;
+    sendToLoomBtn.disabled = true;
+    sendFourToLoomBtn.disabled = true;
+    const activeButton=fromQuad?$id(count===4?'quadSendFour':'quadSendOne'):sendToLoomBtn;
+    activeButton.textContent='Sending…';
+    $id('quadSendOne').disabled=true;$id('quadSendFour').disabled=true;
+    try {
+      // Open synchronously, before the extra rendering work, for mobile popup support.
+      if (!openLoomCompanion()) { finishLoomTransfer('Allow pop-ups to send to Aetheric Loom.'); return; }
+      const surfaces=fromQuad?(count===4?quadTiles.map(t=>t.api.canvas):[quadTiles[quadSelected].api.canvas]):[canvas];
+      const pngs=surfaces.map(surface=>dataUrlToBlob(surface.toDataURL('image/png')));
+      if (pngs.some(png => !png.size || png.size > 16 * 1024 * 1024) ||
+          pngs.reduce((sum,png)=>sum+png.size,0) > 48 * 1024 * 1024) {
+        finishLoomTransfer('Design set is too large for direct transfer. Use PNG export.'); return;
+      }
+      loomWindow.focus();
+      const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
+      const packet = count === 4 ? { type: 'aetheric-loom:import-sigils', id, pngs } :
+        { type: 'aetheric-loom:import-sigil', id, png: pngs[0] };
+      const deliver = () => {
+        try { loomWindow.postMessage(packet, LOOM_ORIGIN); } catch (_) {}
+      };
+      pendingLoomTransfer = { id, count, timer: setInterval(deliver, 1000),
+        timeout: setTimeout(() => finishLoomTransfer('No confirmation from Aetheric Loom. Sign in or allow pop-ups, then retry.'), 60000) };
+      deliver();
+    } catch (_) { finishLoomTransfer('Could not capture or send the design. Try PNG export.'); }
+  }
+  sendToLoomBtn.addEventListener('click', () => sendDesignsToLoom(1));
+  sendFourToLoomBtn.addEventListener('click', openQuadPreview);
+  $id('quadSendOne').addEventListener('click',()=>sendDesignsToLoom(1,true));
+  $id('quadSendFour').addEventListener('click',()=>sendDesignsToLoom(4,true));
+
+  // Recognize an Aetheric Loom tab that opened this Sigil Engine.
+  if (!quadTileMode && window.opener) {
+    try { window.opener.postMessage({ type: 'sigil-engine:companion-ready' }, LOOM_ORIGIN); } catch (_) {}
   }
 
   // Initialize from URL permalink hash if present, otherwise load Plate I
