@@ -1205,6 +1205,28 @@
       header .header-top > .quick-actions{gap:6px}
       header .header-top > .quick-actions > button{font-size:11px}
     }
+
+    /* Compact studio rows: keep the color language, reduce visual weight. */
+    .engine-brand{--brand-control-height:40px;--brand-control-gap:5px;padding-block:8px 7px}
+    .engine-brand .mode-categories > button,.engine-brand .loom-actions > button,.engine-brand .companion-navigation > a{
+      border-radius:5px;border-width:1px;padding:5px 7px;font-size:12px;font-weight:650;letter-spacing:.01em
+    }
+    .engine-brand .sigil-brand-banner{min-height:48px;padding-block:5px}
+    .engine-brand #returnExplorerMode{background:#b38e61;border-color:#c4a06f;color:#151a16}
+    .engine-brand #enterArtistMode{background:#a3b95f;border-color:#b9cb79;color:#151a16}
+    .engine-brand #sendToLoomBtn{background:#195364;border-color:#58aabc;color:#eaf5f7}
+    .engine-brand #sendFourToLoomBtn{background:#4a3567;border-color:#a084c6;color:#f0ebf8}
+    .engine-brand .companion-navigation > .companion-open{background:#25343a;border-color:#507e8a}
+    .engine-brand .companion-navigation > .back-to-art{background:#2c3029;border-color:#76694f}
+    header .header-top > .quick-actions{gap:5px}
+    header .header-top > .quick-actions > button{min-height:37px;border-radius:5px;padding:4px;font-size:11.5px;font-weight:650}
+    .persistent-controls .quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+    .persistent-controls .quick-actions > button{min-width:0;width:100%;min-height:34px;white-space:normal;padding:4px;font-size:11px;border-radius:5px}
+    #tab-export .export-stack{gap:5px}
+    #tab-export .export-stack-row.export-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+    #tab-export .export-stack-row.export-pair > button{width:100%;min-width:0;min-height:40px;white-space:normal;padding:5px 6px;font-size:12px;font-weight:650;border-radius:5px}
+    #quadModal .loom-actions .companion-send{min-height:40px;border-radius:5px;font-size:12px;padding:5px 7px}
+    @media(max-width:350px){.engine-brand{--brand-control-height:41px}.engine-brand .mode-categories > button,.engine-brand .loom-actions > button,.engine-brand .companion-navigation > a{font-size:11.5px;padding:4px}}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -1246,7 +1268,7 @@
       <button id="sendFourToLoomBtn" class="companion-send" type="button">Preview 4 for Aetheric Loom</button>
     </div>
     <nav class="companion-navigation" aria-label="Companion applications and artist website">
-      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=12" target="_self">Open Aetheric Loom</a>
+      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=13" target="_self">Open Aetheric Loom</a>
       <a class="back-to-art" href="https://davidasenecal.github.io/David-Website/#interactive">Return to art website</a>
     </nav>
   </div>
@@ -1919,18 +1941,18 @@
                 <option value="0">Manual Stop</option>
               </select>
             </label>
+          </div>
+          <div class="controls-row export-stack-row export-pair">
             <button id="recordBtn" class="accent">Record Clip</button>
+            <button id="saveBtn" class="primary">Save Image</button>
           </div>
-          <div class="controls-row export-stack-row">
-            <button id="saveBtn" class="primary" >Save Image</button>
-          </div>
-          <div class="controls-row export-stack-row">
+          <div class="controls-row export-stack-row export-pair">
             <button id="saveGridBtn" class="primary" type="button">Preview Four Designs</button>
+            <button id="shareQrBtn" class="active-toggle">Share / QR</button>
           </div>
-          <div class="controls-row export-stack-row"><button id="shareQrBtn" class="active-toggle">Share / QR</button></div>
-          <div class="controls-row export-stack-row">
-            <button id="loadSettingsBtn" class="active-toggle" title="Load a previously exported .json settings file">Import</button>
-            <button id="exportSettingsBtn" class="primary" title="Export all current settings &amp; custom assets to a .json file">Export</button>
+          <div class="controls-row export-stack-row export-pair">
+            <button id="loadSettingsBtn" class="active-toggle" title="Load a previously exported Sigil Engine settings JSON file">Import Sigil Settings</button>
+            <button id="exportSettingsBtn" class="primary" title="Export all current settings &amp; custom assets to a .json file">Export Sigil Settings</button>
           </div>
           <input id="loadSettingsFileInput" type="file" accept=".json,application/json" style="display:none;" aria-label="Load Settings JSON File" />
         </div>
@@ -1949,8 +1971,8 @@
               <option value="sage">Sage &amp; Pewter</option>
             </select>
           </label>
-          <a class="catalog-note" href="./index27.html">Previous version (V27)</a>
-          <a class="catalog-note" href="./index24.html">Original engine (V24)</a>
+          <a class="catalog-note" href="https://davidasenecal.github.io/Tri-Channel-Fourier-Epicycle-Animation-IOS-Photo-Export/index27.html">Previous version (V27)</a>
+          <a class="catalog-note" href="https://davidasenecal.github.io/Tri-Channel-Fourier-Epicycle-Animation-IOS-Photo-Export/index24.html">Original engine (V24)</a>
           <button id="exhibitionBtn">Exhibition Mode</button>
 
         </div>
@@ -5038,9 +5060,14 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result || ''));
-        if (!parsed || typeof parsed !== 'object') {
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
           throw new Error('Invalid JSON settings file.');
         }
+        if(parsed.meta?.app==='Aetheric Loom'||parsed.preset?.sliceMode||Array.isArray(parsed.presets)&&parsed.presets.some(p=>p&&'sliceMode' in p)||('sliceMode' in parsed&&'globalBlend' in parsed)){
+          throw new Error('This is an Aetheric Loom remix preset. Open Aetheric Loom → Export → Import JSON. It does not contain Sigil Engine geometry.');
+        }
+        const isSigilState=parsed.format==='celestial-sigil-state-v1'||(Number.isFinite(parsed.plateIdx)&&typeof parsed.pulsarId==='string'&&Number.isFinite(parsed.seed));
+        if(!isSigilState)throw new Error('Select a Sigil Engine settings JSON exported by this application.');
         rememberRandomization();
         applyStateObject({ ...parsed, baseColor: parsed.baseColor ?? DEFAULT_BASE_COLOR, surfaceMode:parsed.surfaceMode??'plain', daguerreotypeAmount:parsed.daguerreotypeAmount??65, sigilOpacity: parsed.sigilOpacity ?? 100, sigilThickness: parsed.sigilThickness ?? 100, boundOpacity: parsed.boundOpacity ?? 100, boundAutoRotDir: parsed.boundAutoRotDir ?? 'off', boundAutoRotSpeed: parsed.boundAutoRotSpeed ?? 25, randomSquareOnExport: parsed.randomSquareOnExport ?? false });
         showToast(`Loaded settings from "${file.name}"`);
@@ -6996,6 +7023,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
 
   function getSafeBasePermalinkUrl() {
     const loc = window.location;
+    if (loc && loc.hostname==='aetheric-loom-preview.fuzzytomato64.chatgpt.site') return CANONICAL_DEPLOY_URL;
     if (loc && (loc.protocol === 'http:' || loc.protocol === 'https:') && loc.host && loc.host !== 'null') {
       return `${loc.origin}${loc.pathname}`;
     }
@@ -9671,7 +9699,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       pause(on){isPaused=Boolean(on);},
       stamp(quote){return {quote,rows:randomMagickSquareOnExport?nextExportSquare():getActiveSquareRows().slice()};},
       composite(stamp){if(!archivalCanvas)archivalCanvas=document.createElement('canvas');if(archivalCanvas.width!==canvas.width)archivalCanvas.width=canvas.width;if(archivalCanvas.height!==canvas.height+EXPORT_FOOTER_HEIGHT)archivalCanvas.height=canvas.height+EXPORT_FOOTER_HEIGHT;drawArchivalCompositeOnto(archivalCanvas.getContext('2d'),archivalCanvas.width,archivalCanvas.height,stamp);return archivalCanvas;},
-      snapshot(){return historySnapshot();}
+      snapshot(){return historySnapshot();},
+      capture(entry){hideGuidesForExport=true;isPaused=true;restoreHistoryEntry(JSON.parse(JSON.stringify(entry)));render(performance.now(),true);return canvas;}
     };
   }
 
@@ -9684,7 +9713,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let loomWindow = null;
   var pendingLoomTransfer = null;
   const loomOpenLink=$id('openAethericLoomLink');
-  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=12';
+  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=13';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -9774,26 +9803,74 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     }
   });
 
-  function sendDesignsToLoom(count, fromQuad=false) {
-    if (pendingLoomTransfer || sendToLoomBtn.disabled || (fromQuad && (!quadReady() || quadRecording))) return;
-    sendToLoomBtn.disabled = true;
-    sendFourToLoomBtn.disabled = true;
+  // Direct, foreground-only handoff. A same-origin companion writes real PNGs
+  // into a local IndexedDB mailbox. The public GitHub engine instead sends a
+  // compressed render snapshot in a URL fragment (never in a server request).
+  function snapshotForHandoff(entry){
+    const copy=JSON.parse(JSON.stringify(entry));
+    // Subpixel quantization of sampled line coordinates keeps the handoff compact.
+    if(!copy.custom&&Array.isArray(copy.segments))copy.segments.forEach(seg=>{if(Array.isArray(seg.pts))seg.pts.forEach(p=>{if(Number.isFinite(p.bx))p.bx=Math.round(p.bx*100)/100;if(Number.isFinite(p.by))p.by=Math.round(p.by*100)/100;});});
+    return copy;
+  }
+  function capturePng(surface){
+    return new Promise((resolve,reject)=>surface.toBlob(blob=>blob&&blob.size?resolve(blob):reject(new Error('Could not capture design')),'image/png'));
+  }
+  function bounded(promise,ms,message){
+    let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),ms);})]).finally(()=>clearTimeout(timer));
+  }
+  async function writeLocalLoomPacket(packet){
+    if(!window.indexedDB)throw Error('Local browser storage unavailable');
+    const db=await new Promise((resolve,reject)=>{
+      const req=indexedDB.open('aetheric-loom-handoff-v1',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('packet');
+      req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('Local storage unavailable'));req.onblocked=()=>reject(Error('Local storage blocked'));
+    });
+    try{await new Promise((resolve,reject)=>{
+      const tx=db.transaction('packet','readwrite');tx.objectStore('packet').put(packet,packet.id);
+      tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||Error('Local storage save failed'));
+    });}finally{db.close();}
+  }
+  async function encodeLoomState(packet){
+    const raw=new TextEncoder().encode(JSON.stringify(packet));let bytes=raw,kind='j';
+    if(typeof CompressionStream==='function'){
+      bytes=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());kind='g';
+    }
+    let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    const data=kind+'.'+btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    if(data.length>350000)throw Error('This design set is too large for the public handoff. Open Aetheric Loom and use its private Sigil Engine, or export PNGs.');
+    return data;
+  }
+  async function sendDesignsToLoom(count,fromQuad=false){
+    if(pendingLoomTransfer||sendToLoomBtn.disabled||(fromQuad&&(!quadReady()||quadRecording)))return;
+    sendToLoomBtn.disabled=true;sendFourToLoomBtn.disabled=true;
     const activeButton=fromQuad?$id(count===4?'quadSendFour':'quadSendOne'):sendToLoomBtn;
-    activeButton.textContent='Sending…';
-    $id('quadSendOne').disabled=true;$id('quadSendFour').disabled=true;
-    try {
-      // Open synchronously, before the extra rendering work, for mobile popup support.
-      if (!openLoomCompanion()) { finishLoomTransfer('Allow pop-ups to send to Aetheric Loom.'); return; }
-      const surfaces=fromQuad?(count===4?quadTiles.map(t=>t.api.canvas):[quadTiles[quadSelected].api.canvas]):[canvas];
-      const pngs=surfaces.map(surface=>dataUrlToBlob(surface.toDataURL('image/png')));
-      if (pngs.some(png => !png.size || png.size > 16 * 1024 * 1024) ||
-          pngs.reduce((sum,png)=>sum+png.size,0) > 48 * 1024 * 1024) {
-        finishLoomTransfer('Design set is too large for direct transfer. Use PNG export.'); return;
+    activeButton.textContent='Preparing…';$id('quadSendOne').disabled=true;$id('quadSendFour').disabled=true;
+    pendingLoomTransfer={direct:true};if(quadModalOpen)quadStatus.textContent='Preparing '+count+' design'+(count===1?'':'s')+' for Aetheric Loom…';
+    const wasQuadPaused=quadPaused;
+    try{
+      if(fromQuad)setQuadPaused(true);
+      const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
+      const tiles=fromQuad?(count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
+      const id=newLoomId(),packet={version:1,id,count,main};
+      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=13');
+      if(location.origin===LOOM_ORIGIN&&window.indexedDB){
+        const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
+        packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
+        await bounded(writeLocalLoomPacket(packet),12000,'Local storage did not respond. Please retry.');
+        url.searchParams.set('packet',id);
+      }else{
+        packet.main={...main,entry:snapshotForHandoff(main.entry)};
+        packet.entries=fromQuad?tiles.map(t=>snapshotForHandoff(t.api.snapshot())):[packet.main.entry];
+        const encoded=await bounded(encodeLoomState(packet),15000,'Preparing the design took too long. Please retry.');
+        url.hash='handoff='+encoded;
       }
-      const id=newLoomId();
-      const packet=count===4?{type:'aetheric-loom:import-sigils',id,pngs}:{type:'aetheric-loom:import-sigil',id,png:pngs[0]};
-      startLoomPacket(packet,count);
-    } catch (_) { finishLoomTransfer('Could not capture or send the design. Try PNG export.'); }
+      rememberSigilComposition();
+      finishLoomTransfer('Opening Aetheric Loom…');
+      location.assign(url.href);
+    }catch(e){
+      if(fromQuad)setQuadPaused(wasQuadPaused);
+      finishLoomTransfer(e&&e.message?e.message:'Could not prepare the design. Please retry.');
+    }
   }
   sendToLoomBtn.addEventListener('click', () => sendDesignsToLoom(1));
   sendFourToLoomBtn.addEventListener('click', openQuadPreview);
