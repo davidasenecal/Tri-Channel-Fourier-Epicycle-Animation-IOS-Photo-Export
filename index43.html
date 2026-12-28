@@ -1328,6 +1328,32 @@ body.preview-pinned:not(.exhibition-mode) .persistent-controls{max-width:800px;l
 body.mode-chooser .engine-brand .loom-actions,
 body.mode-chooser .engine-brand .companion-navigation{display:none!important}
 
+
+/* Illustrated entrance cards, based on the artist's supplied Acolyte/Adept design. */
+.engine-brand .mode-category .mode-name{font-weight:650;letter-spacing:.035em}
+.engine-brand .mode-category .mode-subtitle{font-size:11px;font-weight:400;white-space:nowrap}
+.engine-brand .mode-category .mode-emblem,.engine-brand .mode-category .mode-divider,.engine-brand .mode-category .mode-copy,.engine-brand .mode-category .mode-begin{display:none}
+body:not(.mode-chooser) .engine-brand .mode-category{flex-direction:column;gap:3px;min-height:48px}
+body.mode-chooser .engine-brand .mode-categories{background:transparent;border:0;padding:0;gap:10px;align-items:stretch}
+body.mode-chooser .engine-brand .mode-categories > .mode-category{
+  display:grid;grid-template-rows:auto auto auto auto 1fr auto;justify-items:center;align-items:center;align-content:stretch;
+  min-width:0;height:auto;min-height:290px;gap:12px;padding:18px 12px 12px;border:1px solid var(--mode-edge);border-radius:15px;
+  color:var(--mode-ink);background:var(--mode-base);font-family:system-ui,-apple-system,sans-serif;text-align:center;box-shadow:none;white-space:normal
+}
+body.mode-chooser .engine-brand #returnExplorerMode{--mode-ink:#dec26f;--mode-base:#191916;--mode-edge:#554e35}
+body.mode-chooser .engine-brand #enterArtistMode{--mode-ink:#98cbab;--mode-base:#141c18;--mode-edge:#3a5748}
+body.mode-chooser .engine-brand #returnExplorerMode,body.mode-chooser .engine-brand #enterArtistMode{background:var(--mode-base);color:var(--mode-ink);border-color:var(--mode-edge)}
+body.mode-chooser .engine-brand #returnExplorerMode:hover,body.mode-chooser .engine-brand #enterArtistMode:hover{background:var(--mode-base);color:var(--mode-ink);border-color:var(--mode-ink)}
+body.mode-chooser .engine-brand .mode-category .mode-emblem{display:block;width:clamp(55px,15vw,100px);height:auto;margin:3px auto 9px}
+body.mode-chooser .engine-brand .mode-category .mode-name{font-size:clamp(19px,4.2vw,27px);line-height:1.05;text-transform:uppercase;letter-spacing:.04em}
+body.mode-chooser .engine-brand .mode-category .mode-subtitle{font-size:clamp(10px,2.5vw,14px);color:#b5b9b2;line-height:1.3}
+body.mode-chooser .engine-brand .mode-category .mode-divider{display:block;width:100%;height:1px;background:var(--mode-edge);margin:1px 0}
+body.mode-chooser .engine-brand .mode-category .mode-copy{display:block;font-size:clamp(12px,3vw,16px);line-height:1.45;color:#d5d5ca;max-width:22ch;font-weight:400;align-self:center;min-height:65px}
+body.mode-chooser .engine-brand .mode-category .mode-begin{display:flex;align-items:center;justify-content:center;width:100%;min-height:43px;padding:7px 3px;white-space:nowrap;border:1px solid var(--mode-ink);border-radius:7px;font-size:clamp(10px,2.65vw,13px);font-weight:650;color:var(--mode-ink);line-height:1.2}
+body.mode-chooser .engine-brand .mode-category:hover,body.mode-chooser .engine-brand .mode-category:focus-visible{border-color:var(--mode-ink);outline:2px solid var(--mode-ink);outline-offset:2px}
+body.mode-chooser .engine-brand .mode-category:hover .mode-begin,body.mode-chooser .engine-brand .mode-category:focus-visible .mode-begin{background:var(--mode-ink);color:var(--mode-base)}
+@media(max-width:380px){body.mode-chooser .engine-brand .mode-categories{gap:7px}body.mode-chooser .engine-brand .mode-categories > .mode-category{padding:13px 7px 8px;gap:9px}body.mode-chooser .engine-brand .mode-category .mode-begin{font-size:10.5px}}
+
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -1360,22 +1386,39 @@ body.mode-chooser .engine-brand .companion-navigation{display:none!important}
     </div>
   </div>
     <nav class="mode-categories" aria-label="Choose a creative mode">
-      <button id="returnExplorerMode" class="mode-category" type="button" aria-pressed="false">Explorer Mode</button>
-      <button id="enterArtistMode" class="mode-category" type="button" aria-pressed="false">Creator Mode</button>
+      <button id="returnExplorerMode" class="mode-category mode-acolyte" type="button" aria-pressed="false" aria-label="Acolyte — Exploration Mode">
+        <svg class="mode-emblem" viewBox="0 0 112 112" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="56" cy="56" r="51"/><circle cx="56" cy="56" r="43" stroke-dasharray="2.6 6.8"/><path d="M56 5v8M56 99v8M5 56h8M99 56h8"/><path d="M56 17 90 77H22Z"/><circle cx="56" cy="56" r="13.5"/>
+        </svg>
+        <span class="mode-name">Acolyte</span>
+        <span class="mode-subtitle">(Exploration Mode)</span>
+        <span class="mode-divider" aria-hidden="true"></span>
+        <span class="mode-copy">Discover, experiment and embrace the unexpected.</span>
+        <span class="mode-begin">Begin Initiation</span>
+      </button>
+      <button id="enterArtistMode" class="mode-category mode-adept" type="button" aria-pressed="false" aria-label="Adept — Creation Mode">
+        <svg class="mode-emblem" viewBox="0 0 112 112" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="56" cy="56" r="51"/><circle cx="56" cy="56" r="43"/><path d="M56 13 94 78H18ZM56 99 18 34h76Z"/><path d="M56 27 84 56 56 85 28 56Z"/><circle cx="56" cy="56" r="9.5"/><circle cx="56" cy="56" r="3.5" fill="currentColor" stroke="none"/>
+        </svg>
+        <span class="mode-name">Adept</span>
+        <span class="mode-subtitle">(Creation Mode)</span>
+        <span class="mode-divider" aria-hidden="true"></span>
+        <span class="mode-copy">Shape, refine and command the underlying forces.</span>
+        <span class="mode-begin">Begin Manifestation</span>
+      </button>
     </nav>
-    <div class="mode-description"><div>Make your own sigil.</div><div>Full artistic controls.</div></div>
     <div class="loom-actions" aria-label="Aetheric Loom transfers">
       <button id="sendToLoomBtn" class="companion-send" type="button">Send design to Aetheric Loom</button>
       <button id="sendFourToLoomBtn" class="companion-send" type="button">Preview 4 for Aetheric Loom</button>
     </div>
     <nav class="companion-navigation" aria-label="Companion applications and artist website">
-      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=15" target="_self">Open Aetheric Loom</a>
+      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=16" target="_self">Open Aetheric Loom</a>
       <a class="back-to-art" href="https://davidasenecal.github.io/David-Website/#interactive">Return to art website</a>
     </nav>
   </div>
   <div id="videoRecordMount" aria-hidden="true"></div>
 
-  <section id="explorerPanel" class="explorer-only explorer-panel" aria-label="Explorer Mode">
+  <section id="explorerPanel" class="explorer-only explorer-panel" aria-label="Acolyte — Exploration Mode">
     <h2>Create your sigil</h2>
     <p>Choose a theme, enter a word if you like, then generate.</p>
     <label for="explorerTheme">Artistic theme</label>
@@ -1477,7 +1520,7 @@ body.mode-chooser .engine-brand .companion-navigation{display:none!important}
       </div>
     </details>
     <details class="explorer-disclosure">
-      <summary>How to use Explorer Mode</summary>
+      <summary>How to use Acolyte mode</summary>
       <p>Start with a theme inspired by David’s artwork. Type a name or word to reproduce a signature, or leave the field blank for a new design. Choose from four variations, compare two words, change the motion, or listen to a synthesized star signal. Save or share your favorite result. Creator Mode opens the full creative studio.</p>
     </details>
   </section>
@@ -2213,7 +2256,7 @@ R O T A S"></textarea>
         <button id="quadSendOne" class="companion-send" type="button" disabled>Send selected to Aetheric Loom</button>
         <button id="quadSendFour" class="companion-send" type="button" disabled>Send 4 to Aetheric Loom</button>
       </div>
-      <button id="quadUse" type="button" disabled>Edit Selected Design in Creator Mode</button>
+      <button id="quadUse" type="button" disabled>Edit Selected Design in Adept Mode</button>
       <div class="quad-actions">
         <button id="quadGenerate" type="button">Randomize Four</button><button id="quadPause" type="button" aria-pressed="false">Pause Preview</button>
         <label>Clip:<select id="quadDuration" aria-label="Preview clip duration"><option value="5">5s</option><option value="10" selected>10s</option><option value="15">15s</option></select></label>
@@ -9580,7 +9623,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const ready=quadReady(),rec=!!quadRecording;
     for(const id of quadOutputIds)$id(id).disabled=!ready||rec;
     for(const id of ['quadSendOne','quadSendFour'])$id(id).disabled=!ready||rec||!!pendingLoomTransfer;
-    $id('quadUse').textContent=ready?'Edit Design '+(quadSelected+1)+' in Creator Mode':'Edit Selected Design in Creator Mode';
+    $id('quadUse').textContent=ready?'Edit Design '+(quadSelected+1)+' in Adept Mode':'Edit Selected Design in Adept Mode';
     $id('quadGenerate').disabled=rec;$id('quadClose').disabled=rec;$id('quadPause').disabled=!ready||rec;$id('quadDuration').disabled=rec;
     for(const tile of quadTiles){tile.button.disabled=rec;tile.button.setAttribute('aria-pressed',String(tile.index===quadSelected));tile.card.classList.toggle('selected',tile.index===quadSelected);}
     if(rec){const b=$id(quadRecording.all?'quadVideoAll':'quadVideoOne');b.disabled=false;b.textContent='Stop Recording';}
@@ -9814,7 +9857,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let loomWindow = null;
   var pendingLoomTransfer = null;
   const loomOpenLink=$id('openAethericLoomLink');
-  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=15';
+  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=16';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -9953,7 +9996,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=15');
+      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=16');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
