@@ -45,7 +45,7 @@
       overflow-y: auto !important; overflow-x: hidden;
       -webkit-overflow-scrolling: touch; overscroll-behavior-y: auto;
     }
-    /* Offscreen inline media bin prevents iOS Safari fullscreen takeover while decoding frames */
+    /* Offscreen inline media bin prevents WebKit fullscreen takeover while decoding frames */
     #hidden-media-bin {
       position: fixed; left: -9999px; top: 0;
       width: 2px; height: 2px; opacity: 0.001;
@@ -112,6 +112,7 @@
       line-height: 1.3; margin-top: 4px; white-space: nowrap;
     }
 
+    /* Pinned top control bar */
     .top-bar {
       flex-shrink: 0; z-index: 90;
       display: flex; align-items: center; justify-content: space-between; gap: 4px;
@@ -136,6 +137,7 @@
     .btn-creator { background: rgba(245, 185, 66, 0.16); border-color: rgba(245, 185, 66, 0.65); color: var(--gold); }
     .sr-file-input { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: -9999px; top: -9999px; }
 
+    /* Square C2D stage */
     .stage-wrap {
       flex-shrink: 0; display: flex; flex-direction: column; align-items: center;
       padding: 6px 10px 4px;
@@ -182,6 +184,7 @@
     .diag-dot.demo { background: var(--cyan); }
     .diag-fps { color: var(--gold); font-weight: 700; }
 
+    /* 4-column tab bar including primary Roll button */
     .tabs {
       flex-shrink: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
       padding: 4px 10px 6px; background: var(--bg-root); border-bottom: 1px solid var(--border);
@@ -196,6 +199,7 @@
     .tab-btn.roll-tab { background: rgba(139, 92, 246, 0.28); border-color: rgba(167, 139, 250, 0.72); color: #f5f3ff; }
     .tab-btn.roll-tab:active { transform: scale(0.96); }
 
+    /* Pinned quick BG / Match / Blend strip + 12-swatch selector */
     .quick-bg-blend-bar {
       flex-shrink: 0;
       display: grid; grid-template-columns: auto 1fr minmax(128px, 1.1fr);
@@ -638,14 +642,10 @@
 
     function exitAnyFullscreen() {
       try {
-        if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
-        }
+        if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
       } catch (_) {}
       try {
-        if (document.fullscreenElement && document.exitFullscreen) {
-          document.exitFullscreen();
-        }
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
       } catch (_) {}
       state.slots.forEach((s) => {
         const v = s.videoEl;
@@ -666,12 +666,8 @@
           exitAnyFullscreen();
           return;
         }
-        v.muted = true;
-        v.defaultMuted = true;
-        v.loop = true;
-        v.controls = false;
-        v.playsInline = true;
-        v.webkitPlaysInline = true;
+        v.muted = true; v.defaultMuted = true; v.loop = true; v.controls = false;
+        v.playsInline = true; v.webkitPlaysInline = true;
         const targetRate = Math.max(0.25, Math.min(2.5, state.tempo));
         if (Math.abs((v.playbackRate || 1) - targetRate) > 0.02) {
           try { v.playbackRate = targetRate; } catch (_) {}
@@ -685,9 +681,7 @@
           meta.attempts += 1;
           meta.lastAttempt = now;
           const p = v.play();
-          if (p && typeof p.catch === "function") {
-            p.catch(() => { meta.blocked = true; });
-          }
+          if (p && typeof p.catch === "function") p.catch(() => { meta.blocked = true; });
         }
       } catch (_) {
         meta.blocked = true;
@@ -973,6 +967,28 @@
       const hud = byId("stage-hud"); if (hud) hud.textContent = `${state.sliceMode.toUpperCase()} · ${state.tempo.toFixed(2)}×`;
     }
 
+    // Weighted anti-repeat slice picker throttles spiral-blades and avoids recent repeats
+    let lastRolledSliceMode = null;
+    const recentSliceModes = [];
+    function pickBalancedSliceMode() {
+      const candidates = SLICE_MODES.filter((m) => m !== "off");
+      const weighted = [];
+      candidates.forEach((mode) => {
+        let weight = 1.0;
+        if (mode === "spiral-blades") weight = 0.25;
+        else if (mode === "star-burst" || mode === "aperture-blades") weight = 0.7;
+        if (recentSliceModes.includes(mode)) weight *= 0.2;
+        if (mode === lastRolledSliceMode) weight *= 0.05;
+        const copies = Math.max(1, Math.round(weight * 10));
+        for (let i = 0; i < copies; i++) weighted.push(mode);
+      });
+      const picked = weighted[Math.floor(Math.random() * weighted.length)] || candidates[0];
+      lastRolledSliceMode = picked;
+      recentSliceModes.push(picked);
+      if (recentSliceModes.length > 5) recentSliceModes.shift();
+      return picked;
+    }
+
     function rollRemix() {
       state.rollHistory.push({
         globalBlend: state.globalBlend, canvasBase: state.canvasBase,
@@ -981,7 +997,7 @@
       if (state.rollHistory.length > 12) state.rollHistory.shift();
       byId("btn-undo").disabled = false;
       state.globalBlend = BLENDS[Math.floor(Math.random() * BLENDS.length)];
-      state.sliceMode = SLICE_MODES[Math.floor(Math.random() * SLICE_MODES.length)];
+      state.sliceMode = pickBalancedSliceMode();
       state.sliceSeed = Math.floor(Math.random() * 1e9);
       if (blendSelTop) blendSelTop.value = state.globalBlend;
       byId("slice-mode-badge").textContent = state.sliceMode;
@@ -1024,11 +1040,7 @@
         mainCtx.drawImage(src, cx - (sw * fit) / 2 + ox, cy - (sh * fit) / 2 + oy, sw * fit, sh * fit);
         mainCtx.restore();
         if (gap > 0) {
-          mainCtx.save();
-          mainCtx.strokeStyle = getEffectiveBgHex();
-          mainCtx.lineWidth = gap;
-          mainCtx.stroke();
-          mainCtx.restore();
+          mainCtx.save(); mainCtx.strokeStyle = getEffectiveBgHex(); mainCtx.lineWidth = gap; mainCtx.stroke(); mainCtx.restore();
         }
       };
 
@@ -1117,7 +1129,8 @@
         const whipShift = Math.floor((state.globalTime * 12) % 4);
         if (whipShift !== 0) {
           const rot = state.slots.slice(whipShift).concat(state.slots.slice(0, whipShift));
-          const wSrc = getSlotDrawable(rot[0]);
+          const topSlot = rot[0];
+          const wSrc = getSlotDrawable(topSlot);
           if (wSrc) {
             const sw = wSrc.videoWidth || wSrc.naturalWidth || wSrc.width || 1;
             const sh = wSrc.videoHeight || wSrc.naturalHeight || wSrc.height || 1;
@@ -1350,9 +1363,7 @@
       byId("pads-status").textContent = active.length ? active.join(",").toUpperCase() : "OFF";
       if (state.pads.reverse) {
         state.slots.forEach((s) => {
-          if (s.videoEl && Number.isFinite(s.videoEl.currentTime)) {
-            s.virtualTime = s.videoEl.currentTime;
-          }
+          if (s.videoEl && Number.isFinite(s.videoEl.currentTime)) s.virtualTime = s.videoEl.currentTime;
         });
       }
       updateDiag();
