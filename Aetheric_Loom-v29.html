@@ -1,0 +1,3335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-title" content="Aetheric Loom" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Aetheric Loom — David A Senecal</title>
+  <style>
+    :root {
+      --bg-root: #070b14;
+      --bg-surface: #0b111e;
+      --bg-panel: #0c1220;
+      --bg-card: #101829;
+      --bg-elevated: #172238;
+      --bg-input: #080d18;
+      --border: #1e2a42;
+      --border-strong: rgba(56, 189, 248, 0.72);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --gold: #f5b942;
+      --emerald: #34d399;
+      --magenta: #e879f9;
+      --rose: #fb7185;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    button, label.btn-act, .tab-btn, .pill-btn, .dj-pad, .slot-tog, .slot-mini-btn, .swatch-btn {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: clip;
+      background: var(--bg-root);
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100dvh;
+      overscroll-behavior-y: none;
+      touch-action: pan-y;
+    }
+
+    /* Off-screen inline media bin prevents iOS Safari native full-screen player */
+    #hidden-media-bin {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0.001;
+      pointer-events: none;
+      overflow: hidden;
+      clip-path: inset(100%);
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
+      z-index: -1;
+    }
+    #hidden-media-bin video,
+    #hidden-media-bin video::-webkit-media-controls {
+      display: none !important;
+      -webkit-appearance: none !important;
+      pointer-events: none !important;
+    }
+
+    .sr-file-input {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      left: -9999px;
+      top: -9999px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding-top: var(--safe-top);
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+      padding-bottom: calc(28px + var(--safe-bottom));
+      overflow: visible;
+    }
+    @media (min-width: 900px) {
+      body.creator-expanded .app-shell { max-width: 1060px; }
+    }
+
+    /* 1. Top Branded Header Banner */
+    .brand-header {
+      position: relative;
+      flex-shrink: 0;
+      width: 100%;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.14), #070b14 72%);
+      border-bottom: 1px solid rgba(30, 42, 66, 0.85);
+      overflow: hidden;
+      z-index: 90;
+    }
+    .brand-header-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.78;
+    }
+    .brand-header-content {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 5px 16px;
+      border-radius: 14px 4px 14px 4px;
+      background: rgba(7, 11, 20, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.52);
+      max-width: 100%;
+    }
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.5));
+    }
+    .brand-text-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.15;
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      color: #f8fafc;
+      white-space: nowrap;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+    }
+    .brand-subtitle {
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .companion-nav {
+      display: flex;
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px 16px;
+      padding: 2px 8px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-root);
+      font-size: 11px;
+    }
+    .companion-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      color: #ffc05a;
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+    .companion-nav a:hover, .companion-nav a:focus-visible {
+      border-bottom-color: #ffc05a;
+    }
+    .companion-nav .companion-return {
+      min-height: 32px;
+      padding: 4px 12px;
+      border: 1px solid #53d8e8;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #08637f, #116c7c);
+      color: #fff3d2;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .companion-nav .companion-return:hover,
+    .companion-nav .companion-return:focus-visible {
+      border-color: #b7f6ff;
+      filter: brightness(1.12);
+    }
+
+    /* 2. Single-Row 6-Button Action Bar */
+    .top-actions-bar {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+      padding: 6px 8px;
+      width: 100%;
+      background: rgba(7, 11, 20, 0.96);
+      border-bottom: 1px solid var(--border);
+      z-index: 80;
+    }
+    .btn-act {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+      height: 31px;
+      padding: 0 2px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-act:active { transform: scale(0.95); }
+    .btn-act.import {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(56, 189, 248, 0.12));
+      border-color: rgba(56, 189, 248, 0.72);
+      color: #e0f2fe;
+    }
+    .btn-act.active-emerald {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: rgba(52, 211, 153, 0.72);
+      color: #d1fae5;
+    }
+    .btn-act.active-cyan {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.72);
+      color: #e0f2fe;
+    }
+    .btn-act.active-gold {
+      background: rgba(245, 185, 66, 0.18);
+      border-color: rgba(245, 185, 66, 0.68);
+      color: var(--gold);
+    }
+
+    /* Workbench Layout */
+    .workbench {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      flex: 1;
+    }
+    @media (min-width: 900px) {
+      body.creator-expanded .workbench {
+        display: grid;
+        grid-template-columns: 440px minmax(0, 1fr);
+        align-items: start;
+      }
+    }
+
+    /* 3. Square Canvas2D Stage */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      background: var(--bg-root);
+      z-index: 40;
+    }
+    /* Pin uses the document as its scroll container; keep the toggle accessible. */
+    body.pinned-stage .top-actions-bar {
+      position: sticky;
+      top: 0;
+    }
+    body.pinned-stage .stage-column {
+      position: sticky;
+      top: 44px; /* 31px controls + 12px padding + 1px border */
+      align-self: start;
+    }
+    @media (max-height: 500px) and (max-width: 899px) {
+      body.pinned-stage .canvas-frame {
+        width: min(calc(100vw - 20px), max(90px, calc(100dvh - 270px)), 420px);
+        height: min(calc(100vw - 20px), max(90px, calc(100dvh - 270px)), 420px);
+      }
+    }
+
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      padding: 8px 10px 6px;
+    }
+    .canvas-frame {
+      position: relative;
+      width: min(calc(100vw - 20px), 46dvh, 420px);
+      height: min(calc(100vw - 20px), 46dvh, 420px);
+      max-width: 100%;
+      border-radius: 13px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #f2eadb;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.62);
+      cursor: pointer;
+    }
+    .canvas-frame.drag-over {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28);
+    }
+    canvas#main-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .rec-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.92);
+      border: 1px solid rgba(251, 113, 133, 0.78);
+      color: #fecdd3;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      z-index: 5;
+    }
+    .rec-badge.active { display: flex; }
+    .rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--rose);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    /* 4. Compact Diagnostics Bar */
+    .diag-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 10px 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .diag-summary {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .diag-fps {
+      color: var(--gold);
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 5. Roll, Undo and Tab Navigation + Quick BG/Blend Strip */
+    .tabs {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 0.9fr);
+      gap: 6px;
+      padding: 0 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      height: 35px;
+      min-width: 0;
+      padding: 0 2px;
+      border-radius: 9px;
+      border: 1px solid #414854;
+      background: #252a34;
+      color: #ffc05a;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: #39434e;
+      border-color: var(--border-strong);
+      color: #ffc05a;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.16);
+    }
+    .tab-btn.roll-tab {
+      background: #353140;
+      border-color: rgba(167, 139, 250, 0.72);
+      color: #ffc05a;
+    }
+    .tab-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    @media (max-width: 350px) {
+      .tabs { gap: 4px; padding-inline: 6px; }
+      .tab-btn { font-size: 10px; letter-spacing: 0; }
+    }
+    .quick-bg-blend-bar {
+      display: grid;
+      grid-template-columns: auto auto 1fr minmax(116px, 1.05fr);
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px 6px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .quick-bg-chip {
+      width: 36px; height: 36px; border-radius: 10px;
+      border: 1.5px solid rgba(255,255,255,0.22); padding: 0; cursor: pointer;
+    }
+    .bg-color-input {
+      width: 36px; height: 36px; border: 1.5px solid rgba(255,255,255,0.22);
+      border-radius: 10px; background: transparent; padding: 0; cursor: pointer;
+    }
+    .quick-match-btn {
+      height: 36px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--text); font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .quick-blend-select {
+      height: 36px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text); font-size: 11.5px; font-weight: 700; padding: 0 8px;
+    }
+    .quick-swatch-strip {
+      display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px;
+      padding: 0 10px 6px; background: var(--bg-surface); border-bottom: 1px solid var(--border);
+    }
+    .quick-swatch-dot {
+      height: 16px; border-radius: 5px; border: 1.5px solid rgba(255,255,255,0.2); padding: 0; cursor: pointer;
+    }
+    .quick-swatch-dot.active { border-color: var(--cyan); box-shadow: 0 0 0 1.5px rgba(56,189,248,0.55); }
+
+    /* Panels & Glass-Group Cards */
+    .panels-column {
+      padding: 8px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      overflow: visible;
+      touch-action: pan-y;
+    }
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tab-panel.active { display: flex; }
+
+    .glass-group,
+    details.glass-group {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    details.glass-group { padding: 0; overflow: hidden; }
+    details.glass-group > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      cursor: pointer;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--bg-surface);
+    }
+    details.glass-group > summary::-webkit-details-marker { display: none; }
+    details.glass-group[open] > summary {
+      border-bottom: 1px solid var(--border);
+      color: #a7f3d0;
+    }
+    .details-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .card-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Slot Pills A–D */
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .slot-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slot-tog {
+      height: 36px;
+      border-radius: 7px;
+      border: 1px dashed rgba(148, 163, 184, 0.4);
+      background: var(--bg-panel);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 2px;
+    }
+    .slot-tog.demo {
+      border-style: solid;
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(56, 189, 248, 0.14);
+      color: #e0f2fe;
+    }
+    .slot-tog.loaded {
+      border-style: solid;
+      border-color: rgba(52, 211, 153, 0.72);
+      background: rgba(52, 211, 153, 0.16);
+      color: #d1fae5;
+    }
+    .slot-mini-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 3px;
+    }
+    .slot-mini-btn {
+      height: 24px;
+      min-width: 24px;
+      padding: 0 4px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .slot-mini-btn.swap {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.1);
+      font-size: 9.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .slot-mini-btn.del {
+      width: 24px;
+      padding: 0;
+      border-color: rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+      background: rgba(251, 113, 133, 0.12);
+    }
+    .slot-mini-btn:disabled { opacity: 0.35; pointer-events: none; }
+
+    .row-flex {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .row-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .row-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .pill-btn {
+      min-height: 32px;
+      padding: 4px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pill-btn:active { transform: scale(0.96); }
+    .pill-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--border-strong);
+      color: #e0f2fe;
+    }
+    .pill-btn.on {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: rgba(52, 211, 153, 0.72);
+      color: #d1fae5;
+    }
+    .pill-btn.gold-on {
+      background: rgba(245, 185, 66, 0.2);
+      border-color: rgba(245, 185, 66, 0.72);
+      color: var(--gold);
+    }
+    .pill-btn:disabled { opacity: 0.38; pointer-events: none; }
+
+    .select-dark, .text-input {
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      outline: none;
+      min-width: 0;
+    }
+    .text-input { font-family: var(--font-mono); flex: 1; }
+
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 10px;
+    }
+    .slider-box {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .mono { font-family: var(--font-mono); color: var(--text); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      margin: 2px 0;
+    }
+    input[type="range"].gold-range { accent-color: var(--gold); }
+    input[type="range"].emerald-range { accent-color: var(--emerald); }
+
+    /* DJ Pads */
+    .dj-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .dj-pad {
+      position: relative;
+      height: 40px;
+      min-width: 0;
+      padding: 2px 3px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      background: linear-gradient(180deg, #1b2435, #0f1623);
+      color: #e0f2fe;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .dj-pad small {
+      font-size: 8.5px;
+      font-weight: 600;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .dj-pad span { pointer-events: none; white-space: nowrap; }
+    .dj-pad.active {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.34), rgba(56, 189, 248, 0.24));
+      color: #fef9c3;
+    }
+    .dj-pad.latched {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.52);
+    }
+    .dj-pad.latched::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    /* Export Buttons & Preset Library */
+    .btn-export {
+      min-height: 40px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-export.emerald {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: rgba(52, 211, 153, 0.78);
+      color: #d1fae5;
+    }
+    .btn-export.primary {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(56, 189, 248, 0.14));
+      border-color: rgba(56, 189, 248, 0.75);
+      color: #e0f2fe;
+    }
+    .btn-export.recording {
+      background: rgba(251, 113, 133, 0.24);
+      border-color: var(--rose);
+      color: #fecdd3;
+    }
+    .download-link {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      border-radius: 9px;
+      border: 1px solid rgba(52, 211, 153, 0.65);
+      background: rgba(52, 211, 153, 0.14);
+      color: #a7f3d0;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .download-link.visible { display: flex; }
+
+    .lib-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lib-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .lib-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(16px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(12, 18, 32, 0.96);
+      border: 1px solid var(--border-strong);
+      color: #e0f2fe;
+      font-size: 11.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 9999;
+      max-width: calc(100vw - 24px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      #direct-handoff-status{display:none;margin:8px auto;padding:10px 12px;max-width:870px;border:1px solid #55c5d9;border-radius:8px;background:#163344;color:#dff8ff;font-size:14px;text-align:center}
+    #direct-handoff-status.show{display:block}
+    #direct-handoff-status button{margin:7px 4px 0;min-height:38px;padding:6px 12px;border:1px solid #67c8da;border-radius:6px;background:#244553;color:#fff}
+    #direct-handoff-choice{width:min(92vw,420px);border:1px solid #69bacb;border-radius:12px;padding:16px;color:#eaf6fb;background:#18242d}
+    #direct-handoff-choice::backdrop{background:#030812c9}
+    #direct-handoff-choice h2{font-size:18px;margin:0 0 8px;color:#f2ca81}
+    #direct-handoff-choice p{font-size:14px;line-height:1.45;margin:0 0 10px}
+    #direct-handoff-choice .handoff-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    #direct-handoff-choice button{min-height:46px;border:1px solid #69bacb;border-radius:7px;background:#294957;color:#fff;font-weight:700;padding:8px;overflow-wrap:anywhere}
+
+/* Studio edition — warm graphite, brass creative actions, teal transfers. */
+:root{--bg-root:#171a1b;--bg-surface:#202426;--bg-panel:#252a2c;--bg-card:#202426;--bg-elevated:#2c3234;--bg-input:#1b1f20;--border:#424849;--border-strong:#a58c65;--text:#f0eee8;--muted:#b9bfbc;--cyan:#9bd3ca;--gold:#dfb678;--emerald:#9bd3b6;--magenta:#cab6d7;--rose:#d39b97;color-scheme:dark}
+.app-shell{max-width:760px;padding-bottom:calc(20px + var(--safe-bottom))}
+.brand-header{width:calc(100% - 24px);margin:12px 12px 0;min-height:68px;justify-content:flex-start;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--bg-surface)}
+.brand-header-bg{opacity:.15}
+.brand-header-content{border:none;border-radius:0;background:transparent;gap:12px;padding:0;justify-content:flex-start}
+.brand-logo{width:38px;height:38px;filter:none}
+.brand-title{font:600 23px/1.05 Georgia,serif;letter-spacing:.035em;color:var(--text);text-shadow:none}
+.brand-subtitle{font:400 12px/1.4 var(--font-sans);letter-spacing:0;color:var(--muted)}
+.companion-nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:7px 12px 9px;border:0}
+.companion-nav a,.companion-nav .companion-return{display:flex;justify-content:center;align-items:center;min-height:36px;border-radius:6px;font:500 13px/1.2 var(--font-sans);background:transparent;color:var(--muted);text-decoration:none;padding:6px 5px;border:1px solid transparent}
+.companion-nav .companion-return{border-color:#568b81;color:var(--cyan);background:#263b39}
+.companion-nav a:hover,.companion-nav a:focus-visible{border-color:var(--cyan);filter:none}
+.top-actions-bar{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:7px 12px;background:var(--bg-root);border-bottom:1px solid var(--border)}
+.btn-act{min-height:40px;height:40px;border-radius:7px;font-size:13px;font-weight:600;padding:4px 5px;background:var(--bg-elevated);color:var(--text);border-color:var(--border)}
+.btn-act.import{background:#a1d1c8;color:#172b28;border-color:#a1d1c8}
+.btn-act.active-emerald,.btn-act.active-cyan{background:#304944;border-color:#658e83;color:#d2eee4}
+.btn-act.active-gold{background:var(--bg-elevated);border-color:var(--border);color:var(--text)}
+#btn-play.active-gold{background:#493130;border-color:#a9766f;color:#f2d9d6}
+body.pinned-stage .stage-column{top:100px}
+.stage-wrap{padding:10px 12px 6px}
+.canvas-frame{border-radius:5px;box-shadow:0 4px 16px #0004;border-color:var(--border);width:min(calc(100vw - 24px),46dvh,540px);height:min(calc(100vw - 24px),46dvh,540px)}
+.diag-bar{border:0;background:transparent;padding:4px 2px;margin:0 12px 6px;font-size:11px;border-radius:0}
+.diag-fps{color:var(--muted);font-weight:500}
+.tabs{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.9fr) minmax(0,1fr);gap:4px;padding:4px;margin:0 12px 8px;background:var(--bg-surface);border:1px solid var(--border);border-radius:9px}
+.tab-btn{height:40px;background:transparent;border:0;border-radius:5px;color:var(--muted);font:600 13px/1.2 var(--font-sans);letter-spacing:0}
+.tab-btn.active{background:#3b3328;color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold);border:0}
+.tab-btn.roll-tab{background:var(--gold);color:#211d16;border:0}
+#btn-undo{border-left:1px solid var(--border);border-radius:0}
+.quick-bg-blend-bar{grid-template-columns:auto auto minmax(0,1fr) minmax(0,1fr);gap:6px;padding:6px 12px;background:var(--bg-root);border:0}
+.quick-bg-chip,.bg-color-input,.quick-match-btn,.quick-blend-select{height:36px;border-radius:6px}
+.quick-match-btn,.quick-blend-select{font-size:12px;font-weight:600;padding:0 6px;min-width:0;border-color:var(--border)}
+.quick-swatch-strip{padding:2px 12px 8px;background:var(--bg-root)}
+.quick-swatch-dot{height:22px;border-radius:4px}
+.quick-swatch-dot.active{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
+.panels-column{padding:10px 12px 16px}
+.glass-group,details.glass-group{border-radius:9px;border-color:var(--border);background:var(--bg-surface);padding:12px;gap:11px}
+details.glass-group{padding:0}
+.card-title,details.glass-group>summary{font-size:14px;font-weight:650;letter-spacing:0;text-transform:none;color:var(--text)}
+details.glass-group>summary{padding:12px;min-height:44px}
+details.glass-group>summary:after{content:'+';color:var(--muted);font-size:20px;margin-left:4px}
+details.glass-group[open]>summary:after{content:'−'}
+.card-meta{font-size:11px;font-weight:500}
+.slider-top{font-size:12px;font-weight:500;gap:5px}
+.slider-top .mono{font-size:12px;white-space:nowrap;color:var(--gold)}
+.slider-grid{gap:10px 14px}
+.slider-box{gap:5px}
+input[type="range"]{accent-color:var(--gold);min-height:23px}
+.pill-btn,.select-dark,.text-input,.btn-export{border-radius:6px;min-height:38px;background:var(--bg-input);border-color:var(--border);color:var(--text);font:600 12px/1.2 var(--font-sans);white-space:normal;overflow-wrap:anywhere}
+.pill-btn.on,.pill-btn.active{background:#304944;color:#d2eee4;border-color:#658e83}
+.pill-btn.gold-on{background:var(--gold);color:#211d16;border-color:var(--gold)}
+.btn-export.primary,.btn-export.emerald{background:#304944;color:#d2eee4;border-color:#658e83}
+#btn-rec:not(.recording){background:#493130;border-color:#93665f;color:#f1d4d1}
+.slot-grid{gap:6px}
+.slot-box{padding:5px;border-radius:7px;background:var(--bg-input)}
+.slot-tog{height:43px;border-radius:5px;font-size:12px;font-weight:650}
+.slot-tog.demo{background:#303b3b;color:#c6e0df;border-color:#5d7979}
+.slot-tog.loaded{background:#304944;color:#d2eee4;border-color:#658e83}
+.slot-mini-btn{height:32px;font-size:11px;border-radius:5px}
+.slot-mini-btn.swap{color:var(--cyan);border-color:#4c6f6a;background:transparent;font-size:11px}
+.slot-mini-btn.del{width:27px;background:transparent;color:#e4b3ab;border-color:#72544e}
+.dj-pad{height:46px;background:var(--bg-elevated);color:var(--text);border-color:var(--border);border-radius:7px;font:600 12px/1.2 var(--font-sans)}
+.dj-pad small{font-size:10px;font-weight:400;color:var(--muted)}
+.dj-pad.active{background:#3b3328;color:var(--gold);border-color:var(--gold)}
+.dj-pad.latched{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
+.preset-heading{padding-top:9px;border-top:1px solid var(--border)}
+.preset-name-row .text-input{background:#3b3328;color:var(--gold);border-color:#a58c65}
+.btn-export[hidden],.pill-btn[hidden]{display:none!important}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,label.btn-act:focus-within{outline:2px solid var(--cyan);outline-offset:2px}
+.toast{white-space:normal;max-width:calc(100vw - 24px);text-align:center;border-radius:8px;font-size:13px;background:var(--bg-elevated);border-color:var(--border);color:var(--text)}
+@media(max-width:380px){.btn-act,.tab-btn{font-size:12px}.slider-top{font-size:11px}.slot-mini-btn.swap{font-size:10px}.dj-pad{font-size:11px}.brand-title{font-size:22px}}
+@media(max-height:650px) and (max-width:899px){body.pinned-stage .canvas-frame{width:min(calc(100vw - 24px),max(100px,calc(100dvh - 365px)),420px);height:min(calc(100vw - 24px),max(100px,calc(100dvh - 365px)),420px)}}
+@media(min-width:900px){
+ body.creator-expanded .app-shell{max-width:1240px;padding-inline:16px}
+ body.creator-expanded .workbench{grid-template-columns:minmax(0,1.25fr) minmax(360px,1fr);gap:12px}
+ body.creator-expanded .top-actions-bar{grid-template-columns:repeat(6,minmax(0,1fr))}
+ body.creator-expanded.pinned-stage .stage-column{top:55px}
+ body.creator-expanded .canvas-frame{width:min(100%,62dvh,620px);aspect-ratio:1;height:auto}
+ body.creator-expanded .canvas-frame canvas{position:absolute;inset:0}
+ body.creator-expanded .panels-column{padding-top:10px}
+}
+
+.pad-hint{font-size:12px;color:var(--muted);margin-top:-5px}
+@media(max-width:899px){body.creator-expanded .canvas-frame{width:min(calc(100vw - 24px),35dvh,420px);height:min(calc(100vw - 24px),35dvh,420px)}}
+
+/* Shared semantic text hierarchy: guidance is warm brass, labels and metadata
+   remain neutral, and feedback retains its established status colors. */
+:root{--ui-guidance:#edc285}
+.ui-guidance,.pad-hint,.dj-pad small{color:var(--ui-guidance)}
+.pad-hint,#direct-handoff-choice .ui-guidance{font-weight:500}
+
+/* Roll locks are independent of the currently selected inspector. */
+.roll-lock-panel>summary{gap:8px}
+.roll-lock-panel>summary .card-meta{margin-left:auto;white-space:nowrap;color:var(--muted)}
+.roll-lock-panel.has-locks>summary .card-meta{color:var(--gold)}
+.roll-lock-body{padding:8px 10px 10px;gap:8px}
+.roll-lock-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.roll-lock-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;min-height:38px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg-input);color:var(--text);font:600 12px/1.2 var(--font-sans);cursor:pointer;text-align:left}
+.roll-lock-btn .lock-status{font-size:10px;color:var(--muted);font-weight:500;white-space:nowrap}
+.roll-lock-btn[aria-pressed="true"]{background:#3b3328;border-color:#a58c65;color:var(--gold)}
+.roll-lock-btn[aria-pressed="true"] .lock-status{color:var(--gold)}
+.roll-lock-footer{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.roll-lock-footer .ui-guidance{font-size:11px;line-height:1.35}
+.roll-lock-clear{min-height:30px;white-space:nowrap;border:0;background:none;color:var(--muted);cursor:pointer;font:500 11px var(--font-sans);padding:4px 0}
+.roll-lock-clear[hidden]{display:none!important}
+@media(max-width:899px){
+ body.creator-expanded .top-actions-bar{gap:4px;padding:4px 10px}
+ body.creator-expanded .btn-act{height:32px;min-height:32px;font-size:12px;padding:3px 4px}
+ body.creator-expanded.pinned-stage .stage-column{top:77px}
+ body.creator-expanded .canvas-frame{width:min(calc(100vw - 20px),43vw,28dvh,240px);height:min(calc(100vw - 20px),43vw,28dvh,240px)}
+ body.creator-expanded.pinned-stage .canvas-frame{width:min(calc(100vw - 20px),37vw,22dvh,180px);height:min(calc(100vw - 20px),37vw,22dvh,180px)}
+ body.creator-expanded .stage-wrap{padding:4px 10px 3px}
+ body.creator-expanded .diag-bar{padding:2px 0;margin:0 10px 3px;font-size:10px}
+ body.creator-expanded .tabs{padding:3px;gap:3px;margin:0 10px 3px}
+ body.creator-expanded .tab-btn{height:32px;font-size:12px}
+ body.creator-expanded .quick-bg-blend-bar{padding:3px 10px;gap:4px}
+ body.creator-expanded .quick-bg-chip,body.creator-expanded .bg-color-input{width:30px;height:30px}
+ body.creator-expanded .quick-match-btn,body.creator-expanded .quick-blend-select{height:30px}
+ body.creator-expanded .quick-swatch-strip{padding:1px 10px 4px;gap:3px}
+ body.creator-expanded .quick-swatch-dot{height:15px}
+ body.creator-expanded .panels-column{padding:6px 10px 12px;gap:6px}
+ body.creator-expanded .glass-group{padding:8px;gap:8px}
+ body.creator-expanded details.glass-group{padding:0}
+ body.creator-expanded details.glass-group>summary{padding:8px 10px;min-height:38px}
+ body.creator-expanded .slider-grid{gap:8px 12px}
+ body.creator-expanded .slider-box{gap:3px}
+ body.creator-expanded .dj-pad{height:38px}
+}
+
+/* Shared composition shelf: quiet utility controls, artwork-first thumbnails. */
+.composition-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}
+.composition-tools button,.composition-tools summary,.composition-tools select,.variation-control select{font:600 13px/1.2 system-ui,sans-serif;border:1px solid #46504f;border-radius:6px;background:#242b2c;color:#e9e8e0;min-height:36px;padding:6px 9px;cursor:pointer}
+.composition-tools button:hover,.composition-tools summary:hover{border-color:#a1d1c8}
+.composition-tools .favorite-current{color:#edc285;white-space:nowrap}
+.composition-tools details{grid-column:1/-1;border:1px solid #424849;border-radius:7px;background:#202426;overflow:hidden}
+.composition-tools details>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;border:0;border-radius:0;background:transparent;cursor:pointer}
+.composition-tools details>summary::-webkit-details-marker{display:none}
+.composition-tools details>summary:after{content:'+';margin-left:auto;padding-left:8px;color:#a7afac}
+.composition-tools details[open]>summary:after{content:'−'}
+.composition-tools .shelf-body{padding:8px;display:grid;gap:8px;border-top:1px solid #424849}
+.shelf-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.composition-tools .shelf-tabs button[aria-pressed="true"]{background:#3b3328;color:#edc285;border-color:#a58c65}
+.shelf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:7px;max-height:390px;overflow:auto}
+.shelf-item{display:grid;gap:4px;min-width:0}
+.composition-tools .shelf-restore{display:block;min-width:0;padding:3px;text-align:left;overflow:hidden}
+.shelf-restore img{width:100%;aspect-ratio:1;object-fit:contain;display:block;background:#111619;border-radius:4px}
+.shelf-restore span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 2px;font-size:11px;color:#c9ceca}
+.composition-tools .shelf-star{min-height:30px;color:#edc285;font-size:12px}
+.shelf-empty{grid-column:1/-1;color:#b9bfbc;font-size:13px;padding:8px 2px}
+.variation-control{display:flex;gap:8px;align-items:center;justify-content:space-between;color:#edc285;font-size:13px;min-width:0}
+.variation-control select{min-width:0;width:auto;color:#e9e8e0}
+.composition-tools .variation-control{min-width:0}
+.composition-tools .variation-control select{padding-inline:7px}
+@media(max-width:400px){.composition-tools{gap:5px}.composition-tools button,.composition-tools select,.variation-control select{font-size:12px;padding-inline:6px}.shelf-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.tabs{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.86fr) minmax(0,.9fr) minmax(0,.88fr)}
+#btn-roll-locks{color:var(--gold);border:1px solid transparent}
+#btn-roll-locks[aria-expanded="true"],#btn-roll-locks.has-locks{background:#3b3328;border-color:#a58c65}
+#composition-tools{margin:0}
+@media(min-width:900px){body:not(.creator-expanded) .canvas-frame{width:min(calc(100vw - 24px),65dvh,700px);height:min(calc(100vw - 24px),65dvh,700px)}}
+
+/* Artwork is the primary target; destructive actions are deliberately secondary. */
+#shelf-grid.shelf-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px;max-height:none;overflow:visible}
+#shelf-grid .shelf-item{display:grid;align-content:start;gap:5px}
+#shelf-grid .shelf-restore{display:block!important;width:100%;height:auto!important;min-height:0!important;max-height:none!important;padding:4px!important;overflow:hidden;text-align:left}
+#shelf-grid .shelf-restore img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#111619}
+#shelf-grid .shelf-star{justify-self:end;width:auto!important;height:auto!important;min-height:34px!important;padding:5px 10px!important;font:500 12px/1.25 system-ui,sans-serif;white-space:nowrap}
+#shelf-grid .shelf-star.is-removal{color:#b5acaa;background:transparent;border:1px solid transparent}
+#shelf-grid .shelf-star.is-removal:is(:hover,:focus-visible){color:#f2c6bb;border-color:#966c62;background:#342827}
+@media(max-width:600px){#shelf-grid.shelf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+dialog.safe-removal-dialog{position:fixed;inset:0;margin:auto;width:min(360px,calc(100% - 32px));max-width:calc(100% - 32px);height:fit-content!important;min-height:0!important;max-height:80vh;box-sizing:border-box;padding:18px;border:1px solid #59615e;border-radius:12px;background:#202627;color:#ecece6;box-shadow:0 12px 40px #0009;font:14px/1.5 system-ui,sans-serif}
+dialog.safe-removal-dialog::backdrop{background:#0009}
+.safe-removal-dialog h2{font:650 18px/1.3 system-ui,sans-serif;margin:0 0 8px;color:#efdfcd}
+.safe-removal-dialog p{margin:0 0 16px;color:#c5cbc7}
+.safe-removal-dialog form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+.safe-removal-dialog form button{height:auto;min-height:44px;padding:8px;font:600 14px/1.2 system-ui,sans-serif;border-radius:7px;border:1px solid #805d55;background:#3c2927;color:#f0c4b9}
+.safe-removal-dialog form button[value="cancel"]{border-color:#7ca69a;background:#314844;color:#e1f5ed}
+
+ .roll-quick-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:4px 0;align-items:center}
+.roll-quick-actions .variation-control{background:var(--panel);border:1px solid #424849;padding:3px 8px;border-radius:6px}
+.roll-quick-actions .favorite-current{color:#edc285;background:#292722;border:1px solid #8e7958;border-radius:6px;font-size:12px;min-height:34px;white-space:nowrap;padding:4px 10px}
+#composition-tools{grid-template-columns:1fr}
+</style>
+</head>
+<body class="pinned-stage creator-expanded">
+  <div class="app-shell">
+    <!-- 1. Top Branded Header Banner -->
+    <header class="brand-header">
+      <svg class="brand-header-bg" viewBox="0 0 600 52" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 14 H135 L165 26 H215" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2" fill="none" />
+        <path d="M0 38 H145 L175 26 H215" stroke="#34d399" stroke-opacity="0.4" stroke-width="1.2" fill="none" />
+        <path d="M600 14 H465 L435 26 H385" stroke="#f5b942" stroke-opacity="0.42" stroke-width="1.2" fill="none" />
+        <path d="M600 38 H455 L425 26 H385" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1.2" fill="none" />
+      </svg>
+      <div class="brand-header-content">
+        <svg class="brand-logo" width="30" height="30" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <polygon points="24,3 43,13.8 43,34.2 24,45 5,34.2 5,13.8" stroke="#38bdf8" stroke-width="1.8" />
+          <circle cx="24" cy="24" r="13" stroke="#7dd3fc" stroke-width="1.2" stroke-dasharray="4 3" />
+          <polygon points="24,9 37,32 11,32" stroke="#34d399" stroke-width="1.4" fill="none" />
+          <polygon points="24,39 37,16 11,16" stroke="#f5b942" stroke-width="1.4" fill="none" />
+          <circle cx="24" cy="24" r="4" fill="#38bdf8" />
+        </svg>
+        <div class="brand-text-stack">
+          <span class="brand-title">Aetheric Loom</span>
+          <span class="brand-subtitle">Created by David A Senecal</span>
+        </div>
+      </div>
+    </header>
+    <div id="direct-handoff-status" role="status" aria-live="polite"><div id="direct-handoff-message"></div><button id="direct-handoff-retry" type="button" hidden>Retry transfer</button><button id="direct-handoff-dismiss" type="button" hidden>Dismiss</button></div>
+    <dialog id="direct-handoff-choice" aria-labelledby="direct-handoff-title"><h2 id="direct-handoff-title">Choose a source</h2><p id="direct-handoff-instruction" class="ui-guidance"></p><div class="handoff-options" id="direct-handoff-options"></div></dialog>
+    <nav class="companion-nav" aria-label="Companion instrument and artist website">
+      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=29" target="_self">Open Sigil Engine</a>
+      <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
+    </nav>
+
+    <!-- 2. Single-Row 6-Button Action Bar -->
+    <nav class="top-actions-bar" aria-label="Primary actions">
+      <label class="btn-act import" for="multi-file-input" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('multi-file-input').click();}">Import media</label>
+      <input id="multi-file-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" multiple />
+      <input id="single-slot-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" />
+      <button id="btn-demos" class="btn-act active-emerald" type="button">Demos: ON</button>
+      <button id="btn-audio-top" class="btn-act" type="button">🔇 Audio</button>
+      <button id="btn-pin" class="btn-act active-emerald" type="button" aria-pressed="true" title="Keep the canvas visible while scrolling">Pin: ON</button>
+      <button id="btn-play" class="btn-act" type="button">❚❚ Pause</button>
+      <button id="btn-creator" class="btn-act active-gold" type="button" aria-pressed="false" title="Enlarge the artwork preview">Enlarge view</button>
+    </nav>
+
+    <div class="workbench">
+      <!-- Stage Column -->
+      <div class="stage-column">
+        <!-- 3. Square Canvas2D Stage -->
+        <main class="stage-wrap">
+          <div id="canvas-frame" class="canvas-frame" title="Tap or drop up to 4 videos/images into A–D">
+            <canvas id="main-canvas"></canvas>
+            <div id="rec-badge" class="rec-badge">
+              <span class="rec-dot"></span>
+              <span id="rec-timer">REC 00:00</span>
+            </div>
+          </div>
+        </main>
+
+        <!-- 4. Compact Diagnostics Bar -->
+        <div class="diag-bar">
+          <span id="diag-summary" class="diag-summary">C2D · source-over · off · 1.00×</span>
+          <span id="diag-fps" class="diag-fps">60 FPS</span>
+        </div>
+
+        <!-- 5. Roll, Undo and Tab Navigation -->
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" type="button" data-tab="fx">Mix</button>
+          <button class="tab-btn" type="button" data-tab="slice">Slice</button>
+          <button class="tab-btn" type="button" data-tab="export">Export</button>
+          <button id="btn-undo" class="tab-btn" type="button" disabled>Undo</button>
+          <button id="btn-roll-nav" class="tab-btn roll-tab" type="button">Roll</button>
+          <button id="btn-roll-locks" class="tab-btn" type="button" aria-controls="roll-locks-panel" aria-expanded="false">Locks</button>
+        </div>
+        <div class="roll-quick-actions" aria-label="Randomization options">
+    <label class="variation-control" for="variation-level">Variation <select id="variation-level"><option value="1">Subtle</option><option value="2" selected>Balanced</option><option value="3">Radical</option></select></label>
+    <button id="favorite-current" class="favorite-current" type="button">☆ Favorite</button>
+        </div>
+        <div class="quick-bg-blend-bar" aria-label="Background color and blend mode">
+          <button id="quick-bg-chip" class="quick-bg-chip" type="button" title="Cycle background swatch" style="background:#f2eadb;"></button>
+          <input id="bg-picker" class="bg-color-input" type="color" value="#f2eadb" aria-label="Background Color Picker" title="Pick custom background color" />
+          <button id="btn-match-bg-top" class="quick-match-btn" type="button">Match BG</button>
+          <select id="blend-select-top" class="quick-blend-select" aria-label="Global Blend Mode"></select>
+        </div>
+        <div id="quick-swatch-strip" class="quick-swatch-strip" aria-label="Background color presets"></div>
+      </div>
+
+      <!-- Inspector Panels Column -->
+      <div class="panels-column">
+        <details id="roll-locks-panel" class="glass-group roll-lock-panel">
+          <summary><span>Roll locks</span><span id="roll-lock-count" class="card-meta" aria-live="polite">0 of 4 locked</span></summary>
+          <div class="details-body roll-lock-body">
+            <div class="roll-lock-grid" role="group" aria-label="Settings preserved during Roll">
+              <button class="roll-lock-btn" data-roll-lock="color" type="button" aria-pressed="false"><span>Color &amp; shade</span><span class="lock-status">Unlocked</span></button>
+              <button class="roll-lock-btn" data-roll-lock="blend" type="button" aria-pressed="false"><span>Blend mode</span><span class="lock-status">Unlocked</span></button>
+              <button class="roll-lock-btn" data-roll-lock="slice" type="button" aria-pressed="false"><span>Slice pattern</span><span class="lock-status">Unlocked</span></button>
+              <button class="roll-lock-btn" data-roll-lock="symmetry" type="button" aria-pressed="false"><span>Symmetry</span><span class="lock-status">Unlocked</span></button>
+            </div>
+            <div class="roll-lock-footer"><span class="ui-guidance">Locks preserve settings when rolling. Manual edits still work.</span><button class="roll-lock-clear" id="btn-clear-roll-locks" type="button" hidden>Clear locks</button></div>
+          </div>
+        </details>
+<div id="composition-tools" class="composition-tools">
+    <details id="composition-shelf">
+      <summary><span>Composition history</span><span id="shelf-count" style="margin-left:auto;color:#b9bfbc;font-size:12px"></span></summary>
+      <div class="shelf-body">
+        <div class="shelf-tabs" role="group" aria-label="Composition collection"><button id="shelf-recent" type="button" aria-pressed="true">Recent</button><button id="shelf-favorites" type="button" aria-pressed="false">Favorites</button></div>
+        <div id="shelf-grid" class="shelf-grid" aria-live="polite"></div>
+      </div>
+    </details>
+  </div>
+        <!-- TAB 1: FX & REMIX -->
+        <section class="tab-panel active" id="panel-fx">
+          <!-- Lowered Sources (A–D) & Feathered Paper Luma-Key -->
+          <div class="glass-group">
+            <div class="card-header">
+              <span class="card-title">Source media · A–D</span>
+              <span id="sources-count" class="card-meta">0/4</span>
+            </div>
+            <div id="slot-grid" class="slot-grid"></div>
+            <div class="row-grid-2">
+              <button id="btn-luma" class="pill-btn" type="button">Luma-Key: OFF</button>
+              <button id="btn-clear-slots" class="pill-btn" type="button">Clear A–D</button>
+              <button id="btn-roll" class="pill-btn active" hidden type="button">Roll</button>
+            </div>
+          </div>
+          <!-- Dynamics Card above DJ Pads -->
+          <div class="glass-group">
+            <div class="card-header">
+              <span class="card-title">Motion &amp; symmetry</span>
+              <span id="val-tempo-sum" class="card-meta mono">1.00×</span>
+            </div>
+            <div class="slider-grid">
+              <div class="slider-box">
+                <div class="slider-top"><span>Tempo / Video Speed</span><span id="val-tempo" class="mono">1.00×</span></div>
+                <input id="slider-tempo" type="range" min="0.25" max="2.5" step="0.05" value="1.0" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-top"><span>Rotation Speed</span><span id="val-rot" class="mono">0.00</span></div>
+                <input id="slider-rot" type="range" min="-2" max="2" step="0.02" value="0" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-top"><span>Pulse / Breathe</span><span id="val-pulse" class="mono">0%</span></div>
+                <input id="slider-pulse" class="gold-range" type="range" min="0" max="100" step="1" value="0" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-top"><span>Kaleidoscope Fold</span><span id="val-fold" class="mono">1x</span></div>
+                <select id="fold-select" class="select-dark" style="height:28px;">
+                  <option value="1">1x</option>
+                  <option value="2">2x</option>
+                  <option value="4">4x</option>
+                  <option value="6">6x</option>
+                  <option value="8">8x</option>
+                  <option value="12">12x</option>
+                </select>
+              </div>
+            </div>
+            <div class="slider-box">
+              <div class="slider-top"><span>BG Brightness / Darkness</span><span id="val-bg-shade" class="mono">0%</span></div>
+              <input id="slider-bg-shade" type="range" min="-85" max="85" step="1" value="0" />
+            </div>
+          </div>
+
+          <!-- DJ Pads -->
+          <div class="glass-group">
+            <div class="card-header">
+              <span class="card-title">Performance pads</span>
+              <span id="latch-label" class="card-meta mono">OFF</span>
+            </div>
+            <div class="pad-hint">Hold to engage · double-tap to latch</div>
+            <div class="dj-grid">
+              <button class="dj-pad" type="button" data-pad="spin"><span>⚡ Spin Burst</span><small>4x Rot</small></button>
+              <button class="dj-pad" type="button" data-pad="mirror"><span>❖ Snap Mirror</span><small>4-Way</small></button>
+              <button class="dj-pad" type="button" data-pad="uvjolt"><span>💥 UV Jolt</span><small>Scramble</small></button>
+              <button class="dj-pad" type="button" data-pad="slotwhip"><span>🔄 Slot Whip</span><small>A→D Fast</small></button>
+              <button class="dj-pad" type="button" data-pad="chromatic"><span>🌈 RGB Split</span><small>Chroma</small></button>
+              <button class="dj-pad" type="button" data-pad="reverse"><span>⏪ Reverse</span><small>-3x</small></button>
+            </div>
+            <div class="row-flex">
+              <button id="btn-latch" class="pill-btn" type="button" style="flex:1;">Latch Mode: OFF</button>
+              <button id="btn-unlock" class="pill-btn" type="button" style="flex:1;">Unlock All</button>
+              <button id="btn-pingpong" class="pill-btn" type="button" style="flex:1;">Ping-Pong: OFF</button>
+            </div>
+          </div>
+
+          <!-- Collapsible Sound synthesis -->
+          <details class="glass-group">
+            <summary>
+              <span>Sound synthesis</span>
+              <span id="synth-readout" class="mono">D₁ · 220 HZ</span>
+            </summary>
+            <div class="details-body">
+              <div class="row-flex">
+                <button id="btn-audio-card" class="pill-btn" type="button">Audio: OFF</button>
+                <button id="btn-roll-audio" class="pill-btn active" type="button">Roll Audio</button>
+                <select id="synth-scale" class="select-dark" style="flex:1;">
+                  <option value="pentatonic">Pentatonic</option>
+                  <option value="lydian">Lydian</option>
+                  <option value="minor">Minor</option>
+                  <option value="dorian">Dorian</option>
+                </select>
+              </div>
+              <div class="row-flex">
+                <select id="synth-timbre" class="select-dark" style="flex:1;">
+                  <option value="pad">Warm Pad</option>
+                  <option value="bell">Crystal Bell</option>
+                  <option value="drone">Drone Choir</option>
+                  <option value="pulse">Analog Pulse</option>
+                </select>
+                <select id="synth-arp" class="select-dark" style="flex:1;">
+                  <option value="off">Arp OFF</option>
+                  <option value="up">Arp Up</option>
+                  <option value="down">Arp Down</option>
+                  <option value="pingpong">Ping-Pong</option>
+                  <option value="random">Random</option>
+                </select>
+              </div>
+              <div class="slider-grid">
+                <div class="slider-box">
+                  <div class="slider-top"><span>Master Volume</span><span id="val-vol" class="mono">32%</span></div>
+                  <input id="slider-vol" class="emerald-range" type="range" min="0" max="100" value="32" />
+                </div>
+                <div class="slider-box">
+                  <div class="slider-top"><span>Space / Echo</span><span id="val-space" class="mono">30%</span></div>
+                  <input id="slider-space" class="emerald-range" type="range" min="0" max="85" value="30" />
+                </div>
+                <div class="slider-box">
+                  <div class="slider-top"><span>Breathing LFO</span><span id="val-breath" class="mono">25%</span></div>
+                  <input id="slider-breath" class="emerald-range" type="range" min="0" max="100" value="25" />
+                </div>
+                <div class="slider-box">
+                  <div class="slider-top"><span>Arp Rate</span><span id="val-arp-rate" class="mono">1.0×</span></div>
+                  <input id="slider-arp-rate" class="emerald-range" type="range" min="0.5" max="4.0" step="0.1" value="1.0" />
+                </div>
+              </div>
+            </div>
+          </details>
+
+        </section>
+
+        <!-- TAB 2: Slice -->
+        <section class="tab-panel" id="panel-slice">
+          <div class="glass-group">
+            <div class="card-header">
+              <span class="card-title">Slice patterns</span>
+              <span id="slice-active-label" class="card-meta mono">OFF</span>
+            </div>
+            <div id="slice-mode-grid" class="row-grid-2"></div>
+            <div class="slider-grid">
+              <div class="slider-box">
+                <div class="slider-top"><span>Count</span><span id="val-scount" class="mono">12</span></div>
+                <input id="slider-scount" type="range" min="3" max="32" value="12" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-top"><span>Gap / Gutter</span><span id="val-sgap" class="mono">0px</span></div>
+                <input id="slider-sgap" type="range" min="0" max="16" value="0" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-top"><span>Scatter</span><span id="val-sscatter" class="mono">0%</span></div>
+                <input id="slider-sscatter" type="range" min="0" max="100" value="0" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-top"><span>Angle Lock</span><span id="val-sangle" class="mono">0°</span></div>
+                <input id="slider-sangle" type="range" min="0" max="180" value="0" />
+              </div>
+            </div>
+            <div class="slider-box">
+              <div class="slider-top"><span>Slip UV</span><span id="val-slip" class="mono">0%</span></div>
+              <input id="slider-slip" type="range" min="0" max="100" value="0" />
+            </div>
+            <div class="row-flex">
+              <button id="btn-regen-cuts" class="pill-btn active" type="button" style="flex:1;">↻ Regenerate Cuts</button>
+              <button id="btn-mirror-shards" class="pill-btn" type="button" style="flex:1;">Mirror Shards: OFF</button>
+              <button id="btn-zoom-step" class="pill-btn" type="button" style="flex:1;">Zoom Aperture: OFF</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: EXPORT -->
+        <section class="tab-panel" id="panel-export">
+          <div class="glass-group">
+            <div class="card-header">
+              <span class="card-title">Export artwork</span>
+              <span class="card-meta mono">PNG · VIDEO</span>
+            </div>
+            <div class="row-grid-2">
+              <button id="btn-png" class="btn-export emerald" type="button">Save PNG</button>
+              <button id="btn-rec" class="btn-export primary" type="button">Record video</button>
+            </div>
+            <a id="dl-video" class="download-link" href="#" download="aetheric-loom-david-a-senecal.mp4">↓ Download Video</a>
+            <div class="card-header preset-heading"><span class="card-title">Preset library</span></div>
+            <div class="preset-name-row row-flex">
+              <input id="preset-name" class="text-input" type="text" placeholder="Preset name…" />
+              <button id="btn-save-preset" class="btn-export primary" type="button" style="min-height:32px;">Save</button>
+            </div>
+            <div class="row-grid-2">
+              <button id="btn-export-json" class="btn-export" type="button" style="min-height:32px;">Export JSON</button>
+              <button id="btn-import-json" class="btn-export" type="button" style="min-height:32px;">Import JSON</button>
+              <input id="loom-preset-input" type="file" accept=".json,application/json" class="sr-file-input" />
+            </div>
+            <div id="lib-list" class="lib-list"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="hidden-media-bin" aria-hidden="true"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const byId = (id) => document.getElementById(id);
+      const on = (id, ev, fn) => { const el = byId(id); if (el) el.addEventListener(ev, fn); return el; };
+      const setText = (id, v) => { const el = byId(id); if (el) el.textContent = String(v); };
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+      const SLOT_LABELS = ["A", "B", "C", "D"];
+      const SLOT_COLORS = ["#38bdf8", "#f5b942", "#e879f9", "#34d399"];
+      const BG_SWATCHES = [
+        { hex: "#f2eadb", name: "Warm Paper" },
+        { hex: "#faf5ea", name: "Archival" },
+        { hex: "#ede4d3", name: "Cream" },
+        { hex: "#334155", name: "Slate" },
+        { hex: "#1e293b", name: "Charcoal" },
+        { hex: "#3b1214", name: "Deep Crimson" },
+        { hex: "#0f291e", name: "Forest" },
+        { hex: "#0f172a", name: "Midnight" },
+        { hex: "#070b14", name: "Obsidian" }
+      ];
+      const BLENDS = [
+        "source-over", "multiply", "screen", "overlay", "darken", "lighten",
+        "color-burn", "color-dodge", "hard-light", "difference"
+      ];
+      const SLICE_MODES = [
+        "off", "line-slice", "horizontal-strips", "vertical-strips", "diagonal-ribbons",
+        "grid-checker", "wedges", "voronoi", "concentric-rings", "spiral-blades",
+        "hex-tess", "chevron-loom", "astrolabe-rings", "harmonic-wave", "bsp-strips",
+        "star-burst", "aperture-blades", "venetian-tilt", "quadtree-pulse"
+      ];
+      const LIB_KEY = "aetheric_loom_presets_v9";
+      const SEQ_KEY = "aetheric_loom_export_seq_v1";
+
+      const ROLL_LOCK_KEY = "aetheric_loom_roll_locks_v1";
+      const ROLL_GROUPS = { color: ["canvasBase","bgShade"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","sliceScatter","sliceAngle"], symmetry: ["kaleido"] };
+      function loadRollLocks() {
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem(ROLL_LOCK_KEY) || "{}") || {}; } catch (_) {}
+        return Object.fromEntries(Object.keys(ROLL_GROUPS).map(key => [key, saved[key] === true]));
+      }
+      const state = {
+        playing: true,
+        showDemos: true,
+        pinned: true,
+        creatorExpanded: (()=>{try{return localStorage.getItem("loom_view_v24")!=="large";}catch(_){return true;}})(),
+        tab: "fx",
+        globalTime: 0,
+        rotation: 0,
+        rotSpeed: 0,
+        tempo: 1.0,
+        kaleido: 1,
+        pulse: 0,
+        pingPong: false,
+        globalBlend: "source-over",
+        canvasBase: "#f2eadb",
+        bgShade: 0,
+        globalLumaKey: false,
+        globalLumaThreshold: 205,
+        sliceMode: "off",
+        sliceCount: 12,
+        sliceGap: 0,
+        sliceScatter: 0,
+        sliceAngle: 0,
+        slipUv: 0,
+        mirrorShards: false,
+        zoomAperture: false,
+        sliceSeed: 1337,
+        cutLines: [],
+        pads: { spin: false, mirror: false, uvjolt: false, slotwhip: false, chromatic: false, reverse: false },
+        padLatched: { spin: false, mirror: false, uvjolt: false, slotwhip: false, chromatic: false, reverse: false },
+        latchMode: false,
+        spinMul: 1.0,
+        rollHistory: [],
+        rollLocks: loadRollLocks(),
+        swapTarget: null,
+        audioEnabled: false,
+        audioVolume: 0.32,
+        audioSpace: 30,
+        audioBreath: 25,
+        arpRate: 1.0,
+        synthScale: "pentatonic",
+        synthTimbre: "pad",
+        synthArp: "off",
+        slots: []
+      };
+
+      let toastTimer = null;
+      function toast(msg) {
+        const el = byId("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function nextExportSeq() {
+        let n = 1;
+        try {
+          const prev = parseInt(localStorage.getItem(SEQ_KEY) || "0", 10);
+          n = Number.isFinite(prev) && prev >= 0 ? prev + 1 : 1;
+          localStorage.setItem(SEQ_KEY, String(n));
+        } catch (_) {}
+        const pad = String(n).padStart(3, "0");
+        return { n, pad, id: `AL-${pad}` };
+      }
+
+      function drawExportFooter(ctx, w, h) {
+        const barH = Math.max(26, Math.round(h * 0.048));
+        ctx.save();
+        ctx.fillStyle = "rgba(7, 11, 20, 0.9)";
+        ctx.fillRect(0, h - barH, w, barH);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.55)";
+        ctx.fillRect(0, h - barH, w, 2);
+        ctx.font = `700 ${Math.max(10, Math.round(barH * 0.42))}px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif`;
+        ctx.fillStyle = "#f8fafc";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Aetheric Loom · Created by David A Senecal", w / 2, h - barH / 2 + 0.5);
+        ctx.restore();
+      }
+
+      function mulberry32(a) {
+        return () => {
+          let t = (a += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const mainCanvas = byId("main-canvas");
+      const mainCtx = mainCanvas.getContext("2d", { alpha: false });
+      const workCanvas = document.createElement("canvas");
+      const workCtx = workCanvas.getContext("2d");
+      const chromaCanvas = document.createElement("canvas");
+      const chromaCtx = chromaCanvas.getContext("2d");
+      const recCanvas = document.createElement("canvas");
+      const recCtx = recCanvas.getContext("2d");
+      let renderSize = 720;
+
+      function resizeCanvas() {
+        const frame = byId("canvas-frame");
+        if (!frame) return;
+        const rect = frame.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const side = Math.max(360, Math.min(900, Math.round(Math.max(rect.width, 320) * dpr)));
+        if (mainCanvas.width !== side || mainCanvas.height !== side) {
+          renderSize = side;
+          [mainCanvas, workCanvas, chromaCanvas].forEach((c) => { c.width = side; c.height = side; });
+        }
+      }
+
+      for (let i = 0; i < 4; i++) {
+        const demoCanvas = document.createElement("canvas");
+        demoCanvas.width = 512;
+        demoCanvas.height = 512;
+        const scratchCanvas = document.createElement("canvas");
+        scratchCanvas.width = 256;
+        scratchCanvas.height = 256;
+        state.slots.push({
+          id: i, label: SLOT_LABELS[i], color: SLOT_COLORS[i],
+          hasVideo: false, mediaType: null, name: "", ext: "", enabled: true,
+          videoEl: null, imageEl: null, blobUrl: null,
+          demoCanvas, demoCtx: demoCanvas.getContext("2d"),
+          scratchCanvas, scratchCtx: scratchCanvas.getContext("2d", { willReadFrequently: true }),
+          virtualTime: 0, dir: 1, lastSeek: 0, fsBlocked: false,
+          manualSeeking: false, playPending: false, lastPlayAttempt: -Infinity
+        });
+      }
+
+      function exitAnyFullscreen() {
+        try { if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (_) {}
+        try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (_) {}
+        state.slots.forEach((s) => {
+          const v = s.videoEl;
+          if (!v) return;
+          try { if (v.webkitDisplayingFullscreen && v.webkitExitFullscreen) v.webkitExitFullscreen(); } catch (_) {}
+        });
+      }
+
+      function drawDemoSigil(slot, t) {
+        const ctx = slot.demoCtx, s = slot.demoCanvas.width, cx = s / 2, cy = s / 2;
+        ctx.clearRect(0, 0, s, s);
+        ctx.save();
+        ctx.translate(cx, cy);
+        const outerR = s * (0.20 - slot.id * 0.012);
+        const innerR = outerR * 0.56;
+        const sides = [6, 4, 8, 3][slot.id];
+        const phase = t * (0.45 + slot.id * 0.12) * (slot.id % 2 === 0 ? 1 : -1);
+
+        ctx.strokeStyle = slot.color;
+        ctx.lineWidth = 1.8;
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath();
+        ctx.arc(0, 0, outerR * 1.06, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.globalAlpha = 0.92;
+        ctx.lineWidth = 2.2;
+        ctx.rotate(phase);
+        ctx.beginPath();
+        for (let i = 0; i <= sides; i++) {
+          const a = (i * Math.PI * 2) / sides;
+          if (i === 0) ctx.moveTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
+          else ctx.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = 0.78;
+        ctx.lineWidth = 1.6;
+        ctx.rotate(-phase + Math.PI / sides);
+        ctx.beginPath();
+        for (let i = 0; i <= sides; i++) {
+          const a = (i * Math.PI * 2) / sides;
+          if (i === 0) ctx.moveTo(Math.cos(a) * innerR, Math.sin(a) * innerR);
+          else ctx.lineTo(Math.cos(a) * innerR, Math.sin(a) * innerR);
+        }
+        ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function applyFeatheredLumaKey(slot, src) {
+        const vw = src.videoWidth || src.naturalWidth || src.width || 0;
+        const vh = src.videoHeight || src.naturalHeight || src.height || 0;
+        if (!vw || !vh) return src;
+        const sc = Math.min(1, 420 / Math.max(vw, vh));
+        const sw = Math.max(1, Math.round(vw * sc));
+        const sh = Math.max(1, Math.round(vh * sc));
+        if (slot.scratchCanvas.width !== sw || slot.scratchCanvas.height !== sh) {
+          slot.scratchCanvas.width = sw;
+          slot.scratchCanvas.height = sh;
+        }
+        slot.scratchCtx.clearRect(0, 0, sw, sh);
+        try {
+          slot.scratchCtx.drawImage(src, 0, 0, sw, sh);
+          const img = slot.scratchCtx.getImageData(0, 0, sw, sh);
+          const d = img.data, th = state.globalLumaThreshold, feather = 24;
+          for (let i = 0; i < d.length; i += 4) {
+            const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            if (l >= th) d[i + 3] = 0;
+            else if (l >= th - feather) d[i + 3] = Math.round(d[i + 3] * ((th - l) / feather));
+          }
+          slot.scratchCtx.putImageData(img, 0, 0);
+          return slot.scratchCanvas;
+        } catch (_) {
+          return src;
+        }
+      }
+
+      function getSlotDrawable(slot) {
+        if (!slot || !slot.enabled) return null;
+        if (!slot.hasVideo) return state.showDemos ? slot.demoCanvas : null;
+        if (slot.mediaType === "image" && slot.imageEl && slot.imageEl.complete && slot.imageEl.naturalWidth > 0) {
+          return state.globalLumaKey ? applyFeatheredLumaKey(slot, slot.imageEl) : slot.imageEl;
+        }
+        if (slot.videoEl && slot.videoEl.readyState >= 2) {
+          return state.globalLumaKey ? applyFeatheredLumaKey(slot, slot.videoEl) : slot.videoEl;
+        }
+        return null;
+      }
+
+      function applyTempoToVideos() {
+        const rate = clamp(state.tempo, 0.25, 2.5);
+        state.slots.forEach((s) => {
+          if (s.videoEl) {
+            try { s.videoEl.playbackRate = rate; } catch (_) {}
+          }
+        });
+      }
+
+      function safeInlinePlay(v, slot) {
+        if (!v || !v.src || !slot || slot.videoEl !== v || !slot.enabled ||
+            !state.playing || state.pads.reverse || state.pingPong || slot.playPending) return;
+        try {
+          if (v.webkitDisplayingFullscreen) {
+            if (slot) slot.fsBlocked = true;
+            try { v.pause(); } catch (_) {}
+            exitAnyFullscreen();
+            return;
+          }
+          v.muted = true;
+          v.defaultMuted = true;
+          v.loop = true;
+          v.controls = false;
+          v.playsInline = true;
+          v.webkitPlaysInline = true;
+          v.setAttribute("playsinline", "");
+          v.setAttribute("webkit-playsinline", "");
+          try { v.playbackRate = clamp(state.tempo, 0.25, 2.5); } catch (_) {}
+          if (v.paused) {
+            slot.lastPlayAttempt = performance.now();
+            // Allow native playback to recover without the manual seek loop pausing it.
+            slot.fsBlocked = false;
+            const p = v.play();
+            if (p && typeof p.then === "function") {
+              slot.playPending = true;
+              p.then(() => {
+                if (slot.videoEl !== v) return;
+                slot.playPending = false;
+                if (!v.webkitDisplayingFullscreen) slot.fsBlocked = false;
+                if (!state.playing || !slot.enabled || state.pads.reverse || state.pingPong) {
+                  try { v.pause(); } catch (_) {}
+                }
+              }, (err) => {
+                if (slot.videoEl !== v) return;
+                slot.playPending = false;
+                // A quick Reverse/Play toggle may interrupt a pending play; retry normally.
+                if ((!err || err.name !== "AbortError") && state.playing && slot.enabled &&
+                    !state.pads.reverse && !state.pingPong) slot.fsBlocked = true;
+              });
+            } else {
+              slot.fsBlocked = false;
+            }
+          } else {
+            slot.fsBlocked = false;
+          }
+        } catch (_) {
+          if (state.playing && slot.enabled && !state.pads.reverse && !state.pingPong) slot.fsBlocked = true;
+        }
+      }
+
+      function resumeActiveVideos() {
+        if (!state.playing || state.pads.reverse || state.pingPong) return;
+        state.slots.forEach((s) => {
+          if (s.enabled && s.videoEl) safeInlinePlay(s.videoEl, s);
+        });
+      }
+
+      function revokeSlotMedia(s) {
+        s.mediaRevision = (s.mediaRevision || 0) + 1;
+        s.mediaFile = null;
+        if (s.videoEl) {
+          try { s.videoEl.pause(); s.videoEl.removeAttribute("src"); s.videoEl.load(); } catch (_) {}
+          if (s.videoEl.parentNode) s.videoEl.parentNode.removeChild(s.videoEl);
+          s.videoEl = null;
+        }
+        s.imageEl = null;
+        if (s.blobUrl) {
+          try { URL.revokeObjectURL(s.blobUrl); } catch (_) {}
+          s.blobUrl = null;
+        }
+        s.fsBlocked = false;
+        s.manualSeeking = false;
+        s.playPending = false;
+        s.lastSeek = 0;
+        s.lastPlayAttempt = -Infinity;
+      }
+
+      function loadFileIntoSlot(file, id) {
+        const s = state.slots[id];
+        if (!s || !file) return;
+        revokeSlotMedia(s);
+        const isImg = (file.type && file.type.startsWith("image/")) || /\.(jpg|jpeg|png|heic|webp)$/i.test(file.name || "");
+        s.hasVideo = true;
+        s.enabled = true;
+        s.name = file.name || `Slot ${s.label}`;
+        s.ext = ((file.name || "").split(".").pop() || (isImg ? "IMG" : "VID")).toUpperCase().slice(0, 4);
+        s.mediaFile = file;
+        s.blobUrl = URL.createObjectURL(file);
+        s.virtualTime = 0;
+        if (isImg) {
+          s.mediaType = "image";
+          const img = new Image();
+          img.onload = () => { renderSlots(); toast(`Loaded ${s.label}: ${s.ext}`); };
+          img.src = s.blobUrl;
+          s.imageEl = img;
+        } else {
+          s.mediaType = "video";
+          const v = document.createElement("video");
+          v.controls = false;
+          v.muted = true;
+          v.defaultMuted = true;
+          v.loop = true;
+          v.playsInline = true;
+          v.webkitPlaysInline = true;
+          v.disablePictureInPicture = true;
+          v.setAttribute("muted", "");
+          v.setAttribute("loop", "");
+          v.setAttribute("playsinline", "");
+          v.setAttribute("webkit-playsinline", "");
+          v.setAttribute("x-webkit-airplay", "deny");
+          const onFs = (ev) => {
+            ev.preventDefault(); ev.stopPropagation();
+            s.fsBlocked = true;
+            try { v.pause(); } catch (_) {}
+            try { if (v.webkitExitFullscreen) v.webkitExitFullscreen(); } catch (_) {}
+            exitAnyFullscreen();
+          };
+          v.addEventListener("webkitbeginfullscreen", onFs, true);
+          v.addEventListener("fullscreenchange", onFs, true);
+          v.addEventListener("webkitfullscreenchange", onFs, true);
+          byId("hidden-media-bin").appendChild(v);
+          v.src = s.blobUrl;
+          v.load();
+          v.addEventListener("canplay", () => {
+            s.virtualTime = v.currentTime || 0;
+            if (state.playing && s.enabled && !s.fsBlocked) safeInlinePlay(v, s);
+            renderSlots();
+          });
+          s.videoEl = v;
+        }
+        renderSlots();
+        scheduleLoomSessionSave();
+      }
+
+      function rebuildCuts(seed) {
+        state.sliceSeed = seed >>> 0;
+        const rng = mulberry32(state.sliceSeed);
+        state.cutLines = Array.from({ length: 6 }, (_, i) => {
+          const a = (i * 137.508 + rng() * 18) * (Math.PI / 180);
+          return {
+            x1: 0.5 - Math.cos(a) * 1.25, y1: 0.5 - Math.sin(a) * 1.25,
+            x2: 0.5 + Math.cos(a) * 1.25, y2: 0.5 + Math.sin(a) * 1.25,
+            color: SLOT_COLORS[i % 4], ph: rng() * Math.PI * 2
+          };
+        });
+      }
+
+      function clipPoly(poly, ax, ay, bx, by, left) {
+        const out = [];
+        const side = (px, py) => ((bx - ax) * (py - ay) - (by - ay) * (px - ax)) * (left ? 1 : -1);
+        for (let i = 0; i < poly.length; i++) {
+          const p = poly[i], q = poly[(i + 1) % poly.length];
+          const sp = side(p.x, p.y), sq = side(q.x, q.y);
+          if (sp >= 0) out.push(p);
+          if ((sp >= 0) !== (sq >= 0)) {
+            const t = Math.abs(sp - sq) < 1e-6 ? 0.5 : sp / (sp - sq);
+            out.push({ x: p.x + t * (q.x - p.x), y: p.y + t * (q.y - p.y) });
+          }
+        }
+        return out;
+      }
+
+      function drawShard(ctx, src, w, h, i, t, pulse, op, opts = {}) {
+        if (!src) return;
+        const dw = src.videoWidth || src.naturalWidth || src.width || 1;
+        const dh = src.videoHeight || src.naturalHeight || src.height || 1;
+        const isDemo = state.slots.some((s) => s.demoCanvas === src);
+        const stepZoom = state.zoomAperture ? [0.85, 1.0, 1.22][i % 3] : 1.0;
+        const fit = isDemo
+          ? Math.min(w / dw, h / dh) * 0.72 * stepZoom
+          : Math.max(w / dw, h / dh) * (opts.scale || 1.08) * stepZoom;
+
+        const scatterAmt = isDemo ? 0 : (state.sliceScatter / 100) * 0.22;
+        const uvAmt = isDemo ? 0 : (state.pads.uvjolt ? 0.24 : (state.slipUv / 100) * 0.24);
+        const ang = i * 2.399 + t * 0.3;
+
+        ctx.save();
+        ctx.clip();
+        ctx.globalCompositeOperation = op;
+        ctx.translate(
+          w / 2 + Math.cos(ang) * w * scatterAmt + Math.sin(t * 1.4 + i) * w * uvAmt + (isDemo ? 0 : (opts.dx || 0)),
+          h / 2 + Math.sin(ang) * h * scatterAmt + Math.cos(t * 1.1 + i) * h * uvAmt + (isDemo ? 0 : (opts.dy || 0))
+        );
+        if (opts.rot) ctx.rotate(opts.rot);
+        if (state.mirrorShards && i % 2 === 1) ctx.scale(-1, 1);
+        ctx.scale(pulse, pulse);
+        try {
+          ctx.drawImage(src, (-dw * fit) / 2, (-dh * fit) / 2, dw * fit, dh * fit);
+        } catch (_) {
+          // Video frames may be temporarily unavailable during a seek.
+        } finally { ctx.restore(); }
+
+        if (state.sliceGap > 0) {
+          ctx.save();
+          ctx.strokeStyle = getEffectiveBgHex();
+          ctx.lineWidth = state.sliceGap;
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.strokeStyle = SLOT_COLORS[i % 4];
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawSlices(w, h) {
+        const pool = state.slots.filter((s) => s.enabled && (s.hasVideo || state.showDemos));
+        const act = pool.length ? pool : state.slots;
+        const whip = state.pads.slotwhip ? Math.floor(state.globalTime * 7) : 0;
+        const pick = (i) => getSlotDrawable(act[(i + whip) % act.length]);
+        const pulse = 1 + Math.sin(state.globalTime * 2.1) * ((state.pulse / 100) * 0.14);
+        const t = state.globalTime * 0.8;
+        const count = state.sliceCount;
+        const cx = w / 2, cy = h / 2, maxR = Math.hypot(w, h) * 0.56;
+        const m = state.sliceMode, op = state.globalBlend;
+
+        mainCtx.save();
+        if (state.sliceAngle) {
+          mainCtx.translate(cx, cy);
+          mainCtx.rotate((state.sliceAngle * Math.PI) / 180);
+          mainCtx.translate(-cx, -cy);
+        }
+
+        if (m === "horizontal-strips" || m === "bsp-strips") {
+          const bh = h / count;
+          for (let i = 0; i < count; i++) {
+            mainCtx.save(); mainCtx.beginPath();
+            mainCtx.rect(0, i * bh, w, bh * (m === "bsp-strips" ? (0.65 + 0.35 * Math.abs(Math.sin(i * 1.7))) : 1) + 0.6);
+            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op, { dx: Math.sin(t + i) * w * 0.03 }); mainCtx.restore();
+          }
+        } else if (m === "vertical-strips") {
+          const cw = w / count;
+          for (let i = 0; i < count; i++) {
+            mainCtx.save(); mainCtx.beginPath(); mainCtx.rect(i * cw, 0, cw + 0.6, h);
+            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op, { dy: Math.sin(t + i) * h * 0.03 }); mainCtx.restore();
+          }
+        } else if (m === "venetian-tilt") {
+          const bh = h / count, tilt = Math.sin(t * 1.1) * bh * 0.38;
+          for (let i = -1; i <= count; i++) {
+            const y0 = i * bh;
+            mainCtx.save(); mainCtx.beginPath();
+            mainCtx.moveTo(0, y0 + tilt); mainCtx.lineTo(w, y0 - tilt); mainCtx.lineTo(w, y0 + bh - tilt); mainCtx.lineTo(0, y0 + bh + tilt);
+            mainCtx.closePath(); drawShard(mainCtx, pick(Math.abs(i)), w, h, Math.abs(i), t, pulse, op); mainCtx.restore();
+          }
+        } else if (m === "diagonal-ribbons") {
+          const sp = Math.hypot(w, h) * 1.1, bw = sp / count;
+          for (let i = 0; i < count; i++) {
+            mainCtx.save(); mainCtx.translate(cx, cy); mainCtx.rotate(Math.PI / 4); mainCtx.beginPath();
+            mainCtx.rect(-sp / 2 + i * bw, -sp / 2, bw + 0.7, sp); mainCtx.rotate(-Math.PI / 4); mainCtx.translate(-cx, -cy);
+            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
+          }
+        } else if (m === "grid-checker") {
+          const n = Math.max(2, Math.round(Math.sqrt(count))), cw = w / n, ch = h / n;
+          for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+            mainCtx.save(); mainCtx.beginPath(); mainCtx.rect(c * cw, r * ch, cw + 0.6, ch + 0.6);
+            drawShard(mainCtx, pick(r * 2 + c), w, h, r * n + c, t, pulse, op); mainCtx.restore();
+          }
+        } else if (m === "quadtree-pulse") {
+          let idx = 0;
+          const q = (x, y, sz, d) => {
+            if (d < 2 && Math.sin(t + x * 0.01 + y * 0.01 + d) > 0.12) {
+              const hs = sz / 2; q(x, y, hs, d + 1); q(x + hs, y, hs, d + 1); q(x, y + hs, hs, d + 1); q(x + hs, y + hs, hs, d + 1);
+            } else {
+              mainCtx.save(); mainCtx.beginPath(); mainCtx.rect(x, y, sz, sz);
+              drawShard(mainCtx, pick(idx), w, h, idx, t, pulse, op); mainCtx.restore(); idx++;
+            }
+          };
+          q(0, 0, w, 0);
+        } else if (m === "star-burst") {
+          const rings = Math.max(3, Math.min(8, Math.round(count / 2)));
+          for (let r = rings; r >= 1; r--) {
+            const ro = (r / rings) * maxR, ri = ro * 0.6, pts = 6 + (r % 2) * 2, rot = t * 0.25 * (r % 2 ? -1 : 1);
+            mainCtx.save(); mainCtx.beginPath();
+            for (let k = 0; k < pts * 2; k++) {
+              const rad = k % 2 ? ri : ro, a = rot + (k * Math.PI) / pts;
+              if (k === 0) mainCtx.moveTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+              else mainCtx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+            }
+            mainCtx.closePath(); drawShard(mainCtx, pick(r), w, h, r, t, pulse, op, { rot }); mainCtx.restore();
+          }
+        } else if (m === "aperture-blades") {
+          const b = Math.max(5, Math.min(16, count));
+          const open = 0.22 + (0.24 + Math.sin(t * 1.2) * 0.1) * (1 + state.pulse / 160);
+          for (let i = 0; i < b; i++) {
+            const a0 = t * 0.2 + (i * Math.PI * 2) / b, a1 = a0 + (Math.PI * 2) / b + 0.28;
+            mainCtx.save(); mainCtx.beginPath();
+            mainCtx.moveTo(cx + Math.cos(a0) * maxR * open, cy + Math.sin(a0) * maxR * open);
+            mainCtx.lineTo(cx + Math.cos(a0 + 0.35) * maxR, cy + Math.sin(a0 + 0.35) * maxR);
+            mainCtx.lineTo(cx + Math.cos(a1) * maxR, cy + Math.sin(a1) * maxR);
+            mainCtx.closePath(); drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
+          }
+        } else if (m === "concentric-rings") {
+          const rings = Math.max(3, Math.min(14, Math.round(count / 1.6)));
+          for (let i = rings; i >= 1; i--) {
+            mainCtx.save(); mainCtx.beginPath(); mainCtx.arc(cx, cy, (i / rings) * maxR, 0, Math.PI * 2);
+            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op, { rot: (i % 2 ? -1 : 1) * t * 0.25 }); mainCtx.restore();
+          }
+        } else if (m === "spiral-blades") {
+          for (let i = 0; i < count; i++) {
+            const a0 = t * 0.24 + (i * Math.PI * 2) / count, a1 = a0 + (Math.PI * 2) / count;
+            mainCtx.save(); mainCtx.beginPath(); mainCtx.moveTo(cx, cy);
+            mainCtx.quadraticCurveTo(cx + Math.cos(a0 + 0.35) * maxR * 0.55, cy + Math.sin(a0 + 0.35) * maxR * 0.55, cx + Math.cos(a0) * maxR, cy + Math.sin(a0) * maxR);
+            mainCtx.arc(cx, cy, maxR, a0, a1); mainCtx.closePath(); drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
+          }
+        } else if (m === "hex-tess") {
+          const cols = Math.max(2, Math.round(Math.sqrt(count))), r = (w / cols) * 0.62, hw = Math.sqrt(3) * r, rs = 1.5 * r;
+          let idx = 0;
+          for (let row = -1; row <= Math.ceil(h / rs) + 1; row++) for (let col = -1; col <= cols + 1; col++) {
+            const hx = col * hw + (Math.abs(row) % 2 ? hw / 2 : 0), hy = row * rs;
+            mainCtx.save(); mainCtx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const a = (Math.PI / 3) * k - Math.PI / 6;
+              if (k === 0) mainCtx.moveTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r);
+              else mainCtx.lineTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r);
+            }
+            mainCtx.closePath(); drawShard(mainCtx, pick(idx), w, h, idx, t, pulse, op); mainCtx.restore(); idx++;
+          }
+        } else if (m === "chevron-loom") {
+          const bh = h / Math.max(4, count), hw = w / 2, pk = bh * 1.3;
+          for (let i = -2; i < count + 2; i++) {
+            const y0 = i * bh, y1 = y0 + bh + 0.8, ev = i % 2 === 0;
+            mainCtx.save(); mainCtx.beginPath();
+            mainCtx.moveTo(0, y0); mainCtx.lineTo(hw, y0 + (ev ? pk : -pk)); mainCtx.lineTo(hw, y1 + (ev ? pk : -pk)); mainCtx.lineTo(0, y1);
+            mainCtx.closePath(); drawShard(mainCtx, pick(i * 2), w, h, i * 2, t, pulse, op); mainCtx.restore();
+            mainCtx.save(); mainCtx.beginPath();
+            mainCtx.moveTo(hw, y0 + (ev ? pk : -pk)); mainCtx.lineTo(w, y0); mainCtx.lineTo(w, y1); mainCtx.lineTo(hw, y1 + (ev ? pk : -pk));
+            mainCtx.closePath(); drawShard(mainCtx, pick(i * 2 + 1), w, h, i * 2 + 1, t, pulse, op); mainCtx.restore();
+          }
+        } else if (m === "astrolabe-rings") {
+          const rings = Math.max(3, Math.min(7, Math.round(count / 3))), segs = 6;
+          let idx = 0;
+          for (let ri = rings; ri >= 1; ri--) {
+            const ro = (ri / rings) * maxR, rIn = ((ri - 1) / rings) * maxR, spin = (ri % 2 ? -1 : 1) * t * 0.2;
+            for (let si = 0; si < segs; si++) {
+              const a0 = spin + (si * Math.PI * 2) / segs, a1 = a0 + (Math.PI * 2) / segs;
+              mainCtx.save(); mainCtx.beginPath(); mainCtx.arc(cx, cy, ro, a0, a1); mainCtx.arc(cx, cy, rIn, a1, a0, true);
+              mainCtx.closePath(); drawShard(mainCtx, pick(idx), w, h, idx, t, pulse, op, { rot: spin * 0.4 }); mainCtx.restore(); idx++;
+            }
+          }
+        } else if (m === "harmonic-wave") {
+          const bands = Math.max(4, Math.min(20, count)), bh = h / bands, amp = bh * 0.45;
+          for (let i = 0; i < bands; i++) {
+            mainCtx.save(); mainCtx.beginPath();
+            for (let s = 0; s <= 16; s++) {
+              const x = (s / 16) * w, y = i * bh + Math.sin((s / 16) * Math.PI * 2.5 + t + i * 0.65) * amp;
+              if (s === 0) mainCtx.moveTo(x, y); else mainCtx.lineTo(x, y);
+            }
+            for (let s = 16; s >= 0; s--) {
+              const x = (s / 16) * w, y = (i + 1) * bh + Math.sin((s / 16) * Math.PI * 2.5 + t + (i + 1) * 0.65) * amp;
+              mainCtx.lineTo(x, y);
+            }
+            mainCtx.closePath(); drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
+          }
+        } else if (m === "line-slice") {
+          let shards = [{ poly: [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }] }];
+          state.cutLines.forEach((l) => {
+            const wob = Math.sin(t * 0.6 + l.ph) * w * 0.03, next = [];
+            shards.forEach((sh) => {
+              const L = clipPoly(sh.poly, l.x1 * w + wob, l.y1 * h, l.x2 * w - wob, l.y2 * h, true);
+              const R = clipPoly(sh.poly, l.x1 * w + wob, l.y1 * h, l.x2 * w - wob, l.y2 * h, false);
+              if (L.length >= 3) next.push({ poly: L }); if (R.length >= 3) next.push({ poly: R });
+            });
+            if (next.length) shards = next.slice(0, count);
+          });
+          shards.forEach((sh, i) => {
+            mainCtx.save(); mainCtx.beginPath();
+            sh.poly.forEach((p, k) => (k === 0 ? mainCtx.moveTo(p.x, p.y) : mainCtx.lineTo(p.x, p.y)));
+            mainCtx.closePath(); drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
+          });
+        } else {
+          for (let i = 0; i < count; i++) {
+            mainCtx.save(); mainCtx.beginPath();
+            if (m === "wedges") {
+              const tw = t * 0.25; mainCtx.moveTo(cx, cy);
+              mainCtx.arc(cx, cy, maxR, tw + (i * Math.PI * 2) / count, tw + ((i + 1) * Math.PI * 2) / count); mainCtx.closePath();
+            } else {
+              const px = (0.2 + ((i * 73) % 60) / 100) * w, py = (0.2 + ((i * 41) % 60) / 100) * h;
+              const r = (Math.min(w, h) / Math.sqrt(count)) * 0.85;
+              for (let k = 0; k < 6; k++) {
+                const a = (k * Math.PI) / 3 + i * 0.25;
+                if (k === 0) mainCtx.moveTo(px + Math.cos(a) * r, py + Math.sin(a) * r); else mainCtx.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r);
+              }
+              mainCtx.closePath();
+            }
+            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
+          }
+        }
+        mainCtx.restore();
+      }
+
+      function hexToRgb(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || "#f2eadb");
+        return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [242, 234, 219];
+      }
+      function rgbToHex(r, g, b) {
+        const c = (n) => clamp(Math.round(n), 0, 255).toString(16).padStart(2, "0");
+        return `#${c(r)}${c(g)}${c(b)}`;
+      }
+      function getEffectiveBgHex() {
+        const [r, g, b] = hexToRgb(state.canvasBase);
+        const pct = clamp(state.bgShade, -85, 85);
+        if (pct >= 0) {
+          const t = pct / 100;
+          return rgbToHex(r + (255 - r) * t, g + (255 - g) * t, b + (255 - b) * t);
+        }
+        const t = Math.abs(pct) / 100;
+        return rgbToHex(r * (1 - t), g * (1 - t), b * (1 - t));
+      }
+
+      function renderComposite() {
+        const s = renderSize, cx = s / 2, cy = s / 2;
+        const pulse = 1 + Math.sin(state.globalTime * 2.1) * ((state.pulse / 100) * 0.14);
+        const effBg = getEffectiveBgHex();
+        mainCtx.save();
+        mainCtx.setTransform(1, 0, 0, 1, 0, 0);
+        mainCtx.fillStyle = effBg;
+        mainCtx.fillRect(0, 0, s, s);
+
+        if (state.sliceMode !== "off") {
+          drawSlices(s, s);
+        } else {
+          workCtx.fillStyle = effBg;
+          workCtx.fillRect(0, 0, s, s);
+          state.slots.forEach((slot) => {
+            const d = getSlotDrawable(slot);
+            if (!d) return;
+            const dw = d.videoWidth || d.naturalWidth || d.width || 1;
+            const dh = d.videoHeight || d.naturalHeight || d.height || 1;
+            const fit = Math.min(s / dw, s / dh) * (d === slot.demoCanvas ? 0.72 : 1.0);
+            workCtx.save();
+            workCtx.globalCompositeOperation = state.globalBlend;
+            workCtx.translate(cx, cy);
+            workCtx.rotate(state.rotation);
+            workCtx.scale(pulse, pulse);
+            try {
+              workCtx.drawImage(d, (-dw * fit) / 2, (-dh * fit) / 2, dw * fit, dh * fit);
+            } catch (_) {
+              // Skip only the temporarily unavailable source, not the entire animation.
+            } finally { workCtx.restore(); }
+          });
+          const folds = state.kaleido;
+          if (folds === 1) {
+            mainCtx.drawImage(workCanvas, 0, 0);
+          } else {
+            const step = (Math.PI * 2) / folds, rad = s * 0.75;
+            for (let i = 0; i < folds; i++) {
+              mainCtx.save(); mainCtx.translate(cx, cy); mainCtx.rotate(i * step);
+              mainCtx.beginPath(); mainCtx.moveTo(0, 0); mainCtx.arc(0, 0, rad, -step / 2 - 0.01, step / 2 + 0.01);
+              mainCtx.closePath(); mainCtx.clip();
+              if (i % 2 === 1) mainCtx.scale(1, -1);
+              mainCtx.drawImage(workCanvas, -cx, -cy); mainCtx.restore();
+            }
+          }
+        }
+
+        if (state.pads.mirror) {
+          const h = Math.ceil(s / 2);
+          chromaCtx.clearRect(0, 0, s, s);
+          chromaCtx.drawImage(mainCanvas, 0, 0);
+          mainCtx.save(); mainCtx.translate(s, 0); mainCtx.scale(-1, 1); mainCtx.drawImage(chromaCanvas, 0, 0, h, h, 0, 0, h, h); mainCtx.restore();
+          mainCtx.save(); mainCtx.translate(0, s); mainCtx.scale(1, -1); mainCtx.drawImage(chromaCanvas, 0, 0, h, h, 0, 0, h, h); mainCtx.restore();
+          mainCtx.save(); mainCtx.translate(s, s); mainCtx.scale(-1, -1); mainCtx.drawImage(chromaCanvas, 0, 0, h, h, 0, 0, h, h); mainCtx.restore();
+        }
+        if (state.pads.chromatic) {
+          const sh = Math.round(s * 0.02);
+          chromaCtx.clearRect(0, 0, s, s);
+          chromaCtx.drawImage(mainCanvas, 0, 0);
+          mainCtx.save(); mainCtx.globalCompositeOperation = "screen"; mainCtx.globalAlpha = 0.4;
+          mainCtx.drawImage(chromaCanvas, sh, 0); mainCtx.drawImage(chromaCanvas, -sh, sh * 0.4); mainCtx.restore();
+        }
+
+        mainCtx.restore();
+        const revTag = state.pads.reverse ? " · REV -3×" : "";
+        setText("diag-summary", `C2D · ${state.globalBlend} · ${state.sliceMode} · ${state.tempo.toFixed(2)}×${revTag}`);
+      }
+
+      /* Opt-In Harmonic Synth */
+      const SCALES = {
+        pentatonic: [0, 2, 4, 7, 9],
+        lydian: [0, 2, 4, 6, 7],
+        minor: [0, 2, 3, 5, 7],
+        dorian: [0, 2, 3, 5, 7]
+      };
+      const synth = { ctx: null, filter: null, gain: null, delay: null, fb: null, oscs: [], step: 0, dir: 1, lastTs: 0 };
+
+      function applySynthTimbre() {
+        if (!synth.oscs.length) return;
+        const t = state.synthTimbre;
+        synth.oscs[0].type = t === "pulse" ? "sawtooth" : "sine";
+        synth.oscs[1].type = t === "bell" ? "sine" : (t === "drone" ? "sawtooth" : "triangle");
+      }
+
+      function toggleAudio() {
+        if (!state.audioEnabled) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) { toast("Web Audio unavailable"); return; }
+          if (!synth.ctx) {
+            synth.ctx = new AC();
+            synth.filter = synth.ctx.createBiquadFilter();
+            synth.filter.type = "lowpass"; synth.filter.frequency.value = 1200;
+            synth.delay = synth.ctx.createDelay(1.0); synth.delay.delayTime.value = 0.32;
+            synth.fb = synth.ctx.createGain(); synth.fb.gain.value = 0.3;
+            synth.gain = synth.ctx.createGain(); synth.gain.gain.value = 0.0001;
+            synth.filter.connect(synth.gain); synth.filter.connect(synth.delay);
+            synth.delay.connect(synth.fb); synth.fb.connect(synth.delay);
+            synth.delay.connect(synth.gain); synth.gain.connect(synth.ctx.destination);
+            synth.oscs = [0, 1].map(() => { const o = synth.ctx.createOscillator(); o.connect(synth.filter); o.start(); return o; });
+            applySynthTimbre();
+          }
+          if (synth.ctx.state === "suspended") synth.ctx.resume().catch(() => {});
+          state.audioEnabled = true; toast("Harmonic Synth ON");
+        } else {
+          state.audioEnabled = false;
+          if (synth.gain) synth.gain.gain.setTargetAtTime(0.0001, synth.ctx.currentTime, 0.05);
+          toast("Harmonic Synth OFF");
+        }
+        const topBtn = byId("btn-audio-top"), cardBtn = byId("btn-audio-card");
+        topBtn.textContent = state.audioEnabled ? "🔊 Audio" : "🔇 Audio";
+        topBtn.classList.toggle("active-emerald", state.audioEnabled);
+        cardBtn.textContent = state.audioEnabled ? "Audio: ON" : "Audio: OFF";
+        cardBtn.classList.toggle("on", state.audioEnabled);
+      }
+
+      function updateSynth(now) {
+        const base = 220 * (1 + (state.kaleido - 1) * 0.08) * (state.pads.reverse ? 0.5 : 1);
+        setText("synth-readout", `D${state.kaleido} · ${Math.round(base)} HZ`);
+        if (!state.audioEnabled || !synth.ctx) return;
+        const sc = SCALES[state.synthScale] || SCALES.pentatonic;
+        const f = base * Math.pow(2, sc[synth.step % sc.length] / 12);
+        const nowT = synth.ctx.currentTime;
+        synth.gain.gain.setTargetAtTime(state.playing ? state.audioVolume * 0.18 : 0.0001, nowT, 0.06);
+        synth.fb.gain.setTargetAtTime((state.audioSpace / 100) * 0.65, nowT, 0.08);
+        const cutoff = clamp(900 + Math.sin(state.globalTime * 0.9) * (state.audioBreath * 8) + (state.pads.spin ? 1200 : 0), 260, 4200);
+        synth.filter.frequency.setTargetAtTime(cutoff, nowT, 0.08);
+        synth.oscs[0].frequency.setTargetAtTime(f, nowT, 0.1);
+        synth.oscs[1].frequency.setTargetAtTime(f * 1.5, nowT, 0.1);
+        if (state.synthArp !== "off" && now - synth.lastTs >= 320 / state.arpRate) {
+          synth.lastTs = now;
+          if (state.synthArp === "random") synth.step = Math.floor(Math.random() * sc.length);
+          else if (state.synthArp === "down") synth.step = (synth.step - 1 + sc.length) % sc.length;
+          else if (state.synthArp === "pingpong") {
+            synth.step += synth.dir;
+            if (synth.step >= sc.length - 1 || synth.step <= 0) synth.dir *= -1;
+          } else synth.step = (synth.step + 1) % sc.length;
+        }
+      }
+
+      /* UI Builders */
+      function renderSlots() {
+        setText("sources-count", `${state.slots.filter((s) => s.hasVideo).length}/4`);
+        const grid = byId("slot-grid");
+        grid.innerHTML = state.slots.map((s) => {
+          const cls = s.hasVideo ? (s.enabled ? "loaded" : "") : (state.showDemos && s.enabled ? "demo" : "");
+          const lbl = s.hasVideo ? `${s.label}:${s.ext}` : (state.showDemos && s.enabled ? `${s.label}:DEMO` : `${s.label}:OFF`);
+          return `<div class="slot-box"><button class="slot-tog ${cls}" type="button" data-t="${s.id}">${lbl}</button><div class="slot-mini-row"><button class="slot-mini-btn swap" type="button" data-sw="${s.id}" aria-label="Swap Slot ${s.label}">⇄ Swap</button><button class="slot-mini-btn del" type="button" data-del="${s.id}" aria-label="Clear Slot ${s.label}" ${s.hasVideo ? "" : "disabled"}>✕</button></div></div>`;
+        }).join("");
+        grid.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => {
+          const s = state.slots[Number(b.dataset.t)];
+          s.enabled = !s.enabled;
+          if (s.videoEl) { if (s.enabled && state.playing) safeInlinePlay(s.videoEl, s); else try { s.videoEl.pause(); } catch (_) {} }
+          renderSlots();
+        }));
+        grid.querySelectorAll("[data-sw]").forEach((b) => b.addEventListener("click", () => {
+          state.swapTarget = Number(b.dataset.sw);
+          const inp = byId("single-slot-input"); inp.value = ""; inp.click();
+        }));
+        grid.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => {
+          const s = state.slots[Number(b.dataset.del)];
+          if(!s.hasVideo||!await confirmDestructive("Clear slot "+s.label+"?","This removes its imported media from the current composition.","Clear slot"))return;
+          revokeSlotMedia(s); s.hasVideo = false; s.mediaType = null; s.ext = "";
+          renderSlots();
+        }));
+      }
+
+      function syncQuickBlendUI() {
+        const effBg = getEffectiveBgHex();
+        const chip = byId("quick-bg-chip"); if (chip) chip.style.background = effBg;
+        const picker = byId("bg-picker"); if (picker) picker.value = state.canvasBase;
+        const frame = byId("canvas-frame"); if (frame) frame.style.background = effBg;
+        const sel = byId("blend-select-top");
+        if (sel && !sel.options.length) sel.innerHTML = BLENDS.map((m) => `<option value="${m}">${m}</option>`).join("");
+        if (sel) sel.value = state.globalBlend;
+      }
+
+      function renderSwatches() {
+        const strip = byId("quick-swatch-strip");
+        if (strip) {
+          strip.innerHTML = BG_SWATCHES.map((sw) =>
+            `<button class="quick-swatch-dot ${state.canvasBase.toLowerCase() === sw.hex.toLowerCase() ? "active" : ""}" type="button" style="background:${sw.hex}" title="${sw.name}" data-bg="${sw.hex}"></button>`
+          ).join("");
+          strip.querySelectorAll("[data-bg]").forEach((b) => b.addEventListener("click", () => {
+            state.canvasBase = b.dataset.bg; renderSwatches();
+          }));
+        }
+        syncQuickBlendUI();
+      }
+
+      function renderSliceModes() {
+        setText("slice-active-label", state.sliceMode.toUpperCase());
+        const grid = byId("slice-mode-grid");
+        grid.innerHTML = SLICE_MODES.map((m) =>
+          `<button class="pill-btn ${state.sliceMode === m ? "active" : ""}" type="button" data-sm="${m}">${m}</button>`
+        ).join("");
+        grid.querySelectorAll("[data-sm]").forEach((b) => b.addEventListener("click", () => {
+          state.sliceMode = b.dataset.sm;
+          if (state.sliceMode !== "off") rebuildCuts(state.sliceSeed);
+          renderSliceModes();
+        }));
+      }
+
+      function loadLib() {
+        try { return JSON.parse(localStorage.getItem(LIB_KEY) || "[]"); } catch (_) { return []; }
+      }
+      function saveLib(list) {
+        try { localStorage.setItem(LIB_KEY, JSON.stringify(list)); } catch (_) {}
+      }
+      function sanitizeLoomPreset(p){
+        if(!p||typeof p!=="object"||!SLICE_MODES.includes(p.sliceMode)||!BLENDS.includes(p.globalBlend))throw Error("This is not an Aetheric Loom remix preset.");
+        const out={name:String(p.name||"Imported mix").slice(0,100),globalBlend:p.globalBlend,sliceMode:p.sliceMode};
+        if(typeof p.canvasBase==="string"&&/^#[0-9a-f]{6}$/i.test(p.canvasBase))out.canvasBase=p.canvasBase;
+        const ranges={bgShade:[-100,100],sliceCount:[2,100],sliceGap:[0,100],sliceScatter:[0,100],sliceAngle:[-360,360],kaleido:[1,32],rotSpeed:[-5,5],tempo:[0.1,4],pulse:[0,100],sliceSeed:[0,1e9],slipUv:[0,100]};
+        for(const [key,[lo,hi]] of Object.entries(ranges))if(Number.isFinite(p[key]))out[key]=clamp(p[key],lo,hi);
+        return out;
+      }
+      function applyLoomPreset(p){
+        const clean=sanitizeLoomPreset(p);const {name,...settings}=clean;Object.assign(state,settings);
+        syncRestoredSessionUI();scheduleLoomSessionSave();toast("Applied "+name);
+      }
+      function escapePresetText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+      function renderLib() {
+        const list = loadLib();
+        const el = byId("lib-list");
+        if (!list.length) { el.innerHTML = `<div class="lib-item" style="color:var(--muted);">No presets saved yet.</div>`; return; }
+        el.innerHTML = list.map((p, i) =>
+          `<div class="lib-item">
+            <span><strong>${escapePresetText(p.name)}</strong> · ${escapePresetText(p.sliceMode)} · ${escapePresetText(p.tempo)}×</span>
+            <div class="lib-item-actions">
+              <button class="pill-btn" type="button" data-load="${i}" style="min-height:26px;padding:0 8px;">Load</button>
+              <button class="pill-btn" type="button" data-dlj="${i}" style="min-height:26px;padding:0 7px;">↓</button>
+              <button class="pill-btn" type="button" data-rm="${i}" style="min-height:26px;padding:0 7px;">×</button>
+            </div>
+          </div>`
+        ).join("");
+        el.querySelectorAll("[data-load]").forEach((b) => b.addEventListener("click", () => {
+          try{applyLoomPreset(list[Number(b.dataset.load)]);}catch(e){toast(e.message);}
+        }));
+        el.querySelectorAll("[data-dlj]").forEach((b) => b.addEventListener("click", () => {
+          const p = list[Number(b.dataset.dlj)];
+          const seq = nextExportSeq();
+          const slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "preset";
+          const fn = `aetheric-loom-preset-${seq.pad}-${slug}.json`;
+          const payload = { meta: { app: "Aetheric Loom", creator: "David A Senecal", exportId: seq.id, sequence: seq.n, exportedAt: new Date().toISOString() }, preset: p };
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+          a.download = fn; a.click(); toast(`Exported ${fn}`);
+        }));
+        el.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", async () => {
+          const index=Number(b.dataset.rm), preset=loadLib()[index];if(!preset||!await confirmDestructive("Delete preset?", "Remove "+preset.name+" from your saved presets.","Delete"))return;
+          const n = loadLib(); if(JSON.stringify(n[index])!==JSON.stringify(preset))return; n.splice(index, 1); saveLib(n); renderLib();
+        }));
+      }
+
+      /* Event Wiring */
+      document.querySelectorAll(".tab-btn[data-tab]").forEach((b) => b.addEventListener("click", () => {
+        state.tab = b.dataset.tab;
+        document.querySelectorAll(".tab-btn[data-tab]").forEach((x) => x.classList.toggle("active", x === b));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${state.tab}`));
+      }));
+
+      on("btn-demos", "click", (e) => {
+        state.showDemos = !state.showDemos;
+        e.currentTarget.textContent = `Demos: ${state.showDemos ? "ON" : "OFF"}`;
+        e.currentTarget.classList.toggle("active-emerald", state.showDemos);
+        renderSlots();
+      });
+      on("btn-pin", "click", (e) => {
+        state.pinned = !state.pinned;
+        document.body.classList.toggle("pinned-stage", state.pinned);
+        e.currentTarget.classList.toggle("active-emerald", state.pinned);
+        e.currentTarget.setAttribute("aria-pressed", String(state.pinned));
+        e.currentTarget.textContent = state.pinned ? "Pin: ON" : "Pin: OFF";
+        toast(state.pinned ? "Canvas pinned" : "Canvas unpinned");
+        setTimeout(resizeCanvas, 60);
+      });
+      on("btn-play", "click", (e) => {
+        state.playing = !state.playing;
+        e.currentTarget.textContent = state.playing ? "❚❚ Pause" : "▶ Play";
+        e.currentTarget.classList.toggle("active-gold", !state.playing);
+        state.slots.forEach((s) => {
+          if (s.videoEl) { if (state.playing && s.enabled) safeInlinePlay(s.videoEl, s); else try { s.videoEl.pause(); } catch (_) {} }
+        });
+      });
+      function syncViewButton(){
+        const b=byId("btn-creator");
+        b.textContent=state.creatorExpanded?"Enlarge view":"Compact view";
+        b.title=state.creatorExpanded?"Enlarge the artwork preview":"Return to compact editing view";
+        b.setAttribute("aria-pressed",String(!state.creatorExpanded));
+        b.classList.toggle("active-gold",state.creatorExpanded);
+        b.classList.toggle("active-cyan",!state.creatorExpanded);
+      }
+      on("btn-creator", "click", (e) => {
+        state.creatorExpanded = !state.creatorExpanded;
+        document.body.classList.toggle("creator-expanded", state.creatorExpanded);
+        try{localStorage.setItem("loom_view_v24",state.creatorExpanded?"compact":"large");}catch(_){}
+        syncViewButton();
+        setTimeout(resizeCanvas, 60);
+      });
+      on("btn-audio-top", "click", toggleAudio);
+      on("btn-audio-card", "click", toggleAudio);
+
+      // Normal imports always fill the next available source in A–D order.
+      function firstAvailableSlot() {
+        return state.slots.find(s => !s.hasVideo);
+      }
+      function importIntoAvailableSlots(files) {
+        let imported = 0;
+        for (const file of files) {
+          const slot = firstAvailableSlot();
+          if (!slot) break;
+          loadFileIntoSlot(file, slot.id);
+          imported++;
+        }
+        if (imported < files.length) toast("Sources full · Clear or swap a source to import more");
+      }
+      on("multi-file-input", "change", (e) => {
+        importIntoAvailableSlots(Array.from(e.target.files || []));
+        e.target.value = "";
+      });
+      // Browser-local handoff checkpoint. Store the original File blobs, not
+      // transient object URLs, so same-tab round trips safely restore A–D.
+      const SESSION_DB = "aetheric-loom-session-v1";
+      let sessionDBPromise = null, sessionSaveQueue = Promise.resolve(), sessionSaveTimer = 0;
+      let sessionRestoring = false, sessionDirty = false, sessionReady = Promise.resolve();
+      let latestHandoffId = null, sessionRevision = null;
+      function openSessionDB() {
+        if (!sessionDBPromise) sessionDBPromise = new Promise((resolve, reject) => {
+          if (!window.indexedDB) { reject(new Error("Local session storage unavailable")); return; }
+          const req = indexedDB.open(SESSION_DB, 1);
+          req.onupgradeneeded = () => req.result.createObjectStore("session");
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error("Local storage unavailable"));
+          req.onblocked = () => reject(new Error("Local session storage blocked"));
+        });
+        return sessionDBPromise;
+      }
+      function sessionSnapshot() {
+        const settings = {};
+        Object.keys(state).forEach(key => {
+          if (!["slots","audioEnabled","swapTarget","pads","rollLocks"].includes(key)) settings[key] = state[key];
+        });
+        return { version: 1, revision: Date.now()+"-"+Math.random().toString(36).slice(2), handoffId: latestHandoffId,
+          settings: JSON.parse(JSON.stringify(settings)),
+          slots: state.slots.map(slot => ({
+            file: slot.hasVideo ? slot.mediaFile : null,
+            enabled: slot.enabled, virtualTime: slot.videoEl ? (slot.videoEl.currentTime || 0) : slot.virtualTime,
+            revision: slot.mediaRevision || 0
+          })) };
+      }
+      function saveLoomSession(handoffId) {
+        if (sessionRestoring) return Promise.resolve(false);
+        if (handoffId) latestHandoffId = handoffId;
+        clearTimeout(sessionSaveTimer); sessionDirty = false;
+        let snapshot;
+        try {
+          if (state.slots.some(slot => slot.hasVideo && !slot.mediaFile)) throw Error("Source file unavailable");
+          snapshot = sessionSnapshot();
+        } catch (_) { return Promise.resolve(false); }
+        sessionSaveQueue = sessionSaveQueue.catch(() => false).then(async () => {
+          const db = await openSessionDB();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction("session", "readwrite");
+            tx.objectStore("session").put(snapshot, "latest");
+            tx.oncomplete = () => {sessionRevision=snapshot.revision;resolve(true);};
+            tx.onerror = tx.onabort = () => reject(tx.error || new Error("Session save failed"));
+          });
+        }).catch(() => false);
+        return sessionSaveQueue;
+      }
+      function scheduleLoomSessionSave() {
+        if (sessionRestoring) return;
+        sessionDirty = true; clearTimeout(sessionSaveTimer);
+        sessionSaveTimer = setTimeout(() => saveLoomSession(), 350);
+      }
+      function syncRestoredSessionUI() {
+        const input = (id,val) => { const el=byId(id); if(el) el.value=String(val); };
+        const toggle = (id,text,on,cls="on") => { const el=byId(id); if(el){el.textContent=text;el.classList.toggle(cls,Boolean(on));} };
+        document.body.classList.toggle("pinned-stage",state.pinned);
+        document.body.classList.toggle("creator-expanded",state.creatorExpanded);
+        syncViewButton();
+        toggle("btn-demos","Demos: "+(state.showDemos?"ON":"OFF"),state.showDemos,"active-emerald");
+        toggle("btn-pin","Pin: "+(state.pinned?"ON":"OFF"),state.pinned,"active-emerald");
+        byId("btn-pin").setAttribute("aria-pressed",String(state.pinned));
+        toggle("btn-play",state.playing?"❚❚ Pause":"▶ Play",!state.playing,"active-gold");
+
+        toggle("btn-luma","Luma-Key: "+(state.globalLumaKey?"ON":"OFF"),state.globalLumaKey);
+        toggle("btn-pingpong","Ping-Pong: "+(state.pingPong?"ON":"OFF"),state.pingPong);
+        toggle("btn-latch","Latch Mode: "+(state.latchMode?"ON":"OFF"),state.latchMode,"gold-on");
+        toggle("btn-mirror-shards","Mirror Shards: "+(state.mirrorShards?"ON":"OFF"),state.mirrorShards);
+        toggle("btn-zoom-step","Zoom Aperture: "+(state.zoomAperture?"ON":"OFF"),state.zoomAperture);
+        const fields=[["slider-tempo","val-tempo",state.tempo,Number(state.tempo).toFixed(2)+"×"],
+          ["slider-rot","val-rot",state.rotSpeed,Number(state.rotSpeed).toFixed(2)],
+          ["slider-pulse","val-pulse",state.pulse,state.pulse+"%"],["fold-select","val-fold",state.kaleido,state.kaleido+"x"],
+          ["slider-bg-shade","val-bg-shade",state.bgShade,(state.bgShade>0?"+":"")+state.bgShade+"%"],
+          ["slider-scount","val-scount",state.sliceCount,state.sliceCount],["slider-sgap","val-sgap",state.sliceGap,state.sliceGap+"px"],
+          ["slider-sscatter","val-sscatter",state.sliceScatter,state.sliceScatter+"%"],["slider-sangle","val-sangle",state.sliceAngle,state.sliceAngle+"°"],
+          ["slider-slip","val-slip",state.slipUv,state.slipUv+"%"],["slider-vol","val-vol",state.audioVolume*100,Math.round(state.audioVolume*100)+"%"],
+          ["slider-space","val-space",state.audioSpace,state.audioSpace+"%"],["slider-breath","val-breath",state.audioBreath,state.audioBreath+"%"],
+          ["slider-arp-rate","val-arp-rate",state.arpRate,Number(state.arpRate).toFixed(1)+"×"]];
+        fields.forEach(([id,label,val,text])=>{input(id,val);setText(label,text);});
+        setText("val-tempo-sum",Number(state.tempo).toFixed(2)+"×");
+        input("synth-scale",state.synthScale);input("synth-timbre",state.synthTimbre);input("synth-arp",state.synthArp);
+        byId("btn-undo").disabled=!state.rollHistory.length;
+        document.querySelectorAll(".tab-btn[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===state.tab));
+        document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+state.tab));
+        state.pads={...state.padLatched}; syncPadUI(); applyTempoToVideos();
+        rebuildCuts(state.sliceSeed);renderSlots();renderSwatches();renderSliceModes();resizeCanvas();
+      }
+      async function restoreLoomSession(onlyIfNew=false, historyRecord=null) {
+        sessionRestoring = true;
+        try {
+          const record=historyRecord||await (async()=>{const db=await openSessionDB();return new Promise((resolve,reject)=>{
+            const req=db.transaction("session","readonly").objectStore("session").get("latest");
+            req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+          });})();
+          if (!record || record.version!==1 || !Array.isArray(record.slots)) return false;
+          if(onlyIfNew&&record.revision===sessionRevision)return true;
+          if(!historyRecord){latestHandoffId=record.handoffId||null;sessionRevision=record.revision||null;}
+          const settings=record.settings||{};
+          Object.keys(settings).forEach(key=>{if(key in state && !["slots","audioEnabled","swapTarget","pads","rollLocks","creatorExpanded"].includes(key))state[key]=settings[key];});
+          if(!historyRecord)state.audioEnabled=false;
+          record.slots.slice(0,4).forEach((saved,i)=>{
+            const slot=state.slots[i];
+            if(saved.file instanceof Blob){
+              const file=saved.file instanceof File?saved.file:new File([saved.file],"Source-"+slot.label,{type:saved.file.type});
+              loadFileIntoSlot(file,i);
+              if(slot.videoEl&&Number.isFinite(saved.virtualTime))slot.videoEl.addEventListener("loadedmetadata",()=>{try{slot.videoEl.currentTime=saved.virtualTime;}catch(_){}},{once:true});
+            }else if(slot.hasVideo){revokeSlotMedia(slot);slot.hasVideo=false;slot.mediaType=null;slot.ext="";}
+            slot.enabled=saved.enabled!==false;slot.mediaRevision=saved.revision||0;
+          });
+          syncRestoredSessionUI();
+          if (record.slots.some(slot=>slot.file)) toast("Aetheric Loom session restored");
+          return true;
+        } catch (_) { toast("Could not restore the previous local session");return false; }
+        finally {sessionRestoring=false;}
+      }
+
+      // Receive a PNG snapshot directly from the companion Sigil Engine.
+      const SIGIL_ORIGIN = location.origin;
+      const SIGIL_URL = new URL("./index44.html?v=29",location.href).href;
+      const LOOM_TAB_NAME = "AethericLoomCompanion";
+      const sigilReturnLink = byId("return-to-sigil");
+      sigilReturnLink.href = SIGIL_URL;
+      if(new URLSearchParams(location.search).has("handoff")||new URLSearchParams(location.search).get("fromSigil")==="1")sigilReturnLink.textContent="Return to Sigil Engine";
+      let sigilWindow = null;
+      let sigilReturnRequestedAt = 0;
+      const receivedSigils = new Map();
+      function rememberSigilWindow(source) {
+        sigilWindow = source;
+        window.name = LOOM_TAB_NAME;
+        sigilReturnLink.textContent = "Return to Sigil Engine";
+        sigilReturnLink.title = "Open the companion Sigil Engine";
+      }
+
+      // Native link navigation is intentional. iOS can silently ignore window.focus()
+      // and window.open("", name); preventing default in that case strands the user.
+      // Opening a new tab leaves all loaded sources in the existing Aetheric Loom.
+      sigilReturnLink.addEventListener("click", (event) => {
+        // Keep the normal same-tab link; if there are unsaved edits, checkpoint
+        // them before navigating. Never rely on tab focus or a popup.
+        if(!sessionDirty)return;
+        event.preventDefault();
+        Promise.race([saveLoomSession(),new Promise(resolve=>setTimeout(()=>resolve(false),8000))])
+          .then(ok=>{if(ok)location.assign(SIGIL_URL);else toast("Could not save the current session. Try again or export your artwork.");});
+      });
+
+      function validSigilPng(png) {
+        return png instanceof Blob && png.type === "image/png" && png.size > 0 && png.size <= 16 * 1024 * 1024;
+      }
+      window.addEventListener("message", async (event) => {
+        const msg = event.data;
+        if (event.origin !== SIGIL_ORIGIN || !event.source || !msg) return;
+        // A native return link may create a new Sigil Engine window. Accept its
+        // origin-checked ready handshake only shortly after an explicit return click.
+        const fromReturnLink = msg.type === "sigil-engine:companion-ready" &&
+          sigilReturnRequestedAt > 0 && Date.now() - sigilReturnRequestedAt < 120000;
+        if ((msg.type === "sigil-engine:companion-ready" || msg.type === "sigil-engine:companion-hello") &&
+            (event.source === sigilWindow || event.source === window.opener || fromReturnLink)) {
+          if (fromReturnLink) sigilReturnRequestedAt = 0;
+          rememberSigilWindow(event.source);
+          if (msg.type === "sigil-engine:companion-ready") {
+            try { sigilWindow.postMessage({ type: "aetheric-loom:companion-hello", loomUrl: location.href }, SIGIL_ORIGIN); } catch (_) {}
+          }
+          return;
+        }
+        if (typeof msg.id !== "string" || !msg.id || msg.id.length > 100) return;
+        const batch = msg.type === "aetheric-loom:import-sigils";
+        if (batch) {
+          if (!Array.isArray(msg.pngs) || msg.pngs.length !== 4 || !msg.pngs.every(validSigilPng) ||
+              msg.pngs.reduce((n,png)=>n+png.size,0) > 48 * 1024 * 1024) return;
+        } else if (msg.type !== "aetheric-loom:import-sigil" || !validSigilPng(msg.png)) return;
+        await sessionReady;
+        if(receivedSigils.has(msg.id)){const prior=receivedSigils.get(msg.id);if(prior){try{event.source.postMessage({type:"aetheric-loom:import-result",id:msg.id,loomUrl:location.href,...prior},SIGIL_ORIGIN);}catch(_){}}return;}
+        await sessionSaveQueue;
+        if(sessionDirty)await saveLoomSession();
+        else if(sessionRevision || new URLSearchParams(location.search).get("resume")==="1")await restoreLoomSession(true);
+        // Remember the sender even if the import is full or the batch is cancelled.
+        rememberSigilWindow(event.source);
+        const reply = (result) => {
+          try { event.source.postMessage({ type: "aetheric-loom:import-result", id: msg.id, loomUrl: location.href, ...result }, SIGIL_ORIGIN); } catch (_) {}
+        };
+        if (receivedSigils.has(msg.id)) {
+          const prior = receivedSigils.get(msg.id);
+          if (prior) reply(prior);
+          return;
+        }
+        // Empty slots fill A–D. Replacement requires an explicit slot and matching
+        // media revision returned by this session; never silently overwrite artwork.
+        let slot = firstAvailableSlot();
+        const replacement = !batch && typeof msg.replaceSlot === "string";
+        if (replacement) {
+          slot = state.slots.find(s => s.label === msg.replaceSlot && (s.mediaRevision || 0) === msg.replaceRevision);
+        }
+        const occupied = () => state.slots.filter(s => s.hasVideo).map(s => ({
+          label: s.label, name: s.name || s.label, revision: s.mediaRevision || 0
+        }));
+        const finish = (result) => {
+          receivedSigils.set(msg.id, result);
+          while (receivedSigils.size > 32) {
+            const oldest = [...receivedSigils].find(([, value]) => value !== null);
+            if (!oldest || oldest[0] === msg.id) break;
+            receivedSigils.delete(oldest[0]);
+          }
+          reply(result);
+        };
+        receivedSigils.set(msg.id, null);
+        if (batch) {
+          // Decode all four before changing any existing source. A–D are committed together.
+          const prepared = [];
+          let committed = false;
+          try {
+            await Promise.all(msg.pngs.map((png, i) => new Promise((resolve, reject) => {
+              const file = new File([png], "Sigil-" + Date.now() + "-" + (i + 1) + ".png", { type: "image/png" });
+              const url = URL.createObjectURL(file);
+              const image = new Image();
+              const entry = { file, url, image };
+              prepared[i] = entry;
+              image.onload = () => image.naturalWidth ? resolve(entry) : reject(new Error("Empty image"));
+              image.onerror = () => reject(new Error("Image decode failed"));
+              image.src = url;
+            })));
+            if (state.slots.some(s => s.hasVideo) &&
+                !window.confirm("Replace the existing Aetheric Loom sources A–D with four Sigil designs?")) {
+              finish({ ok: false, reason: "cancelled" });
+              toast("Four-design import cancelled");
+              return;
+            }
+            prepared.forEach((entry, i) => {
+              const target = state.slots[i];
+              revokeSlotMedia(target);
+              Object.assign(target, { hasVideo: true, enabled: true, name: entry.file.name,
+                ext: "PNG", mediaType: "image", mediaFile: entry.file, blobUrl: entry.url, imageEl: entry.image, virtualTime: 0 });
+            });
+            committed = true;
+            renderSlots();
+            const persisted = await saveLoomSession(msg.id);
+            finish({ ok: true, count: 4, persisted });
+            toast("Four Sigil designs received · Sources A–D");
+          } catch (_) {
+            finish({ ok: false, reason: "decode" });
+            toast("Four-design import failed");
+          } finally {
+            if (!committed) prepared.forEach(entry => URL.revokeObjectURL(entry.url));
+          }
+          return;
+        }
+        if (!slot) {
+          finish({ ok: false, reason: "full", slots: occupied() });
+          toast("Sources occupied · Choose a source to replace in Sigil Engine");
+          return;
+        }
+        // Decode before touching the target; a failed or stale replacement keeps its media.
+        const expectedRevision = slot.mediaRevision || 0;
+        let url = null, committed = false;
+        try {
+          const file = new File([msg.png], "Sigil-" + Date.now() + ".png", { type: "image/png" });
+          url = URL.createObjectURL(file);
+          const image = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => img.naturalWidth ? resolve(img) : reject(new Error("Empty image"));
+            img.onerror = () => reject(new Error("Image decode failed"));
+            img.src = url;
+          });
+          if (replacement && (slot.mediaRevision || 0) !== expectedRevision) {
+            finish({ ok: false, reason: "full", slots: occupied() });
+            return;
+          }
+          if (!replacement) slot = firstAvailableSlot();
+          if (!slot) {
+            finish({ ok: false, reason: "full", slots: occupied() });
+            return;
+          }
+          revokeSlotMedia(slot);
+          Object.assign(slot, { hasVideo: true, enabled: true, name: file.name,
+            ext: "PNG", mediaType: "image", mediaFile: file, blobUrl: url, imageEl: image, virtualTime: 0 });
+          committed = true;
+          renderSlots();
+          const persisted = await saveLoomSession(msg.id);
+          finish({ ok: true, slot: slot.label, replaced: replacement, persisted });
+          toast("Sigil received · Source " + slot.label);
+        } catch (_) {
+          finish({ ok: false, reason: "decode" });
+          toast("Could not import the Sigil image. Existing sources preserved.");
+        } finally {
+          if (url && !committed) URL.revokeObjectURL(url);
+        }
+      });
+
+      // Same-tab direct handoff: either real PNGs from the private companion
+      // mailbox, or compressed render snapshots sent by the public Sigil Engine.
+      function handoffStatus(message,error=false){
+        byId("direct-handoff-status").classList.add("show");
+        setText("direct-handoff-message",message);
+        byId("direct-handoff-retry").hidden=!error;
+        byId("direct-handoff-dismiss").hidden=!error;
+      }
+      function handoffTimeout(p,ms,message){
+        let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),ms);})]).finally(()=>clearTimeout(timer));
+      }
+      function mailboxDB(){
+        return new Promise((resolve,reject)=>{
+          if(!window.indexedDB){reject(Error("Browser-local storage unavailable"));return;}
+          const req=indexedDB.open("aetheric-loom-handoff-v1",1);
+          req.onupgradeneeded=()=>req.result.createObjectStore("packet");
+          req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error("Transfer storage unavailable"));req.onblocked=()=>reject(Error("Transfer storage blocked"));
+        });
+      }
+      async function readMailbox(id){
+        const db=await mailboxDB();
+        try{return await new Promise((resolve,reject)=>{
+          const req=db.transaction("packet","readonly").objectStore("packet").get(id);
+          req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+        });}finally{db.close();}
+      }
+      async function removeMailbox(id){
+        const db=await mailboxDB();
+        try{await new Promise((resolve,reject)=>{
+          const tx=db.transaction("packet","readwrite");tx.objectStore("packet").delete(id);tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error);
+        });}finally{db.close();}
+      }
+      async function readHandoffFragment(){
+        const match=location.hash.match(/^#handoff=([gj])\.([A-Za-z0-9_-]+)$/);
+        if(!match||match[2].length>350000)throw Error("The incoming design data is missing or too large.");
+        let data=match[2].replace(/-/g,"+").replace(/_/g,"/");while(data.length%4)data+="=";
+        const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+        const decoded=match[1]==="g"?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text():new TextDecoder().decode(bytes);
+        if(decoded.length>15000000)throw Error("The incoming design set is too large.");
+        return JSON.parse(decoded);
+      }
+      function chooseHandoff(title,message,choices){
+        return new Promise(resolve=>{
+          const dialog=byId("direct-handoff-choice"),options=byId("direct-handoff-options");
+          setText("direct-handoff-title",title);setText("direct-handoff-instruction",message);options.replaceChildren();
+          let done=false;const finish=value=>{if(done)return;done=true;dialog.removeEventListener("cancel",cancel);dialog.close();resolve(value);};
+          const cancel=e=>{e.preventDefault();finish(null);};dialog.addEventListener("cancel",cancel);
+          [...choices,{value:null,label:"Cancel"}].forEach(choice=>{
+            const b=document.createElement("button");b.type="button";b.textContent=choice.label;b.addEventListener("click",()=>finish(choice.value));options.append(b);
+          });
+          dialog.showModal();
+        });
+      }
+      function pngFromCanvas(surface){
+        return new Promise((resolve,reject)=>surface.toBlob(b=>b&&b.size?resolve(b):reject(Error("A design could not be captured.")),"image/png"));
+      }
+      function validHandoffEntry(e){
+        return e&&typeof e==="object"&&e.state&&Array.isArray(e.segments)&&e.segments.length<10000&&Array.isArray(e.anchors)&&e.centroid&&typeof e.theme==="string";
+      }
+      async function renderHandoffEntries(entries){
+        const frame=document.createElement("iframe");
+        frame.title="Sigil Engine renderer";frame.setAttribute("aria-hidden","true");
+        frame.style.cssText="position:fixed;left:-2000px;top:0;width:320px;height:480px;border:0;pointer-events:none";
+        try{
+          const loaded=new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(Error("Could not load the companion renderer."));});
+          frame.src="./index44.html?quadTile=1&variationEngine=3&v=29";document.body.append(frame);
+          await handoffTimeout(loaded,15000,"The companion renderer took too long to load. Retry the transfer.");
+          const api=frame.contentWindow.__quadTileEngine;
+          if(!api||typeof api.capture!=="function")throw Error("The companion renderer is not ready. Retry the transfer.");
+          const pngs=[];
+          for(let i=0;i<entries.length;i++){
+            handoffStatus("Rendering design "+(i+1)+" of "+entries.length+"…");
+            const surface=api.capture(entries[i]);
+            pngs.push(await handoffTimeout(pngFromCanvas(surface),15000,"A design took too long to render."));
+          }
+          return pngs;
+        }finally{frame.remove();}
+      }
+      async function processDirectHandoff(){
+        const params=new URLSearchParams(location.search);
+        const requested=params.get("handoff")==="1"||location.hash.startsWith("#handoff=");
+        if(!requested)return;
+        handoffStatus("Opening your Sigil Engine designs…");
+        const mailboxId=params.get("packet");
+        let prepared=[],committed=false,packet,finished=false;
+        const finishURL=async()=>{
+          if(mailboxId){try{await handoffTimeout(removeMailbox(mailboxId),4000,"");}catch(_){}}
+          const clean=new URL(location.href);clean.hash="";clean.searchParams.delete("handoff");clean.searchParams.delete("packet");history.replaceState(null,"",clean.href);
+          byId("direct-handoff-status").classList.remove("show");finished=true;
+        };
+        try{
+          await handoffTimeout(sessionReady,12000,"Previous session is slow to load. Retry so it is not overwritten.");
+          packet=mailboxId?await handoffTimeout(readMailbox(mailboxId),10000,"Local transfer storage is slow. Retry."):await handoffTimeout(readHandoffFragment(),12000,"The incoming design took too long to decode.");
+          if(!packet||packet.version!==1||typeof packet.id!=="string"||![1,4].includes(packet.count))throw Error("The incoming transfer is incomplete. Please send again.");
+          if(packet.main&&validHandoffEntry(packet.main.entry)){try{sessionStorage.setItem("sigil-engine-roundtrip-v43",JSON.stringify(packet.main));}catch(_){}}
+          // Confirm replacement on the visible destination, not in a hidden tab.
+          let slot=firstAvailableSlot(),revision=null;
+          if(packet.count===4&&state.slots.some(x=>x.hasVideo)){
+            const choice=await chooseHandoff("Replace all four sources?","Aetheric Loom already has artwork. Replace sources A–D with the four new designs?",[{value:true,label:"Replace A–D"}]);
+            if(!choice){await finishURL();toast("Transfer cancelled · sources preserved");return;}
+          }else if(packet.count===1&&!slot){
+            slot=await chooseHandoff("Choose a source to replace","All four sources are occupied. Choose one artwork to replace.",state.slots.map(s=>({value:s,label:"Replace "+s.label+" · "+String(s.name||"Source").slice(0,36)})));
+            if(!slot){await finishURL();toast("Transfer cancelled · sources preserved");return;}
+          }
+          if(slot)revision=slot.mediaRevision||0;
+          const revisions=state.slots.map(s=>s.mediaRevision||0);
+          let pngs=packet.pngs;
+          if(!pngs){
+            if(!Array.isArray(packet.entries)||packet.entries.length!==packet.count||!packet.entries.every(validHandoffEntry))throw Error("Incoming render data is invalid.");
+            pngs=await renderHandoffEntries(packet.entries);
+          }
+          if(!Array.isArray(pngs)||pngs.length!==packet.count||!pngs.every(validSigilPng))throw Error("The incoming image set could not be read.");
+          handoffStatus("Loading "+packet.count+" design"+(packet.count===1?"":"s")+"…");
+          prepared=await handoffTimeout(Promise.all(pngs.map((png,i)=>new Promise((resolve,reject)=>{
+            const file=new File([png],"Sigil-"+Date.now()+"-"+(i+1)+".png",{type:"image/png"});
+            const url=URL.createObjectURL(file),image=new Image(),entry={file,url,image};
+            prepared[i]=entry;
+            image.onload=()=>image.naturalWidth?resolve(entry):reject(Error("Empty image"));
+            image.onerror=()=>reject(Error("Image decode failed"));image.src=url;
+          }))),15000,"An image took too long to decode.");
+          if(packet.count===4&&state.slots.some((x,i)=>(x.mediaRevision||0)!==revisions[i]))throw Error("Sources changed during transfer. Retry to choose again.");
+          if(packet.count===1&&(slot.mediaRevision||0)!==revision)throw Error("That source changed during transfer. Retry to choose again.");
+          prepared.forEach((entry,i)=>{
+            const target=packet.count===4?state.slots[i]:slot;
+            revokeSlotMedia(target);Object.assign(target,{hasVideo:true,enabled:true,name:entry.file.name,ext:"PNG",mediaType:"image",mediaFile:entry.file,blobUrl:entry.url,imageEl:entry.image,virtualTime:0});
+          });
+          committed=true;renderSlots();
+          const saved=await handoffTimeout(saveLoomSession(packet.id),12000,"Local save timed out. Your imported designs are open.");
+          await finishURL();
+          toast(packet.count===4?"Four designs received · Sources A–D":"Sigil received · Source "+slot.label);
+          if(!saved)handoffStatus("Designs loaded. Local storage is unavailable; export your artwork before leaving.",true);
+        }catch(e){
+          handoffStatus(e&&e.message?e.message:"Transfer failed. Please retry.",true);
+        }finally{
+          if(!committed)prepared.forEach(entry=>{if(entry)URL.revokeObjectURL(entry.url);});
+          if(finished)sigilReturnLink.textContent="Return to Sigil Engine";
+        }
+      }
+      on("direct-handoff-retry","click",()=>location.reload());
+      on("direct-handoff-dismiss","click",()=>byId("direct-handoff-status").classList.remove("show"));
+
+      // If launched by Sigil Engine, identify this tab once its listener is ready.
+      if (window.opener) {
+        try { window.opener.postMessage({ type: "aetheric-loom:companion-ready", loomUrl: location.href }, SIGIL_ORIGIN); } catch (_) {}
+      }
+
+      on("single-slot-input", "change", (e) => {
+        if (e.target.files && e.target.files[0] && state.swapTarget !== null) loadFileIntoSlot(e.target.files[0], state.swapTarget);
+        state.swapTarget = null; e.target.value = "";
+      });
+
+      const canvasFrame = byId("canvas-frame");
+      canvasFrame.addEventListener("click", (e) => {
+        if (e.target.closest(".rec-badge")) return;
+        const inp = byId("multi-file-input"); inp.value = ""; inp.click();
+      });
+      ["dragenter", "dragover"].forEach((ev) => canvasFrame.addEventListener(ev, (e) => { e.preventDefault(); canvasFrame.classList.add("drag-over"); }));
+      ["dragleave", "drop"].forEach((ev) => canvasFrame.addEventListener(ev, (e) => { e.preventDefault(); canvasFrame.classList.remove("drag-over"); }));
+      canvasFrame.addEventListener("drop", (e) => {
+        const files = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+        importIntoAvailableSlots(files);
+      });
+
+      on("btn-luma", "click", (e) => {
+        state.globalLumaKey = !state.globalLumaKey;
+        e.currentTarget.textContent = `Luma-Key: ${state.globalLumaKey ? "ON" : "OFF"}`;
+        e.currentTarget.classList.toggle("on", state.globalLumaKey);
+      });
+
+      let clearArmed = false, clearTimer = null;
+      on("btn-clear-slots", "click", (e) => {
+        const btn = e.currentTarget;
+        if (!clearArmed) {
+          clearArmed = true; btn.textContent = "Sure?"; btn.classList.add("active");
+          clearTimeout(clearTimer);
+          clearTimer = setTimeout(() => { clearArmed = false; btn.textContent = "Clear A–D"; btn.classList.remove("active"); }, 4000);
+          return;
+        }
+        clearTimeout(clearTimer); clearArmed = false; btn.textContent = "Clear A–D"; btn.classList.remove("active");
+        state.slots.forEach((s) => { revokeSlotMedia(s); s.hasVideo = false; s.mediaType = null; s.ext = ""; });
+        renderSlots(); toast("Cleared A–D");
+      });
+
+      const recentSliceModes = [];
+      function pickBalancedSliceMode(excludeCurrent = false) {
+        const candidates = SLICE_MODES.filter((m) => m !== "off" && (!excludeCurrent || m !== state.sliceMode));
+        const weighted = [];
+        candidates.forEach((mode) => {
+          let w = 1.0;
+          if (mode === "spiral-blades") w = 0.25;
+          else if (mode === "aperture-blades") w = 0.2;
+          else if (mode === "star-burst") w = 0.65;
+          if (recentSliceModes.includes(mode)) w *= 0.15;
+          const copies = Math.max(1, Math.round(w * 10));
+          for (let i = 0; i < copies; i++) weighted.push(mode);
+        });
+        const picked = weighted[Math.floor(Math.random() * weighted.length)] || candidates[0];
+        recentSliceModes.push(picked);
+        if (recentSliceModes.length > 5) recentSliceModes.shift();
+        return picked;
+      }
+
+      function pushRollHistory(snapshot) {
+        state.rollHistory.push(snapshot);
+        if (state.rollHistory.length > 12) state.rollHistory.shift();
+        byId("btn-undo").disabled = false;
+      }
+
+      function renderRollLocks() {
+        let n = 0;
+        document.querySelectorAll("[data-roll-lock]").forEach(btn => {
+          const locked = state.rollLocks[btn.dataset.rollLock] === true;
+          btn.setAttribute("aria-pressed", String(locked));
+          btn.querySelector(".lock-status").textContent = locked ? "Locked" : "Unlocked";
+          if (locked) n++;
+        });
+        setText("roll-lock-count", n + " of 4 locked");
+        byId("roll-locks-panel").classList.toggle("has-locks", n > 0);
+        byId("btn-clear-roll-locks").hidden = n === 0;
+        byId("btn-roll-nav").title = "Randomize unlocked settings (" + n + " locked)";
+        const shortcut=byId("btn-roll-locks");shortcut.classList.toggle("has-locks",n>0);shortcut.textContent=n?"Locks "+n:"Locks";
+        shortcut.setAttribute("aria-label","Roll locks, "+n+" locked");
+      }
+      on("btn-roll-locks","click",()=>{
+        const panel=byId("roll-locks-panel");panel.open=!panel.open;
+        if(panel.open){const r=panel.getBoundingClientRect(),stage=document.querySelector(".stage-column").getBoundingClientRect();
+          if(r.bottom>window.innerHeight||r.top<stage.bottom)panel.scrollIntoView({block:"end",behavior:"smooth"});}
+      });
+      on("roll-locks-panel","toggle",()=>byId("btn-roll-locks").setAttribute("aria-expanded",String(byId("roll-locks-panel").open)));
+      function persistRollLocks() {
+        try { localStorage.setItem(ROLL_LOCK_KEY, JSON.stringify(state.rollLocks)); } catch (_) {}
+        renderRollLocks();
+      }
+      document.querySelectorAll("[data-roll-lock]").forEach(btn => btn.addEventListener("click", () => {
+        const key = btn.dataset.rollLock;
+        state.rollLocks[key] = !state.rollLocks[key];
+        persistRollLocks();
+      }));
+      on("btn-clear-roll-locks", "click", () => {
+        Object.keys(ROLL_GROUPS).forEach(key => state.rollLocks[key] = false);
+        persistRollLocks();
+      });
+      window.addEventListener("storage", e => {
+        if (e.key === ROLL_LOCK_KEY) { state.rollLocks = loadRollLocks(); renderRollLocks(); }
+      });
+      function pickDifferent(values, current) {
+        const choices = values.filter(v => v !== current);
+        return choices.length ? choices[Math.floor(Math.random() * choices.length)] : current;
+      }
+      function doRoll() {
+        let groups = Object.keys(ROLL_GROUPS).filter(key => !state.rollLocks[key]);
+        if (!groups.length) { toast("All Roll settings are locked. Unlock one to explore."); return; }
+        const intensity=compositionShelf.level();
+        if(intensity===1)groups=[groups[Math.floor(Math.random()*groups.length)]];
+        compositionShelf.capture();
+        const snapshot = {};
+        groups.forEach(key => ROLL_GROUPS[key].forEach(prop => snapshot[prop] = state[prop]));
+        pushRollHistory(snapshot);
+        if (groups.includes("blend")) state.globalBlend = pickDifferent(intensity===3?BLENDS:["source-over","multiply","screen","hard-light","difference"], state.globalBlend);
+        if (groups.includes("color")) {
+          if(intensity===1)state.bgShade=clamp(state.bgShade+(state.bgShade>=65?-12:state.bgShade<=-65?12:Math.random()<.5?-12:12),-85,85);
+          else{state.canvasBase=pickDifferent(BG_SWATCHES.map(sw=>sw.hex),state.canvasBase.toLowerCase());state.bgShade=intensity===3?Math.floor(Math.random()*61)-30:0;}
+        }
+        if (groups.includes("slice")) {
+          state.sliceMode = intensity===1?pickDifferent(["line-slice","horizontal-strips","vertical-strips","diagonal-ribbons","grid-checker","concentric-rings"],state.sliceMode):pickBalancedSliceMode(true);
+          let seed = Math.floor(Math.random() * 1e9);
+          if (seed === state.sliceSeed) seed = (seed + 1) % 1e9;
+          if(intensity===3){state.sliceCount=pickDifferent([5,8,12,16,24,32],state.sliceCount);state.sliceScatter=Math.floor(Math.random()*46);state.sliceGap=Math.floor(Math.random()*7);state.sliceAngle=Math.floor(Math.random()*181);}
+          rebuildCuts(seed);
+        }
+        if (groups.includes("symmetry")) state.kaleido=pickDifferent(intensity===1?[1,2,4]:intensity===3?[6,8,12]:[1,2,4,6,8,12],state.kaleido);
+        syncRollSettings();
+        toast("Rolled " + groups.length + " of 4 settings · " + state.globalBlend + " · " + state.sliceMode);
+        renderComposite();compositionShelf.capture();
+      }
+      function syncRollSettings(){
+        byId("fold-select").value=String(state.kaleido);setText("val-fold",state.kaleido+"x");
+        byId("slider-bg-shade").value=String(state.bgShade);setText("val-bg-shade",(state.bgShade>0?"+":"")+state.bgShade+"%");
+        for(const [id,key,label,suffix] of [["slider-scount","sliceCount","val-scount",""],["slider-sgap","sliceGap","val-sgap","px"],["slider-sscatter","sliceScatter","val-sscatter","%"],["slider-sangle","sliceAngle","val-sangle","°"]]){
+          byId(id).value=String(state[key]);setText(label,state[key]+suffix);
+        }
+        renderSwatches();renderSliceModes();
+      }
+      on("btn-roll", "click", doRoll);
+      on("btn-roll-nav", "click", doRoll);
+      on("blend-select-top", "change", (e) => { state.globalBlend = e.target.value; });
+      on("quick-bg-chip", "click", () => {
+        const idx = BG_SWATCHES.findIndex((s) => s.hex.toLowerCase() === state.canvasBase.toLowerCase());
+        state.canvasBase = BG_SWATCHES[(idx + 1) % BG_SWATCHES.length].hex;
+        renderSwatches();
+      });
+      on("bg-picker", "input", (e) => {
+        state.canvasBase = e.target.value; state.bgShade = 0;
+        const shadeSl = byId("slider-bg-shade"); if (shadeSl) shadeSl.value = "0";
+        setText("val-bg-shade", "0%"); renderSwatches();
+      });
+      on("slider-bg-shade", "input", (e) => {
+        state.bgShade = Number(e.target.value);
+        setText("val-bg-shade", `${state.bgShade > 0 ? "+" : ""}${state.bgShade}%`);
+        syncQuickBlendUI();
+      });
+      on("btn-match-bg-top", "click", () => {
+        const c = document.createElement("canvas"); c.width = 16; c.height = 16;
+        const ctx = c.getContext("2d");
+        const rs = [], gs = [], bs = [];
+        state.slots.forEach((s) => {
+          if (!s.enabled || !s.hasVideo) return;
+          const src = s.mediaType === "image" ? s.imageEl : s.videoEl;
+          if (!src) return;
+          ctx.drawImage(src, 0, 0, 16, 16);
+          try {
+            [[0,0],[15,0],[0,15],[15,15]].forEach(([x,y]) => {
+              const px = ctx.getImageData(x, y, 1, 1).data;
+              rs.push(px[0]); gs.push(px[1]); bs.push(px[2]);
+            });
+          } catch (_) {}
+        });
+        if (!rs.length) { toast("Import media first"); return; }
+        const med = (a) => a.sort((x,y)=>x-y)[Math.floor(a.length/2)];
+        const toHex = (n) => clamp(Math.round(n),0,255).toString(16).padStart(2,"0");
+        state.canvasBase = `#${toHex(med(rs))}${toHex(med(gs))}${toHex(med(bs))}`;
+        state.bgShade = 0;
+        const shadeSl = byId("slider-bg-shade"); if (shadeSl) shadeSl.value = "0";
+        setText("val-bg-shade", "0%"); renderSwatches(); toast(`Matched BG: ${state.canvasBase}`);
+      });
+      on("btn-undo", "click", () => {
+        const prev = state.rollHistory.pop(); if (!prev) return;
+        Object.assign(state, prev);
+        if (Number.isFinite(prev.sliceSeed)) rebuildCuts(prev.sliceSeed);
+        byId("btn-undo").disabled = !state.rollHistory.length;
+        byId("fold-select").value = String(state.kaleido);
+        const shadeSl = byId("slider-bg-shade"); if (shadeSl) shadeSl.value = String(state.bgShade || 0);
+        setText("val-fold", `${state.kaleido}x`);
+        setText("val-bg-shade", `${(state.bgShade || 0) > 0 ? "+" : ""}${state.bgShade || 0}%`);
+        renderSwatches(); renderSliceModes();
+        syncRollSettings();toast("Undid roll");
+      });
+
+      on("slider-tempo", "input", (e) => {
+        state.tempo = Number(e.target.value);
+        setText("val-tempo", `${state.tempo.toFixed(2)}×`);
+        setText("val-tempo-sum", `${state.tempo.toFixed(2)}×`);
+        applyTempoToVideos();
+      });
+      on("slider-rot", "input", (e) => { state.rotSpeed = Number(e.target.value); setText("val-rot", state.rotSpeed.toFixed(2)); });
+      on("slider-pulse", "input", (e) => { state.pulse = Number(e.target.value); setText("val-pulse", `${state.pulse}%`); });
+      on("fold-select", "change", (e) => { state.kaleido = Number(e.target.value); setText("val-fold", `${state.kaleido}x`); });
+
+      /* pointerId-safe DJ Pads with Double-Tap Latch */
+      const lastPadTap = {};
+      const activePointerByPad = {};
+      let previousReverse = false;
+      function syncPadUI() {
+        document.querySelectorAll("[data-pad]").forEach((p) => {
+          const k = p.dataset.pad;
+          p.classList.toggle("active", Boolean(state.pads[k]));
+          p.classList.toggle("latched", Boolean(state.padLatched[k]));
+          p.setAttribute("aria-pressed", String(Boolean(state.pads[k])));
+        });
+        const lockedCount = Object.values(state.padLatched).filter(Boolean).length;
+        setText("latch-label", state.latchMode ? "LATCH ON" : (lockedCount ? `${lockedCount} LOCKED` : "OFF"));
+        const reverseNow = Boolean(state.pads.reverse);
+        const reverseEnded = previousReverse && !reverseNow;
+        previousReverse = reverseNow;
+        if (reverseEnded) resumeActiveVideos();
+      }
+      document.querySelectorAll("[data-pad]").forEach((p) => {
+        const k = p.dataset.pad;
+        const down = (e) => {
+          if (e && e.cancelable) e.preventDefault();
+          if (activePointerByPad[k] !== undefined) return;
+          activePointerByPad[k] = e.pointerId;
+          try { p.setPointerCapture(e.pointerId); } catch (_) {}
+          const now = performance.now();
+          if (state.latchMode || state.padLatched[k]) {
+            const nxt = !state.padLatched[k];
+            state.padLatched[k] = nxt; state.pads[k] = nxt;
+            delete lastPadTap[k];
+          } else if (Number.isFinite(lastPadTap[k]) && now - lastPadTap[k] < 320) {
+            state.padLatched[k] = true; state.pads[k] = true;
+            delete lastPadTap[k];
+            toast(`🔒 ${k.toUpperCase()} Locked ON`);
+          } else {
+            lastPadTap[k] = now; state.pads[k] = true;
+          }
+          syncPadUI();
+        };
+        const up = (e) => {
+          if (activePointerByPad[k] === undefined || (e && e.pointerId !== activePointerByPad[k])) return;
+          delete activePointerByPad[k];
+          if (!state.padLatched[k]) { state.pads[k] = false; syncPadUI(); }
+        };
+        p.addEventListener("pointerdown", down);
+        p.addEventListener("pointerup", up);
+        p.addEventListener("pointercancel", up);
+        p.addEventListener("lostpointercapture", up);
+      });
+      on("btn-latch", "click", (e) => {
+        state.latchMode = !state.latchMode;
+        e.currentTarget.textContent = `Latch Mode: ${state.latchMode ? "ON" : "OFF"}`;
+        e.currentTarget.classList.toggle("gold-on", state.latchMode);
+        syncPadUI();
+      });
+      on("btn-unlock", "click", () => {
+        Object.keys(state.padLatched).forEach((k) => {
+          state.padLatched[k] = false; state.pads[k] = false;
+          delete lastPadTap[k]; delete activePointerByPad[k];
+        });
+        syncPadUI(); toast("Unlocked all DJ pads");
+      });
+      on("btn-pingpong", "click", (e) => {
+        state.pingPong = !state.pingPong;
+        e.currentTarget.textContent = `Ping-Pong: ${state.pingPong ? "ON" : "OFF"}`;
+        e.currentTarget.classList.toggle("on", state.pingPong);
+        if (!state.pingPong) resumeActiveVideos();
+      });
+
+      /* Harmonic Synth Controls */
+      on("synth-scale", "change", (e) => { state.synthScale = e.target.value; });
+      on("synth-timbre", "change", (e) => { state.synthTimbre = e.target.value; applySynthTimbre(); });
+      on("synth-arp", "change", (e) => { state.synthArp = e.target.value; });
+      on("slider-vol", "input", (e) => { state.audioVolume = Number(e.target.value) / 100; setText("val-vol", `${e.target.value}%`); });
+      on("slider-space", "input", (e) => { state.audioSpace = Number(e.target.value); setText("val-space", `${e.target.value}%`); });
+      on("slider-breath", "input", (e) => { state.audioBreath = Number(e.target.value); setText("val-breath", `${e.target.value}%`); });
+      on("slider-arp-rate", "input", (e) => { state.arpRate = Number(e.target.value); setText("val-arp-rate", `${state.arpRate.toFixed(1)}×`); });
+      on("btn-roll-audio", "click", () => {
+        state.synthScale = ["pentatonic", "lydian", "minor", "dorian"][Math.floor(Math.random() * 4)];
+        state.synthTimbre = ["pad", "bell", "drone", "pulse"][Math.floor(Math.random() * 4)];
+        state.synthArp = ["off", "up", "down", "pingpong", "random"][Math.floor(Math.random() * 5)];
+        byId("synth-scale").value = state.synthScale; byId("synth-timbre").value = state.synthTimbre; byId("synth-arp").value = state.synthArp;
+        applySynthTimbre(); toast(`Audio: ${state.synthTimbre} · ${state.synthScale}`);
+      });
+
+      /* Slice Controls */
+      on("slider-scount", "input", (e) => { state.sliceCount = Number(e.target.value); setText("val-scount", e.target.value); rebuildCuts(state.sliceSeed); });
+      on("slider-sgap", "input", (e) => { state.sliceGap = Number(e.target.value); setText("val-sgap", `${e.target.value}px`); });
+      on("slider-sscatter", "input", (e) => { state.sliceScatter = Number(e.target.value); setText("val-sscatter", `${e.target.value}%`); });
+      on("slider-sangle", "input", (e) => { state.sliceAngle = Number(e.target.value); setText("val-sangle", `${e.target.value}°`); });
+      on("slider-slip", "input", (e) => { state.slipUv = Number(e.target.value); setText("val-slip", `${e.target.value}%`); });
+      on("btn-regen-cuts", "click", () => { if (state.sliceMode === "off") state.sliceMode = "line-slice"; rebuildCuts(Math.floor(Math.random() * 1e9)); renderSliceModes(); });
+      on("btn-mirror-shards", "click", (e) => { state.mirrorShards = !state.mirrorShards; e.currentTarget.textContent = `Mirror Shards: ${state.mirrorShards ? "ON" : "OFF"}`; e.currentTarget.classList.toggle("on", state.mirrorShards); });
+      on("btn-zoom-step", "click", (e) => { state.zoomAperture = !state.zoomAperture; e.currentTarget.textContent = `Zoom Aperture: ${state.zoomAperture ? "ON" : "OFF"}`; e.currentTarget.classList.toggle("on", state.zoomAperture); });
+
+      /* Export Controls */
+      on("btn-png", "click", () => {
+        const out = document.createElement("canvas");
+        out.width = mainCanvas.width; out.height = mainCanvas.height;
+        const ctx = out.getContext("2d");
+        ctx.drawImage(mainCanvas, 0, 0); drawExportFooter(ctx, out.width, out.height);
+        out.toBlob((b) => {
+          if (!b) return;
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(b); a.download = "aetheric-loom-david-a-senecal.png"; a.click();
+          toast("Saved PNG with creator footer");
+        }, "image/png");
+      });
+
+      let mr = null, recChunks = [], recTimer = null, recStart = 0;
+      on("btn-rec", "click", (e) => {
+        const btn = e.currentTarget, badge = byId("rec-badge"), dl = byId("dl-video");
+        if (mr && mr.state === "recording") { mr.stop(); return; }
+        try {
+          recCanvas.width = mainCanvas.width; recCanvas.height = mainCanvas.height;
+          recCtx.drawImage(mainCanvas, 0, 0); drawExportFooter(recCtx, recCanvas.width, recCanvas.height);
+          const stream = recCanvas.captureStream(30);
+          const mime = ["video/mp4", "video/webm;codecs=vp9", "video/webm"].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
+          mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+          recChunks = [];
+          mr.ondataavailable = (ev) => { if (ev.data.size > 0) recChunks.push(ev.data); };
+          mr.onstop = () => {
+            clearInterval(recTimer); badge.classList.remove("active"); btn.classList.remove("recording"); btn.textContent = "Record video";
+            const blob = new Blob(recChunks, { type: mr.mimeType || "video/webm" });
+            dl.href = URL.createObjectURL(blob);
+            dl.download = (mr.mimeType || "").includes("mp4") ? "aetheric-loom-david-a-senecal.mp4" : "aetheric-loom-david-a-senecal.webm";
+            dl.classList.add("visible"); toast("Video ready with creator footer");
+          };
+          mr.start(200); recStart = Date.now(); badge.classList.add("active"); btn.classList.add("recording"); btn.textContent = "■ Stop Recording";
+          recTimer = setInterval(() => {
+            const s = Math.floor((Date.now() - recStart) / 1000);
+            setText("rec-timer", `REC ${String((s / 60) | 0).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`);
+          }, 500);
+        } catch (_) { toast("Recording unavailable"); }
+      });
+
+      on("btn-import-json","click",()=>{const input=byId("loom-preset-input");input.value="";input.click();});
+      on("loom-preset-input","change",async e=>{
+        const file=e.target.files?.[0];if(!file)return;
+        try{
+          const parsed=JSON.parse(await file.text());
+          if(parsed.format==="celestial-sigil-state-v1")throw Error("This is a Sigil Engine settings file. Import it in the Sigil Engine.");
+          const items=Array.isArray(parsed.presets)?parsed.presets:[parsed.preset||parsed];
+          if(!items.length||items.length>500)throw Error("The preset file is empty or too large.");
+          const clean=items.map(sanitizeLoomPreset);saveLib([...clean,...loadLib()]);renderLib();
+          if(clean.length===1)applyLoomPreset(clean[0]);else toast("Imported "+clean.length+" remix presets. Select one to apply.");
+        }catch(err){toast("Could not import: "+(err.message||"Invalid JSON"));}
+        finally{e.target.value="";}
+      });
+      on("btn-save-preset", "click", () => {
+        const inp = byId("preset-name"), list = loadLib(), name = inp.value.trim() || `Mix #${list.length + 1}`;
+        list.unshift({ name, globalBlend: state.globalBlend, canvasBase: state.canvasBase, bgShade: state.bgShade, sliceMode: state.sliceMode, sliceCount: state.sliceCount, sliceGap: state.sliceGap, sliceScatter: state.sliceScatter, sliceAngle: state.sliceAngle, kaleido: state.kaleido, rotSpeed: state.rotSpeed, tempo: state.tempo, pulse: state.pulse });
+        saveLib(list); inp.value = ""; renderLib(); toast(`Saved "${name}"`);
+      });
+
+      on("btn-export-json", "click", () => {
+        const seq = nextExportSeq(), fn = `aetheric-loom-library-${seq.pad}.json`;
+        const payload = { meta: { app: "Aetheric Loom", creator: "David A Senecal", exportId: seq.id, sequence: seq.n, exportedAt: new Date().toISOString() }, presets: loadLib() };
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+        a.download = fn; a.click(); toast(`Exported ${fn}`);
+      });
+
+      /* WebKit Fullscreen Guards */
+      document.addEventListener("webkitbeginfullscreen", (ev) => { ev.preventDefault(); ev.stopPropagation(); exitAnyFullscreen(); }, true);
+
+      // Keep source playback independent from the visual pads. Reverse uses
+      // seek-based playback; normal transport resumes when the pad is released.
+      function updateVideoMotion(s, tDt, rev, nowMs) {
+        const v = s.videoEl;
+        if (v.webkitDisplayingFullscreen) {
+          s.fsBlocked = true; try { v.pause(); } catch (_) {} exitAnyFullscreen(); return;
+        }
+        const manual = state.pingPong || state.pads.reverse || s.fsBlocked;
+        if (manual) {
+          if (!s.manualSeeking) {
+            s.manualSeeking = true;
+            s.virtualTime = Number.isFinite(v.currentTime) ? v.currentTime : 0;
+            s.lastSeek = 0;
+          }
+          if (!v.paused) try { v.pause(); } catch (_) {}
+          if (v.readyState >= 1 && Number.isFinite(v.duration) && v.duration > 0) {
+            s.virtualTime = (((s.virtualTime + tDt * rev) % v.duration) + v.duration) % v.duration;
+            if (!v.seeking && nowMs - s.lastSeek > (state.pads.reverse ? 65 : 140) &&
+                Math.abs((v.currentTime || 0) - s.virtualTime) > 0.03) {
+              s.lastSeek = nowMs;
+              try { v.currentTime = s.virtualTime; } catch (_) {}
+            }
+          }
+        } else {
+          s.manualSeeking = false;
+          if (v.paused && !s.playPending && v.readyState >= 2 && nowMs - s.lastPlayAttempt >= 500) {
+            safeInlinePlay(v, s);
+          }
+        }
+      }
+
+      /* 60 FPS Render Loop */
+      let lastTs = performance.now(), frames = 0, fpsLast = performance.now();
+      function loop(ts) {
+        const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+        lastTs = ts; frames++;
+        if (ts - fpsLast >= 500) { setText("diag-fps", `${Math.round((frames * 1000) / (ts - fpsLast))} FPS`); frames = 0; fpsLast = ts; }
+        if (state.playing) {
+          const rev = state.pads.reverse ? -3.0 : 1.0;
+          const tDt = dt * state.tempo;
+          state.spinMul += ((state.pads.spin ? 4.0 : 1.0) - state.spinMul) * (1 - Math.exp(-dt * 12));
+          state.globalTime += tDt * rev;
+          state.rotation += (rev < 0 ? -2.4 : state.rotSpeed) * state.spinMul * tDt;
+          state.slots.forEach((s) => {
+            if (!s.enabled) return;
+            if (!s.hasVideo && state.showDemos) {
+              drawDemoSigil(s, state.globalTime);
+            } else if (s.mediaType === "video" && s.videoEl) {
+              updateVideoMotion(s, tDt, rev, ts);
+            }
+          });
+        }
+        updateSynth(ts);
+        renderComposite();
+        if (mr && mr.state === "recording") { recCtx.drawImage(mainCanvas, 0, 0); drawExportFooter(recCtx, recCanvas.width, recCanvas.height); }
+        requestAnimationFrame(loop);
+      }
+
+
+/* Local, bounded history with separate metadata and restorable source records. */
+function confirmDestructive(title,message,confirmLabel='Remove'){
+  if(document.querySelector('dialog.safe-removal-dialog[open]'))return Promise.resolve(false);
+  if(typeof HTMLDialogElement==='undefined'||!HTMLDialogElement.prototype.showModal)return Promise.resolve(window.confirm(title+'\n'+message));
+  return new Promise(resolve=>{
+    const dialog=document.createElement('dialog');dialog.className='safe-removal-dialog';dialog.setAttribute('aria-label',title);
+    const h=document.createElement('h2');h.textContent=title;
+    const p=document.createElement('p');p.textContent=message;
+    const form=document.createElement('form');form.method='dialog';
+    const yes=document.createElement('button');yes.type='submit';yes.value='confirm';yes.textContent=confirmLabel;
+    const no=document.createElement('button');no.type='submit';no.value='cancel';no.textContent='Cancel';no.autofocus=true;
+    form.append(yes,no);dialog.append(h,p,form);document.body.append(dialog);
+    dialog.addEventListener('close',()=>{const confirmed=dialog.returnValue==='confirm';dialog.remove();resolve(confirmed);},{once:true});
+    dialog.addEventListener('cancel',()=>{dialog.returnValue='cancel';});
+    try{dialog.showModal();no.focus();}catch(_){dialog.remove();resolve(false);}
+  });
+}
+
+function makeCompositionShelf(opts){
+  const el=id=>document.getElementById(id);
+  let dbPromise,queue=Promise.resolve(),showFavorites=false, lastKey=null, restoreBusy=false, failed=false, viewToken=0;
+  const levelKey=opts.key+'-variation';
+  const getLevel=()=>{try{return [1,2,3].includes(Number(localStorage.getItem(levelKey)))?Number(localStorage.getItem(levelKey)):2;}catch(_){return 2;}};
+  const level=el('variation-level');
+  level.value=String(getLevel());
+  level.addEventListener('change',()=>{try{localStorage.setItem(levelKey,level.value);}catch(_){} if(opts.onLevel)opts.onLevel(Number(level.value));});
+  function open(){if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+    const r=indexedDB.open(opts.key+'-compositions',1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('cards',{keyPath:'id'});r.result.createObjectStore('payloads');};
+    r.onsuccess=()=>resolve(r.result);r.onerror=r.onblocked=()=>reject(r.error||Error('Storage unavailable'));
+  });return dbPromise;}
+  async function read(store,key){const db=await open();return new Promise((resolve,reject)=>{const st=db.transaction(store,'readonly').objectStore(store),r=key===undefined?st.getAll():st.get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+  async function write(card,payload,remove=[]){const db=await open();return new Promise((resolve,reject)=>{const tx=db.transaction(['cards','payloads'],'readwrite'),cs=tx.objectStore('cards'),ps=tx.objectStore('payloads');
+    if(card){cs.put(card);if(payload!==undefined)ps.put(payload,card.id);}for(const id of remove){cs.delete(id);ps.delete(id);}
+    tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||Error('Storage full'));});}
+  function enqueue(task,explicit=false){const p=queue.then(task);queue=p.catch(e=>{if(explicit||!failed){opts.notify('Could not save or restore the local composition. Browser storage may be full.');failed=true;}});return p.catch(()=>false);}
+  function thumbnail(canvas){const out=document.createElement('canvas');const scale=Math.min(1,200/Math.max(canvas.width,canvas.height));out.width=Math.max(1,Math.round(canvas.width*scale));out.height=Math.max(1,Math.round(canvas.height*scale));out.getContext('2d').drawImage(canvas,0,0,out.width,out.height);return out.toDataURL('image/jpeg',.83);}
+  function capture(favorite=false){
+    if(restoreBusy||!opts.ready())return Promise.resolve(false);
+    let item;try{item=opts.capture();if(!item)return Promise.resolve(false);const key=item.key;if(!favorite&&key===lastKey)return Promise.resolve(false);lastKey=key;item.thumb=thumbnail(item.canvas);}catch(e){if(favorite)opts.notify('Could not capture composition.');return Promise.resolve(false);}
+    return enqueue(async()=>{
+      const all=await read('cards');if(favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Remove a favorite first.');return false;}
+      const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),card={id,thumb:item.thumb,label:item.label,created:Date.now(),favorite};
+      const drop=all.filter(c=>!c.favorite).sort((a,b)=>b.created-a.created).slice(favorite?12:11).map(c=>c.id);
+      await write(card,item.payload,drop);
+      if(favorite){opts.notify('Saved to Favorites');showFavorites=true;}
+      await refresh();return true;
+    },favorite);
+  }
+  async function refresh(){
+    const token=++viewToken,all=await read('cards');if(token!==viewToken)return;
+    const fav=all.filter(c=>c.favorite).length,rec=all.length-fav;
+    el('shelf-count').textContent=rec+' recent · '+fav+' saved';
+    if(!el('composition-shelf').open)return;
+    el('shelf-recent').setAttribute('aria-pressed',String(!showFavorites));el('shelf-favorites').setAttribute('aria-pressed',String(showFavorites));
+    const grid=el('shelf-grid');grid.replaceChildren();
+    const cards=all.filter(c=>c.favorite===showFavorites).sort((a,b)=>b.created-a.created);
+    if(!cards.length){const msg=document.createElement('div');msg.className='shelf-empty';msg.textContent=showFavorites?'Save a favorite to keep it here.':'Your recent creative variations will appear here.';grid.append(msg);return;}
+    for(const card of cards){
+      const tile=document.createElement('div');tile.className='shelf-item';
+      const b=document.createElement('button');b.type='button';b.className='shelf-restore';b.title='Restore '+card.label;b.setAttribute('aria-label','Restore '+card.label);
+      const img=document.createElement('img');img.src=card.thumb;img.alt='';img.loading='lazy';const caption=document.createElement('span');caption.textContent=card.label;b.append(img,caption);
+      b.addEventListener('click',async()=>{if(restoreBusy)return;const previous=capture(false);restoreBusy=true;b.disabled=true;try{await previous;const p=await read('payloads',card.id);if(p===undefined||await opts.restore(p)===false)throw Error('Restore failed');lastKey=null;opts.notify('Composition restored');}catch(_){opts.notify('Could not restore this composition.');}finally{restoreBusy=false;b.disabled=false;}});
+      const star=document.createElement('button');star.type='button';star.className='shelf-star'+(card.favorite?' is-removal':'');star.textContent=card.favorite?'Remove':'☆ Favorite';star.setAttribute('aria-label',(card.favorite?'Remove favorite ':'Favorite ')+card.label);
+      star.addEventListener('click',async()=>{
+        if(card.favorite&&!await confirmDestructive('Remove favorite?','This design will move to Recent history and will no longer be protected as a favorite.'))return;
+        enqueue(async()=>{const all=await read('cards');const fresh=all.find(c=>c.id===card.id);if(!fresh||fresh.favorite!==card.favorite)return;if(!fresh.favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Remove a favorite first.');return;}fresh.favorite=!fresh.favorite;const recent=all.filter(c=>c.id!==fresh.id&&!c.favorite);if(!fresh.favorite){fresh.created=Date.now();recent.push(fresh);}const drop=recent.sort((a,b)=>b.created-a.created).slice(12).map(c=>c.id);await write(fresh,undefined,drop);if(!fresh.favorite)opts.notify('Removed from Favorites · kept in Recent');await refresh();},true);
+      });
+      tile.append(b,star);grid.append(tile);
+    }
+  }
+  const refreshSafe=()=>refresh().catch(()=>{el('shelf-count').textContent='Storage unavailable';});
+  el('favorite-current').addEventListener('click',()=>capture(true));
+  el('composition-shelf').addEventListener('toggle',refreshSafe);
+  el('shelf-recent').addEventListener('click',()=>{showFavorites=false;refreshSafe();});
+  el('shelf-favorites').addEventListener('click',()=>{showFavorites=true;refreshSafe();});
+  refreshSafe();return {capture,level:()=>Number(level.value)||2,refresh:refreshSafe};
+}
+
+      const compositionShelf=makeCompositionShelf({
+        key:"aetheric-loom-v24",notify:toast,ready:()=>!sessionRestoring&&(!mr||mr.state!=="recording"),
+        capture:()=>{
+          const record=sessionSnapshot();
+          for(const k of ["rollHistory","tab","creatorExpanded","pinned","playing","cutLines"])delete record.settings[k];
+          const key=JSON.stringify([{...record.settings,globalTime:0,rotation:0},record.slots.map(x=>[x.revision,x.enabled,x.file?.name,x.file?.size])]);
+          return {key,label:state.sliceMode==="off"?state.globalBlend:state.sliceMode.replaceAll("-"," "),canvas:mainCanvas,payload:record};
+        },
+        restore:async record=>{if(mr&&mr.state==="recording")return false;const ok=await restoreLoomSession(false,record);if(ok)scheduleLoomSessionSave();return ok;}
+      });
+      let compositionCaptureTimer=0;
+      function scheduleCompositionCapture(){clearTimeout(compositionCaptureTimer);compositionCaptureTimer=setTimeout(()=>compositionShelf.capture(),350);}
+      document.addEventListener("change",e=>{if(e.target.matches("#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slider-scount,#slider-sgap,#slider-sscatter,#slider-sangle,#slider-slip"))scheduleCompositionCapture();});
+      document.addEventListener("click",e=>{if(e.target.closest("[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-regen-cuts,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong,#btn-undo"))scheduleCompositionCapture();});
+      document.body.classList.toggle("creator-expanded",state.creatorExpanded);syncViewButton();
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+      rebuildCuts(state.sliceSeed);
+      state.slots.forEach((s) => drawDemoSigil(s, 0));
+      renderSlots();
+      renderSwatches();
+      renderSliceModes();
+      renderRollLocks();
+      renderLib();
+      // Don't write an empty startup session before the saved one is loaded.
+      if (new URLSearchParams(location.search).get("resume")==="1") sessionReady=restoreLoomSession();
+      processDirectHandoff();
+      document.addEventListener("click",e=>{if(e.target.closest("button")&&!sessionRestoring)scheduleLoomSessionSave();});
+      document.addEventListener("change",scheduleLoomSessionSave);
+      document.addEventListener("input",scheduleLoomSessionSave);
+      document.addEventListener("pointerup",e=>{if(e.target.closest("[data-pad]"))scheduleLoomSessionSave();});
+      document.addEventListener("visibilitychange",()=>{if(document.hidden&&sessionDirty)saveLoomSession();});
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
