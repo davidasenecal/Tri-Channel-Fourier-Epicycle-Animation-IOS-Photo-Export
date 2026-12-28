@@ -216,46 +216,67 @@
     .loom-actions {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
+      gap: 7px;
       width: 100%;
+      margin: 2px 0 4px;
     }
     .loom-actions .companion-send {
-      min-height: 40px;
+      min-height: 44px;
       padding: 6px 8px;
-      border: 1px solid #d69a43;
-      border-radius: var(--radius);
-      background: #3a3025;
-      color: #ffc05a;
-      font-size: 13px;
+      border: 1.5px solid;
+      border-radius: 6px;
+      color: #fff3d2;
+      font-size: 13.5px;
       font-weight: 800;
-      letter-spacing: 0.015em;
+      line-height: 1.15;
+      letter-spacing: 0.01em;
       white-space: normal;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.32);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), 0 2px 5px rgba(0,0,0,0.3);
+    }
+    #sendToLoomBtn {
+      background: linear-gradient(135deg, #08637f, #116c7c);
+      border-color: #53d8e8;
+    }
+    #sendFourToLoomBtn {
+      background: linear-gradient(135deg, #683b9d, #51317c);
+      border-color: #c9a0ff;
     }
     .loom-actions .companion-send:hover,
     .loom-actions .companion-send:focus-visible {
-      background: #4c3c29;
-      border-color: #ffc05a;
+      filter: brightness(1.16);
+      outline: 1px solid #fff3d2;
+      outline-offset: 1px;
     }
     .loom-actions .companion-send:disabled { opacity: 0.55; }
 
     .skin-wrap {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.35fr) minmax(0, 1fr);
       gap: 5px;
       align-items: center;
+      width: 100%;
     }
-
+    .skin-wrap > label, .skin-wrap > button,
+    .skin-wrap > label > select {
+      width: 100%;
+      min-width: 0;
+    }
+    .skin-wrap > label { padding: 0 5px; }
+    .skin-wrap > label > select { flex: 1; }
+    .skin-wrap > button { padding: 0 4px; white-space: normal; }
     .quick-actions {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 5px;
       align-items: center;
       width: 100%;
       max-width: 100%;
     }
-
     .quick-actions > button {
-      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      white-space: normal;
     }
 
     /* SINGLE-ROW 4-TAB BAR (MOBILE-LOCKED) */
@@ -770,8 +791,8 @@
         font-size: 9px;
         letter-spacing: 0.02em;
       }
-      .quick-actions > button {
-        padding: 0 6px;
+      .quick-actions > button, .skin-wrap > button {
+        padding: 0 5px;
         font-size: 10.5px;
       }
       .toolbar-group > button {
@@ -802,7 +823,12 @@
             <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
           </nav>
         </div>
-        <div class="skin-wrap">
+      </div>
+      <div class="loom-actions" role="group" aria-label="Send designs to Aetheric Loom">
+        <button id="sendToLoomBtn" type="button" class="companion-send">Send design to Loom</button>
+        <button id="sendFourToLoomBtn" type="button" class="companion-send" title="Send current composition plus three variations">Send 4 to Loom</button>
+      </div>
+      <div class="skin-wrap">
           <label for="skinSelect">Skin:
             <select id="skinSelect" aria-label="Select UI Skin">
               <option value="teal">Teal &amp; Brass</option>
@@ -813,17 +839,12 @@
           </label>
           <button id="exhibitionBtn">Exhibition Mode</button>
           <button id="shareQrBtn" class="active-toggle">Share / QR</button>
-        </div>
       </div>
 
       <div class="quick-actions">
         <button id="pauseBtn" class="primary">Pause</button>
         <button id="randomizeBtn" class="accent">Randomize Sigil</button>
         <button id="randomizeAllBtn">Randomize All</button>
-      </div>
-      <div class="loom-actions" role="group" aria-label="Send designs to Aetheric Loom">
-        <button id="sendToLoomBtn" type="button" class="companion-send">Send design to Loom</button>
-        <button id="sendFourToLoomBtn" type="button" class="companion-send" title="Send current composition plus three variations">Send 4 to Loom</button>
       </div>
     </div>
 
