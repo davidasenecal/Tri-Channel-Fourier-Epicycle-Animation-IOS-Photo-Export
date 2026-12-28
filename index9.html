@@ -213,6 +213,18 @@
       border-bottom-color: var(--accent);
     }
 
+    .companion-nav .companion-send {
+      min-height: 26px;
+      padding: 3px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--ctrl-bg);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .companion-nav .companion-send:disabled { opacity: 0.55; }
+
     .skin-wrap {
       display: flex;
       flex-wrap: wrap;
@@ -774,6 +786,7 @@
           <span class="title-meta">ATNF/HEASARC Pulsars · Macro–Micro Scale Continuum · 4 Elements · Studio Materials · SVG Importer · Magick Square &amp; QR</span>
           <nav class="companion-nav" aria-label="Companion instrument and artist website">
             <a href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site" target="_blank" rel="noopener noreferrer">Aetheric Loom · private preview</a>
+            <button id="sendToLoomBtn" type="button" class="companion-send">Send design to Loom</button>
             <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
           </nav>
         </div>
@@ -7272,6 +7285,65 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   document.getElementById('closeVideoModalBtn').addEventListener('click', () => {
     videoPreview.pause();
     videoModal.classList.remove('open');
+  });
+
+
+  // Direct, origin-checked transfer of the current canvas as a PNG.
+  const LOOM_ORIGIN = 'https://aetheric-loom-preview.fuzzytomato64.chatgpt.site';
+  const sendToLoomBtn = document.getElementById('sendToLoomBtn');
+  let loomWindow = null;
+  let pendingLoomTransfer = null;
+
+  function finishLoomTransfer(message) {
+    if (pendingLoomTransfer) {
+      clearInterval(pendingLoomTransfer.timer);
+      clearTimeout(pendingLoomTransfer.timeout);
+      pendingLoomTransfer = null;
+    }
+    sendToLoomBtn.disabled = false;
+    sendToLoomBtn.textContent = 'Send design to Loom';
+    showToast(message);
+  }
+
+  window.addEventListener('message', (event) => {
+    const p = pendingLoomTransfer;
+    const msg = event.data;
+    if (!p || event.origin !== LOOM_ORIGIN || event.source !== loomWindow ||
+        !msg || msg.type !== 'aetheric-loom:import-result' || msg.id !== p.id) return;
+    if (msg.ok && /^[A-D]$/.test(msg.slot)) {
+      finishLoomTransfer('Sent to Aetheric Loom · Source ' + msg.slot);
+    } else {
+      finishLoomTransfer(msg.reason === 'full' ? 'Loom is full. Clear a source and send again.' :
+        'Loom could not import the design. Export PNG and import it manually.');
+    }
+  });
+
+  sendToLoomBtn.addEventListener('click', () => {
+    if (pendingLoomTransfer || sendToLoomBtn.disabled) return;
+    // Capture before opening the companion tab, while the current design is visible.
+    let png;
+    try { png = dataUrlToBlob(canvas.toDataURL('image/png')); }
+    catch (_) { showToast('Could not capture this design. Try PNG export.'); return; }
+    if (!png.size || png.size > 16 * 1024 * 1024) {
+      showToast('Design too large for direct transfer. Use PNG export.'); return;
+    }
+    try {
+      if (!loomWindow || loomWindow.closed) {
+        loomWindow = window.open(LOOM_ORIGIN + '/', 'AethericLoomCompanion');
+      }
+      if (!loomWindow) { showToast('Allow pop-ups to send to Aetheric Loom.'); return; }
+      loomWindow.focus();
+    } catch (_) { showToast('Unable to open Loom. Use PNG export.'); return; }
+    const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
+    const packet = { type: 'aetheric-loom:import-sigil', id, png };
+    const deliver = () => {
+      try { loomWindow.postMessage(packet, LOOM_ORIGIN); } catch (_) {}
+    };
+    sendToLoomBtn.disabled = true;
+    sendToLoomBtn.textContent = 'Sending…';
+    pendingLoomTransfer = { id, timer: setInterval(deliver, 700),
+      timeout: setTimeout(() => finishLoomTransfer('No confirmation from Loom. Sign in or allow pop-ups, then retry; PNG export still works.'), 45000) };
+    deliver();
   });
 
   // Initialize from URL permalink hash if present, otherwise load Plate I
