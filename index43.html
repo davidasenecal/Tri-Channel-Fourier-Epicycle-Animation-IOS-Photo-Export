@@ -1431,6 +1431,16 @@ body > .sigil-brand-banner .sigil-brand-content{flex:1 1 0}
 }
 #quadModal .quad-card button.quad-select:focus-visible{outline:2px dashed var(--studio-gold);outline-offset:-5px}
 
+
+/* Shared semantic text hierarchy: action guidance is warm brass; field labels,
+   catalog metadata and live status remain neutral. */
+:root{--ui-guidance:#edc285}
+#explorerPanel .ui-guidance,#explorerDialog .ui-guidance,
+.ui-guidance,.importer-sub,.modal-hint{color:var(--ui-guidance)}
+#explorerPanel p.ui-guidance,#explorerDialog p.ui-guidance{font-weight:500}
+#explorerPanel :is(#explorerAudio,#explorerSaveGrid,#explorerShare,#explorerRecord) small{color:var(--ui-guidance);opacity:1}
+#explorerPanel label{color:var(--text-muted)}
+
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -1490,7 +1500,7 @@ body > .sigil-brand-banner .sigil-brand-content{flex:1 1 0}
 
   <section id="explorerPanel" class="explorer-only explorer-panel" aria-label="Acolyte — Exploration Mode">
     <h2>Create your sigil</h2>
-    <p>Choose a theme, enter a word if you like, then generate.</p>
+    <p class="ui-guidance">Choose a theme, enter a word if you like, then generate.</p>
     <label for="explorerTheme">Artistic theme</label>
     <select id="explorerTheme">
       <option value="elemental">Elemental Collaborativism</option>
@@ -1506,7 +1516,7 @@ body > .sigil-brand-banner .sigil-brand-content{flex:1 1 0}
     <div id="companionActions" class="loom-actions" aria-label="Aetheric Loom transfers">
       <button id="sendFourToLoomBtn" class="companion-send" type="button" title="Preview four variations for Aetheric Loom" aria-label="Preview four variations for Aetheric Loom">Preview 4 Designs</button>
       <button id="sendToLoomBtn" class="companion-send" type="button" title="Send current design to Aetheric Loom" aria-label="Send current design to Aetheric Loom">Send to Aetheric Loom</button>
-      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=20" target="_self">Open Aetheric Loom</a>
+      <a id="openAethericLoomLink" class="companion-open" href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site/?resume=1&amp;fromSigil=1&amp;v=21" target="_self">Open Aetheric Loom</a>
     </div>
     <div class="explorer-actions explorer-essentials">
       <button id="explorerPause" type="button"><span id="explorerPauseLabel">Pause Motion</span></button>
@@ -1535,14 +1545,14 @@ body > .sigil-brand-banner .sigil-brand-content{flex:1 1 0}
       <p id="explorerAudioSource"></p>
       <audio id="explorerAudioPlayer" controls playsinline preload="metadata" aria-label="Synthesized star audio"></audio>
       <p id="explorerAudioStatus" role="status" aria-live="polite">Tap Play on the audio player to listen.</p>
-      <p>Artistic sonification, not a recording from space. Use your device’s media volume. This sample plays independently of the artwork.</p>
+      <p class="ui-guidance">Artistic sonification, not a recording from space. Use your device’s media volume. This sample plays independently of the artwork.</p>
       <button id="explorerCloseAudio" type="button">Close audio player</button>
     </div>
     <label for="explorerDrag">Touch mode — drag on the artwork</label>
     <select id="explorerDrag"><option value="bend">Bend Lines</option><option value="moveSigil">Move Sigil</option><option value="moveBound">Move Primary Boundary</option><option value="moveSecondary">Move Secondary Boundary</option><option value="moveMaterial">Move Material</option><option value="moveElements">Move Elements</option><option value="movePlate">Move Schematic Plate</option><option value="moveNebula">Move Nebula</option></select>
     <details id="explorerRotation">
       <summary>Rotation</summary>
-      <p>Spin the sigil and each visible boundary independently. Choose a direction and adjust the speed. Resume Motion if paused.</p>
+      <p class="ui-guidance">Spin the sigil and each visible boundary independently. Choose a direction and adjust the speed. Resume Motion if paused.</p>
       <div class="explorer-rotation-fields">
         <label for="explorerSigilRotation">Sigil rotation</label>
         <select id="explorerSigilRotation"><option value="off">Off</option><option value="cw">Clockwise ↻</option><option value="ccw">Counterclockwise ↺</option></select>
@@ -1573,7 +1583,7 @@ body > .sigil-brand-banner .sigil-brand-content{flex:1 1 0}
     <p id="explorerActionStatus" role="status" aria-live="polite"></p>
     <dialog id="explorerDialog" aria-labelledby="explorerDialogTitle">
       <div class="dialog-heading"><h2 id="explorerDialogTitle">Choose a Sigil</h2><div class="dialog-tools"><button type="button" id="clearMatch" hidden>Clear</button><button type="button" class="dialog-dismiss" id="closeExplorerDialog" autofocus>Close</button></div></div>
-      <p id="matchExplanation" hidden>Enter two words or names to generate two repeatable designs using the same artistic theme. Compare the shapes visually, then tap either design to make it your artwork. This is not a compatibility or personality test.</p>
+      <p id="matchExplanation" class="ui-guidance" hidden>Enter two words or names to generate two repeatable designs using the same artistic theme. Compare the shapes visually, then tap either design to make it your artwork. This is not a compatibility or personality test.</p>
       <p id="explorerDialogStatus" role="status" aria-live="polite"></p>
     <div id="explorerMatchFields" hidden>
       <input id="matchNameA" type="text" maxlength="80" placeholder="First name or word" aria-label="First signature name" />
@@ -1581,7 +1591,7 @@ body > .sigil-brand-banner .sigil-brand-content{flex:1 1 0}
       <button id="makeMatch" type="button">Compare Signatures</button>
     </div>
     <div id="explorerChoices" hidden>
-      <p>Tap a design to make it your active artwork.</p>
+      <p class="ui-guidance">Tap a design to make it your active artwork.</p>
       <div class="explorer-choice-grid" id="explorerChoiceGrid"></div>
     </div>
     </dialog>
@@ -1591,12 +1601,12 @@ body > .sigil-brand-banner .sigil-brand-content{flex:1 1 0}
         <p id="explorerThemeNote"></p>
         <div id="explorerPoem" class="explorer-note" aria-live="polite"></div>
         <p id="explorerStatus" aria-live="polite"></p>
-        <p>Names seed the geometry locally; these are artistic interpretations, not personality readings. <a href="https://davidasenecal.github.io/David-Website/#ideas" target="_blank" rel="noopener">Explore the ideas behind the artwork.</a></p>
+        <p class="ui-guidance">Names seed the geometry locally; these are artistic interpretations, not personality readings. <a href="https://davidasenecal.github.io/David-Website/#ideas" target="_blank" rel="noopener">Explore the ideas behind the artwork.</a></p>
       </div>
     </details>
     <details class="explorer-disclosure">
       <summary>How to use Acolyte mode</summary>
-      <p>Start with a theme inspired by David’s artwork. Type a name or word to reproduce a signature, or leave the field blank for a new design. Choose from four variations, compare two words, change the motion, or listen to a synthesized star signal. Save or share your favorite result. Creator Mode opens the full creative studio.</p>
+      <p class="ui-guidance">Start with a theme inspired by David’s artwork. Type a name or word to reproduce a signature, or leave the field blank for a new design. Choose from four variations, compare two words, change the motion, or listen to a synthesized star signal. Save or share your favorite result. Creator Mode opens the full creative studio.</p>
     </details>
   </section>
   <header>
@@ -1657,7 +1667,7 @@ body > .sigil-brand-banner .sigil-brand-content{flex:1 1 0}
           <button id="importPresetLibraryBtn" type="button">Import Presets</button>
           <input id="presetLibraryFile" type="file" accept=".json,application/json" hidden style="display:none" />
           <button id="recoverPresetLibraryBtn" type="button" disabled>Recover Previous Save</button>
-          <small class="catalog-note">Export all presets to a JSON file to back up or transfer your collection between browsers and devices. Import merges without replacing existing designs.</small>
+          <small class="catalog-note ui-guidance">Export all presets to a JSON file to back up or transfer your collection between browsers and devices. Import merges without replacing existing designs.</small>
         </div></details>
 
       </div>
@@ -2100,7 +2110,7 @@ body > .sigil-brand-banner .sigil-brand-content{flex:1 1 0}
             <label class="frame-slider-row"><span class="frame-slider-label">Size:</span><input id="nebulaScaleSlider" type="range" min="25" max="250" value="100" aria-label="Nebula size"/><span id="nebulaScaleVal" class="val-readout">100%</span></label>
             <button id="moveNebulaBtn" class="object-move-btn" type="button" aria-pressed="false">Move Nebula</button>
             <button id="centerNebulaBtn" type="button">Center Nebula</button>
-          <small id="nebulaInfo" class="catalog-note">Choose a NASA catalog object to add a schematic field.</small>
+          <small id="nebulaInfo" class="catalog-note ui-guidance">Choose a NASA catalog object to add a schematic field.</small>
           <a id="nebulaSource" hidden target="_blank" rel="noopener">NASA Hubble catalog</a>
         </div></details>
 
@@ -2344,7 +2354,7 @@ R O T A S"></textarea>
   <div id="loomReplaceModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="loomReplaceTitle">
     <div class="loom-replace-panel">
       <h2 id="loomReplaceTitle">Aetheric Loom sources are full</h2>
-      <p>Select a source to replace with this design. The other three sources are kept.</p>
+      <p class="ui-guidance">Select a source to replace with this design. The other three sources are kept.</p>
       <div id="loomReplacementSlots"></div>
       <button id="loomReplaceCancel" type="button">Cancel transfer</button>
     </div>
@@ -4568,6 +4578,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   for(const n of NEBULAE){const o=document.createElement('option');o.value=n.id;o.textContent=n.id+' — '+n.name+' Nebula';nebulaSelect.appendChild(o);}
   function updateNebulaUI(){
     const n=NEBULAE.find(n=>n.id===nebulaSelect.value);
+    document.getElementById('nebulaInfo').classList.toggle('ui-guidance',!n);
     document.getElementById('nebulaInfo').textContent=n?n.kind+' · '+n.constellation+' · '+n.distance.toLocaleString()+' ly · mag '+n.magnitude+' · artistic schematic':'Choose a NASA catalog object to add a schematic field.';
     const link=document.getElementById('nebulaSource');link.hidden=!n;if(n)link.href=n.source;
     document.getElementById('nebulaOpacityVal').textContent=nebulaOpacity.value+'%';
@@ -9770,7 +9781,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     if(quadRecording)return;
     const entries=quadEntries();quadSelected=0;quadPaused=false;
     if(quadReady()){
-      try{quadTiles.forEach((tile,i)=>configureQuadTile(tile,entries[i]));updateQuadControls();quadStatus.textContent='Design 1 selected · tap any panel to choose.';return;}
+      try{quadTiles.forEach((tile,i)=>configureQuadTile(tile,entries[i]));updateQuadControls();quadStatus.replaceChildren(document.createTextNode('Design 1 selected · '),Object.assign(document.createElement('span'),{className:'ui-guidance',textContent:'Tap any panel to choose.'}));return;}
       catch(e){console.error(e);}
     }
     clearQuadTiles();const generation=quadGeneration;
@@ -9788,11 +9799,11 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           const api=frame.contentWindow.__quadTileEngine;
           if(!api)throw Error('Preview engine did not initialize');
           tile.api=api;configureQuadTile(tile,entry);
-          if(quadReady()){clearTimeout(quadLoadTimer);quadStatus.textContent='Design '+(quadSelected+1)+' selected · tap any panel to choose.';}
+          if(quadReady()){clearTimeout(quadLoadTimer);quadStatus.replaceChildren(document.createTextNode('Design '+(quadSelected+1)+' selected · '),Object.assign(document.createElement('span'),{className:'ui-guidance',textContent:'Tap any panel to choose.'}));}
           updateQuadControls();
         }catch(e){tile.api=null;label.textContent='Preview failed';quadStatus.textContent='A preview could not load. Tap Randomize Four to retry.';updateQuadControls();}
       });
-      const url=new URL(location.pathname,location.origin);url.searchParams.set('quadTile','1');url.searchParams.set('variationEngine','2');url.searchParams.set('v','20');frame.src=url.href;
+      const url=new URL(location.pathname,location.origin);url.searchParams.set('quadTile','1');url.searchParams.set('variationEngine','2');url.searchParams.set('v','21');frame.src=url.href;
       card.append(frame,button);quadGrid.append(card);
     });
     quadLoadTimer=setTimeout(()=>{if(quadModalOpen&&generation===quadGeneration&&!quadReady())quadStatus.textContent='Preview is taking longer than expected. Tap Randomize Four to retry.';},18000);
@@ -9934,7 +9945,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let loomWindow = null;
   var pendingLoomTransfer = null;
   const loomOpenLink=$id('openAethericLoomLink');
-  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=20';
+  const LOOM_RESUME_URL=LOOM_ORIGIN+'/?resume=1&fromSigil=1&v=21';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -10073,7 +10084,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=20');
+      const url=new URL(LOOM_ORIGIN+'/?resume=1&handoff=1&v=21');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
