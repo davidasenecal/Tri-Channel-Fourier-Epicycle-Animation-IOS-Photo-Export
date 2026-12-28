@@ -192,6 +192,27 @@
       line-height: 1.3;
     }
 
+    .companion-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px 12px;
+      padding-top: 3px;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+    .companion-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .companion-nav a:hover, .companion-nav a:focus-visible {
+      border-bottom-color: var(--accent);
+    }
+
     .skin-wrap {
       display: flex;
       flex-wrap: wrap;
@@ -751,6 +772,10 @@
           <span class="title-main">Celestial &amp; Atomic Schematic Sigil Engine</span>
           <span class="title-sub">David A Senecal</span>
           <span class="title-meta">ATNF/HEASARC Pulsars · Macro–Micro Scale Continuum · 4 Elements · Studio Materials · SVG Importer · Magick Square &amp; QR</span>
+          <nav class="companion-nav" aria-label="Companion instrument and artist website">
+            <a href="https://aetheric-loom-preview.fuzzytomato64.chatgpt.site" target="_blank" rel="noopener noreferrer">Aetheric Loom · private preview</a>
+            <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
+          </nav>
         </div>
         <div class="skin-wrap">
           <label for="skinSelect">Skin:
