@@ -908,6 +908,36 @@
       const KALEIDO_OPTIONS = [1, 2, 4, 6, 8, 12];
       const MAX_ROLL_HISTORY = 12;
       const LIBRARY_STORAGE_KEY = "aetheric_loom_library_v8";
+      const EXPORT_SEQ_KEY = "aetheric_loom_export_seq_v1";
+
+      function nextExportSeq() {
+        let num = 1;
+        try {
+          const prev = parseInt(localStorage.getItem(EXPORT_SEQ_KEY) || "0", 10);
+          num = Number.isFinite(prev) && prev >= 0 ? prev + 1 : 1;
+          localStorage.setItem(EXPORT_SEQ_KEY, String(num));
+        } catch (_) {}
+        const pad = String(num).padStart(3, "0");
+        return { num, pad, id: `AL-${pad}` };
+      }
+
+      function drawExportFooter(ctx, w, h) {
+        if (!ctx || !w || !h) return;
+        const barH = Math.max(24, Math.round(h * 0.042));
+        const y = h - barH;
+        const fontSize = Math.max(10, Math.round(barH * 0.44));
+        ctx.save();
+        ctx.fillStyle = "rgba(7, 11, 20, 0.72)";
+        ctx.fillRect(0, y, w, barH);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+        ctx.fillRect(0, y, w, Math.max(1, Math.round(h * 0.0018)));
+        ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillText("Aetheric Loom · Created by David A Senecal", w / 2, y + barH / 2 + 0.5);
+        ctx.restore();
+      }
 
       /* Positive-color Global Blend Modes (No Soft Light) */
       const BLEND_MODES = [
@@ -2804,8 +2834,24 @@
         }));
         el.querySelectorAll("[data-ld]").forEach((b) => b.addEventListener("click", () => {
           const p = list[Number(b.dataset.ld)];
-          const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(p, null, 2)], { type: "application/json" }));
-          a.download = `${p.name.toLowerCase().replace(/\W+/g, "-")}.json`; a.click();
+          const seq = nextExportSeq();
+          const slug = (p.name || "preset").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "preset";
+          const filename = `aetheric-loom-preset-${seq.pad}-${slug}.json`;
+          const payload = {
+            meta: {
+              app: "Aetheric Loom",
+              creator: "David A Senecal",
+              exportId: seq.id,
+              sequence: seq.num,
+              exportedAt: new Date().toISOString()
+            },
+            preset: p
+          };
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+          a.download = filename;
+          a.click();
+          toast(`Exported ${filename}`);
         }));
         el.querySelectorAll("[data-lx]").forEach((b) => b.addEventListener("click", () => {
           const n = loadLibrary(); n.splice(Number(b.dataset.lx), 1); saveLibrary(n); renderLibrary();
@@ -3067,7 +3113,21 @@
 
       on("btn-snapshot", "click", () => {
         if (!mainCanvas) return;
-        mainCanvas.toBlob((b) => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "aetheric-loom.png"; a.click(); toast("Saved PNG snapshot"); }, "image/png");
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = mainCanvas.width;
+        exportCanvas.height = mainCanvas.height;
+        const ectx = exportCanvas.getContext("2d");
+        if (!ectx) return;
+        ectx.drawImage(mainCanvas, 0, 0);
+        drawExportFooter(ectx, exportCanvas.width, exportCanvas.height);
+        exportCanvas.toBlob((b) => {
+          if (!b) return;
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(b);
+          a.download = "aetheric-loom-david-a-senecal.png";
+          a.click();
+          toast("Saved PNG snapshot");
+        }, "image/png");
       });
       on("btn-save-library", "click", () => {
         const inp = byId("preset-name-input");
@@ -3085,8 +3145,23 @@
         saveLibrary(list); if (inp) inp.value = ""; renderLibrary(); toast(`Saved "${name}"`);
       });
       on("btn-export-library-json", "click", () => {
-        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(loadLibrary(), null, 2)], { type: "application/json" }));
-        a.download = "aetheric-loom-library.json"; a.click();
+        const seq = nextExportSeq();
+        const filename = `aetheric-loom-library-${seq.pad}.json`;
+        const payload = {
+          meta: {
+            app: "Aetheric Loom",
+            creator: "David A Senecal",
+            exportId: seq.id,
+            sequence: seq.num,
+            exportedAt: new Date().toISOString()
+          },
+          presets: loadLibrary()
+        };
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+        a.download = filename;
+        a.click();
+        toast(`Exported ${filename}`);
       });
       on("btn-import-json", "click", () => { const fi = byId("preset-file-input"); if (fi) fi.click(); });
       on("preset-file-input", "change", (e) => {
@@ -3097,12 +3172,20 @@
       });
 
       let mediaRecorder = null, recChunks = [], recTimer = null, recStart = 0;
+      const recordCanvas = document.createElement("canvas");
+      const recCtx = recordCanvas.getContext("2d");
       on("btn-record", "click", (e) => {
         const btn = e.currentTarget, badge = byId("rec-badge"), dl = byId("download-video-link");
-        if (!mainCanvas || typeof mainCanvas.captureStream !== "function") { toast("Recording unavailable"); return; }
+        if (!mainCanvas || typeof recordCanvas.captureStream !== "function") { toast("Recording unavailable"); return; }
         if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); return; }
         try {
-          const stream = mainCanvas.captureStream(30);
+          recordCanvas.width = mainCanvas.width;
+          recordCanvas.height = mainCanvas.height;
+          if (recCtx) {
+            recCtx.drawImage(mainCanvas, 0, 0);
+            drawExportFooter(recCtx, recordCanvas.width, recordCanvas.height);
+          }
+          const stream = recordCanvas.captureStream(30);
           const mimeCandidates = ["video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
           const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
           mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
@@ -3115,7 +3198,7 @@
             const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || "video/webm" });
             if (dl) {
               dl.href = URL.createObjectURL(blob);
-              dl.download = (mediaRecorder.mimeType || "").includes("mp4") ? "aetheric-loom.mp4" : "aetheric-loom.webm";
+              dl.download = (mediaRecorder.mimeType || "").includes("mp4") ? "aetheric-loom-david-a-senecal.mp4" : "aetheric-loom-david-a-senecal.webm";
               dl.classList.add("visible");
             }
             toast("Recording ready");
@@ -3169,6 +3252,14 @@
         }
         updateHarmonicSynth();
         renderCompositeToMain();
+        if (mediaRecorder && mediaRecorder.state === "recording" && recCtx && mainCanvas) {
+          if (recordCanvas.width !== mainCanvas.width || recordCanvas.height !== mainCanvas.height) {
+            recordCanvas.width = mainCanvas.width;
+            recordCanvas.height = mainCanvas.height;
+          }
+          recCtx.drawImage(mainCanvas, 0, 0);
+          drawExportFooter(recCtx, recordCanvas.width, recordCanvas.height);
+        }
         requestAnimationFrame(loop);
       }
 
