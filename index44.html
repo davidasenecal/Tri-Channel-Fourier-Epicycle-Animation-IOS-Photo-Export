@@ -1718,6 +1718,34 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 .favorites-send-panel button{width:100%;min-height:42px;white-space:nowrap;font-size:clamp(10px,3.05vw,13px)}
 .favorites-send-panel [data-send-favorites-count]{color:var(--text-muted)}
 
+
+/* Favorites: a quiet shortcut plus direct non-destructive gallery actions. */
+.favorite-transfer-row{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:6px;width:100%;margin-top:0}
+.favorite-transfer-row[hidden]{display:none!important}
+#adeptWorkspace:not([data-task="create"]) .favorite-transfer-row{display:none!important}
+.favorite-transfer-row button,.favorite-send-all{min-width:0;min-height:36px;white-space:nowrap;font:650 clamp(10px,2.95vw,12px)/1.2 system-ui,sans-serif;padding:5px 6px;border-radius:6px}
+.favorite-gallery-link{color:var(--mode-section-ink,#dfb781);background:transparent;border:1px solid var(--mode-section-line,#657565)}
+.favorite-send-all,#shelf-backup-tools .favorite-send-all{color:#d9f1ec;background:#293d3a;border-color:#608e85}
+#shelf-backup-tools .favorite-send-all{min-height:42px;width:100%;font-size:clamp(11px,3.15vw,14px)}
+#shelf-backup-tools [data-send-favorites-count]{margin:0;font:12px/1.35 system-ui,sans-serif}
+#shelf-grid .favorite-single-send{color:#c6e9e3;background:#293d3a;border:1px solid #557d75;white-space:nowrap;min-height:40px;height:auto;padding:5px 2px;font:650 clamp(9px,2.65vw,12px)/1.15 system-ui,sans-serif;width:100%;border-radius:6px}
+
+
+/* Primary task selector — visually stronger, still a single compact row. */
+#adeptWorkspace .intent-control,#explorerPanel .intent-control{
+  min-height:54px;padding:6px 9px;gap:10px;border:1.5px solid var(--mode-section-ink,#a6c8b4);
+  background:color-mix(in srgb,var(--mode-section-ink,#a6c8b4) 13%,var(--panel-bg));box-shadow:inset 0 0 0 1px #ffffff08;
+  font-size:clamp(13px,3.8vw,16px);font-weight:750;
+}
+#adeptTask,#explorerPanel #acolyteTask{min-height:42px;font-size:clamp(13px,3.7vw,16px)!important;border-color:var(--mode-section-ink,#a6c8b4);color:var(--text-main);font-weight:700}
+#shelf-send-collection{width:100%;min-height:42px}
+#shelf-transfer-status{margin:0;font-size:12px}
+#shelf-transfer-status[hidden]{display:none!important}
+.shelf-card-actions{display:flex;justify-content:space-between;align-items:center;gap:4px}
+#shelf-grid .shelf-record-clip{min-height:34px;font:600 11px/1.15 system-ui,sans-serif;color:#dfb781;background:transparent;padding:4px 6px;width:auto;height:auto;white-space:nowrap}
+#shelf-grid .shelf-card-actions .shelf-star{padding:4px!important;font-size:11px!important}
+#videoModal #sendVideoToLoomBtn{background:#293d3a;color:#d9f1ec;border-color:#6d9d94;white-space:nowrap}
+
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -1803,6 +1831,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
     <div class="explorer-name-row" data-intent="create"><input id="explorerName" type="text" maxlength="80" placeholder="Enter a name or word" autocomplete="off" /><button id="clearExplorerName" type="button">Clear</button></div>
     <button id="explorerGenerate" data-intent="create" type="button">Generate My Sigil</button>
     <button id="acolyteQuickFavorite" class="quick-favorite requires-sigil" data-intent="create" type="button" aria-label="Favorite current design">☆ Favorite</button>
+    <div class="favorite-transfer-row" data-intent="create" data-favorite-shortcut hidden><button class="favorite-gallery-link" data-open-favorites type="button">Favorites <span data-favorite-total></span></button><button class="favorite-send-all" data-send-all-favorites type="button" disabled>Send All to Aetheric Loom</button></div>
     <div id="companionActions" class="loom-actions" aria-label="Aetheric Loom transfers">
       <button id="sendFourToLoomBtn" class="companion-send" type="button" title="Preview four variations for Aetheric Loom" aria-label="Preview four variations for Aetheric Loom">Preview 4 Variations</button>
       <button id="sendToLoomBtn" class="companion-send" type="button" title="Send current design to Aetheric Loom" aria-label="Send current design to Aetheric Loom">Send to Aetheric Loom</button>
@@ -1814,6 +1843,8 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       <div class="shelf-body">
         <button id="favorite-current" class="favorite-current" type="button">☆ Favorite Current Design</button>
         <div class="shelf-tabs" role="group" aria-label="Composition collection"><button id="shelf-recent" type="button" aria-pressed="true">Recent</button><button id="shelf-favorites" type="button" aria-pressed="false">Favorites</button></div>
+        <button id="shelf-send-collection" class="favorite-send-all" type="button" disabled>Send All Recent to Aetheric Loom</button>
+        <p id="shelf-transfer-status" class="ui-guidance" role="status" hidden></p>
         <div id="shelf-backup-tools" class="shelf-backup-tools" hidden>
           <div class="shelf-backup-actions"><button id="shelf-export-all" data-favorites-export type="button" disabled>Export All Favorites</button><button id="shelf-import-all" type="button">Import Favorites</button></div>
           <button id="shelf-purge-all" class="shelf-purge" type="button">Purge Favorites…</button>
@@ -1945,6 +1976,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         <button id="randomizeAllBtn">Randomize All</button>
         <button id="adeptQuickFavorite" class="quick-favorite" type="button" aria-label="Favorite current design">☆ Favorite</button>
       </div>
+      <div class="favorite-transfer-row" data-favorite-shortcut hidden><button class="favorite-gallery-link" data-open-favorites type="button">Favorites <span data-favorite-total></span></button><button class="favorite-send-all" data-send-all-favorites type="button" disabled>Send All to Aetheric Loom</button></div>
     </div>
 
     <div class="persistent-controls">
@@ -2709,6 +2741,7 @@ R O T A S"></textarea>
     <div class="modal-actions">
       <button id="shareVideoBtn" class="primary">Share to Photos</button>
       <button id="downloadVideoBtn">Download Video</button>
+      <button id="sendVideoToLoomBtn" class="primary">Send Clip to Aetheric Loom</button>
       <button id="closeVideoModalBtn">Close</button>
     </div>
   </div>
@@ -10362,7 +10395,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   const LOOM_TAB_NAME = 'AethericLoomCompanion';
   let loomWindow = null;
   var pendingLoomTransfer = null;
-  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=34';
+  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=35';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -10374,7 +10407,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const tab=window.open('',LOOM_TAB_NAME);
     if(!tab)return null;
     loomWindow=tab;
-    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=34');}catch(_){}
+    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=35');}catch(_){}
     return tab;
   }
 
@@ -10498,7 +10531,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=34');
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=35');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
@@ -10570,7 +10603,7 @@ function makeCompositionShelf(opts){
     if(restoreBusy||!opts.ready())return Promise.resolve(false);
     let item;try{item=opts.capture();if(!item)return Promise.resolve(false);const key=item.key;if(!favorite&&key===lastKey)return Promise.resolve(false);lastKey=key;item.thumb=thumbnail(item.canvas);}catch(e){if(favorite)opts.notify('Could not capture composition.');return Promise.resolve(false);}
     return enqueue(async()=>{
-      const all=await read('cards');if(favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Export All Favorites, then purge or remove some favorites.');return false;}
+      const all=await read('cards');if(favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Send all to Aetheric Loom or back up the gallery before removing favorites.');showFavorites=true;await refresh();return false;}
       const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),card={id,thumb:item.thumb,label:item.label,created:Date.now(),favorite};
       const drop=all.filter(c=>!c.favorite).sort((a,b)=>b.created-a.created).slice(favorite?12:11).map(c=>c.id);
       await write(card,item.payload,drop);
@@ -10583,9 +10616,15 @@ function makeCompositionShelf(opts){
     const fav=all.filter(c=>c.favorite).length,rec=all.length-fav;
     el('shelf-count').textContent=rec+' recent · '+fav+' saved';
     for(const b of document.querySelectorAll('[data-send-all-favorites]'))b.disabled=fav===0||archiveBusy||favoritesSending;
+    for(const row of document.querySelectorAll('[data-favorite-shortcut]'))row.hidden=fav===0;
+    for(const count of document.querySelectorAll('[data-favorite-total]'))count.textContent=fav+'/'+FAVORITE_LIMIT;
+    for(const button of document.querySelectorAll('[data-open-favorites]'))button.setAttribute('aria-label','Open Favorites, '+fav+' of '+FAVORITE_LIMIT+' saved');
     for(const n of document.querySelectorAll('[data-send-favorites-count]'))if(!favoritesSending)n.textContent=fav+' favorites available';
     for(const button of document.querySelectorAll('[data-favorites-export]'))button.disabled=fav===0||archiveBusy;
     if(!el('composition-shelf').open)return;
+    const sendCollection=el('shelf-send-collection');
+    sendCollection.textContent=showFavorites?'Send All Favorites to Aetheric Loom':'Send All Recent to Aetheric Loom';
+    sendCollection.disabled=(showFavorites?fav:rec)===0||archiveBusy||favoritesSending;
     el('shelf-backup-tools').hidden=!showFavorites;
     el('shelf-purge-all').disabled=fav===0||archiveBusy;
     el('shelf-import-all').disabled=archiveBusy;
@@ -10603,7 +10642,22 @@ function makeCompositionShelf(opts){
         if(card.favorite&&!await confirmDestructive('Remove favorite?','This design will move to Recent history and will no longer be protected as a favorite.'))return;
         enqueue(async()=>{const all=await read('cards');const fresh=all.find(c=>c.id===card.id);if(!fresh||fresh.favorite!==card.favorite)return;if(!fresh.favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Export All Favorites, then purge or remove some favorites.');return;}fresh.favorite=!fresh.favorite;const recent=all.filter(c=>c.id!==fresh.id&&!c.favorite);if(!fresh.favorite){fresh.created=Date.now();recent.push(fresh);}const drop=recent.sort((a,b)=>b.created-a.created).slice(12).map(c=>c.id);await write(fresh,undefined,drop);if(!fresh.favorite)opts.notify('Removed from Favorites · kept in Recent');await refresh();},true);
       });
-      tile.append(b,star);grid.append(tile);
+      tile.append(b);
+      {
+        const send=document.createElement('button');send.type='button';send.className='favorite-single-send';send.textContent='Send to Aetheric Loom';send.setAttribute('aria-label','Send saved design '+card.label+' to Aetheric Loom');send.disabled=archiveBusy||favoritesSending;
+        send.addEventListener('click',()=>sendFavoriteToLoom(card.id));tile.append(send);
+        const record=document.createElement('button');record.type='button';record.className='shelf-record-clip';record.textContent='Record Clip';record.setAttribute('aria-label','Record clip of '+card.label);
+        record.addEventListener('click',async()=>{
+          if(restoreBusy||favoritesSending||archiveBusy)return;
+          const previous=capture(false);restoreBusy=true;record.disabled=true;
+          try{await previous;const entry=await read('payloads',card.id);if(!entry||await opts.restore(entry)===false)throw Error('Could not restore design');lastKey=null;
+            if(document.body.classList.contains('explorer-mode'))setAcolyteTask('record');else setAdeptTask('record');
+            if(isPaused)pauseBtn.click();opts.notify('Choose clip duration, then Record Clip.');
+          }catch(_){opts.notify('Could not open design for recording.');}finally{restoreBusy=false;record.disabled=false;}
+        });
+        const cardActions=document.createElement('div');cardActions.className='shelf-card-actions';cardActions.append(record,star);tile.append(cardActions);
+      }
+      grid.append(tile);
     }
   }
 
@@ -10744,14 +10798,20 @@ function makeCompositionShelf(opts){
   el('composition-shelf').addEventListener('toggle',refreshSafe);
   el('shelf-recent').addEventListener('click',()=>{showFavorites=false;refreshSafe();});
   el('shelf-favorites').addEventListener('click',()=>{showFavorites=true;refreshSafe();});
-  async function listFavorites(){
+  async function listSaved(collection='favorites',onlyId=null){
     await queue;
-    const cards=(await read('cards')).filter(c=>c.favorite).sort((a,b)=>b.created-a.created);
+    const cards=(await read('cards')).filter(c=>onlyId?c.id===onlyId:c.favorite===(collection==='favorites')).sort((a,b)=>b.created-a.created);
     const items=[];
-    for(const card of cards){const payload=await read('payloads',card.id);if(!payload)throw Error('A favorite is missing its saved design. No favorites were changed.');items.push({id:card.id,label:card.label,thumb:card.thumb,created:card.created,entry:payload});}
+    for(const card of cards){const payload=await read('payloads',card.id);if(!payload)throw Error('A favorite is missing its saved design. No favorites were changed.');items.push({id:card.id,label:card.label,thumb:card.thumb,created:card.created,collection:card.favorite?'favorites':'recent',entry:payload});}
     return items;
   }
-  refreshSafe();return {capture,level:()=>Number(level.value)||2,refresh:refreshSafe,listFavorites};
+  function openFavorites(){
+    if(document.body.classList.contains('explorer-mode'))setAcolyteTask('history');else setAdeptTask('history');
+    showFavorites=true;el('composition-shelf').open=true;refreshSafe();
+  }
+  for(const button of document.querySelectorAll('[data-open-favorites]'))button.addEventListener('click',openFavorites);
+  el('shelf-send-collection').addEventListener('click',()=>sendCollectionToLoom(showFavorites?'favorites':'recent'));
+  refreshSafe();return {capture,level:()=>Number(level.value)||2,refresh:refreshSafe,listSaved};
 }
 
   function mixVariationColor(hex,target,t){
@@ -10780,24 +10840,54 @@ function makeCompositionShelf(opts){
       finally{historyRestoring=false;historyUI();}
     }
   });
-  async function sendAllFavoritesToLoom(){
+  function sendAllFavoritesToLoom(){return sendCollectionToLoom('favorites');}
+  async function sendCollectionToLoom(collection){
     if(favoritesSending||pendingLoomTransfer||isRecordingVideo||quadRecording||!sigilShelf)return;
     favoritesSending=true;
-    const buttons=[...document.querySelectorAll('[data-send-all-favorites]')];
-    const statuses=[...document.querySelectorAll('[data-send-favorites-count]')];
-    buttons.forEach(b=>b.disabled=true);statuses.forEach(n=>n.textContent='Preparing saved favorites…');
+    const buttons=[...document.querySelectorAll('[data-send-all-favorites],.favorite-single-send,#shelf-send-collection')];
+    const shelfStatus=$id('shelf-transfer-status');shelfStatus.hidden=false;
+    const statuses=[...document.querySelectorAll('[data-send-favorites-count]'),shelfStatus];
+    buttons.forEach(b=>b.disabled=true);statuses.forEach(n=>n.textContent=collection==='recent'?'Preparing recent designs…':'Preparing saved favorites…');
     try{
-      const favorites=await sigilShelf.listFavorites();
-      if(!favorites.length)throw Error('Save a favorite first.');
-      const id=newLoomId(),packet={version:1,id,kind:'favorites',favorites,main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
+      const favorites=await sigilShelf.listSaved(collection);
+      if(!favorites.length)throw Error('This collection is empty.');
+      const id=newLoomId(),packet={version:1,id,kind:'favorites',collection,favorites,main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Please retry.');
       rememberSigilComposition();
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=34');url.searchParams.set('packet',id);
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=35');url.searchParams.set('packet',id);
       statuses.forEach(n=>n.textContent='Opening Aetheric Loom…');location.assign(url.href);
     }catch(e){showToast(e.message||'Favorites could not be sent.');statuses.forEach(n=>n.textContent=e.message||'Transfer failed.');}
     finally{favoritesSending=false;sigilShelf.refresh();}
   }
+  async function sendFavoriteToLoom(favoriteId){
+    if(favoritesSending||pendingLoomTransfer||isRecordingVideo||quadRecording||!sigilShelf)return;
+    favoritesSending=true;
+    const buttons=[...document.querySelectorAll('[data-send-all-favorites],.favorite-single-send,#shelf-send-collection')];buttons.forEach(b=>b.disabled=true);
+    try{
+      const [favorite]=await sigilShelf.listSaved(null,favoriteId);if(!favorite)throw Error('This saved design is no longer in the gallery.');
+      const id=newLoomId(),packet={version:1,id,count:1,entries:[favorite.entry],main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
+      await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Please retry.');
+      rememberSigilComposition();
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=35');url.searchParams.set('packet',id);
+      showToast('Opening Aetheric Loom…');location.assign(url.href);
+    }catch(e){showToast(e.message||'Could not send this favorite.');}
+    finally{favoritesSending=false;sigilShelf.refresh();}
+  }
   for(const button of document.querySelectorAll('[data-send-all-favorites]'))button.addEventListener('click',sendAllFavoritesToLoom);
+  $id('sendVideoToLoomBtn').addEventListener('click',async()=>{
+    if(!recordedVideoBlob||!recordedVideoBlob.size||favoritesSending||pendingLoomTransfer)return;
+    const btn=$id('sendVideoToLoomBtn');btn.disabled=true;favoritesSending=true;
+    try{
+      if(recordedVideoBlob.size>64*1024*1024)throw Error('Clip is too large for direct transfer. Download it and import it in Aetheric Loom.');
+      videoPreview.pause();
+      const id=newLoomId(),filename=quadVideoFilename||'Sigil-Clip-'+Date.now()+'.'+recordedVideoExt;
+      const video=new File([recordedVideoBlob],filename,{type:recordedVideoMime});
+      const packet={version:1,id,count:1,kind:'video',video,main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
+      await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Download the clip or retry.');
+      rememberSigilComposition();const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=35');url.searchParams.set('packet',id);location.assign(url.href);
+    }catch(e){showToast(e.message||'Clip transfer failed. Your video remains available for download.');}
+    finally{btn.disabled=false;favoritesSending=false;}
+  });
   // Initialize from URL permalink hash if present, otherwise load Plate I
   let roundtripRestore=null;
   if(!quadTileMode&&!location.hash){try{const raw=sessionStorage.getItem(SIGIL_SESSION_KEY);if(raw){roundtripRestore=JSON.parse(raw);sessionStorage.removeItem(SIGIL_SESSION_KEY);}}catch(_) {}}
