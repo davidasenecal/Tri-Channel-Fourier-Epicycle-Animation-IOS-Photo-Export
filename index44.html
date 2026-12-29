@@ -561,7 +561,7 @@
       color: #ffffff;
     }
 
-    /* Consistent orange randomization actions; Randomize Sigil retains its red accent. */
+    /* Generation actions; the primary Generate Sigil action is highlighted. */
     #randomizeAllBtn,
     #randomSquarePresetBtn {
       background: linear-gradient(135deg, #d95f18 0%, #e87a24 100%);
@@ -1646,8 +1646,11 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
 #adeptWorkspace[data-task="record"] #tab-export #recordBtn{width:100%;min-height:44px}
 #deletePresetBtn{color:#b5acaa!important;background:transparent!important;font-size:12px!important}
 
-#adeptWorkspace .header-top>.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.8fr)}
+#adeptWorkspace .header-top>.quick-actions{grid-template-columns:minmax(0,1.05fr) minmax(0,1.16fr) minmax(0,.79fr)}
 #adeptWorkspace .header-top>.quick-actions>button{font-size:clamp(10px,3.1vw,13px);padding-inline:4px}
+#adeptWorkspace .header-top>.quick-actions>#randomizeAllBtn{font-weight:750}
+#adeptWorkspace .header-top>.quick-actions>#randomizeBtn{background:var(--ctrl-bg);border-color:var(--border-subtle);color:var(--text-main);font-weight:550;white-space:nowrap}
+@media(max-width:360px){#adeptWorkspace .header-top>.quick-actions>#randomizeBtn{font-size:10px;padding-inline:2px}}
 #adeptWorkspace .header-top>.quick-actions>.quick-favorite,#explorerPanel .quick-favorite{color:#edc285;background:#292722;border-color:#8e7958;min-height:38px;font-weight:600}
 body:not(.sigil-ready) #adeptQuickFavorite{display:none!important}
 body:not(.sigil-ready) #adeptWorkspace .header-top>.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1829,7 +1832,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
     </select>
     <label for="explorerName" data-intent="create">Name or word (optional)</label>
     <div class="explorer-name-row" data-intent="create"><input id="explorerName" type="text" maxlength="80" placeholder="Enter a name or word" autocomplete="off" /><button id="clearExplorerName" type="button">Clear</button></div>
-    <button id="explorerGenerate" data-intent="create" type="button">Generate My Sigil</button>
+    <button id="explorerGenerate" data-intent="create" type="button">Generate Sigil</button>
     <button id="acolyteQuickFavorite" class="quick-favorite requires-sigil" data-intent="create" type="button" aria-label="Favorite current design">☆ Favorite</button>
     <div class="favorite-transfer-row" data-intent="create" data-favorite-shortcut hidden><button class="favorite-gallery-link" data-open-favorites type="button">Favorites <span data-favorite-total></span></button><button class="favorite-send-all" data-send-all-favorites type="button" disabled>Send All to Aetheric Loom</button></div>
     <div id="companionActions" class="loom-actions" aria-label="Aetheric Loom transfers">
@@ -1958,7 +1961,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
   <header id="adeptWorkspace" data-task="create">
     <label class="intent-control" for="adeptTask"><span>I want to…</span>
       <select id="adeptTask" aria-label="I want to">
-        <option value="create">Randomize Sigil</option>
+        <option value="create">Generate Sigil</option>
         <option value="refine">Edit Sigil</option>
         <option value="transfer" data-needs-design>Make 4 Variations</option>
         <option value="send" data-needs-design>Send to Aetheric Loom</option>
@@ -1972,8 +1975,8 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
     <div class="favorites-send-panel" id="adeptFavoritesSend"><p class="ui-guidance">Send copies of your saved favorites. Choose up to 12 for remixing in Aetheric Loom.</p><button class="primary" type="button" data-send-all-favorites disabled>Send All Favorites to Aetheric Loom</button><p data-send-favorites-count role="status"></p></div>
     <div class="header-top">
       <div class="quick-actions">
-        <button id="randomizeBtn" class="accent">Randomize Sigil</button>
-        <button id="randomizeAllBtn">Randomize All</button>
+        <button id="randomizeAllBtn" title="Generate a new composition using unlocked settings">Generate Sigil</button>
+        <button id="randomizeBtn" class="accent" title="Recast only the sigil geometry, retaining its surrounding composition">Recast Sigil Core</button>
         <button id="adeptQuickFavorite" class="quick-favorite" type="button" aria-label="Favorite current design">☆ Favorite</button>
       </div>
       <div class="favorite-transfer-row" data-favorite-shortcut hidden><button class="favorite-gallery-link" data-open-favorites type="button">Favorites <span data-favorite-total></span></button><button class="favorite-send-all" data-send-all-favorites type="button" disabled>Send All to Aetheric Loom</button></div>
