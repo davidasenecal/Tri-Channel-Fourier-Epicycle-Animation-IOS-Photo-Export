@@ -1150,6 +1150,13 @@ body.pinned-stage .top-actions-bar{position:sticky;top:0}
 body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column{top:var(--loom-toolbar-height,51px)}
 @media(min-width:900px){.top-actions-bar,body.creator-expanded .top-actions-bar{grid-template-columns:minmax(120px,180px) minmax(90px,120px) minmax(150px,185px);justify-content:end}}
 @media(max-width:340px){.top-actions-bar,body.creator-expanded .top-actions-bar{gap:4px;padding-inline:6px}.top-actions-bar>.btn-act,body.creator-expanded .top-actions-bar>.btn-act{padding-inline:3px;font-size:10.5px}}
+
+#btn-roll-locks[hidden]{display:none!important}
+#btn-favorites-shortcut{color:var(--gold);white-space:nowrap}
+.compact-disclosure .details-body{display:grid;gap:10px}
+.compact-disclosure #reset-grade{justify-self:end}
+.gallery-tools{margin:0}
+.gallery-tools .gallery-management{display:grid;grid-template-columns:1fr 1fr}
 </style>
 </head>
 <body class="pinned-stage creator-expanded">
@@ -1223,7 +1230,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         <!-- 5. Roll, Undo and Tab Navigation -->
         <div class="tabs loom-quick-actions" role="group" aria-label="Creative actions">
           <button id="favorite-current" class="tab-btn quick-favorite" type="button">☆ Favorite</button>
-          <button id="btn-roll-locks" class="tab-btn" type="button" aria-controls="roll-locks-panel" aria-expanded="false">Locks</button>
+          <button id="btn-favorites-shortcut" class="tab-btn" type="button">Favorites</button><button id="btn-roll-locks" class="tab-btn" type="button" aria-controls="roll-locks-panel" aria-expanded="false" hidden>Locks</button>
           <button id="btn-undo" class="tab-btn" type="button" disabled>Undo</button>
           <button id="btn-roll-nav" class="tab-btn roll-tab" type="button">Roll</button>
         </div>
@@ -1251,13 +1258,12 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         <div class="roll-quick-actions" data-loom-task="roll">
           <label class="variation-control" for="variation-level">Variation strength <select id="variation-level"><option value="1">Subtle</option><option value="2" selected>Balanced</option><option value="3">Radical</option></select></label>
         </div>
-        <div class="glass-group remix-grade" data-loom-task="grade">
-          <div class="card-header"><span class="card-title">Overall appearance</span><button id="reset-grade" class="pill-btn" type="button">Reset</button></div>
+        <details class="glass-group remix-grade compact-disclosure" data-loom-task="grade" id="gradeDetails"><summary><span>Overall appearance</span></summary><div class="details-body"><button id="reset-grade" class="pill-btn" type="button">Reset</button>
           <div class="slider-grid">
             <div class="slider-box"><div class="slider-top"><label for="slider-contrast">Contrast</label><span id="val-contrast" class="mono">100%</span></div><input id="slider-contrast" type="range" min="25" max="200" step="1" value="100"></div>
             <div class="slider-box"><div class="slider-top"><label for="slider-color-intensity">Color intensity</label><span id="val-color-intensity" class="mono">100%</span></div><input id="slider-color-intensity" type="range" min="0" max="250" step="1" value="100"></div>
           </div>
-        </div>
+        </div></details>
         <details id="roll-locks-panel" class="glass-group roll-lock-panel" data-loom-task="roll">
           <summary><span>Roll locks</span><span id="roll-lock-count" class="card-meta" aria-live="polite">0 of 4 locked</span></summary>
           <div class="details-body roll-lock-body">
@@ -1276,7 +1282,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
           <div class="transferred-actions transferred-import"><button id="get-sigil-recent" class="pill-btn" type="button">Get Recent</button><button id="get-sigil-favorites" class="pill-btn" type="button">Get Favorites</button></div>
           <div class="transferred-actions" id="transferred-selection-tools" hidden><button id="select-all-transferred" class="pill-btn" type="button">Select All (up to 12)</button><button id="clear-transferred-selection" class="pill-btn" type="button">Clear Selection</button></div>
           <button id="load-transferred" class="btn-export primary" type="button" disabled hidden>Load Selected</button>
-          <div class="gallery-management"><button id="btn-view-active" class="pill-btn" type="button">View Imported Content</button><button id="clear-sigil-gallery" class="pill-btn" type="button" disabled>Clear Gallery…</button></div>
+          <details class="glass-group compact-disclosure gallery-tools"><summary>Manage gallery</summary><div class="details-body gallery-management"><button id="btn-view-active" class="pill-btn" type="button">View Imported Content</button><button id="clear-sigil-gallery" class="pill-btn" type="button" disabled>Clear Gallery…</button></div></details>
           <p id="transferred-status" role="status" aria-live="polite" hidden></p>
           <div id="transferred-gallery" class="transferred-gallery" aria-label="Transferred Sigil thumbnails"></div>
         </section>
@@ -1296,11 +1302,11 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
       <summary><span>Composition history</span><span id="shelf-count" style="margin-left:auto;color:#b9bfbc;font-size:12px"></span></summary>
       <div class="shelf-body">
         <div class="shelf-tabs" role="group" aria-label="Composition collection"><button id="shelf-recent" type="button" aria-pressed="false">Recent</button><button id="shelf-favorites" type="button" aria-pressed="true">Favorites</button></div>
-        <div id="shelf-backup-tools" class="shelf-backup-tools" hidden>
+        <div id="shelf-backup-tools" class="shelf-backup-tools" hidden><details class="glass-group compact-disclosure"><summary>Manage favorites</summary><div class="details-body">
           <div class="shelf-backup-actions"><button id="shelf-export-all" data-favorites-export type="button" disabled>Export All Favorites</button><button id="shelf-import-all" type="button">Import Favorites</button></div>
           <button id="shelf-purge-all" class="shelf-purge" type="button">Purge Favorites…</button>
           <input id="shelf-backup-file" type="file" accept=".json,application/json" hidden>
-          <p id="shelf-backup-status" role="status" aria-live="polite" hidden></p>
+          <p id="shelf-backup-status" role="status" aria-live="polite" hidden></p></div></details>
         </div>
         <div id="shelf-grid" class="shelf-grid" aria-live="polite"></div>
       </div>
@@ -1309,11 +1315,9 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         <!-- TAB 1: FX & REMIX -->
         <section class="tab-panel" id="panel-fx">
           <!-- Dynamics Card above DJ Pads -->
-          <div class="glass-group" data-loom-task="motion">
-            <div class="card-header">
-              <span class="card-title">Motion &amp; symmetry</span>
+          <details class="glass-group compact-disclosure" data-loom-task="motion" id="motionDetails" open><summary><span>Motion &amp; symmetry</span>
               <span id="val-tempo-sum" class="card-meta mono">1.00×</span>
-            </div>
+            </summary><div class="details-body">
             <div class="slider-grid">
               <div class="slider-box">
                 <div class="slider-top"><span>Tempo / Video Speed</span><span id="val-tempo" class="mono">1.00×</span></div>
@@ -1340,9 +1344,9 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
               </div>
             </div>
 
-          </div>
+          </div></details>
 
-          <div class="glass-group" data-loom-task="color"><div class="card-header"><span class="card-title">Color &amp; blend</span></div>
+          <details class="glass-group compact-disclosure" data-loom-task="color" id="blendDetails"><summary><span>Color &amp; blend</span></summary><div class="details-body">
         <div class="quick-bg-blend-bar" aria-label="Background color and blend mode">
           <button id="quick-bg-chip" class="quick-bg-chip" type="button" title="Cycle background swatch" style="background:#f2eadb;"></button>
           <input id="bg-picker" class="bg-color-input" type="color" value="#f2eadb" aria-label="Background Color Picker" title="Pick custom background color" />
@@ -1354,17 +1358,14 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
               <div class="slider-top"><span>BG Brightness / Darkness</span><span id="val-bg-shade" class="mono">0%</span></div>
               <input id="slider-bg-shade" type="range" min="-85" max="85" step="1" value="0" />
             </div>
-          </div>
-          <div class="glass-group" data-loom-task="effects">
-            <div class="card-header"><span class="card-title">Media effects</span></div>
+          </div></details>
+          <details class="glass-group compact-disclosure" data-loom-task="effects" id="mediaEffectsDetails"><summary><span>Media effects</span></summary><div class="details-body">
             <button id="btn-luma" class="pill-btn" type="button">Luma-Key: OFF</button>
-          </div>
+          </div></details>
           <!-- DJ Pads -->
-          <div class="glass-group" data-loom-task="effects">
-            <div class="card-header">
-              <span class="card-title">Performance pads</span>
+          <details class="glass-group compact-disclosure" data-loom-task="effects" id="padsDetails" open><summary><span>Performance pads</span>
               <span id="latch-label" class="card-meta mono">OFF</span>
-            </div>
+            </summary><div class="details-body">
             <div class="pad-hint">Hold to engage · double-tap to latch</div>
             <div class="dj-grid">
               <button class="dj-pad" type="button" data-pad="aurora"><span>Aurora Borealis</span><small>Live Shimmer</small></button>
@@ -1379,7 +1380,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
               <button id="btn-unlock" class="pill-btn" type="button" style="flex:1;">Unlock All</button>
               <button id="btn-pingpong" class="pill-btn" type="button" style="flex:1;">Ping-Pong: OFF</button>
             </div>
-          </div>
+          </div></details>
 
           <!-- Collapsible Sound synthesis -->
           <details id="loom-sound-panel" class="glass-group" data-loom-task="sound">
@@ -1444,7 +1445,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
               <span id="slice-active-label" class="card-meta mono">OFF</span>
             </div>
             <div id="slice-mode-grid" class="row-grid-2"></div>
-            <div class="slider-grid">
+            <details class="glass-group compact-disclosure"><summary>Slice adjustments</summary><div class="details-body"><div class="slider-grid">
               <div class="slider-box">
                 <div class="slider-top"><span>Count</span><span id="val-scount" class="mono">12</span></div>
                 <input id="slider-scount" type="range" min="3" max="32" value="12" />
@@ -1470,7 +1471,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
               <button id="btn-regen-cuts" class="pill-btn active" type="button" style="flex:1;">↻ Regenerate Cuts</button>
               <button id="btn-mirror-shards" class="pill-btn" type="button" style="flex:1;">Mirror Shards: OFF</button>
               <button id="btn-zoom-step" class="pill-btn" type="button" style="flex:1;">Zoom Aperture: OFF</button>
-            </div>
+            </div></div></details>
           </div>
         </section>
 
@@ -2803,8 +2804,15 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         if(task==="history")byId("composition-shelf").open=true;
         if(task==="sigilFavorites"){renderTransferredFavorites();ensureGallery();}
         if(task==="sound")byId("loom-sound-panel").open=true;
+        if(task!==previous||force){
+          if(task==="color")byId("gradeDetails").open=true;
+          if(task==="motion")byId("motionDetails").open=true;
+          if(task==="effects")byId("padsDetails").open=true;
+          if(task==="roll")byId("gradeDetails").open=false;
+        }
       }
       on("loomTask","change",e=>setLoomTask(e.target.value));
+      on("btn-favorites-shortcut","click",()=>{if(byId("btn-rec").classList.contains("recording")){toast("Stop recording before switching tasks.");return;}setLoomTask("history");byId("shelf-favorites").click();});
       on("active-sources-panel","toggle",()=>renderSlots());
       on("btn-add-sources","click",()=>{const input=byId("multi-file-input");input.value="";input.click();});
       on("btn-open-gallery","click",()=>setLoomTask("sigilFavorites"));
