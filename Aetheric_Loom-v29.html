@@ -1201,6 +1201,11 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
 #btn-quick-share{grid-column:span 2;border:1px solid #608e85;color:#c5e6df;background:#263b39;min-height:38px;white-space:nowrap}
 #btn-favorites-shortcut[aria-expanded="true"]{background:#293d3a;border-color:#a5cec7}
 .loom-quick-actions #btn-play{font-size:12px;white-space:nowrap;padding-inline:2px}
+.tabs.loom-quick-actions{grid-template-columns:repeat(12,minmax(0,1fr))}
+.loom-quick-actions>.tab-btn{grid-column:span 3;min-width:0}
+.loom-quick-actions #btn-favorites-shortcut{grid-column:span 6}
+.loom-quick-actions #btn-quick-share{grid-column:span 3;font-size:clamp(10px,3vw,13px);padding-inline:2px}
+.loom-quick-actions #btn-reset-sigil{grid-column:span 3;min-height:38px;white-space:normal;padding:4px 2px;border:1px solid #608e85;background:#243331;color:#a5cec7;font:650 clamp(10px,3vw,13px)/1.15 var(--font-sans)}
 #quick-share-dialog .share-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #quick-share-dialog button{min-height:42px;border-radius:7px;border:1px solid #608e85;background:#263b39;color:#e4f5f0;font:650 13px system-ui}
 #quick-share-dialog #share-ready{background:#a4d4c9;color:#142e29}
@@ -1280,7 +1285,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         <div class="diag-bar">
           <span id="diag-summary" class="diag-summary">C2D · source-over · off · 1.00×</span>
           <button id="view-remix" class="preview-remix-action" type="button" hidden>View Remix</button>
-          <button id="btn-clear-slots" class="preview-remix-action" type="button" aria-label="Clear imported content" hidden>Clear…</button>
+          <button id="btn-clear-slots" class="preview-remix-action" type="button" aria-label="Clear imported content" hidden>Clear Media…</button>
           <span id="diag-fps" class="diag-fps">60 FPS</span>
         </div>
 
@@ -1293,6 +1298,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           <button id="btn-roll-nav" class="tab-btn roll-tab" type="button">Roll</button>
           <button id="btn-favorites-shortcut" class="tab-btn" type="button" aria-controls="composition-shelf" aria-expanded="false" data-count="0/24">View Favorites (0/24)</button>
           <button id="btn-quick-share" class="tab-btn" type="button" disabled>Share 5s</button>
+          <button id="btn-reset-sigil" class="tab-btn" type="button" title="Reset all visual and motion effects without removing imported media" disabled>Reset Sigil</button>
         </div>
       </div>
 
@@ -2888,7 +2894,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         for(const opt of byId("loomTask").options){
           if(["motion","color","slice","effects","record"].includes(opt.value)){opt.disabled=!available&&!recording;opt.hidden=opt.disabled;}
         }
-        byId("btn-roll-nav").disabled=!available;byId("favorite-current").disabled=!available;byId("btn-quick-share").disabled=!available||recording;
+        byId("btn-roll-nav").disabled=!available;byId("btn-reset-sigil").disabled=!available;byId("favorite-current").disabled=!available;byId("btn-quick-share").disabled=!available||recording;
         byId("btn-png").hidden=!available;
         byId("empty-remix-actions").hidden=available;
         if(!available&&!recording&&["motion","color","slice","effects","record"].includes(state.tab)){
@@ -4062,6 +4068,43 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         const shadeSl = byId("slider-bg-shade"); if (shadeSl) shadeSl.value = "0";
         setText("val-bg-shade", "0%"); renderSwatches(); toast(`Matched BG: ${state.canvasBase}`);
       });
+      // Reset only the remix: preserve imported media, favorites, locks and transport.
+      const visualResetDefaults={
+        globalBlend:"source-over",canvasBase:"#f2eadb",bgShade:0,contrast:100,colorIntensity:100,
+        rotation:0,rotSpeed:0,tempo:1,kaleido:1,pulse:0,pingPong:false,
+        globalLumaKey:false,globalLumaThreshold:205,sliceMode:"off",sliceCount:24,
+        sliceGap:0,sliceLineWidth:0.7,sliceScatter:0,sliceAngle:0,sliceOrder:[],
+        sliceSeams:false,slipUv:0,mirrorShards:false,zoomAperture:false,sliceSeed:1337,latchMode:false
+      };
+      function syncResetEffectsUI(){
+        syncRollSettings();
+        byId("slider-rot").value=String(state.rotSpeed);setText("val-rot",state.rotSpeed.toFixed(2));
+        for(const [id,key,label,cls] of [["btn-luma","globalLumaKey","Luma-Key","on"],["btn-pingpong","pingPong","Ping-Pong","on"],["btn-latch","latchMode","Latch Mode","gold-on"]]){
+          const b=byId(id);b.textContent=label+": "+(state[key]?"ON":"OFF");b.classList.toggle(cls,Boolean(state[key]));
+        }
+        syncPadUI();applyTempoToVideos();
+        for(const slot of state.slots)if(!slot.enabled&&!isOriginalPreviewSlot(slot)&&slot.videoEl)try{slot.videoEl.pause();}catch(_){}
+        resumeActiveVideos();renderComposite();
+        scheduleLoomSessionSave();scheduleCompositionCapture();
+      }
+      function resetSigil(){
+        if(!mediaAvailable())return;
+        const current=originalPreviewSlots(),loaded=state.slots.filter(s=>s.hasVideo),active=loaded.filter(s=>s.enabled);
+        const originals=current.length?current:active.length?active:loaded;
+        const snapshot={sourcePreview:[...(state.sourcePreview||[])],padLatched:{...state.padLatched},
+          pads:{...state.padLatched}};
+        for(const key of Object.keys(visualResetDefaults))snapshot[key]=Array.isArray(state[key])?[...state[key]]:state[key];
+        pushRollHistory(snapshot);
+        Object.assign(state,visualResetDefaults,{sliceOrder:[],sourcePreview:originals.map(s=>s.label)});
+        for(const key of Object.keys(state.pads)){
+          state.pads[key]=false;state.padLatched[key]=false;
+          delete activePointerByPad[key];delete lastPadTap[key];
+        }
+        rebuildCuts(state.sliceSeed);
+        syncResetEffectsUI();
+        toast("Sigil reset · Imported content preserved");
+      }
+      on("btn-reset-sigil","click",resetSigil);
       on("btn-undo", "click", () => {
         const prev = state.rollHistory.pop(); if (!prev) return;
         if("sliceMode" in prev){state.sliceOrder=[];state.sliceSeams=false;}
@@ -4069,6 +4112,9 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         if("sliceMode" in prev&&!Number.isFinite(prev.sliceLineWidth))state.sliceLineWidth=state.sliceSeams?0.7:1.3;
         if (Number.isFinite(prev.sliceSeed)) rebuildCuts(prev.sliceSeed);
         byId("btn-undo").disabled = !state.rollHistory.length;
+        if("padLatched" in prev){
+          syncResetEffectsUI();toast("Undid sigil reset");return;
+        }
         byId("fold-select").value = String(state.kaleido);
         const shadeSl = byId("slider-bg-shade"); if (shadeSl) shadeSl.value = String(state.bgShade || 0);
         setText("val-fold", `${state.kaleido}x`);
