@@ -1749,6 +1749,35 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 #shelf-grid .shelf-card-actions .shelf-star{padding:4px!important;font-size:11px!important}
 #videoModal #sendVideoToLoomBtn{background:#293d3a;color:#d9f1ec;border-color:#6d9d94;white-space:nowrap}
 
+
+/* Keep the existing mode selector directly between the masthead and artwork. */
+body > .engine-brand,body.mode-chooser > .engine-brand{
+  width:calc(100% - 24px);max-width:776px;padding:6px 0 0;margin:0 auto;gap:0;
+}
+body > .engine-brand .mode-categories,body.mode-chooser > .engine-brand .mode-categories{
+  max-width:none;padding:4px;gap:4px;border:1px solid var(--border-subtle);border-radius:10px;background:var(--panel-bg);
+}
+body:not(.mode-chooser):not(.quad-tile-mode) > .engine-brand .mode-categories{border-color:var(--mode-section-line)}
+body > .engine-brand .mode-categories > .mode-category,body.mode-chooser > .engine-brand .mode-categories > .mode-category{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;height:46px;gap:3px;padding:4px 6px;border-radius:6px;
+}
+body.mode-chooser > .engine-brand .mode-category .mode-name{font-size:14px;text-transform:none;line-height:1.15}
+body.mode-chooser > .engine-brand .mode-category .mode-subtitle{font-size:11px;line-height:1.2}
+body.mode-chooser > .engine-brand .mode-category .mode-emblem,
+body.mode-chooser > .engine-brand .mode-category .mode-divider,
+body.mode-chooser > .engine-brand .mode-category .mode-copy,
+body.mode-chooser > .engine-brand .mode-category .mode-begin{display:none}
+@media(max-width:999px){
+  body.preview-pinned:not(.exhibition-mode){--mode-selector-h:62px;--pin-art-height:min(39dvh,max(110px,calc(100dvh - 427px)));padding-top:calc(var(--masthead-h) + var(--mode-selector-h) + var(--pin-art-height) + 112px + env(safe-area-inset-top))}
+  body.preview-pinned:not(.exhibition-mode) > .engine-brand{position:fixed;top:calc(var(--masthead-h) + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:32;height:var(--mode-selector-h);background:var(--panel-bg)}
+  body.preview-pinned:not(.exhibition-mode) canvas#canvas{top:calc(var(--masthead-h) + var(--mode-selector-h) + env(safe-area-inset-top))}
+  body.preview-pinned:not(.exhibition-mode) .persistent-controls{top:calc(var(--masthead-h) + var(--mode-selector-h) + var(--pin-art-height) + 8px + env(safe-area-inset-top))}
+}
+@media(min-width:1000px){
+  body:not(.exhibition-mode):not(.quad-tile-mode) > .engine-brand{grid-column:1/-1;grid-row:2;width:100%;max-width:none;padding:0 0 8px}
+  body:not(.exhibition-mode):not(.quad-tile-mode) > .sigil-hero{grid-row:3;min-height:calc(100dvh - 202px)}
+  body:not(.exhibition-mode):not(.quad-tile-mode) .sigil-hero canvas#canvas{max-height:calc(100dvh - 232px)}
+}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -1777,9 +1806,6 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
     </div>
     <a class="masthead-return" href="https://davidasenecal.github.io/David-Website/#interactive">Return to website</a>
   </div>
-  <div id="sigilHero" class="sigil-hero">
-    <canvas id="canvas" width="750" height="1035" aria-label="Interactive animated sigil artwork"></canvas>
-  </div>
   <div class="engine-brand" aria-label="David A Senecal · Sigil Engine">
     <nav class="mode-categories" aria-label="Choose a creative mode">
       <button id="returnExplorerMode" class="mode-category mode-acolyte" type="button" aria-pressed="false" aria-label="Acolyte — Exploration Mode">
@@ -1803,6 +1829,9 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         <span class="mode-begin">Begin Manifestation</span>
       </button>
     </nav>
+  </div>
+  <div id="sigilHero" class="sigil-hero">
+    <canvas id="canvas" width="750" height="1035" aria-label="Interactive animated sigil artwork"></canvas>
   </div>
   <div id="videoRecordMount" aria-hidden="true"></div>
 
