@@ -1081,6 +1081,13 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 .transferred-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .transferred-gallery>p{grid-column:1/-1;padding:8px 0;color:var(--muted)}
 .transferred-import button{background:#2d4742;color:#d3eae3;border-color:#68958b}
+.transferred-import #get-sigil-recent:not(:disabled){background:var(--gold);color:#241d13;border-color:var(--gold);font-weight:750}
+.transferred-import #get-sigil-recent:not(:disabled):hover{filter:brightness(1.08)}
+.gallery-management{display:grid;grid-template-columns:1.25fr 1fr;gap:7px;align-items:center}
+.gallery-management button{min-width:0;min-height:38px;padding:6px 4px;font-size:clamp(10px,2.8vw,12px);white-space:nowrap}
+#clear-sigil-gallery{background:transparent;border-color:#735851;color:#dab1a5;font-weight:500}
+#clear-sigil-gallery:disabled{opacity:.45}
+#clear-sigil-gallery[hidden]{display:none!important}
 .transferred-actions[hidden],#load-transferred[hidden]{display:none!important}
 .transferred-card{position:relative;display:grid;gap:4px;min-width:0;padding:4px;background:var(--bg-input);color:var(--muted);border:1px solid var(--border);border-radius:7px;text-align:center}
 .transferred-card img{width:100%;aspect-ratio:1;object-fit:contain;background:#101616;border-radius:4px}
@@ -1089,7 +1096,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 .transferred-card[aria-pressed="true"]::after{content:"✓";position:absolute;right:6px;top:6px;border-radius:50%;background:#dfb781;color:#191a17;width:22px;height:22px;display:grid;place-items:center;font-weight:700}
 .transferred-card:disabled{opacity:.55}
 #transferred-count{white-space:nowrap;color:#dfb781}
-#load-transferred{width:100%;min-height:44px}
+#load-transferred{width:100%;min-height:44px}#load-transferred:disabled{opacity:.42;cursor:default}
 #transferred-status{color:#dfb781}
 /* Compact working palette: only occupied media gets a card. */
 #active-sources-panel{margin:0 12px 8px}
@@ -1123,7 +1130,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 
 .loom-intent-control{min-height:54px;padding:6px 9px;gap:10px;border:1.5px solid #a6cec4;background:#293d3a;color:#d3eae3;font-size:clamp(13px,3.8vw,16px);font-weight:750;box-shadow:inset 0 0 0 1px #ffffff08}
 #loomTask{height:auto;min-height:42px;font-size:clamp(13px,3.7vw,16px);font-weight:700;border-color:#84a99f;background:#242d2d}
-.remix-grade .card-header{margin-bottom:6px}.remix-grade #reset-grade{min-height:32px;padding:4px 12px;font-size:12px}.remix-grade .slider-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.remix-grade .slider-box{min-width:0}.remix-grade .slider-top{gap:6px}.remix-grade .slider-top label{white-space:nowrap}#btn-view-active{width:100%;margin-top:8px}
+.remix-grade .card-header{margin-bottom:6px}.remix-grade #reset-grade{min-height:32px;padding:4px 12px;font-size:12px}.remix-grade .slider-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.remix-grade .slider-box{min-width:0}.remix-grade .slider-top{gap:6px}.remix-grade .slider-top label{white-space:nowrap}#btn-view-active{width:100%;margin-top:0}
 </style>
 </head>
 <body class="pinned-stage creator-expanded">
@@ -1205,7 +1212,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           <select id="loomTask" aria-label="I want to">
             <option value="roll">Randomize Remix</option>
             <option value="sigilFavorites">Add Sigils from Gallery</option>
-            <option value="sources">View Active Sources</option>
+            <option value="sources">View Imported Content</option>
             <option value="motion">Edit Sigil Video</option>
             <option value="color">Adjust Color &amp; Contrast</option>
             <option value="slice">Change Slice Pattern</option>
@@ -1243,15 +1250,15 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 <section id="transferred-favorites" class="glass-group transferred-favorites" data-loom-task="sigilFavorites" hidden aria-label="Transferred Sigil Designs">
           <div class="card-header"><span class="card-title">Sigil Gallery</span><span id="transferred-count" class="card-meta" role="status">0 / 12 selected</span></div>
           <p class="ui-guidance" id="transferred-help">Choose saved designs to add to your remix. Your gallery stays intact.</p>
-          <div class="transferred-actions transferred-import"><button id="get-sigil-favorites" class="pill-btn" type="button">Get Favorites</button><button id="get-sigil-recent" class="pill-btn" type="button">Get Recent</button></div>
+          <div class="transferred-actions transferred-import"><button id="get-sigil-recent" class="pill-btn" type="button">Get Recent</button><button id="get-sigil-favorites" class="pill-btn" type="button">Get Favorites</button></div>
           <div class="transferred-actions" id="transferred-selection-tools" hidden><button id="select-all-transferred" class="pill-btn" type="button">Select All (up to 12)</button><button id="clear-transferred-selection" class="pill-btn" type="button">Clear Selection</button></div>
-          <div id="transferred-gallery" class="transferred-gallery" aria-label="Transferred Sigil thumbnails"></div>
-          <button id="load-transferred" class="btn-export primary" type="button" disabled hidden>Add Selected to Remix</button>
+          <button id="load-transferred" class="btn-export primary" type="button" disabled hidden>Load Selected</button>
+          <div class="gallery-management"><button id="btn-view-active" class="pill-btn" type="button">View Imported Content</button><button id="clear-sigil-gallery" class="pill-btn" type="button" disabled>Clear Gallery…</button></div>
           <p id="transferred-status" role="status" aria-live="polite" hidden></p>
-          <button id="btn-view-active" class="pill-btn" type="button">View Active Sources (0/12)</button>
+          <div id="transferred-gallery" class="transferred-gallery" aria-label="Transferred Sigil thumbnails"></div>
         </section>
         <details id="active-sources-panel" class="glass-group" data-loom-task="sources" hidden>
-          <summary><span>Active Sources</span><span id="sources-count" class="card-meta" aria-live="polite">0/12</span></summary>
+          <summary><span>Imported Content</span><span id="sources-count" class="card-meta" aria-live="polite">0/12</span></summary>
           <div class="details-body">
             <p id="source-empty">No media loaded. Add sigils from the gallery or import your own media.</p>
             <p id="source-guidance" class="ui-guidance" hidden>These are the loaded clips. Tap a thumbnail to include or exclude it from the remix.</p>
@@ -2561,7 +2568,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         const loaded=state.slots.filter(s=>s.hasVideo),visible=sourceCardSlots(),enabled=loaded.filter(s=>s.enabled).length;
         const count=loaded.length?(enabled===loaded.length?loaded.length+"/"+MAX_SLOTS:enabled+" active · "+loaded.length+"/"+MAX_SLOTS):visible.length?visible.filter(s=>s.enabled).length+" demos":"0/"+MAX_SLOTS;
         setText("sources-count", count);
-        setText("btn-view-active","View Active Sources ("+loaded.length+"/"+MAX_SLOTS+")");
+        byId("btn-view-active").setAttribute("aria-label","View Imported Content · "+loaded.length+" of "+MAX_SLOTS+" loaded");
         byId("source-empty").hidden=visible.length>0;
         byId("source-guidance").hidden=!visible.length;
         byId("btn-clear-slots").hidden=!loaded.length;
@@ -3179,7 +3186,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       }
       // Transferred Sigil favorites keep full render settings and thumbnails in a
       // separate local collection. Only selected entries are rendered as PNG sources.
-      let transferredFavorites=[], selectedFavorites=new Set(), loadingFavorites=false, galleryReady=false, galleryPromise=null, fetchingGallery=false;
+      let transferredFavorites=[], selectedFavorites=new Set(), loadingFavorites=false, galleryReady=false, galleryPromise=null, fetchingGallery=false, clearingGallery=false;
       const TRANSFERRED_KEY="transferred-sigil-favorites-v1";
       function validTransferredFavorite(item){
         return item&&typeof item.id==="string"&&/^[a-z0-9-]{1,100}$/i.test(item.id)&&typeof item.label==="string"&&item.label.length<=300&&Number.isFinite(item.created)&&typeof item.thumb==="string"&&item.thumb.length<=1000000&&/^data:image[/](jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(item.thumb)&&validHandoffEntry(item.entry);
@@ -3208,6 +3215,39 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         });
         transferredFavorites=merged;galleryReady=true;if(!preserveSelection)selectedFavorites.clear();renderTransferredFavorites();
       }
+      // Clear only the transferred-gallery record, never the active session or
+      // the separate Sigil Engine and Loom favorites stores.
+      async function clearTransferredGallery(expected){
+        const db=await openSessionDB();
+        return new Promise((resolve,reject)=>{
+          const tx=db.transaction("session","readwrite"),store=tx.objectStore("session"),req=store.get(TRANSFERRED_KEY);
+          let changed=false;
+          req.onsuccess=()=>{
+            const previous=Array.isArray(req.result)?req.result.filter(validTransferredFavorite):[];
+            // Another tab may send designs while confirmation is open.
+            const signature=items=>JSON.stringify(items.map(item=>[item.id,item.created]).sort((a,b)=>a[0].localeCompare(b[0])));
+            if(signature(previous)!==signature(expected)){changed=true;tx.abort();return;}
+            store.delete(TRANSFERRED_KEY);
+          };
+          tx.oncomplete=()=>resolve();
+          tx.onerror=tx.onabort=()=>reject(changed?Error("The gallery changed. Reopen it and confirm again."):tx.error||Error("Could not clear the gallery."));
+        });
+      }
+      on("clear-sigil-gallery","click",async()=>{
+        if(clearingGallery||loadingFavorites||fetchingGallery||recovering||!galleryReady||!transferredFavorites.length)return;
+        clearingGallery=true;renderTransferredFavorites();
+        const expected=transferredFavorites.slice();
+        try{
+          if(!await confirmDestructive("Clear Sigil Gallery?","Remove all "+expected.length+" designs from this Loom gallery only. Imported content and your original Sigil Engine favorites and recent designs will remain unchanged. You can get them again if they are still saved in Sigil Engine.","Clear Gallery"))return;
+          await clearTransferredGallery(expected);
+          transferredFavorites=[];selectedFavorites.clear();galleryReady=true;
+          favoritesStatus("Gallery cleared. Imported content and original designs are unchanged.");
+          toast("Sigil Gallery cleared");
+        }catch(e){
+          favoritesStatus(e.message||"Could not clear the gallery. Nothing was removed.");
+          try{transferredFavorites=await readTransferredFavorites();}catch(_){}
+        }finally{clearingGallery=false;renderTransferredFavorites();}
+      });
       // Both production apps share the same origin and local IndexedDB. Read the
       // existing Sigil shelf without editing or deleting its original records.
       function readSigilCollection(collection){
@@ -3240,7 +3280,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         });
       }
       async function fetchSigilCollection(collection){
-        if(fetchingGallery||loadingFavorites||recovering)return;
+        if(fetchingGallery||loadingFavorites||clearingGallery||recovering)return;
         fetchingGallery=true;renderTransferredFavorites();
         const name=collection==="favorites"?"favorites":"recent designs";
         favoritesStatus("Reading Sigil Engine "+name+"…");
@@ -3260,14 +3300,15 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         const grid=byId("transferred-gallery");if(!grid||state.tab!=="sigilFavorites")return;
         selectedFavorites=new Set([...selectedFavorites].filter(id=>transferredFavorites.some(item=>item.id===id)));
         setText("transferred-count",selectedFavorites.size+" / "+MAX_SLOTS+" selected");
-        setText("load-transferred",selectedFavorites.size?"Add "+selectedFavorites.size+" to Remix":"Add Selected to Remix");
-        const busy=loadingFavorites||fetchingGallery;
+        setText("load-transferred",selectedFavorites.size?"Load "+selectedFavorites.size+" Selected":"Load Selected");
+        const busy=loadingFavorites||fetchingGallery||clearingGallery;
         byId("get-sigil-favorites").disabled=busy||recovering;
         byId("get-sigil-recent").disabled=busy||recovering;
+        byId("clear-sigil-gallery").disabled=busy||recovering||!galleryReady||!transferredFavorites.length;
         byId("transferred-selection-tools").hidden=!transferredFavorites.length;
         byId("load-transferred").hidden=!transferredFavorites.length;
         const free=state.slots.filter(s=>!s.hasVideo).length;
-        byId("transferred-help").textContent=transferredFavorites.length?free+" of 12 slots available. Select designs to add. Empty slots fill first; replacing requires confirmation.":"Get Favorites or Recent from Sigil Engine, then choose designs to add.";
+        byId("transferred-help").textContent=transferredFavorites.length?free+" of 12 slots available. Select designs to add. Empty slots fill first; replacing requires confirmation.":"Get Recent or Get Favorites from Sigil Engine, then choose designs to load.";
         byId("load-transferred").disabled=busy||!selectedFavorites.size;
         byId("select-all-transferred").disabled=busy||!transferredFavorites.length;
         byId("clear-transferred-selection").disabled=busy||!selectedFavorites.size;
@@ -3278,7 +3319,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         }
         grid.replaceChildren();
         if(!galleryReady){const p=document.createElement("p");p.textContent=recovering?"Saved gallery preserved in recovery mode. Reopen normally to use it.":"Loading saved favorites…";grid.append(p);return;}
-        if(!transferredFavorites.length){const p=document.createElement("p");p.textContent="No saved designs here yet. Tap Get Favorites or Get Recent above.";grid.append(p);return;}
+        if(!transferredFavorites.length){const p=document.createElement("p");p.textContent="No designs in this gallery. Tap Get Recent or Get Favorites above.";grid.append(p);return;}
         for(const item of transferredFavorites){
           const button=document.createElement("button");button.className="transferred-card";button.type="button";button.disabled=busy;button.dataset.favoriteId=item.id;
           button.setAttribute("aria-pressed",String(selectedFavorites.has(item.id)));
@@ -3286,7 +3327,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           const image=document.createElement("img");image.src=item.thumb;image.alt="";image.loading="lazy";image.decoding="async";
           const caption=document.createElement("span");caption.textContent=item.label;button.append(image,caption);
           button.addEventListener("click",()=>{
-            if(loadingFavorites||fetchingGallery)return;
+            if(loadingFavorites||fetchingGallery||clearingGallery)return;
             if(selectedFavorites.has(item.id))selectedFavorites.delete(item.id);
             else if(selectedFavorites.size<MAX_SLOTS)selectedFavorites.add(item.id);
             else{favoritesStatus("12 selected. Deselect one to choose another.");return;}
@@ -3294,10 +3335,10 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           });grid.append(button);
         }
       }
-      on("select-all-transferred","click",()=>{selectedFavorites=new Set(transferredFavorites.slice(0,MAX_SLOTS).map(item=>item.id));favoritesStatus("");renderTransferredFavorites();});
-      on("clear-transferred-selection","click",()=>{selectedFavorites.clear();favoritesStatus("");renderTransferredFavorites();});
+      on("select-all-transferred","click",()=>{if(clearingGallery)return;selectedFavorites=new Set(transferredFavorites.slice(0,MAX_SLOTS).map(item=>item.id));favoritesStatus("");renderTransferredFavorites();});
+      on("clear-transferred-selection","click",()=>{if(clearingGallery)return;selectedFavorites.clear();favoritesStatus("");renderTransferredFavorites();});
       on("load-transferred","click",async()=>{
-        if(loadingFavorites||fetchingGallery||!selectedFavorites.size||mr&&mr.state==="recording")return;
+        if(loadingFavorites||fetchingGallery||clearingGallery||!selectedFavorites.size||mr&&mr.state==="recording")return;
         const chosen=[...selectedFavorites].map(id=>transferredFavorites.find(item=>item.id===id)).filter(Boolean);
         if(!chosen.length||chosen.length>MAX_SLOTS)return;
         loadingFavorites=true;startupFlag(true);renderTransferredFavorites();
@@ -3444,11 +3485,11 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 
       on("btn-clear-slots","click",async()=>{
         const occupied=state.slots.filter(s=>s.hasVideo).map(s=>({s,rev:s.mediaRevision||0}));
-        if(!occupied.length||!await confirmDestructive("Clear all active sources?","This clears the working remix. Saved designs and favorites remain in their galleries.","Clear All"))return;
+        if(!occupied.length||!await confirmDestructive("Clear all imported content?","This clears the working remix. Saved designs and favorites remain in their galleries.","Clear All"))return;
         if(state.slots.some(s=>s.hasVideo&&!occupied.some(o=>o.s===s&&(s.mediaRevision||0)===o.rev))){toast("Sources changed. Please confirm again.");return;}
         for(const {s} of occupied){revokeSlotMedia(s);Object.assign(s,{hasVideo:false,enabled:true,name:"",mediaType:null,ext:""});}
         state.sourcePreview=[];
-        renderSlots();scheduleLoomSessionSave();renderComposite();toast("Active sources cleared");
+        renderSlots();scheduleLoomSessionSave();renderComposite();toast("Imported content cleared");
       });
 
       // Sample small, aspect-correct current frames only when Roll is pressed.
