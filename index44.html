@@ -1671,6 +1671,37 @@ body:not(.sigil-ready) #adeptWorkspace .header-top>.quick-actions{grid-template-
 #shelf-backup-tools #shelf-backup-status{font:12px/1.4 system-ui,sans-serif;color:#e4bd85;margin:0;padding:3px 2px}
 @media(max-width:380px){#shelf-backup-tools button{font-size:11px;padding-inline:4px}}
 
+
+
+/* Opening mode chooser: keep the entire artwork and both choices on the first mobile screen. */
+@media (max-width:999px) and (orientation:portrait){
+  body.mode-chooser:not(.exhibition-mode):not(.quad-tile-mode) > .sigil-hero{
+    padding:8px 12px 3px;
+  }
+  body.mode-chooser:not(.exhibition-mode):not(.quad-tile-mode) .sigil-hero canvas#canvas{
+    width:auto;height:auto;max-width:100%;
+    max-height:clamp(120px,calc(100vh - 344px),42vh);
+    max-height:clamp(120px,calc(100svh - 344px),42svh);
+    margin:0 auto;object-fit:contain;
+  }
+  body.mode-chooser > .engine-brand{padding:8px 12px 8px}
+  body.mode-chooser .engine-brand .mode-categories{gap:8px}
+  body.mode-chooser .engine-brand .mode-categories > .mode-category{
+    min-height:218px;gap:5px;padding:10px 8px 8px;border-radius:12px;
+  }
+  body.mode-chooser .engine-brand .mode-category .mode-emblem{
+    width:clamp(42px,12vw,58px);margin:0 auto 2px;
+  }
+  body.mode-chooser .engine-brand .mode-category .mode-name{font-size:clamp(17px,4.2vw,22px)}
+  body.mode-chooser .engine-brand .mode-category .mode-subtitle{font-size:clamp(10px,2.6vw,12px)}
+  body.mode-chooser .engine-brand .mode-category .mode-copy{
+    min-height:0;font-size:clamp(11.5px,3vw,13px);line-height:1.3;
+  }
+  body.mode-chooser .engine-brand .mode-category .mode-begin{
+    min-height:40px;padding:5px 2px;font-size:clamp(10px,2.65vw,12px);
+  }
+}
+
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
