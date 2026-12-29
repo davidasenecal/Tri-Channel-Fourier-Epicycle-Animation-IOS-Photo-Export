@@ -1055,7 +1055,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
 
 .loom-intent-control{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;padding:5px 8px;min-height:46px;border:1px solid #506e67;border-radius:8px;background:var(--bg-surface);color:var(--cyan);font:650 14px/1.2 var(--font-sans);white-space:nowrap}
 #loomTask{min-width:0;width:100%;height:34px;padding:4px 22px 4px 8px;color:var(--text);background:var(--bg-elevated);border:1px solid var(--border);border-radius:5px;font:600 13px/1.2 var(--font-sans);text-overflow:ellipsis}
-.tabs.loom-quick-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.tabs.loom-quick-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .loom-quick-actions #favorite-current{color:var(--gold);border:1px solid #725d40;background:#292722;font-size:13px}
 [data-loom-task][hidden]{display:none!important}
 .roll-quick-actions{display:block;padding:0}
@@ -1132,7 +1132,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 #loomTask{height:auto;min-height:42px;font-size:clamp(13px,3.7vw,16px);font-weight:700;border-color:#84a99f;background:#242d2d}
 .remix-grade .card-header{margin-bottom:6px}.remix-grade #reset-grade{min-height:32px;padding:4px 12px;font-size:12px}.remix-grade .slider-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.remix-grade .slider-box{min-width:0}.remix-grade .slider-top{gap:6px}.remix-grade .slider-top label{white-space:nowrap}#btn-view-active{width:100%;margin-top:0}
 /* Compact toolbar: secondary options are revealed on demand, never another pinned row. */
-.top-actions-bar,body.creator-expanded .top-actions-bar{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,.72fr) minmax(0,1.28fr);gap:6px;padding:5px 10px;align-items:center}
+.top-actions-bar,body.creator-expanded .top-actions-bar{position:relative;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px 10px;align-items:center}
 body.pinned-stage .top-actions-bar{position:sticky;top:0}
 .top-actions-bar>.btn-act,body.creator-expanded .top-actions-bar>.btn-act{height:40px;min-height:40px;font-size:clamp(11px,3.1vw,13px);border-radius:6px;padding:4px 6px}
 .top-actions-bar>.transport-action{background:transparent;border-color:transparent;color:var(--text)}
@@ -1148,11 +1148,11 @@ body.pinned-stage .top-actions-bar{position:sticky;top:0}
 .view-settings-panel .btn-act[aria-pressed="true"]{color:#a1d1c8;background:#263b39}
 .view-settings-panel .btn-act:hover,.view-settings-panel .btn-act:focus-visible{background:#304944}
 body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column{top:var(--loom-toolbar-height,51px)}
-@media(min-width:900px){.top-actions-bar,body.creator-expanded .top-actions-bar{grid-template-columns:minmax(120px,180px) minmax(90px,120px) minmax(150px,185px);justify-content:end}}
+@media(min-width:900px){.top-actions-bar,body.creator-expanded .top-actions-bar{grid-template-columns:minmax(120px,180px) minmax(150px,185px);justify-content:end}}
 @media(max-width:340px){.top-actions-bar,body.creator-expanded .top-actions-bar{gap:4px;padding-inline:6px}.top-actions-bar>.btn-act,body.creator-expanded .top-actions-bar>.btn-act{padding-inline:3px;font-size:10.5px}}
 
 #btn-roll-locks[hidden]{display:none!important}
-#btn-favorites-shortcut{grid-column:1/-1;color:#a5cec7;background:transparent;border:1px solid #608e85;min-height:38px;white-space:nowrap}
+#btn-favorites-shortcut{grid-column:span 2;color:#a5cec7;background:transparent;border:1px solid #608e85;min-height:38px;white-space:nowrap}
 .compact-disclosure .details-body{display:grid;gap:10px}
 .compact-disclosure #reset-grade{justify-self:end}
 .gallery-tools{margin:0}
@@ -1194,6 +1194,15 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
  .brand-subtitle{font-size:9px}
  .brand-header .masthead-return{font-size:10px;padding-inline:5px}
 }
+
+#btn-quick-share{grid-column:span 2;border:1px solid #608e85;color:#c5e6df;background:#263b39;min-height:38px;white-space:nowrap}
+#btn-favorites-shortcut[aria-expanded="true"]{background:#293d3a;border-color:#a5cec7}
+.loom-quick-actions #btn-play{font-size:12px;white-space:nowrap;padding-inline:2px}
+#quick-share-dialog .share-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#quick-share-dialog button{min-height:42px;border-radius:7px;border:1px solid #608e85;background:#263b39;color:#e4f5f0;font:650 13px system-ui}
+#quick-share-dialog #share-ready{background:#a4d4c9;color:#142e29}
+#quick-share-dialog #share-close{grid-column:1/-1;background:transparent;color:#b9bfbc;border-color:#424849}
+#quick-share-dialog button[hidden]{display:none!important}
 </style>
 </head>
 <body class="pinned-stage creator-expanded">
@@ -1232,7 +1241,6 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       <label class="btn-act import" for="multi-file-input" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('multi-file-input').click();}">Import media</label>
       <input id="multi-file-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" multiple />
       <input id="single-slot-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" />
-      <button id="btn-play" class="btn-act transport-action" type="button">❚❚ Pause</button>
       <button id="btn-view-settings" class="btn-act" type="button" aria-expanded="false" aria-controls="view-settings-panel">View &amp; Settings</button>
       <div id="view-settings-panel" class="view-settings-panel" role="group" aria-label="View and settings" hidden>
         <button id="btn-creator" class="btn-act active-gold" type="button" aria-pressed="false" title="Enlarge the artwork preview">Enlarge view</button>
@@ -1242,6 +1250,15 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       </div>
     </nav>
 
+    <dialog id="quick-share-dialog" class="safe-removal-dialog" aria-labelledby="quick-share-title">
+      <h2 id="quick-share-title">Share 5-second video</h2>
+      <p id="quick-share-status" role="status" aria-live="polite">Recording your remix…</p>
+      <div class="share-actions">
+        <button id="share-ready" type="button" hidden>Share Video</button>
+        <button id="share-save" type="button" hidden>Save Video</button>
+        <button id="share-close" type="button">Cancel</button>
+      </div>
+    </dialog>
     <div class="workbench">
       <!-- Stage Column -->
       <div class="stage-column">
@@ -1268,9 +1285,11 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         <div class="tabs loom-quick-actions" role="group" aria-label="Creative actions">
           <button id="favorite-current" class="tab-btn quick-favorite" type="button">☆ Favorite</button>
           <button id="btn-roll-locks" class="tab-btn" type="button" aria-controls="roll-locks-panel" aria-expanded="false" hidden>Locks</button>
+          <button id="btn-play" class="tab-btn transport-action" type="button">❚❚ Pause</button>
           <button id="btn-undo" class="tab-btn" type="button" disabled>Undo</button>
           <button id="btn-roll-nav" class="tab-btn roll-tab" type="button">Roll</button>
-          <button id="btn-favorites-shortcut" class="tab-btn" type="button">View Favorites (0/24)</button>
+          <button id="btn-favorites-shortcut" class="tab-btn" type="button" aria-controls="composition-shelf" aria-expanded="false" data-count="0/24">View Favorites (0/24)</button>
+          <button id="btn-quick-share" class="tab-btn" type="button" disabled>Share 5s</button>
         </div>
       </div>
 
@@ -2853,7 +2872,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         for(const opt of byId("loomTask").options){
           if(["motion","color","slice","effects","record"].includes(opt.value)){opt.disabled=!available&&!recording;opt.hidden=opt.disabled;}
         }
-        byId("btn-roll-nav").disabled=!available;byId("favorite-current").disabled=!available;
+        byId("btn-roll-nav").disabled=!available;byId("favorite-current").disabled=!available;byId("btn-quick-share").disabled=!available||recording;
         byId("btn-png").hidden=!available;
         byId("empty-remix-actions").hidden=available;
         if(!available&&!recording&&["motion","color","slice","effects","record"].includes(state.tab)){
@@ -2891,7 +2910,20 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       }
       on("loomTask","change",e=>setLoomTask(e.target.value));
       on("empty-add-gallery","click",()=>setLoomTask("sigilFavorites"));
-      on("btn-favorites-shortcut","click",()=>{if(byId("btn-rec").classList.contains("recording")){toast("Stop recording before switching tasks.");return;}setLoomTask("history");byId("shelf-favorites").click();});
+      let previousFavoritesTask="roll";
+      function syncLoomFavoritesToggle(){
+        const b=byId("btn-favorites-shortcut"),open=state.tab==="history"&&byId("composition-shelf").open;
+        b.setAttribute("aria-expanded",String(open));b.textContent=(open?"Hide Favorites":"View Favorites")+" ("+b.dataset.count+")";
+      }
+      on("btn-favorites-shortcut","click",()=>{
+        if(byId("btn-rec").classList.contains("recording")){toast("Stop recording before switching tasks.");return;}
+        const shelf=byId("composition-shelf");
+        if(state.tab==="history"&&shelf.open){shelf.open=false;setLoomTask(previousFavoritesTask);syncLoomFavoritesToggle();return;}
+        if(state.tab!=="history")previousFavoritesTask=state.tab;
+        setLoomTask("history");byId("shelf-favorites").click();syncLoomFavoritesToggle();
+      });
+      byId("composition-shelf").addEventListener("toggle",syncLoomFavoritesToggle);
+      new MutationObserver(syncLoomFavoritesToggle).observe(document.body,{attributes:true,attributeFilter:["data-loom-task"]});
       on("active-sources-panel","toggle",()=>renderSlots());
       on("btn-add-sources","click",()=>{const input=byId("multi-file-input");input.value="";input.click();});
       on("btn-open-gallery","click",()=>setLoomTask("sigilFavorites"));
@@ -4138,34 +4170,85 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         }, "image/png");
       });
 
-      let mr = null, recChunks = [], recTimer = null, recStart = 0;
-      on("btn-rec", "click", (e) => {
-        const btn = e.currentTarget, badge = byId("rec-badge"), dl = byId("dl-video");
-        if (mr && mr.state === "recording") { mr.stop(); return; }
-        try {
-          recCanvas.width = mainCanvas.width; recCanvas.height = mainCanvas.height;
-          recCtx.drawImage(mainCanvas, 0, 0); drawExportFooter(recCtx, recCanvas.width, recCanvas.height);
-          const stream = recCanvas.captureStream(30);
-          const mime = ["video/mp4", "video/webm;codecs=vp9", "video/webm"].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
-          mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-          recChunks = [];
-          mr.ondataavailable = (ev) => { if (ev.data.size > 0) recChunks.push(ev.data); };
-          mr.onstop = () => {
-            clearInterval(recTimer);byId("loom-rec-duration").disabled=false; badge.classList.remove("active"); btn.classList.remove("recording"); btn.textContent = "Record video";
-            const blob = new Blob(recChunks, { type: mr.mimeType || "video/webm" });
-            if(dl.href.startsWith("blob:"))URL.revokeObjectURL(dl.href);
-            dl.href = URL.createObjectURL(blob);recChunks=[];stream.getTracks().forEach(track=>track.stop());recCanvas.width=recCanvas.height=1;
-            dl.download = (mr.mimeType || "").includes("mp4") ? "aetheric-loom-david-a-senecal.mp4" : "aetheric-loom-david-a-senecal.webm";
-            dl.classList.add("visible"); toast("Video ready with creator footer");
-          };
-          mr.start(200); recStart = Date.now();const seconds=Number(byId("loom-rec-duration").value)||0;byId("loom-rec-duration").disabled=true; badge.classList.add("active"); btn.classList.add("recording"); btn.textContent = "■ Stop Recording";
-          recTimer = setInterval(() => {
-            const s = Math.floor((Date.now() - recStart) / 1000);
-            setText("rec-timer", `REC ${String((s / 60) | 0).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`);
-            if(seconds&&s>=seconds&&mr.state==="recording")mr.stop();
-          }, 500);
-        } catch (_) { toast("Recording unavailable"); }
+      let mr = null, recChunks = [], recTimer = null, recStart = 0, quickBlob=null, quickFilename="", quickRecording=false, discardQuick=false;
+      const shareDialog=byId("quick-share-dialog"),shareStatus=byId("quick-share-status");
+      function paintRecordingFrame(){
+        recCtx.drawImage(mainCanvas,0,0,recCanvas.width,recCanvas.height);
+        drawExportFooter(recCtx,recCanvas.width,recCanvas.height);
+        const track=mr?.state==="recording"?mr.stream?.getVideoTracks()[0]:null;if(track&&typeof track.requestFrame==="function"){try{track.requestFrame();}catch(_){}}
+      }
+      function showQuickDialog(){
+        quickBlob=null;discardQuick=false;shareStatus.textContent="Recording your remix · 0 / 5s";
+        byId("share-ready").hidden=byId("share-save").hidden=true;byId("share-close").textContent="Cancel";
+        if(!shareDialog.open)shareDialog.showModal();
+      }
+      function closeQuickDialog(){
+        if(quickRecording){discardQuick=true;if(mr?.state==="recording")mr.stop();}
+        if(shareDialog.open)shareDialog.close();quickBlob=null;
+      }
+      on("share-close","click",closeQuickDialog);
+      shareDialog.addEventListener("cancel",e=>{e.preventDefault();closeQuickDialog();});
+      on("share-ready","click",async()=>{
+        if(!quickBlob)return;
+        const file=new File([quickBlob],quickFilename,{type:quickBlob.type});
+        try{
+          if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});}
+          else shareStatus.textContent="Sharing isn't available here. Save Video, then attach it in Messages.";
+        }catch(err){if(err.name!=="AbortError")shareStatus.textContent="Sharing wasn't available. Save Video, then attach it in Messages.";}
       });
+      on("share-save","click",()=>{if(!quickBlob)return;const a=document.createElement("a");a.href=URL.createObjectURL(quickBlob);a.download=quickFilename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);});
+      function startLoomRecording(quick=false){
+        const btn=byId("btn-rec"),badge=byId("rec-badge"),dl=byId("dl-video"),share=byId("btn-quick-share");
+        if(quickRecording||btn.classList.contains("recording")||mr&&mr.state!=="inactive"){if(!quick&&mr?.state==="recording")mr.stop();else toast("Finish the current recording first.");return;}
+        if(quick&&!mediaAvailable())return;
+        const restorePause=quick&&!state.playing;
+        let stream=null,failed=false;
+        function reset(){
+          clearInterval(recTimer);byId("loom-rec-duration").disabled=false;badge.classList.remove("active");btn.classList.remove("recording");btn.textContent="Record video";
+          quickRecording=false;share.textContent="Share 5s";share.disabled=!mediaAvailable();
+          if(stream)stream.getTracks().forEach(track=>track.stop());recCanvas.remove();recCanvas.width=recCanvas.height=1;
+          if(restorePause&&state.playing)byId("btn-play").click();
+        }
+        try{
+          if(quick){showQuickDialog();if(restorePause)byId("btn-play").click();quickRecording=true;share.textContent="Recording…";}
+          const ratio=quick?Math.min(1,720/Math.max(mainCanvas.width,mainCanvas.height)):1;
+          recCanvas.width=quick?Math.max(2,Math.floor(mainCanvas.width*ratio/2)*2):mainCanvas.width;recCanvas.height=quick?Math.max(2,Math.floor(mainCanvas.height*ratio/2)*2):mainCanvas.height;
+          if(quick){recCanvas.style.cssText="position:fixed;left:-10000px;top:0;pointer-events:none";document.body.append(recCanvas);}
+          paintRecordingFrame();
+          stream=recCanvas.captureStream(30);
+          const mime=["video/mp4","video/webm;codecs=vp9","video/webm"].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||"";
+          mr=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),...(quick?{videoBitsPerSecond:1800000}:{})});
+          recChunks=[];
+          mr.ondataavailable=ev=>{if(ev.data.size>0)recChunks.push(ev.data);};
+          mr.onerror=()=>{failed=true;if(mr.state==="recording")mr.stop();};
+          mr.onstop=()=>{
+            const blob=new Blob(recChunks,{type:mr.mimeType||"video/webm"});recChunks=[];reset();
+            if(quick){
+              if(discardQuick)return;
+              byId("share-close").textContent="Close";
+              if(failed||!blob.size){shareStatus.textContent="Video capture failed. Try again in Safari or Chrome.";return;}
+              quickBlob=blob;quickFilename="aetheric-loom-5s."+(blob.type.includes("mp4")?"mp4":"webm");
+              shareStatus.textContent="Video ready. Tap Share Video, then choose Messages.";
+              byId("share-ready").hidden=byId("share-save").hidden=false;
+            }else{
+              if(failed||!blob.size){toast("Recording failed");return;}
+              if(dl.href.startsWith("blob:"))URL.revokeObjectURL(dl.href);
+              dl.href=URL.createObjectURL(blob);dl.download="aetheric-loom-david-a-senecal."+(blob.type.includes("mp4")?"mp4":"webm");
+              dl.classList.add("visible");toast("Video ready with creator footer");
+            }
+          };
+          mr.start(200);recStart=Date.now();const seconds=quick?5:Number(byId("loom-rec-duration").value)||0;
+          byId("loom-rec-duration").disabled=true;badge.classList.add("active");btn.classList.add("recording");btn.textContent="■ Stop Recording";share.disabled=true;
+          recTimer=setInterval(()=>{
+            const elapsed=(Date.now()-recStart)/1000,s=Math.floor(elapsed);
+            setText("rec-timer",`REC ${String((s/60)|0).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`);
+            if(quick)shareStatus.textContent="Recording your remix · "+Math.min(5,s)+" / 5s";
+            if(seconds&&elapsed>=seconds&&mr.state==="recording")mr.stop();
+          },100);
+        }catch(err){reset();mr=null;if(quick){shareStatus.textContent="Video capture unavailable in this browser. Try Safari or Chrome.";byId("share-close").textContent="Close";}else toast("Recording unavailable");}
+      }
+      on("btn-rec","click",()=>startLoomRecording(false));
+      on("btn-quick-share","click",()=>startLoomRecording(true));
 
       on("btn-import-json","click",()=>{const input=byId("loom-preset-input");input.value="";input.click();});
       on("loom-preset-input","change",async e=>{
@@ -4258,7 +4341,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         }
         updateSynth(ts);
         renderComposite();
-        if (mr && mr.state === "recording") { recCtx.drawImage(mainCanvas, 0, 0); drawExportFooter(recCtx, recCanvas.width, recCanvas.height); }
+        if (mr && mr.state === "recording") { paintRecordingFrame(); }
       }
 
 
@@ -4315,7 +4398,7 @@ function makeCompositionShelf(opts){
     const token=++viewToken,all=await read('cards');if(token!==viewToken)return;
     const fav=all.filter(c=>c.favorite).length,rec=all.length-fav;
     el('shelf-count').textContent=rec+' recent · '+fav+' saved';
-    el('btn-favorites-shortcut').textContent='View Favorites ('+fav+'/'+FAVORITE_LIMIT+')';
+    {const b=el('btn-favorites-shortcut');b.dataset.count=fav+'/'+FAVORITE_LIMIT;const open=document.body.dataset.loomTask==='history'&&el('composition-shelf').open;b.textContent=(open?'Hide Favorites':'View Favorites')+' ('+b.dataset.count+')';b.setAttribute('aria-expanded',String(open));}
     for(const button of document.querySelectorAll('[data-favorites-export]'))button.disabled=fav===0||archiveBusy;
     if(!el('composition-shelf').open)return;
     el('shelf-backup-tools').hidden=!showFavorites;
