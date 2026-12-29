@@ -1120,7 +1120,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
     <div id="direct-handoff-status" role="status" aria-live="polite"><div id="direct-handoff-message"></div><button id="direct-handoff-retry" type="button" hidden>Retry transfer</button><button id="direct-handoff-dismiss" type="button" hidden>Dismiss</button></div>
     <dialog id="direct-handoff-choice" aria-labelledby="direct-handoff-title"><h2 id="direct-handoff-title">Choose a source</h2><p id="direct-handoff-instruction" class="ui-guidance"></p><div class="handoff-options" id="direct-handoff-options"></div></dialog>
     <nav class="companion-nav" aria-label="Companion instrument and artist website">
-      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=35" target="_self">Open Sigil Engine</a>
+      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=36" target="_self">Open Sigil Engine</a>
       <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
     </nav>
 
@@ -1129,7 +1129,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       <label class="btn-act import" for="multi-file-input" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('multi-file-input').click();}">Import media</label>
       <input id="multi-file-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" multiple />
       <input id="single-slot-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" />
-      <button id="btn-demos" class="btn-act active-emerald" type="button">Demos: ON</button>
+      <button id="btn-demos" class="btn-act" title="Demo sources are used only when no media is imported" type="button">Demos: OFF</button>
       <button id="btn-audio-top" class="btn-act" type="button">🔇 Audio</button>
       <button id="btn-pin" class="btn-act active-emerald" type="button" aria-pressed="true" title="Keep the canvas visible while scrolling">Pin: ON</button>
       <button id="btn-play" class="btn-act" type="button">❚❚ Pause</button>
@@ -1210,7 +1210,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
     <details id="composition-shelf">
       <summary><span>Composition history</span><span id="shelf-count" style="margin-left:auto;color:#b9bfbc;font-size:12px"></span></summary>
       <div class="shelf-body">
-        <div class="shelf-tabs" role="group" aria-label="Composition collection"><button id="shelf-recent" type="button" aria-pressed="true">Recent</button><button id="shelf-favorites" type="button" aria-pressed="false">Favorites</button></div>
+        <div class="shelf-tabs" role="group" aria-label="Composition collection"><button id="shelf-recent" type="button" aria-pressed="false">Recent</button><button id="shelf-favorites" type="button" aria-pressed="true">Favorites</button></div>
         <div id="shelf-backup-tools" class="shelf-backup-tools" hidden>
           <div class="shelf-backup-actions"><button id="shelf-export-all" data-favorites-export type="button" disabled>Export All Favorites</button><button id="shelf-import-all" type="button">Import Favorites</button></div>
           <button id="shelf-purge-all" class="shelf-purge" type="button">Purge Favorites…</button>
@@ -1486,7 +1486,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       }
       const state = {
         playing: true,
-        showDemos: true,
+        showDemos: false,
         pinned: true,
         creatorExpanded: (()=>{try{return localStorage.getItem("loom_view_v24")!=="large";}catch(_){return true;}})(),
         tab: "roll",
@@ -1698,9 +1698,19 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         }
       }
 
+      function demosAvailable() {
+        return state.showDemos && !state.slots.some(slot => slot.hasVideo);
+      }
+
+      function remixSlots() {
+        // Empty and disabled slots never participate in a loaded-media remix.
+        if (state.slots.some(slot => slot.hasVideo)) return state.slots.filter(slot => slot.hasVideo && slot.enabled);
+        return demosAvailable() ? state.slots.filter(slot => slot.enabled && slot.id < DEMO_SLOTS) : [];
+      }
+
       function getSlotDrawable(slot) {
         if (!slot || !slot.enabled) return null;
-        if (!slot.hasVideo) return state.showDemos && slot.id<DEMO_SLOTS ? slot.demoCanvas : null;
+        if (!slot.hasVideo) return demosAvailable() && slot.id<DEMO_SLOTS ? slot.demoCanvas : null;
         if (slot.mediaType === "image" && slot.imageEl && (slot.imageEl.naturalWidth || slot.imageEl.width) > 0) {
           return state.globalLumaKey ? applyFeatheredLumaKey(slot, slot.imageEl) : slot.imageEl;
         }
@@ -1916,7 +1926,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         const dh = src.videoHeight || src.naturalHeight || src.height || 1;
         const isDemo = state.slots.some((s) => s.demoCanvas === src);
         const stepZoom = state.zoomAperture ? [0.85, 1.0, 1.22][i % 3] : 1.0;
-        const fit = isDemo
+        let fit = isDemo
           ? Math.min(w / dw, h / dh) * 0.72 * stepZoom
           : Math.max(w / dw, h / dh) * (opts.scale || 1.08) * stepZoom;
 
@@ -1934,6 +1944,16 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         if (opts.rot) ctx.rotate(opts.rot);
         if (state.mirrorShards && i % 2 === 1) ctx.scale(-1, 1);
         ctx.scale(pulse, pulse);
+        // Cover the viewport even when scatter, zoom or rotation would expose a source edge.
+        if (!isDemo) {
+          const inv = ctx.getTransform().inverse();
+          let x = 0, y = 0;
+          for (const [px,py] of [[0,0],[w,0],[0,h],[w,h]]) {
+            x = Math.max(x, Math.abs(inv.a*px + inv.c*py + inv.e));
+            y = Math.max(y, Math.abs(inv.b*px + inv.d*py + inv.f));
+          }
+          fit = Math.max(fit, (2*x+1)/dw, (2*y+1)/dh);
+        }
         try {
           ctx.drawImage(src, (-dw * fit) / 2, (-dh * fit) / 2, dw * fit, dh * fit);
         } catch (_) {
@@ -1955,8 +1975,25 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       }
 
       function drawSlices(w, h) {
-        const act = state.slots.map(getSlotDrawable).filter(Boolean);
+        const slots = remixSlots();
+        const act = slots.map(getSlotDrawable).filter(Boolean);
         if(!act.length)return;
+        const imported = slots.some(slot => slot.hasVideo);
+        // Build the slice mosaic on a separate layer. The first real source fills
+        // any gaps in the pattern; every visible shard cycles through ready sources.
+        // Apply the global blend once, rather than repeatedly burning overlapping rings.
+        const ctx = imported ? workCtx : mainCtx;
+        if (imported) {
+          ctx.save();
+          ctx.setTransform(1,0,0,1,0,0);
+          ctx.globalCompositeOperation = "source-over";
+          ctx.globalAlpha = 1;
+          ctx.clearRect(0,0,w,h);
+          const src = act[0], dw = src.videoWidth || src.naturalWidth || src.width, dh = src.videoHeight || src.naturalHeight || src.height;
+          const fit = Math.max(w/dw,h/dh);
+          try { ctx.drawImage(src,(w-dw*fit)/2,(h-dh*fit)/2,dw*fit,dh*fit); } catch (_) {}
+          ctx.restore();
+        }
         // Cycle through larger source sets even when the pattern has fewer regions than sources.
         const whip = state.pads.slotwhip ? Math.floor(state.globalTime * 7) : act.length>4 ? Math.floor(state.globalTime*0.8) : 0;
         const pick = (i) => act[((i + whip) % act.length + act.length) % act.length];
@@ -1964,48 +2001,48 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         const t = state.globalTime * 0.8;
         const count = Math.max(state.sliceCount, Math.min(act.length,MAX_SLOTS));
         const cx = w / 2, cy = h / 2, maxR = Math.hypot(w, h) * 0.56;
-        const m = state.sliceMode, op = state.globalBlend;
+        const m = state.sliceMode, op = imported ? "source-over" : state.globalBlend;
 
-        mainCtx.save();
+        ctx.save();
         if (state.sliceAngle) {
-          mainCtx.translate(cx, cy);
-          mainCtx.rotate((state.sliceAngle * Math.PI) / 180);
-          mainCtx.translate(-cx, -cy);
+          ctx.translate(cx, cy);
+          ctx.rotate((state.sliceAngle * Math.PI) / 180);
+          ctx.translate(-cx, -cy);
         }
 
         if (m === "horizontal-strips" || m === "bsp-strips") {
           const bh = h / count;
           for (let i = 0; i < count; i++) {
-            mainCtx.save(); mainCtx.beginPath();
-            mainCtx.rect(0, i * bh, w, bh * (m === "bsp-strips" ? (0.65 + 0.35 * Math.abs(Math.sin(i * 1.7))) : 1) + 0.6);
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op, { dx: Math.sin(t + i) * w * 0.03 }); mainCtx.restore();
+            ctx.save(); ctx.beginPath();
+            ctx.rect(0, i * bh, w, bh * (m === "bsp-strips" ? (0.65 + 0.35 * Math.abs(Math.sin(i * 1.7))) : 1) + 0.6);
+            drawShard(ctx, pick(i), w, h, i, t, pulse, op, { dx: Math.sin(t + i) * w * 0.03 }); ctx.restore();
           }
         } else if (m === "vertical-strips") {
           const cw = w / count;
           for (let i = 0; i < count; i++) {
-            mainCtx.save(); mainCtx.beginPath(); mainCtx.rect(i * cw, 0, cw + 0.6, h);
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op, { dy: Math.sin(t + i) * h * 0.03 }); mainCtx.restore();
+            ctx.save(); ctx.beginPath(); ctx.rect(i * cw, 0, cw + 0.6, h);
+            drawShard(ctx, pick(i), w, h, i, t, pulse, op, { dy: Math.sin(t + i) * h * 0.03 }); ctx.restore();
           }
         } else if (m === "venetian-tilt") {
           const bh = h / count, tilt = Math.sin(t * 1.1) * bh * 0.38;
           for (let i = -1; i <= count; i++) {
             const y0 = i * bh;
-            mainCtx.save(); mainCtx.beginPath();
-            mainCtx.moveTo(0, y0 + tilt); mainCtx.lineTo(w, y0 - tilt); mainCtx.lineTo(w, y0 + bh - tilt); mainCtx.lineTo(0, y0 + bh + tilt);
-            mainCtx.closePath(); drawShard(mainCtx, pick(Math.abs(i)), w, h, Math.abs(i), t, pulse, op); mainCtx.restore();
+            ctx.save(); ctx.beginPath();
+            ctx.moveTo(0, y0 + tilt); ctx.lineTo(w, y0 - tilt); ctx.lineTo(w, y0 + bh - tilt); ctx.lineTo(0, y0 + bh + tilt);
+            ctx.closePath(); drawShard(ctx, pick(Math.abs(i)), w, h, Math.abs(i), t, pulse, op); ctx.restore();
           }
         } else if (m === "diagonal-ribbons") {
           const sp = Math.hypot(w, h) * 1.1, bw = sp / count;
           for (let i = 0; i < count; i++) {
-            mainCtx.save(); mainCtx.translate(cx, cy); mainCtx.rotate(Math.PI / 4); mainCtx.beginPath();
-            mainCtx.rect(-sp / 2 + i * bw, -sp / 2, bw + 0.7, sp); mainCtx.rotate(-Math.PI / 4); mainCtx.translate(-cx, -cy);
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.PI / 4); ctx.beginPath();
+            ctx.rect(-sp / 2 + i * bw, -sp / 2, bw + 0.7, sp); ctx.rotate(-Math.PI / 4); ctx.translate(-cx, -cy);
+            drawShard(ctx, pick(i), w, h, i, t, pulse, op); ctx.restore();
           }
         } else if (m === "grid-checker") {
           const n = Math.max(2, Math.round(Math.sqrt(count))), cw = w / n, ch = h / n;
           for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-            mainCtx.save(); mainCtx.beginPath(); mainCtx.rect(c * cw, r * ch, cw + 0.6, ch + 0.6);
-            drawShard(mainCtx, pick(r * n + c), w, h, r * n + c, t, pulse, op); mainCtx.restore();
+            ctx.save(); ctx.beginPath(); ctx.rect(c * cw, r * ch, cw + 0.6, ch + 0.6);
+            drawShard(ctx, pick(r * n + c), w, h, r * n + c, t, pulse, op); ctx.restore();
           }
         } else if (m === "quadtree-pulse") {
           let idx = 0;
@@ -2013,8 +2050,8 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
             if (d < 2 && Math.sin(t + x * 0.01 + y * 0.01 + d) > 0.12) {
               const hs = sz / 2; q(x, y, hs, d + 1); q(x + hs, y, hs, d + 1); q(x, y + hs, hs, d + 1); q(x + hs, y + hs, hs, d + 1);
             } else {
-              mainCtx.save(); mainCtx.beginPath(); mainCtx.rect(x, y, sz, sz);
-              drawShard(mainCtx, pick(idx), w, h, idx, t, pulse, op); mainCtx.restore(); idx++;
+              ctx.save(); ctx.beginPath(); ctx.rect(x, y, sz, sz);
+              drawShard(ctx, pick(idx), w, h, idx, t, pulse, op); ctx.restore(); idx++;
             }
           };
           q(0, 0, w, 0);
@@ -2022,61 +2059,65 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           const rings = Math.max(3, Math.min(8, Math.round(count / 2)));
           for (let r = rings; r >= 1; r--) {
             const ro = (r / rings) * maxR, ri = ro * 0.6, pts = 6 + (r % 2) * 2, rot = t * 0.25 * (r % 2 ? -1 : 1);
-            mainCtx.save(); mainCtx.beginPath();
+            ctx.save(); ctx.beginPath();
             for (let k = 0; k < pts * 2; k++) {
               const rad = k % 2 ? ri : ro, a = rot + (k * Math.PI) / pts;
-              if (k === 0) mainCtx.moveTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
-              else mainCtx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+              if (k === 0) ctx.moveTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+              else ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
             }
-            mainCtx.closePath(); drawShard(mainCtx, pick(r), w, h, r, t, pulse, op, { rot }); mainCtx.restore();
+            ctx.closePath(); drawShard(ctx, pick(r), w, h, r, t, pulse, op, { rot }); ctx.restore();
           }
         } else if (m === "aperture-blades") {
           const b = Math.max(5, Math.min(16, count));
           const open = 0.22 + (0.24 + Math.sin(t * 1.2) * 0.1) * (1 + state.pulse / 160);
           for (let i = 0; i < b; i++) {
             const a0 = t * 0.2 + (i * Math.PI * 2) / b, a1 = a0 + (Math.PI * 2) / b + 0.28;
-            mainCtx.save(); mainCtx.beginPath();
-            mainCtx.moveTo(cx + Math.cos(a0) * maxR * open, cy + Math.sin(a0) * maxR * open);
-            mainCtx.lineTo(cx + Math.cos(a0 + 0.35) * maxR, cy + Math.sin(a0 + 0.35) * maxR);
-            mainCtx.lineTo(cx + Math.cos(a1) * maxR, cy + Math.sin(a1) * maxR);
-            mainCtx.closePath(); drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
+            ctx.save(); ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(a0) * maxR * open, cy + Math.sin(a0) * maxR * open);
+            ctx.lineTo(cx + Math.cos(a0 + 0.35) * maxR, cy + Math.sin(a0 + 0.35) * maxR);
+            ctx.lineTo(cx + Math.cos(a1) * maxR, cy + Math.sin(a1) * maxR);
+            ctx.closePath(); drawShard(ctx, pick(i), w, h, i, t, pulse, op); ctx.restore();
           }
         } else if (m === "concentric-rings") {
           const rings = Math.max(3, Math.min(14, Math.round(count / 1.6)));
           for (let i = rings; i >= 1; i--) {
-            mainCtx.save(); mainCtx.beginPath(); mainCtx.arc(cx, cy, (i / rings) * maxR, 0, Math.PI * 2);
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op, { rot: (i % 2 ? -1 : 1) * t * 0.25 }); mainCtx.restore();
+            ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, (i / rings) * maxR, 0, Math.PI * 2);
+            if (i > 1 && imported) {
+              ctx.moveTo(cx + ((i-1)/rings)*maxR,cy);
+              ctx.arc(cx,cy,((i-1)/rings)*maxR,0,Math.PI*2,true);
+            }
+            drawShard(ctx, pick(i), w, h, i, t, pulse, op, { rot: (i % 2 ? -1 : 1) * t * 0.25 }); ctx.restore();
           }
         } else if (m === "spiral-blades") {
           for (let i = 0; i < count; i++) {
             const a0 = t * 0.24 + (i * Math.PI * 2) / count, a1 = a0 + (Math.PI * 2) / count;
-            mainCtx.save(); mainCtx.beginPath(); mainCtx.moveTo(cx, cy);
-            mainCtx.quadraticCurveTo(cx + Math.cos(a0 + 0.35) * maxR * 0.55, cy + Math.sin(a0 + 0.35) * maxR * 0.55, cx + Math.cos(a0) * maxR, cy + Math.sin(a0) * maxR);
-            mainCtx.arc(cx, cy, maxR, a0, a1); mainCtx.closePath(); drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
+            ctx.save(); ctx.beginPath(); ctx.moveTo(cx, cy);
+            ctx.quadraticCurveTo(cx + Math.cos(a0 + 0.35) * maxR * 0.55, cy + Math.sin(a0 + 0.35) * maxR * 0.55, cx + Math.cos(a0) * maxR, cy + Math.sin(a0) * maxR);
+            ctx.arc(cx, cy, maxR, a0, a1); ctx.closePath(); drawShard(ctx, pick(i), w, h, i, t, pulse, op); ctx.restore();
           }
         } else if (m === "hex-tess") {
           const cols = Math.max(2, Math.round(Math.sqrt(count))), r = (w / cols) * 0.62, hw = Math.sqrt(3) * r, rs = 1.5 * r;
           let idx = 0;
           for (let row = -1; row <= Math.ceil(h / rs) + 1; row++) for (let col = -1; col <= cols + 1; col++) {
             const hx = col * hw + (Math.abs(row) % 2 ? hw / 2 : 0), hy = row * rs;
-            mainCtx.save(); mainCtx.beginPath();
+            ctx.save(); ctx.beginPath();
             for (let k = 0; k < 6; k++) {
               const a = (Math.PI / 3) * k - Math.PI / 6;
-              if (k === 0) mainCtx.moveTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r);
-              else mainCtx.lineTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r);
+              if (k === 0) ctx.moveTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r);
+              else ctx.lineTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r);
             }
-            mainCtx.closePath(); drawShard(mainCtx, pick(idx), w, h, idx, t, pulse, op); mainCtx.restore(); idx++;
+            ctx.closePath(); drawShard(ctx, pick(idx), w, h, idx, t, pulse, op); ctx.restore(); idx++;
           }
         } else if (m === "chevron-loom") {
           const bh = h / Math.max(4, count), hw = w / 2, pk = bh * 1.3;
           for (let i = -2; i < count + 2; i++) {
             const y0 = i * bh, y1 = y0 + bh + 0.8, ev = i % 2 === 0;
-            mainCtx.save(); mainCtx.beginPath();
-            mainCtx.moveTo(0, y0); mainCtx.lineTo(hw, y0 + (ev ? pk : -pk)); mainCtx.lineTo(hw, y1 + (ev ? pk : -pk)); mainCtx.lineTo(0, y1);
-            mainCtx.closePath(); drawShard(mainCtx, pick(i * 2), w, h, i * 2, t, pulse, op); mainCtx.restore();
-            mainCtx.save(); mainCtx.beginPath();
-            mainCtx.moveTo(hw, y0 + (ev ? pk : -pk)); mainCtx.lineTo(w, y0); mainCtx.lineTo(w, y1); mainCtx.lineTo(hw, y1 + (ev ? pk : -pk));
-            mainCtx.closePath(); drawShard(mainCtx, pick(i * 2 + 1), w, h, i * 2 + 1, t, pulse, op); mainCtx.restore();
+            ctx.save(); ctx.beginPath();
+            ctx.moveTo(0, y0); ctx.lineTo(hw, y0 + (ev ? pk : -pk)); ctx.lineTo(hw, y1 + (ev ? pk : -pk)); ctx.lineTo(0, y1);
+            ctx.closePath(); drawShard(ctx, pick(i * 2), w, h, i * 2, t, pulse, op); ctx.restore();
+            ctx.save(); ctx.beginPath();
+            ctx.moveTo(hw, y0 + (ev ? pk : -pk)); ctx.lineTo(w, y0); ctx.lineTo(w, y1); ctx.lineTo(hw, y1 + (ev ? pk : -pk));
+            ctx.closePath(); drawShard(ctx, pick(i * 2 + 1), w, h, i * 2 + 1, t, pulse, op); ctx.restore();
           }
         } else if (m === "astrolabe-rings") {
           const rings = Math.max(3, Math.min(7, Math.round(count / 3))), segs = 6;
@@ -2085,23 +2126,23 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
             const ro = (ri / rings) * maxR, rIn = ((ri - 1) / rings) * maxR, spin = (ri % 2 ? -1 : 1) * t * 0.2;
             for (let si = 0; si < segs; si++) {
               const a0 = spin + (si * Math.PI * 2) / segs, a1 = a0 + (Math.PI * 2) / segs;
-              mainCtx.save(); mainCtx.beginPath(); mainCtx.arc(cx, cy, ro, a0, a1); mainCtx.arc(cx, cy, rIn, a1, a0, true);
-              mainCtx.closePath(); drawShard(mainCtx, pick(idx), w, h, idx, t, pulse, op, { rot: spin * 0.4 }); mainCtx.restore(); idx++;
+              ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, ro, a0, a1); ctx.arc(cx, cy, rIn, a1, a0, true);
+              ctx.closePath(); drawShard(ctx, pick(idx), w, h, idx, t, pulse, op, { rot: spin * 0.4 }); ctx.restore(); idx++;
             }
           }
         } else if (m === "harmonic-wave") {
           const bands = Math.max(4, Math.min(20, count)), bh = h / bands, amp = bh * 0.45;
           for (let i = 0; i < bands; i++) {
-            mainCtx.save(); mainCtx.beginPath();
+            ctx.save(); ctx.beginPath();
             for (let s = 0; s <= 16; s++) {
               const x = (s / 16) * w, y = i * bh + Math.sin((s / 16) * Math.PI * 2.5 + t + i * 0.65) * amp;
-              if (s === 0) mainCtx.moveTo(x, y); else mainCtx.lineTo(x, y);
+              if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             }
             for (let s = 16; s >= 0; s--) {
               const x = (s / 16) * w, y = (i + 1) * bh + Math.sin((s / 16) * Math.PI * 2.5 + t + (i + 1) * 0.65) * amp;
-              mainCtx.lineTo(x, y);
+              ctx.lineTo(x, y);
             }
-            mainCtx.closePath(); drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
+            ctx.closePath(); drawShard(ctx, pick(i), w, h, i, t, pulse, op); ctx.restore();
           }
         } else if (m === "line-slice") {
           let shards = [{ poly: [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }] }];
@@ -2115,29 +2156,35 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
             if (next.length) shards = next.slice(0, count);
           });
           shards.forEach((sh, i) => {
-            mainCtx.save(); mainCtx.beginPath();
-            sh.poly.forEach((p, k) => (k === 0 ? mainCtx.moveTo(p.x, p.y) : mainCtx.lineTo(p.x, p.y)));
-            mainCtx.closePath(); drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
+            ctx.save(); ctx.beginPath();
+            sh.poly.forEach((p, k) => (k === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+            ctx.closePath(); drawShard(ctx, pick(i), w, h, i, t, pulse, op); ctx.restore();
           });
         } else {
           for (let i = 0; i < count; i++) {
-            mainCtx.save(); mainCtx.beginPath();
+            ctx.save(); ctx.beginPath();
             if (m === "wedges") {
-              const tw = t * 0.25; mainCtx.moveTo(cx, cy);
-              mainCtx.arc(cx, cy, maxR, tw + (i * Math.PI * 2) / count, tw + ((i + 1) * Math.PI * 2) / count); mainCtx.closePath();
+              const tw = t * 0.25; ctx.moveTo(cx, cy);
+              ctx.arc(cx, cy, maxR, tw + (i * Math.PI * 2) / count, tw + ((i + 1) * Math.PI * 2) / count); ctx.closePath();
             } else {
               const px = (0.2 + ((i * 73) % 60) / 100) * w, py = (0.2 + ((i * 41) % 60) / 100) * h;
               const r = (Math.min(w, h) / Math.sqrt(count)) * 0.85;
               for (let k = 0; k < 6; k++) {
                 const a = (k * Math.PI) / 3 + i * 0.25;
-                if (k === 0) mainCtx.moveTo(px + Math.cos(a) * r, py + Math.sin(a) * r); else mainCtx.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r);
+                if (k === 0) ctx.moveTo(px + Math.cos(a) * r, py + Math.sin(a) * r); else ctx.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r);
               }
-              mainCtx.closePath();
+              ctx.closePath();
             }
-            drawShard(mainCtx, pick(i), w, h, i, t, pulse, op); mainCtx.restore();
+            drawShard(ctx, pick(i), w, h, i, t, pulse, op); ctx.restore();
           }
         }
-        mainCtx.restore();
+        ctx.restore();
+        if (imported) {
+          mainCtx.save();
+          mainCtx.globalCompositeOperation = state.globalBlend;
+          mainCtx.drawImage(workCanvas,0,0,w,h);
+          mainCtx.restore();
+        }
       }
 
       function hexToRgb(hex) {
@@ -2173,7 +2220,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         } else {
           workCtx.fillStyle = effBg;
           workCtx.fillRect(0, 0, s, s);
-          state.slots.forEach((slot) => {
+          remixSlots().forEach((slot) => {
             const d = getSlotDrawable(slot);
             if (!d) return;
             const dw = d.videoWidth || d.naturalWidth || d.width || 1;
@@ -2302,8 +2349,8 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         setText("sources-count", `${state.slots.filter((s) => s.hasVideo).length}/${MAX_SLOTS}`);
         const grid = byId("slot-grid");
         grid.innerHTML = state.slots.map((s) => {
-          const cls = s.hasVideo ? (s.enabled ? "loaded" : "") : (state.showDemos && s.enabled && s.id<DEMO_SLOTS ? "demo" : "");
-          const lbl = s.hasVideo ? `${s.label}:${s.ext}` : (state.showDemos && s.enabled && s.id<DEMO_SLOTS ? `${s.label}:DEMO` : `${s.label}:OFF`);
+          const cls = s.hasVideo ? (s.enabled ? "loaded" : "") : (demosAvailable() && s.enabled && s.id<DEMO_SLOTS ? "demo" : "");
+          const lbl = s.hasVideo ? `${s.label}:${s.ext}` : (demosAvailable() && s.enabled && s.id<DEMO_SLOTS ? `${s.label}:DEMO` : `${s.label}:OFF`);
           return `<div class="slot-box"><button class="slot-tog ${cls}" type="button" data-t="${s.id}">${lbl}</button><div class="slot-mini-row"><button class="slot-mini-btn swap" type="button" data-sw="${s.id}" aria-label="Swap Slot ${s.label}">⇄ Swap</button><button class="slot-mini-btn del" type="button" data-del="${s.id}" aria-label="Clear Slot ${s.label}" ${s.hasVideo ? "" : "disabled"}>✕</button></div></div>`;
         }).join("");
         grid.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => {
@@ -2611,7 +2658,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 
       // Receive a PNG snapshot directly from the companion Sigil Engine.
       const SIGIL_ORIGIN = location.origin;
-      const SIGIL_URL = new URL("./index44.html?v=35",location.href).href;
+      const SIGIL_URL = new URL("./index44.html?v=36",location.href).href;
       const LOOM_TAB_NAME = "AethericLoomCompanion";
       const sigilReturnLink = byId("return-to-sigil");
       sigilReturnLink.href = SIGIL_URL;
@@ -2835,7 +2882,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         frame.style.cssText="position:fixed;left:-2000px;top:0;width:320px;height:480px;border:0;pointer-events:none";
         try{
           const loaded=new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(Error("Could not load the companion renderer."));});
-          frame.src="./index44.html?quadTile=1&handoffRender=1&variationEngine=3&v=35";document.body.append(frame);
+          frame.src="./index44.html?quadTile=1&handoffRender=1&variationEngine=3&v=36";document.body.append(frame);
           await handoffTimeout(loaded,15000,"The companion renderer took too long to load. Retry the transfer.");
           const api=frame.contentWindow.__quadTileEngine;
           if(!api||typeof api.capture!=="function")throw Error("The companion renderer is not ready. Retry the transfer.");
@@ -3016,7 +3063,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           if(finished)sigilReturnLink.textContent="Return to Sigil Engine";
         }
       }
-      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","35");location.assign(url.href);}else location.reload();});
+      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","36");location.assign(url.href);}else location.reload();});
       on("direct-handoff-dismiss","click",()=>byId("direct-handoff-status").classList.remove("show"));
 
       // If launched by Sigil Engine, identify this tab once its listener is ready.
@@ -3129,6 +3176,8 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         return choices.length ? choices[Math.floor(Math.random() * choices.length)] : current;
       }
       function doRoll() {
+        const sources = remixSlots().filter(slot => getSlotDrawable(slot));
+        if (!sources.length) { toast("Load or enable a source before rolling."); return; }
         let groups = Object.keys(ROLL_GROUPS).filter(key => !state.rollLocks[key]);
         if (!groups.length) { toast("All Roll settings are locked. Unlock one to explore."); return; }
         const intensity=compositionShelf.level();
@@ -3151,7 +3200,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         }
         if (groups.includes("symmetry")) state.kaleido=pickDifferent(intensity===1?[1,2,4]:intensity===3?[6,8,12]:[1,2,4,6,8,12],state.kaleido);
         syncRollSettings();
-        toast("Rolled " + groups.length + " of 4 settings · " + state.globalBlend + " · " + state.sliceMode);
+        toast("Rolled " + groups.length + " of 4 settings · " + sources.length + (sources[0].hasVideo ? " loaded" : " demo") + " sources");
         renderComposite();compositionShelf.capture();
       }
       function syncRollSettings(){
@@ -3445,7 +3494,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           state.rotation += (rev < 0 ? -2.4 : state.rotSpeed) * state.spinMul * tDt;
           state.slots.forEach((s) => {
             if (!s.enabled) return;
-            if (!s.hasVideo && state.showDemos && s.id<DEMO_SLOTS) {
+            if (!s.hasVideo && demosAvailable() && s.id<DEMO_SLOTS) {
               drawDemoSigil(s, state.globalTime);
             } else if (s.mediaType === "video" && s.videoEl) {
               updateVideoMotion(s, tDt, rev, ts);
@@ -3478,7 +3527,7 @@ function confirmDestructive(title,message,confirmLabel='Remove'){
 
 function makeCompositionShelf(opts){
   const el=id=>document.getElementById(id);
-  let dbPromise,queue=Promise.resolve(),showFavorites=false, lastKey=null, restoreBusy=false, failed=false, viewToken=0;
+  let dbPromise,queue=Promise.resolve(),showFavorites=true, lastKey=null, restoreBusy=false, failed=false, viewToken=0;
   const levelKey=opts.key+'-variation';
   const getLevel=()=>{try{return [1,2,3].includes(Number(localStorage.getItem(levelKey)))?Number(localStorage.getItem(levelKey)):2;}catch(_){return 2;}};
   const level=el('variation-level');
