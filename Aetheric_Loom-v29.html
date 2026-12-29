@@ -1173,6 +1173,27 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
 .shelf-item-options summary:after{content:'+'}.shelf-item-options[open] summary:after{content:'−'}
 .shelf-item-options .shelf-star{margin:4px}
 #loom-rec-duration{min-height:36px}
+/* Shared app masthead navigation: keep the website link in the banner. */
+.brand-header{justify-content:space-between;gap:10px}
+.brand-header-content{flex:1 1 0;min-width:0}
+.brand-header .masthead-return{position:relative;z-index:2;flex:0 0 auto;min-height:36px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:7px 9px;border:1px solid var(--border);border-radius:6px;color:var(--gold);font:500 12px/1.2 var(--font-sans);text-decoration:none;background:var(--bg-surface)}
+.brand-header .masthead-return:hover,.brand-header .masthead-return:focus-visible{border-color:var(--gold)}
+@media(max-width:599px){
+ .brand-header{padding:8px 9px;gap:7px}
+ .brand-header-content{gap:7px}
+ .brand-logo{width:29px;height:29px}
+ .brand-title{font-size:20px}
+ .brand-subtitle{font-size:10px}
+ .brand-header .masthead-return{font-size:10.5px;padding:6px}
+}
+@media(max-width:380px){
+ .brand-header{padding-inline:7px;gap:5px}
+ .brand-header-content{gap:5px}
+ .brand-logo{width:25px;height:25px}
+ .brand-title{font-size:18px}
+ .brand-subtitle{font-size:9px}
+ .brand-header .masthead-return{font-size:10px;padding-inline:5px}
+}
 </style>
 </head>
 <body class="pinned-stage creator-expanded">
@@ -1198,12 +1219,12 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           <span class="brand-subtitle">Created by David A Senecal</span>
         </div>
       </div>
+      <a class="masthead-return" href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
     </header>
     <div id="direct-handoff-status" role="status" aria-live="polite"><div id="direct-handoff-message"></div><button id="direct-handoff-retry" type="button" hidden>Retry transfer</button><button id="direct-handoff-dismiss" type="button" hidden>Dismiss</button></div>
     <dialog id="direct-handoff-choice" aria-labelledby="direct-handoff-title"><h2 id="direct-handoff-title">Choose a source</h2><p id="direct-handoff-instruction" class="ui-guidance"></p><div class="handoff-options" id="direct-handoff-options"></div></dialog>
-    <nav class="companion-nav" aria-label="Companion instrument and artist website">
+    <nav class="companion-nav" aria-label="Companion instrument">
       <a id="return-to-sigil" class="companion-return" href="./index44.html?v=46" target="_self">Open Sigil Engine</a>
-      <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
     </nav>
 
     <!-- 2. Compact primary action bar -->
