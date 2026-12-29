@@ -1089,6 +1089,33 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 #transferred-count{white-space:nowrap;color:#dfb781}
 #load-transferred{width:100%;min-height:44px}
 #transferred-status{color:#dfb781}
+/* Compact working palette: only occupied media gets a card. */
+#active-sources-panel{margin:0 12px 8px}
+#active-sources-panel>summary{gap:8px}
+#active-sources-panel>summary .card-meta{margin-left:auto;color:var(--gold)}
+#active-sources-panel .details-body{gap:10px}
+#active-sources-panel .slot-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
+.source-card{min-width:0;padding:4px;border:1px solid var(--border);border-radius:8px;background:var(--bg-input);display:grid;gap:4px}
+.source-thumb{display:grid;place-items:center;width:100%;aspect-ratio:1;overflow:hidden;background:#101616;border:2px solid #6c998c;border-radius:6px;padding:0;position:relative;color:var(--muted);font-size:11px}
+.source-thumb[aria-pressed="false"]{border-color:#525c59;border-style:dashed}
+.source-thumb[aria-pressed="false"] canvas{opacity:.42}
+.source-thumb canvas{width:100%;height:auto;aspect-ratio:1;display:block;object-fit:contain}
+.source-thumb .source-off-marker{display:none;position:absolute;bottom:5px;left:5px;font-size:11px;font-weight:700;color:#eee7db;background:#121817d9;border-radius:4px;padding:3px 5px}
+.source-thumb[aria-pressed="false"] .source-off-marker{display:block}
+.source-card-footer{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+.source-card-status{font-size:11px;font-weight:650;color:#b7d7cd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.source-card[data-enabled="false"] .source-card-status{color:var(--muted)}
+.source-options-btn{width:34px;min-height:34px;flex:0 0 34px;padding:0;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--muted);font-size:22px;line-height:1}
+.source-commands{display:grid;gap:5px}
+.source-commands[hidden],#source-empty[hidden],#source-guidance[hidden],#btn-clear-slots[hidden],#btn-open-gallery[hidden]{display:none!important}
+.source-commands button{width:100%;min-height:36px;padding:4px;font-size:11px;white-space:nowrap}
+.source-commands .source-remove{color:#e4b3ab;border-color:#72544e;background:transparent}
+#source-empty{color:var(--muted);margin:0;font-size:13px;line-height:1.4}
+#active-source-actions{display:flex;gap:8px}
+#active-source-actions button{flex:1;min-height:40px}
+#btn-clear-slots{color:#e4b3ab;background:transparent;border-color:#72544e}
+#btn-add-sources{color:#c7e5dc;border-color:#68958b;background:#2d4742}
+@media(max-width:350px){#active-sources-panel .slot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.transferred-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
@@ -1123,7 +1150,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
     <div id="direct-handoff-status" role="status" aria-live="polite"><div id="direct-handoff-message"></div><button id="direct-handoff-retry" type="button" hidden>Retry transfer</button><button id="direct-handoff-dismiss" type="button" hidden>Dismiss</button></div>
     <dialog id="direct-handoff-choice" aria-labelledby="direct-handoff-title"><h2 id="direct-handoff-title">Choose a source</h2><p id="direct-handoff-instruction" class="ui-guidance"></p><div class="handoff-options" id="direct-handoff-options"></div></dialog>
     <nav class="companion-nav" aria-label="Companion instrument and artist website">
-      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=37" target="_self">Open Sigil Engine</a>
+      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=38" target="_self">Open Sigil Engine</a>
       <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
     </nav>
 
@@ -1172,17 +1199,18 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       <div class="panels-column">
         <label class="loom-intent-control" for="loomTask"><span>I want to…</span>
           <select id="loomTask" aria-label="I want to">
-            <option value="roll">Randomize</option>
-            <option value="sources">Load</option>
-            <option value="sigilFavorites">Sigil Gallery</option>
+            <option value="roll">Randomize Remix</option>
+            <option value="sources">View Active Sources</option>
+            <option value="sigilFavorites">Browse Sigil Gallery</option>
             <option value="motion">Edit Sigil Video</option>
-            <option value="color">Color &amp; Blend</option>
-            <option value="slice">Slice</option>
-            <option value="effects">Live Effects</option>
-            <option value="sound">Sound</option>
-            <option value="history">Favorites &amp; History</option>
+            <option value="color">Adjust Color &amp; Blend</option>
+            <option value="slice">Change Slice Pattern</option>
+            <option value="effects">Apply Live Effects</option>
+            <option value="sound">Adjust Sound</option>
+            <option value="history">View Favorites &amp; History</option>
             <option value="record">Record</option>
             <option value="save">Save</option>
+            <option value="presets">Load Presets</option>
             <option value="export">Export</option>
           </select>
         </label>
@@ -1210,6 +1238,17 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           <button id="load-transferred" class="btn-export primary" type="button" disabled hidden>Load Selected</button>
           <p id="transferred-status" role="status" aria-live="polite" hidden></p>
         </section>
+        <details id="active-sources-panel" class="glass-group" data-loom-task="sources" hidden>
+          <summary><span>Active Sources</span><span id="sources-count" class="card-meta" aria-live="polite">0/12</span></summary>
+          <div class="details-body">
+            <p id="source-empty">No media loaded. Add media or choose designs from the Sigil Gallery.</p>
+            <p id="source-guidance" class="ui-guidance" hidden>Tap a thumbnail to include or exclude it from the remix.</p>
+            <div id="slot-grid" class="slot-grid" aria-label="Loaded remix sources"></div>
+            <div id="active-source-actions"><button id="btn-add-sources" class="pill-btn" type="button">Add Media</button><button id="btn-clear-slots" class="pill-btn" type="button" hidden>Clear All</button></div>
+            <button id="btn-open-gallery" class="pill-btn" type="button">Browse Sigil Gallery</button>
+          </div>
+          <button id="btn-roll" class="pill-btn active" hidden type="button">Roll</button>
+        </details>
         <div id="composition-tools" class="composition-tools" data-loom-task="history">
     <details id="composition-shelf">
       <summary><span>Composition history</span><span id="shelf-count" style="margin-left:auto;color:#b9bfbc;font-size:12px"></span></summary>
@@ -1227,19 +1266,6 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
   </div>
         <!-- TAB 1: FX & REMIX -->
         <section class="tab-panel" id="panel-fx">
-          <!-- Lowered Sources (A–D) & Feathered Paper Luma-Key -->
-          <div class="glass-group" data-loom-task="sources">
-            <div class="card-header">
-              <span class="card-title">Source media · A–L</span>
-              <span id="sources-count" class="card-meta">0/12</span>
-            </div>
-            <div id="slot-grid" class="slot-grid"></div>
-            <div class="row-grid-2">
-              <button id="btn-luma" class="pill-btn" type="button">Luma-Key: OFF</button>
-              <button id="btn-clear-slots" class="pill-btn" type="button">Clear A–L</button>
-              <button id="btn-roll" class="pill-btn active" hidden type="button">Roll</button>
-            </div>
-          </div>
           <!-- Dynamics Card above DJ Pads -->
           <div class="glass-group" data-loom-task="motion">
             <div class="card-header">
@@ -1286,6 +1312,10 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
               <div class="slider-top"><span>BG Brightness / Darkness</span><span id="val-bg-shade" class="mono">0%</span></div>
               <input id="slider-bg-shade" type="range" min="-85" max="85" step="1" value="0" />
             </div>
+          </div>
+          <div class="glass-group" data-loom-task="effects">
+            <div class="card-header"><span class="card-title">Media effects</span></div>
+            <button id="btn-luma" class="pill-btn" type="button">Luma-Key: OFF</button>
           </div>
           <!-- DJ Pads -->
           <div class="glass-group" data-loom-task="effects">
@@ -1421,7 +1451,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
             <button id="loomExportFavorites" class="btn-export favorites-export-shortcut" data-favorites-export type="button" disabled>Export All Favorites</button>
             <p class="favorites-export-status" data-favorites-export-status role="status" aria-live="polite" hidden></p>
           </div>
-          <div class="glass-group" data-loom-task="sources">
+          <div class="glass-group" data-loom-task="presets">
             <div class="card-header"><span class="card-title">Load presets</span></div>
             <button id="btn-import-json" class="btn-export" type="button">Import JSON</button>
             <input id="loom-preset-input" type="file" accept=".json,application/json" class="sr-file-input" />
@@ -2349,30 +2379,75 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       }
 
       /* UI Builders */
+      function sourceCardSlots() {
+        const loaded=state.slots.filter(s=>s.hasVideo);
+        return loaded.length?loaded:demosAvailable()?state.slots.filter(s=>s.id<DEMO_SLOTS):[];
+      }
+      function paintSourceThumb(canvas,slot) {
+        const src=slot.hasVideo?(slot.mediaType==="image"?slot.imageEl:slot.videoEl):slot.demoCanvas;
+        if(!src || (slot.mediaType==="video"&&src.readyState<2))return false;
+        const w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height;
+        if(!w||!h)return false;
+        const ctx=canvas.getContext("2d"),side=canvas.width,scale=Math.min(side/w,side/h);
+        if(!ctx)return false;
+        ctx.fillStyle="#101616";ctx.fillRect(0,0,side,side);
+        try{ctx.drawImage(src,(side-w*scale)/2,(side-h*scale)/2,w*scale,h*scale);return true;}catch(_){return false;}
+      }
       function renderSlots() {
-        setText("sources-count", `${state.slots.filter((s) => s.hasVideo).length}/${MAX_SLOTS}`);
-        const grid = byId("slot-grid");
-        grid.innerHTML = state.slots.map((s) => {
-          const cls = s.hasVideo ? (s.enabled ? "loaded" : "") : (demosAvailable() && s.enabled && s.id<DEMO_SLOTS ? "demo" : "");
-          const lbl = s.hasVideo ? `${s.label}:${s.ext}` : (demosAvailable() && s.enabled && s.id<DEMO_SLOTS ? `${s.label}:DEMO` : `${s.label}:OFF`);
-          return `<div class="slot-box"><button class="slot-tog ${cls}" type="button" data-t="${s.id}">${lbl}</button><div class="slot-mini-row"><button class="slot-mini-btn swap" type="button" data-sw="${s.id}" aria-label="Swap Slot ${s.label}">⇄ Swap</button><button class="slot-mini-btn del" type="button" data-del="${s.id}" aria-label="Clear Slot ${s.label}" ${s.hasVideo ? "" : "disabled"}>✕</button></div></div>`;
-        }).join("");
-        grid.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => {
-          const s = state.slots[Number(b.dataset.t)];
-          s.enabled = !s.enabled;
-          if (s.videoEl) { if (s.enabled && state.playing) safeInlinePlay(s.videoEl, s); else try { s.videoEl.pause(); } catch (_) {} }
-          renderSlots();
-        }));
-        grid.querySelectorAll("[data-sw]").forEach((b) => b.addEventListener("click", () => {
-          state.swapTarget = Number(b.dataset.sw);
-          const inp = byId("single-slot-input"); inp.value = ""; inp.click();
-        }));
-        grid.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => {
-          const s = state.slots[Number(b.dataset.del)];
-          if(!s.hasVideo||!await confirmDestructive("Clear slot "+s.label+"?","This removes its imported media from the current composition.","Clear slot"))return;
-          revokeSlotMedia(s); s.hasVideo = false; s.mediaType = null; s.ext = "";
-          renderSlots();
-        }));
+        const loaded=state.slots.filter(s=>s.hasVideo),visible=sourceCardSlots(),enabled=loaded.filter(s=>s.enabled).length;
+        const count=loaded.length?(enabled===loaded.length?loaded.length+"/"+MAX_SLOTS:enabled+" active · "+loaded.length+"/"+MAX_SLOTS):visible.length?visible.filter(s=>s.enabled).length+" demos":"0/"+MAX_SLOTS;
+        setText("sources-count", count);
+        byId("source-empty").hidden=visible.length>0;
+        byId("source-guidance").hidden=!visible.length;
+        byId("btn-clear-slots").hidden=!loaded.length;
+        byId("btn-add-sources").disabled=loaded.length>=MAX_SLOTS;
+        const grid=byId("slot-grid");
+        // Avoid preparing thumbnail canvases in unrelated tasks.
+        if(byId("active-sources-panel").hidden||!byId("active-sources-panel").open){grid.replaceChildren();return;}
+        grid.replaceChildren();
+        for(const s of visible){
+          const card=document.createElement("div");card.className="source-card";card.dataset.enabled=String(s.enabled);
+          const thumb=document.createElement("button");thumb.type="button";thumb.className="source-thumb";thumb.setAttribute("aria-pressed",String(s.enabled));thumb.dataset.t=String(s.id);
+          const describe=()=>{thumb.setAttribute("aria-label",(s.enabled?"Exclude ":"Include ")+(s.hasVideo?"source ":"demo ")+s.label+(s.name?" · "+s.name:""));};
+          describe();thumb.title=s.name||("Demo "+s.label);
+          const canvas=document.createElement("canvas");canvas.width=canvas.height=144;canvas.setAttribute("aria-hidden","true");
+          if(paintSourceThumb(canvas,s))thumb.append(canvas);else{canvas.width=canvas.height=1;const placeholder=document.createElement("span");placeholder.textContent=s.ext||"Media";thumb.append(placeholder);}
+          const disabled=document.createElement("span");disabled.className="source-off-marker";disabled.textContent="Off";disabled.setAttribute("aria-hidden","true");thumb.append(disabled);
+          const footer=document.createElement("div");footer.className="source-card-footer";
+          const status=document.createElement("span");status.className="source-card-status";
+          const label=()=>{status.textContent=s.label+" · "+(s.hasVideo?(s.mediaType==="video"?"Video":"Image"):"Demo");card.dataset.enabled=String(s.enabled);thumb.setAttribute("aria-pressed",String(s.enabled));describe();};
+          label();footer.append(status);card.append(thumb,footer);
+          thumb.addEventListener("click",()=>{
+            s.enabled=!s.enabled;
+            if(s.videoEl){if(s.enabled&&state.playing)safeInlinePlay(s.videoEl,s);else try{s.videoEl.pause();}catch(_){}}
+            label();
+            const n=state.slots.filter(x=>x.hasVideo&&x.enabled).length;
+            setText("sources-count",loaded.length?(n===loaded.length?loaded.length+"/"+MAX_SLOTS:n+" active · "+loaded.length+"/"+MAX_SLOTS):visible.filter(x=>x.enabled).length+" demos");
+            scheduleLoomSessionSave();renderComposite();
+          });
+          if(s.hasVideo){
+            const menu=document.createElement("button");menu.type="button";menu.className="source-options-btn";menu.textContent="⋯";menu.setAttribute("aria-label","Options for source "+s.label);menu.setAttribute("aria-expanded","false");
+            const commands=document.createElement("div");commands.className="source-commands";commands.hidden=true;
+            const replace=document.createElement("button");replace.type="button";replace.className="pill-btn";replace.textContent="Replace";
+            const remove=document.createElement("button");remove.type="button";remove.className="pill-btn source-remove";remove.textContent="Remove…";
+            menu.addEventListener("click",()=>{
+              const open=commands.hidden;
+              grid.querySelectorAll(".source-commands").forEach(c=>c.hidden=true);
+              grid.querySelectorAll(".source-options-btn").forEach(b=>b.setAttribute("aria-expanded","false"));
+              commands.hidden=!open;menu.setAttribute("aria-expanded",String(open));
+            });
+            replace.addEventListener("click",()=>{commands.hidden=true;menu.setAttribute("aria-expanded","false");state.swapTarget=s.id;const inp=byId("single-slot-input");inp.value="";inp.click();});
+            remove.addEventListener("click",async()=>{
+              const rev=s.mediaRevision||0;
+              if(!s.hasVideo||!await confirmDestructive("Remove source "+s.label+"?","This removes media from the current remix only. Saved designs are preserved.","Remove"))return;
+              if(!s.hasVideo||(s.mediaRevision||0)!==rev)return;
+              revokeSlotMedia(s);Object.assign(s,{hasVideo:false,enabled:true,name:"",mediaType:null,ext:""});
+              renderSlots();scheduleLoomSessionSave();renderComposite();
+            });
+            footer.append(menu);commands.append(replace,remove);card.append(commands);
+          }
+          grid.append(card);
+        }
       }
 
       function syncQuickBlendUI() {
@@ -2464,7 +2539,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       }
 
       /* Event Wiring */
-      const LOOM_TASKS=["roll","sources","sigilFavorites","color","motion","slice","effects","sound","history","record","save","export"];
+      const LOOM_TASKS=["roll","sources","sigilFavorites","color","motion","slice","effects","sound","history","record","save","presets","export"];
       function setLoomTask(task,force=false){
         const select=byId("loomTask");
         if(task==="fx")task="sources";
@@ -2472,16 +2547,24 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         if(!force&&byId("btn-rec").classList.contains("recording")&&task!=="record"){
           select.value="record";toast("Stop recording before switching tasks.");return;
         }
+        const previous=state.tab;
         state.tab=task;select.value=task;document.body.dataset.loomTask=task;
-        const panels=["sources","color","motion","effects","sound"].includes(task)?["fx"]:task==="slice"?["slice"]:["record","save","export"].includes(task)?["export"]:[];
-        if(task==="sources")panels.push("export");
+        const panels=["color","motion","effects","sound"].includes(task)?["fx"]:task==="slice"?["slice"]:["record","save","presets","export"].includes(task)?["export"]:[];
         document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",panels.includes(p.id.slice(6))));
-        document.querySelectorAll("[data-loom-task]").forEach(el=>{el.hidden=el.dataset.loomTask!==task;});
+        document.querySelectorAll("[data-loom-task]").forEach(el=>{el.hidden=el.dataset.loomTask!==task&&!(el.id==="active-sources-panel"&&task==="sigilFavorites");});
+        const sources=byId("active-sources-panel");
+        byId("btn-open-gallery").hidden=task==="sigilFavorites";
+        if(task==="sources")sources.open=true;
+        else if(task==="sigilFavorites"&&previous!=="sigilFavorites")sources.open=false;
+        renderSlots();
         if(task==="history")byId("composition-shelf").open=true;
         if(task==="sigilFavorites"){renderTransferredFavorites();ensureGallery();}
         if(task==="sound")byId("loom-sound-panel").open=true;
       }
       on("loomTask","change",e=>setLoomTask(e.target.value));
+      on("active-sources-panel","toggle",()=>renderSlots());
+      on("btn-add-sources","click",()=>{const input=byId("multi-file-input");input.value="";input.click();});
+      on("btn-open-gallery","click",()=>setLoomTask("sigilFavorites"));
 
       on("btn-demos", "click", (e) => {
         state.showDemos = !state.showDemos;
@@ -2662,7 +2745,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 
       // Receive a PNG snapshot directly from the companion Sigil Engine.
       const SIGIL_ORIGIN = location.origin;
-      const SIGIL_URL = new URL("./index44.html?v=37",location.href).href;
+      const SIGIL_URL = new URL("./index44.html?v=38",location.href).href;
       const LOOM_TAB_NAME = "AethericLoomCompanion";
       const sigilReturnLink = byId("return-to-sigil");
       sigilReturnLink.href = SIGIL_URL;
@@ -2886,7 +2969,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         frame.style.cssText="position:fixed;left:-2000px;top:0;width:320px;height:480px;border:0;pointer-events:none";
         try{
           const loaded=new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(Error("Could not load the companion renderer."));});
-          frame.src="./index44.html?quadTile=1&handoffRender=1&variationEngine=3&v=37";document.body.append(frame);
+          frame.src="./index44.html?quadTile=1&handoffRender=1&variationEngine=3&v=38";document.body.append(frame);
           await handoffTimeout(loaded,15000,"The companion renderer took too long to load. Retry the transfer.");
           const api=frame.contentWindow.__quadTileEngine;
           if(!api||typeof api.capture!=="function")throw Error("The companion renderer is not ready. Retry the transfer.");
@@ -3123,7 +3206,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           if(finished)sigilReturnLink.textContent="Return to Sigil Engine";
         }
       }
-      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","37");location.assign(url.href);}else location.reload();});
+      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","38");location.assign(url.href);}else location.reload();});
       on("direct-handoff-dismiss","click",()=>byId("direct-handoff-status").classList.remove("show"));
 
       // If launched by Sigil Engine, identify this tab once its listener is ready.
@@ -3154,18 +3237,12 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         e.currentTarget.classList.toggle("on", state.globalLumaKey);
       });
 
-      let clearArmed = false, clearTimer = null;
-      on("btn-clear-slots", "click", (e) => {
-        const btn = e.currentTarget;
-        if (!clearArmed) {
-          clearArmed = true; btn.textContent = "Sure?"; btn.classList.add("active");
-          clearTimeout(clearTimer);
-          clearTimer = setTimeout(() => { clearArmed = false; btn.textContent = "Clear A–L"; btn.classList.remove("active"); }, 4000);
-          return;
-        }
-        clearTimeout(clearTimer); clearArmed = false; btn.textContent = "Clear A–L"; btn.classList.remove("active");
-        state.slots.forEach((s) => { revokeSlotMedia(s); s.hasVideo = false; s.mediaType = null; s.ext = ""; });
-        renderSlots(); toast("Cleared A–L");
+      on("btn-clear-slots","click",async()=>{
+        const occupied=state.slots.filter(s=>s.hasVideo).map(s=>({s,rev:s.mediaRevision||0}));
+        if(!occupied.length||!await confirmDestructive("Clear all active sources?","This clears the working remix. Saved designs and favorites remain in their galleries.","Clear All"))return;
+        if(state.slots.some(s=>s.hasVideo&&!occupied.some(o=>o.s===s&&(s.mediaRevision||0)===o.rev))){toast("Sources changed. Please confirm again.");return;}
+        for(const {s} of occupied){revokeSlotMedia(s);Object.assign(s,{hasVideo:false,enabled:true,name:"",mediaType:null,ext:""});}
+        renderSlots();scheduleLoomSessionSave();renderComposite();toast("Active sources cleared");
       });
 
       const recentSliceModes = [];
