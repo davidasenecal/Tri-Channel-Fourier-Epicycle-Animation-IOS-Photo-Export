@@ -1077,6 +1077,9 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 .transferred-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .transferred-actions button{min-height:40px;white-space:nowrap;font-size:clamp(10px,3vw,13px)}
 .transferred-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.transferred-gallery>p{grid-column:1/-1;padding:8px 0;color:var(--muted)}
+.transferred-import button{background:#2d4742;color:#d3eae3;border-color:#68958b}
+.transferred-actions[hidden],#load-transferred[hidden]{display:none!important}
 .transferred-card{position:relative;display:grid;gap:4px;min-width:0;padding:4px;background:var(--bg-input);color:var(--muted);border:1px solid var(--border);border-radius:7px;text-align:center}
 .transferred-card img{width:100%;aspect-ratio:1;object-fit:contain;background:#101616;border-radius:4px}
 .transferred-card span{font-size:11px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px}
@@ -1120,7 +1123,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
     <div id="direct-handoff-status" role="status" aria-live="polite"><div id="direct-handoff-message"></div><button id="direct-handoff-retry" type="button" hidden>Retry transfer</button><button id="direct-handoff-dismiss" type="button" hidden>Dismiss</button></div>
     <dialog id="direct-handoff-choice" aria-labelledby="direct-handoff-title"><h2 id="direct-handoff-title">Choose a source</h2><p id="direct-handoff-instruction" class="ui-guidance"></p><div class="handoff-options" id="direct-handoff-options"></div></dialog>
     <nav class="companion-nav" aria-label="Companion instrument and artist website">
-      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=36" target="_self">Open Sigil Engine</a>
+      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=37" target="_self">Open Sigil Engine</a>
       <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
     </nav>
 
@@ -1200,10 +1203,11 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         </details>
 <section id="transferred-favorites" class="glass-group transferred-favorites" data-loom-task="sigilFavorites" hidden aria-label="Transferred Sigil Designs">
           <div class="card-header"><span class="card-title">Sigil Gallery</span><span id="transferred-count" class="card-meta" role="status">0 / 12 selected</span></div>
-          <p class="ui-guidance" id="transferred-help">Select the designs to remix. Loading replaces the current sources, not your saved designs.</p>
-          <div class="transferred-actions"><button id="select-all-transferred" class="pill-btn" type="button">Select All (up to 12)</button><button id="clear-transferred-selection" class="pill-btn" type="button">Clear Selection</button></div>
+          <p class="ui-guidance" id="transferred-help">Get saved designs from Sigil Engine, then select up to 12 to remix.</p>
+          <div class="transferred-actions transferred-import"><button id="get-sigil-favorites" class="pill-btn" type="button">Get Favorites</button><button id="get-sigil-recent" class="pill-btn" type="button">Get Recent</button></div>
+          <div class="transferred-actions" id="transferred-selection-tools" hidden><button id="select-all-transferred" class="pill-btn" type="button">Select All (up to 12)</button><button id="clear-transferred-selection" class="pill-btn" type="button">Clear Selection</button></div>
           <div id="transferred-gallery" class="transferred-gallery" aria-label="Transferred Sigil thumbnails"></div>
-          <button id="load-transferred" class="btn-export primary" type="button" disabled>Load Selected</button>
+          <button id="load-transferred" class="btn-export primary" type="button" disabled hidden>Load Selected</button>
           <p id="transferred-status" role="status" aria-live="polite" hidden></p>
         </section>
         <div id="composition-tools" class="composition-tools" data-loom-task="history">
@@ -2658,7 +2662,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 
       // Receive a PNG snapshot directly from the companion Sigil Engine.
       const SIGIL_ORIGIN = location.origin;
-      const SIGIL_URL = new URL("./index44.html?v=36",location.href).href;
+      const SIGIL_URL = new URL("./index44.html?v=37",location.href).href;
       const LOOM_TAB_NAME = "AethericLoomCompanion";
       const sigilReturnLink = byId("return-to-sigil");
       sigilReturnLink.href = SIGIL_URL;
@@ -2882,7 +2886,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         frame.style.cssText="position:fixed;left:-2000px;top:0;width:320px;height:480px;border:0;pointer-events:none";
         try{
           const loaded=new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(Error("Could not load the companion renderer."));});
-          frame.src="./index44.html?quadTile=1&handoffRender=1&variationEngine=3&v=36";document.body.append(frame);
+          frame.src="./index44.html?quadTile=1&handoffRender=1&variationEngine=3&v=37";document.body.append(frame);
           await handoffTimeout(loaded,15000,"The companion renderer took too long to load. Retry the transfer.");
           const api=frame.contentWindow.__quadTileEngine;
           if(!api||typeof api.capture!=="function")throw Error("The companion renderer is not ready. Retry the transfer.");
@@ -2897,7 +2901,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       }
       // Transferred Sigil favorites keep full render settings and thumbnails in a
       // separate local collection. Only selected entries are rendered as PNG sources.
-      let transferredFavorites=[], selectedFavorites=new Set(), loadingFavorites=false, galleryReady=false, galleryPromise=null;
+      let transferredFavorites=[], selectedFavorites=new Set(), loadingFavorites=false, galleryReady=false, galleryPromise=null, fetchingGallery=false;
       const TRANSFERRED_KEY="transferred-sigil-favorites-v1";
       function validTransferredFavorite(item){
         return item&&typeof item.id==="string"&&/^[a-z0-9-]{1,100}$/i.test(item.id)&&typeof item.label==="string"&&item.label.length<=300&&Number.isFinite(item.created)&&typeof item.thumb==="string"&&item.thumb.length<=1000000&&/^data:image[/](jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(item.thumb)&&validHandoffEntry(item.entry);
@@ -2915,7 +2919,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         if(!galleryPromise)galleryPromise=readTransferredFavorites().then(items=>{transferredFavorites=items;galleryReady=true;renderTransferredFavorites();}).catch(()=>{favoritesStatus("Transferred favorites could not be opened. Reopen the gallery to retry.");}).finally(()=>{galleryPromise=null;});
         return galleryPromise;
       }
-      async function mergeTransferredFavorites(items){
+      async function mergeTransferredFavorites(items,preserveSelection=false){
         if(!Array.isArray(items)||!items.length||items.length>24||!items.every(validTransferredFavorite))throw Error("Invalid favorites transfer. Original favorites are safe.");
         const db=await openSessionDB();
         const merged=await new Promise((resolve,reject)=>{
@@ -2924,33 +2928,86 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           req.onsuccess=()=>{const previous=Array.isArray(req.result)?req.result.filter(validTransferredFavorite):[];const byId=new Map(previous.map(item=>[item.id,item]));items.forEach(item=>byId.set(item.id,item));result=[...byId.values()].sort((a,b)=>b.created-a.created);store.put(result,TRANSFERRED_KEY);};
           tx.oncomplete=()=>resolve(result);tx.onerror=tx.onabort=()=>reject(tx.error||Error("Could not save transferred favorites"));
         });
-        transferredFavorites=merged;galleryReady=true;selectedFavorites.clear();renderTransferredFavorites();
+        transferredFavorites=merged;galleryReady=true;if(!preserveSelection)selectedFavorites.clear();renderTransferredFavorites();
       }
+      // Both production apps share the same origin and local IndexedDB. Read the
+      // existing Sigil shelf without editing or deleting its original records.
+      function readSigilCollection(collection){
+        return new Promise((resolve,reject)=>{
+          const request=indexedDB.open("sigil-engine-v24-compositions",1);
+          let absent=false;
+          request.onupgradeneeded=()=>{absent=true;request.transaction.abort();};
+          request.onerror=()=>absent?resolve([]):reject(request.error||Error("Could not open Sigil Engine gallery"));
+          request.onblocked=()=>reject(Error("Sigil Engine gallery is busy. Try again."));
+          request.onsuccess=()=>{
+            const db=request.result;
+            try{
+              const tx=db.transaction(["cards","payloads"],"readonly"),cards=tx.objectStore("cards"),payloads=tx.objectStore("payloads"),items=[];
+              let invalid=false;
+              const all=cards.getAll();
+              all.onsuccess=()=>{
+                const chosen=all.result.filter(c=>c.favorite===(collection==="favorites")).sort((a,b)=>b.created-a.created).slice(0,24);
+                chosen.forEach(card=>{
+                  const req=payloads.get(card.id);
+                  req.onsuccess=()=>{
+                    const item={id:card.id,label:card.label,thumb:card.thumb,created:card.created,collection,entry:req.result};
+                    if(validTransferredFavorite(item))items.push(item);else invalid=true;
+                  };
+                });
+              };
+              tx.oncomplete=()=>{db.close();if(invalid)reject(Error("A saved design could not be read. Your originals are safe."));else resolve(items);};
+              tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||Error("Could not read saved designs"));};
+            }catch(e){db.close();reject(e);}
+          };
+        });
+      }
+      async function fetchSigilCollection(collection){
+        if(fetchingGallery||loadingFavorites||recovering)return;
+        fetchingGallery=true;renderTransferredFavorites();
+        const name=collection==="favorites"?"favorites":"recent designs";
+        favoritesStatus("Reading Sigil Engine "+name+"…");
+        try{
+          await ensureGallery();
+          const items=await handoffTimeout(readSigilCollection(collection),15000,"Sigil gallery is slow to open. Try again.");
+          if(!items.length){favoritesStatus("No "+name+" saved in this browser. Open Sigil Engine and save or generate a design first.");return;}
+          await mergeTransferredFavorites(items,true);
+          favoritesStatus(items.length+" "+name+" available. Tap thumbnails, then Load Selected.");
+        }catch(e){favoritesStatus(e.message||"Could not read Sigil Engine gallery. Use Send All in Sigil Engine instead.");}
+        finally{fetchingGallery=false;renderTransferredFavorites();}
+      }
+      on("get-sigil-favorites","click",()=>fetchSigilCollection("favorites"));
+      on("get-sigil-recent","click",()=>fetchSigilCollection("recent"));
       function favoritesStatus(message){const el=byId("transferred-status");el.textContent=message;el.hidden=!message;}
       function renderTransferredFavorites(){
         const grid=byId("transferred-gallery");if(!grid||state.tab!=="sigilFavorites")return;
         selectedFavorites=new Set([...selectedFavorites].filter(id=>transferredFavorites.some(item=>item.id===id)));
         setText("transferred-count",selectedFavorites.size+" / "+MAX_SLOTS+" selected");
         setText("load-transferred",selectedFavorites.size?"Load "+selectedFavorites.size+" Selected":"Load Selected");
-        byId("load-transferred").disabled=loadingFavorites||!selectedFavorites.size;
-        byId("select-all-transferred").disabled=loadingFavorites||!transferredFavorites.length;
-        byId("clear-transferred-selection").disabled=loadingFavorites||!selectedFavorites.size;
+        const busy=loadingFavorites||fetchingGallery;
+        byId("get-sigil-favorites").disabled=busy||recovering;
+        byId("get-sigil-recent").disabled=busy||recovering;
+        byId("transferred-selection-tools").hidden=!transferredFavorites.length;
+        byId("load-transferred").hidden=!transferredFavorites.length;
+        byId("transferred-help").textContent=transferredFavorites.length?"Select up to 12 designs. Load Selected replaces current remix sources, not saved designs.":"Get saved designs from Sigil Engine, then select up to 12 to remix.";
+        byId("load-transferred").disabled=busy||!selectedFavorites.size;
+        byId("select-all-transferred").disabled=busy||!transferredFavorites.length;
+        byId("clear-transferred-selection").disabled=busy||!selectedFavorites.size;
         const cards=[...grid.querySelectorAll(".transferred-card")];
         if(galleryReady&&cards.length===transferredFavorites.length&&cards.length&&cards.every((card,i)=>card.dataset.favoriteId===transferredFavorites[i].id)){
-          cards.forEach(card=>{card.disabled=loadingFavorites;card.setAttribute("aria-pressed",String(selectedFavorites.has(card.dataset.favoriteId)));});
+          cards.forEach(card=>{card.disabled=busy;card.setAttribute("aria-pressed",String(selectedFavorites.has(card.dataset.favoriteId)));});
           return;
         }
         grid.replaceChildren();
         if(!galleryReady){const p=document.createElement("p");p.textContent=recovering?"Saved gallery preserved in recovery mode. Reopen normally to use it.":"Loading saved favorites…";grid.append(p);return;}
-        if(!transferredFavorites.length){const p=document.createElement("p");p.textContent="No transferred designs yet. Send Recent or Favorites from Sigil Engine.";grid.append(p);return;}
+        if(!transferredFavorites.length){const p=document.createElement("p");p.textContent="No saved designs here yet. Tap Get Favorites or Get Recent above.";grid.append(p);return;}
         for(const item of transferredFavorites){
-          const button=document.createElement("button");button.className="transferred-card";button.type="button";button.disabled=loadingFavorites;button.dataset.favoriteId=item.id;
+          const button=document.createElement("button");button.className="transferred-card";button.type="button";button.disabled=busy;button.dataset.favoriteId=item.id;
           button.setAttribute("aria-pressed",String(selectedFavorites.has(item.id)));
           button.setAttribute("aria-label","Select "+item.label+" · "+new Date(item.created).toLocaleString());
           const image=document.createElement("img");image.src=item.thumb;image.alt="";image.loading="lazy";image.decoding="async";
           const caption=document.createElement("span");caption.textContent=item.label;button.append(image,caption);
           button.addEventListener("click",()=>{
-            if(loadingFavorites)return;
+            if(loadingFavorites||fetchingGallery)return;
             if(selectedFavorites.has(item.id))selectedFavorites.delete(item.id);
             else if(selectedFavorites.size<MAX_SLOTS)selectedFavorites.add(item.id);
             else{favoritesStatus("12 selected. Deselect one to choose another.");return;}
@@ -2961,7 +3018,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       on("select-all-transferred","click",()=>{selectedFavorites=new Set(transferredFavorites.slice(0,MAX_SLOTS).map(item=>item.id));favoritesStatus("");renderTransferredFavorites();});
       on("clear-transferred-selection","click",()=>{selectedFavorites.clear();favoritesStatus("");renderTransferredFavorites();});
       on("load-transferred","click",async()=>{
-        if(loadingFavorites||!selectedFavorites.size||mr&&mr.state==="recording")return;
+        if(loadingFavorites||fetchingGallery||!selectedFavorites.size||mr&&mr.state==="recording")return;
         const chosen=[...selectedFavorites].map(id=>transferredFavorites.find(item=>item.id===id)).filter(Boolean);
         if(!chosen.length||chosen.length>MAX_SLOTS)return;
         loadingFavorites=true;startupFlag(true);renderTransferredFavorites();
@@ -3052,6 +3109,9 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
             revokeSlotMedia(target);Object.assign(target,{hasVideo:true,enabled:true,name:entry.file.name,ext:"PNG",mediaType:"image",mediaFile:entry.file,blobUrl:entry.url,imageEl:entry.image,virtualTime:0});
           });
           committed=true;renderSlots();setLoomTask("sources");
+          if(Array.isArray(packet.galleryItems)&&packet.galleryItems.length&&packet.galleryItems.every(validTransferredFavorite)){
+            try{await handoffTimeout(mergeTransferredFavorites(packet.galleryItems,true),6000,"");}catch(_){}
+          }
           const saved=await handoffTimeout(saveLoomSession(packet.id),12000,"Local save timed out. Your imported designs are open.");
           await finishURL();
           toast(packet.count===4?"Four designs received · Sources A–D":"Sigil received · Source "+slot.label);
@@ -3063,7 +3123,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           if(finished)sigilReturnLink.textContent="Return to Sigil Engine";
         }
       }
-      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","36");location.assign(url.href);}else location.reload();});
+      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","37");location.assign(url.href);}else location.reload();});
       on("direct-handoff-dismiss","click",()=>byId("direct-handoff-status").classList.remove("show"));
 
       // If launched by Sigil Engine, identify this tab once its listener is ready.
