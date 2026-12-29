@@ -1117,7 +1117,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
     <div id="direct-handoff-status" role="status" aria-live="polite"><div id="direct-handoff-message"></div><button id="direct-handoff-retry" type="button" hidden>Retry transfer</button><button id="direct-handoff-dismiss" type="button" hidden>Dismiss</button></div>
     <dialog id="direct-handoff-choice" aria-labelledby="direct-handoff-title"><h2 id="direct-handoff-title">Choose a source</h2><p id="direct-handoff-instruction" class="ui-guidance"></p><div class="handoff-options" id="direct-handoff-options"></div></dialog>
     <nav class="companion-nav" aria-label="Companion instrument and artist website">
-      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=33" target="_self">Open Sigil Engine</a>
+      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=34" target="_self">Open Sigil Engine</a>
       <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
     </nav>
 
@@ -1439,6 +1439,16 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 
       const SLOT_LABELS = "ABCDEFGHIJKL".split("");
       const MAX_SLOTS=SLOT_LABELS.length, DEMO_SLOTS=4;
+      const mobileBudget = innerWidth<=600 || matchMedia("(pointer: coarse)").matches || /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+      const SOURCE_LIMIT = mobileBudget ? 768 : 1080;
+      const recoveryMode = new URLSearchParams(location.search).get("safe")==="1";
+      let busyRendering=0, imageQueue=Promise.resolve();
+      const startupKey="loom-startup-in-progress-v34";
+      let interruptedStartup=false;
+      try{interruptedStartup=sessionStorage.getItem(startupKey)==="1";}catch(_){}
+      let recovering=recoveryMode||interruptedStartup;
+      function startupFlag(on){try{if(on)sessionStorage.setItem(startupKey,"1");else sessionStorage.removeItem(startupKey);}catch(_){}}
+      
       const SLOT_COLORS = ["#38bdf8", "#f5b942", "#e879f9", "#34d399", "#f0a680", "#c2a2f1", "#8fd5c9", "#d2cf86", "#7ca6e7", "#e398aa", "#a8c78f", "#c7b9a6"];
       const BG_SWATCHES = [
         { hex: "#f2eadb", name: "Warm Paper" },
@@ -1586,17 +1596,15 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 
       for (let i = 0; i < MAX_SLOTS; i++) {
         const demoCanvas = document.createElement("canvas");
-        demoCanvas.width = 512;
-        demoCanvas.height = 512;
+        demoCanvas.width = demoCanvas.height = i<DEMO_SLOTS ? (mobileBudget?256:512) : 1;
         const scratchCanvas = document.createElement("canvas");
-        scratchCanvas.width = 256;
-        scratchCanvas.height = 256;
+        scratchCanvas.width = scratchCanvas.height = 1;
         state.slots.push({
           id: i, label: SLOT_LABELS[i], color: SLOT_COLORS[i],
           hasVideo: false, mediaType: null, name: "", ext: "", enabled: true,
           videoEl: null, imageEl: null, blobUrl: null,
           demoCanvas, demoCtx: demoCanvas.getContext("2d"),
-          scratchCanvas, scratchCtx: scratchCanvas.getContext("2d", { willReadFrequently: true }),
+          scratchCanvas, scratchCtx: scratchCanvas.getContext("2d", { willReadFrequently: true }), lumaCache:null,
           virtualTime: 0, dir: 1, lastSeek: 0, fsBlocked: false,
           manualSeeking: false, playPending: false, lastPlayAttempt: -Infinity
         });
@@ -1661,6 +1669,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         const vw = src.videoWidth || src.naturalWidth || src.width || 0;
         const vh = src.videoHeight || src.naturalHeight || src.height || 0;
         if (!vw || !vh) return src;
+        if(slot.mediaType==="image"&&slot.lumaCache&&slot.lumaCache.src===src&&slot.lumaCache.threshold===state.globalLumaThreshold)return slot.scratchCanvas;
         const sc = Math.min(1, 420 / Math.max(vw, vh));
         const sw = Math.max(1, Math.round(vw * sc));
         const sh = Math.max(1, Math.round(vh * sc));
@@ -1679,6 +1688,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
             else if (l >= th - feather) d[i + 3] = Math.round(d[i + 3] * ((th - l) / feather));
           }
           slot.scratchCtx.putImageData(img, 0, 0);
+          if(slot.mediaType==="image")slot.lumaCache={src,threshold:th};
           return slot.scratchCanvas;
         } catch (_) {
           return src;
@@ -1688,7 +1698,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       function getSlotDrawable(slot) {
         if (!slot || !slot.enabled) return null;
         if (!slot.hasVideo) return state.showDemos && slot.id<DEMO_SLOTS ? slot.demoCanvas : null;
-        if (slot.mediaType === "image" && slot.imageEl && slot.imageEl.complete && slot.imageEl.naturalWidth > 0) {
+        if (slot.mediaType === "image" && slot.imageEl && (slot.imageEl.naturalWidth || slot.imageEl.width) > 0) {
           return state.globalLumaKey ? applyFeatheredLumaKey(slot, slot.imageEl) : slot.imageEl;
         }
         if (slot.videoEl && slot.videoEl.readyState >= 2) {
@@ -1772,7 +1782,9 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           if (s.videoEl.parentNode) s.videoEl.parentNode.removeChild(s.videoEl);
           s.videoEl = null;
         }
+        if(s.imageEl instanceof HTMLCanvasElement)s.imageEl.width=s.imageEl.height=1;
         s.imageEl = null;
+        s.lumaCache=null;s.scratchCanvas.width=s.scratchCanvas.height=1;
         if (s.blobUrl) {
           try { URL.revokeObjectURL(s.blobUrl); } catch (_) {}
           s.blobUrl = null;
@@ -1784,6 +1796,30 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         s.lastPlayAttempt = -Infinity;
       }
 
+      function releasePrepared(entry){if(!entry)return;if(entry.image instanceof HTMLCanvasElement)entry.image.width=entry.image.height=1;if(entry.url)URL.revokeObjectURL(entry.url);}
+      function prepareImage(file){
+        const task=imageQueue.catch(()=>{}).then(async()=>{
+          busyRendering++;
+          const url=URL.createObjectURL(file),img=new Image();
+          try{
+            await handoffTimeout(new Promise((resolve,reject)=>{img.onload=()=>img.naturalWidth?resolve():reject(Error("Empty image"));img.onerror=()=>reject(Error("Image decode failed"));img.src=url;}),15000,"Image decode timed out");
+            const scale=Math.min(1,SOURCE_LIMIT/Math.max(img.naturalWidth,img.naturalHeight));
+            const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+            const ctx=c.getContext("2d");if(!ctx)throw Error("Image memory unavailable");
+            ctx.drawImage(img,0,0,c.width,c.height);
+            return {file,url:null,image:c};
+          }finally{img.onload=img.onerror=null;img.removeAttribute("src");URL.revokeObjectURL(url);busyRendering--;}
+        });
+        imageQueue=task;return task;
+      }
+      async function preparePngs(pngs,prepared,makeName,progress){
+        for(let i=0;i<pngs.length;i++){
+          if(!validSigilPng(pngs[i]))throw Error("Invalid Sigil image");
+          if(progress)progress(i+1,pngs.length);
+          prepared[i]=await prepareImage(new File([pngs[i]],makeName(i),{type:"image/png"}));
+        }
+        return prepared;
+      }
       function loadFileIntoSlot(file, id) {
         const s = state.slots[id];
         if (!s || !file) return;
@@ -1794,15 +1830,17 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         s.name = file.name || `Slot ${s.label}`;
         s.ext = ((file.name || "").split(".").pop() || (isImg ? "IMG" : "VID")).toUpperCase().slice(0, 4);
         s.mediaFile = file;
-        s.blobUrl = URL.createObjectURL(file);
         s.virtualTime = 0;
         if (isImg) {
           s.mediaType = "image";
-          const img = new Image();
-          img.onload = () => { renderSlots(); toast(`Loaded ${s.label}: ${s.ext}`); };
-          img.src = s.blobUrl;
-          s.imageEl = img;
+          const revision=s.mediaRevision;
+          const ready=prepareImage(file).then(entry=>{
+            if(s.mediaFile!==file||s.mediaRevision!==revision){releasePrepared(entry);return;}
+            s.imageEl=entry.image;renderSlots();toast(`Loaded ${s.label}: ${s.ext}`);
+          }).catch(()=>toast(`Could not preview source ${s.label}; source file preserved`));
+          renderSlots();scheduleLoomSessionSave();return ready;
         } else {
+          s.blobUrl=URL.createObjectURL(file);
           s.mediaType = "video";
           const v = document.createElement("video");
           v.controls = false;
@@ -2386,7 +2424,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",panels.includes(p.id.slice(6))));
         document.querySelectorAll("[data-loom-task]").forEach(el=>{el.hidden=el.dataset.loomTask!==task;});
         if(task==="history")byId("composition-shelf").open=true;
-        if(task==="sigilFavorites")renderTransferredFavorites();
+        if(task==="sigilFavorites"){renderTransferredFavorites();ensureGallery();}
         if(task==="sound")byId("loom-sound-panel").open=true;
       }
       on("loomTask","change",e=>setLoomTask(e.target.value));
@@ -2482,7 +2520,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           })) };
       }
       function saveLoomSession(handoffId) {
-        if (sessionRestoring) return Promise.resolve(false);
+        if (sessionRestoring||recovering) return Promise.resolve(false);
         if (handoffId) latestHandoffId = handoffId;
         clearTimeout(sessionSaveTimer); sessionDirty = false;
         let snapshot;
@@ -2502,7 +2540,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         return sessionSaveQueue;
       }
       function scheduleLoomSessionSave() {
-        if (sessionRestoring) return;
+        if (sessionRestoring||recovering) return;
         sessionDirty = true; clearTimeout(sessionSaveTimer);
         sessionSaveTimer = setTimeout(() => saveLoomSession(), 350);
       }
@@ -2552,15 +2590,15 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           const settings=record.settings||{};
           Object.keys(settings).forEach(key=>{if(key in state && !["slots","audioEnabled","swapTarget","pads","rollLocks","creatorExpanded"].includes(key))state[key]=settings[key];});
           if(!historyRecord)state.audioEnabled=false;
-          state.slots.forEach((slot,i)=>{
-            const saved=record.slots[i]||{};
+          for(let i=0;i<state.slots.length;i++){
+            const slot=state.slots[i],saved=record.slots[i]||{};
             if(saved.file instanceof Blob){
               const file=saved.file instanceof File?saved.file:new File([saved.file],"Source-"+slot.label,{type:saved.file.type});
-              loadFileIntoSlot(file,i);
+              await loadFileIntoSlot(file,i);
               if(slot.videoEl&&Number.isFinite(saved.virtualTime))slot.videoEl.addEventListener("loadedmetadata",()=>{try{slot.videoEl.currentTime=saved.virtualTime;}catch(_){}},{once:true});
             }else if(slot.hasVideo){revokeSlotMedia(slot);slot.hasVideo=false;slot.mediaType=null;slot.ext="";}
             slot.enabled=saved.enabled!==false;slot.mediaRevision=saved.revision||0;
-          });
+          }
           syncRestoredSessionUI();
           if (record.slots.some(slot=>slot.file)) toast("Aetheric Loom session restored");
           return true;
@@ -2570,7 +2608,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 
       // Receive a PNG snapshot directly from the companion Sigil Engine.
       const SIGIL_ORIGIN = location.origin;
-      const SIGIL_URL = new URL("./index44.html?v=33",location.href).href;
+      const SIGIL_URL = new URL("./index44.html?v=34",location.href).href;
       const LOOM_TAB_NAME = "AethericLoomCompanion";
       const sigilReturnLink = byId("return-to-sigil");
       sigilReturnLink.href = SIGIL_URL;
@@ -2662,16 +2700,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           const prepared = [];
           let committed = false;
           try {
-            await Promise.all(msg.pngs.map((png, i) => new Promise((resolve, reject) => {
-              const file = new File([png], "Sigil-" + Date.now() + "-" + (i + 1) + ".png", { type: "image/png" });
-              const url = URL.createObjectURL(file);
-              const image = new Image();
-              const entry = { file, url, image };
-              prepared[i] = entry;
-              image.onload = () => image.naturalWidth ? resolve(entry) : reject(new Error("Empty image"));
-              image.onerror = () => reject(new Error("Image decode failed"));
-              image.src = url;
-            })));
+            await preparePngs(msg.pngs,prepared,i=>"Sigil-"+Date.now()+"-"+(i+1)+".png");
             if (state.slots.slice(0,4).some(s => s.hasVideo) &&
                 !window.confirm("Replace the existing Aetheric Loom sources A–D with four Sigil designs?")) {
               finish({ ok: false, reason: "cancelled" });
@@ -2693,7 +2722,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
             finish({ ok: false, reason: "decode" });
             toast("Four-design import failed");
           } finally {
-            if (!committed) prepared.forEach(entry => URL.revokeObjectURL(entry.url));
+            if (!committed) prepared.forEach(releasePrepared);
           }
           return;
         }
@@ -2704,16 +2733,11 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         }
         // Decode before touching the target; a failed or stale replacement keeps its media.
         const expectedRevision = slot.mediaRevision || 0;
-        let url = null, committed = false;
+        let url = null, committed = false, preparedSingle=null;
         try {
           const file = new File([msg.png], "Sigil-" + Date.now() + ".png", { type: "image/png" });
-          url = URL.createObjectURL(file);
-          const image = await new Promise((resolve, reject) => {
-            const img = new Image();
-            img.onload = () => img.naturalWidth ? resolve(img) : reject(new Error("Empty image"));
-            img.onerror = () => reject(new Error("Image decode failed"));
-            img.src = url;
-          });
+          preparedSingle=await prepareImage(file);
+          const image=preparedSingle.image;
           if (replacement && (slot.mediaRevision || 0) !== expectedRevision) {
             finish({ ok: false, reason: "full", slots: occupied() });
             return;
@@ -2735,7 +2759,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           finish({ ok: false, reason: "decode" });
           toast("Could not import the Sigil image. Existing sources preserved.");
         } finally {
-          if (url && !committed) URL.revokeObjectURL(url);
+          if (!committed)releasePrepared(preparedSingle);
         }
       });
 
@@ -2793,18 +2817,22 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         });
       }
       function pngFromCanvas(surface){
-        return new Promise((resolve,reject)=>surface.toBlob(b=>b&&b.size?resolve(b):reject(Error("A design could not be captured.")),"image/png"));
+        const scale=Math.min(1,SOURCE_LIMIT/Math.max(surface.width,surface.height));
+        const copy=document.createElement("canvas");copy.width=Math.max(1,Math.round(surface.width*scale));copy.height=Math.max(1,Math.round(surface.height*scale));
+        copy.getContext("2d").drawImage(surface,0,0,copy.width,copy.height);
+        return new Promise((resolve,reject)=>copy.toBlob(b=>{copy.width=copy.height=1;b&&b.size?resolve(b):reject(Error("A design could not be captured."));},"image/png"));
       }
       function validHandoffEntry(e){
         return e&&typeof e==="object"&&e.state&&Array.isArray(e.segments)&&e.segments.length<10000&&Array.isArray(e.anchors)&&e.centroid&&typeof e.theme==="string";
       }
       async function renderHandoffEntries(entries,progress=message=>handoffStatus(message)){
+        busyRendering++;
         const frame=document.createElement("iframe");
         frame.title="Sigil Engine renderer";frame.setAttribute("aria-hidden","true");
         frame.style.cssText="position:fixed;left:-2000px;top:0;width:320px;height:480px;border:0;pointer-events:none";
         try{
           const loaded=new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(Error("Could not load the companion renderer."));});
-          frame.src="./index44.html?quadTile=1&variationEngine=3&v=33";document.body.append(frame);
+          frame.src="./index44.html?quadTile=1&handoffRender=1&variationEngine=3&v=34";document.body.append(frame);
           await handoffTimeout(loaded,15000,"The companion renderer took too long to load. Retry the transfer.");
           const api=frame.contentWindow.__quadTileEngine;
           if(!api||typeof api.capture!=="function")throw Error("The companion renderer is not ready. Retry the transfer.");
@@ -2815,11 +2843,11 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
             pngs.push(await handoffTimeout(pngFromCanvas(surface),15000,"A design took too long to render."));
           }
           return pngs;
-        }finally{frame.remove();}
+        }finally{try{frame.contentWindow.__quadTileEngine?.release?.();}catch(_){}frame.remove();busyRendering--;}
       }
       // Transferred Sigil favorites keep full render settings and thumbnails in a
       // separate local collection. Only selected entries are rendered as PNG sources.
-      let transferredFavorites=[], selectedFavorites=new Set(), loadingFavorites=false;
+      let transferredFavorites=[], selectedFavorites=new Set(), loadingFavorites=false, galleryReady=false, galleryPromise=null;
       const TRANSFERRED_KEY="transferred-sigil-favorites-v1";
       function validTransferredFavorite(item){
         return item&&typeof item.id==="string"&&/^[a-z0-9-]{1,100}$/i.test(item.id)&&typeof item.label==="string"&&item.label.length<=300&&Number.isFinite(item.created)&&typeof item.thumb==="string"&&item.thumb.length<=1000000&&/^data:image[/](jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(item.thumb)&&validHandoffEntry(item.entry);
@@ -2832,6 +2860,11 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           req.onerror=()=>reject(req.error||Error("Could not open transferred favorites"));
         });
       }
+      function ensureGallery(){
+        if(recovering||galleryReady)return Promise.resolve();
+        if(!galleryPromise)galleryPromise=readTransferredFavorites().then(items=>{transferredFavorites=items;galleryReady=true;renderTransferredFavorites();}).catch(()=>{favoritesStatus("Transferred favorites could not be opened. Reopen the gallery to retry.");}).finally(()=>{galleryPromise=null;});
+        return galleryPromise;
+      }
       async function mergeTransferredFavorites(items){
         if(!Array.isArray(items)||!items.length||items.length>24||!items.every(validTransferredFavorite))throw Error("Invalid favorites transfer. Original favorites are safe.");
         const db=await openSessionDB();
@@ -2841,24 +2874,30 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           req.onsuccess=()=>{const previous=Array.isArray(req.result)?req.result.filter(validTransferredFavorite):[];const byId=new Map(previous.map(item=>[item.id,item]));items.forEach(item=>byId.set(item.id,item));result=[...byId.values()].sort((a,b)=>b.created-a.created);store.put(result,TRANSFERRED_KEY);};
           tx.oncomplete=()=>resolve(result);tx.onerror=tx.onabort=()=>reject(tx.error||Error("Could not save transferred favorites"));
         });
-        transferredFavorites=merged;selectedFavorites.clear();renderTransferredFavorites();
+        transferredFavorites=merged;galleryReady=true;selectedFavorites.clear();renderTransferredFavorites();
       }
       function favoritesStatus(message){const el=byId("transferred-status");el.textContent=message;el.hidden=!message;}
       function renderTransferredFavorites(){
-        const grid=byId("transferred-gallery");if(!grid)return;
+        const grid=byId("transferred-gallery");if(!grid||state.tab!=="sigilFavorites")return;
         selectedFavorites=new Set([...selectedFavorites].filter(id=>transferredFavorites.some(item=>item.id===id)));
         setText("transferred-count",selectedFavorites.size+" / "+MAX_SLOTS+" selected");
         setText("load-transferred",selectedFavorites.size?"Load "+selectedFavorites.size+" Selected":"Load Selected");
         byId("load-transferred").disabled=loadingFavorites||!selectedFavorites.size;
         byId("select-all-transferred").disabled=loadingFavorites||!transferredFavorites.length;
         byId("clear-transferred-selection").disabled=loadingFavorites||!selectedFavorites.size;
+        const cards=[...grid.querySelectorAll(".transferred-card")];
+        if(galleryReady&&cards.length===transferredFavorites.length&&cards.length&&cards.every((card,i)=>card.dataset.favoriteId===transferredFavorites[i].id)){
+          cards.forEach(card=>{card.disabled=loadingFavorites;card.setAttribute("aria-pressed",String(selectedFavorites.has(card.dataset.favoriteId)));});
+          return;
+        }
         grid.replaceChildren();
+        if(!galleryReady){const p=document.createElement("p");p.textContent=recovering?"Saved gallery preserved in recovery mode. Reopen normally to use it.":"Loading saved favorites…";grid.append(p);return;}
         if(!transferredFavorites.length){const p=document.createElement("p");p.textContent="No transferred favorites yet. Send your favorites from Sigil Engine.";grid.append(p);return;}
         for(const item of transferredFavorites){
-          const button=document.createElement("button");button.className="transferred-card";button.type="button";button.disabled=loadingFavorites;
+          const button=document.createElement("button");button.className="transferred-card";button.type="button";button.disabled=loadingFavorites;button.dataset.favoriteId=item.id;
           button.setAttribute("aria-pressed",String(selectedFavorites.has(item.id)));
           button.setAttribute("aria-label","Select "+item.label+" · "+new Date(item.created).toLocaleString());
-          const image=document.createElement("img");image.src=item.thumb;image.alt="";image.loading="lazy";
+          const image=document.createElement("img");image.src=item.thumb;image.alt="";image.loading="lazy";image.decoding="async";
           const caption=document.createElement("span");caption.textContent=item.label;button.append(image,caption);
           button.addEventListener("click",()=>{
             if(loadingFavorites)return;
@@ -2875,7 +2914,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         if(loadingFavorites||!selectedFavorites.size||mr&&mr.state==="recording")return;
         const chosen=[...selectedFavorites].map(id=>transferredFavorites.find(item=>item.id===id)).filter(Boolean);
         if(!chosen.length||chosen.length>MAX_SLOTS)return;
-        loadingFavorites=true;renderTransferredFavorites();
+        loadingFavorites=true;startupFlag(true);renderTransferredFavorites();
         const prepared=[];let committed=false;
         try{
           if(state.slots.some(s=>s.hasVideo)&&!await confirmDestructive("Replace current sources?","Load "+chosen.length+" selected favorites into A–"+SLOT_LABELS[chosen.length-1]+". The current remix sources will be replaced. Saved favorites and transferred designs are preserved.","Load Selected"))return;
@@ -2883,12 +2922,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           const pngs=await renderHandoffEntries(chosen.map(item=>item.entry),favoritesStatus);
           favoritesStatus("Preparing "+chosen.length+" remix sources…");
           // Decode all sources before replacing the current composition.
-          await handoffTimeout(Promise.all(pngs.map((png,i)=>new Promise((resolve,reject)=>{
-            if(!validSigilPng(png)){reject(Error("Invalid favorite image"));return;}
-            const file=new File([png],"Sigil-Favorite-"+chosen[i].id+".png",{type:"image/png"}),url=URL.createObjectURL(file),image=new Image();
-            prepared[i]={file,url,image};
-            image.onload=()=>image.naturalWidth?resolve():reject(Error("Empty image"));image.onerror=()=>reject(Error("Image decode failed"));image.src=url;
-          }))),25000,"A selected favorite took too long to decode.");
+          await preparePngs(pngs,prepared,i=>"Sigil-Favorite-"+chosen[i].id+".png",(i,n)=>favoritesStatus("Preparing source "+i+" of "+n+"…"));
           if(state.slots.some((slot,i)=>(slot.mediaRevision||0)!==revisions[i]))throw Error("Sources changed during loading. Please retry.");
           state.slots.forEach((slot,i)=>{
             revokeSlotMedia(slot);const item=prepared[i];
@@ -2900,7 +2934,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           const saved=await saveLoomSession();favoritesStatus(chosen.length+" favorites loaded. "+(saved?"":"Local session could not be saved."));
           toast(chosen.length+" favorites loaded · "+(chosen.length===1?"Source A":"Sources A–"+SLOT_LABELS[chosen.length-1]));
         }catch(e){favoritesStatus(e.message||"Could not load selected favorites. Existing sources preserved.");toast(e.message||"Could not load favorites");}
-        finally{if(!committed)prepared.forEach(item=>{if(item)URL.revokeObjectURL(item.url);});loadingFavorites=false;renderTransferredFavorites();}
+        finally{if(!committed)prepared.forEach(releasePrepared);loadingFavorites=false;startupFlag(false);renderTransferredFavorites();}
       });
       async function processDirectHandoff(){
         const params=new URLSearchParams(location.search);
@@ -2942,13 +2976,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           }
           if(!Array.isArray(pngs)||pngs.length!==packet.count||!pngs.every(validSigilPng))throw Error("The incoming image set could not be read.");
           handoffStatus("Loading "+packet.count+" design"+(packet.count===1?"":"s")+"…");
-          prepared=await handoffTimeout(Promise.all(pngs.map((png,i)=>new Promise((resolve,reject)=>{
-            const file=new File([png],"Sigil-"+Date.now()+"-"+(i+1)+".png",{type:"image/png"});
-            const url=URL.createObjectURL(file),image=new Image(),entry={file,url,image};
-            prepared[i]=entry;
-            image.onload=()=>image.naturalWidth?resolve(entry):reject(Error("Empty image"));
-            image.onerror=()=>reject(Error("Image decode failed"));image.src=url;
-          }))),15000,"An image took too long to decode.");
+          await preparePngs(pngs,prepared,i=>"Sigil-"+Date.now()+"-"+(i+1)+".png",(i,n)=>handoffStatus("Preparing source "+i+" of "+n+"…"));
           if(packet.count===4&&state.slots.some((x,i)=>(x.mediaRevision||0)!==revisions[i]))throw Error("Sources changed during transfer. Retry to choose again.");
           if(packet.count===1&&(slot.mediaRevision||0)!==revision)throw Error("That source changed during transfer. Retry to choose again.");
           prepared.forEach((entry,i)=>{
@@ -2963,11 +2991,11 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         }catch(e){
           handoffStatus(e&&e.message?e.message:"Transfer failed. Please retry.",true);
         }finally{
-          if(!committed)prepared.forEach(entry=>{if(entry)URL.revokeObjectURL(entry.url);});
+          if(!committed)prepared.forEach(releasePrepared);
           if(finished)sigilReturnLink.textContent="Return to Sigil Engine";
         }
       }
-      on("direct-handoff-retry","click",()=>location.reload());
+      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","34");location.assign(url.href);}else location.reload();});
       on("direct-handoff-dismiss","click",()=>byId("direct-handoff-status").classList.remove("show"));
 
       // If launched by Sigil Engine, identify this tab once its listener is ready.
@@ -3280,9 +3308,9 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         const ctx = out.getContext("2d");
         ctx.drawImage(mainCanvas, 0, 0); drawExportFooter(ctx, out.width, out.height);
         out.toBlob((b) => {
-          if (!b) return;
+          out.width=out.height=1;if (!b) return;
           const a = document.createElement("a");
-          a.href = URL.createObjectURL(b); a.download = "aetheric-loom-david-a-senecal.png"; a.click();
+          a.href = URL.createObjectURL(b); a.download = "aetheric-loom-david-a-senecal.png"; a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
           toast("Saved PNG with creator footer");
         }, "image/png");
       });
@@ -3302,7 +3330,8 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           mr.onstop = () => {
             clearInterval(recTimer); badge.classList.remove("active"); btn.classList.remove("recording"); btn.textContent = "Record video";
             const blob = new Blob(recChunks, { type: mr.mimeType || "video/webm" });
-            dl.href = URL.createObjectURL(blob);
+            if(dl.href.startsWith("blob:"))URL.revokeObjectURL(dl.href);
+            dl.href = URL.createObjectURL(blob);recChunks=[];stream.getTracks().forEach(track=>track.stop());recCanvas.width=recCanvas.height=1;
             dl.download = (mr.mimeType || "").includes("mp4") ? "aetheric-loom-david-a-senecal.mp4" : "aetheric-loom-david-a-senecal.webm";
             dl.classList.add("visible"); toast("Video ready with creator footer");
           };
@@ -3378,7 +3407,13 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       /* 60 FPS Render Loop */
       let lastTs = performance.now(), frames = 0, fpsLast = performance.now();
       function loop(ts) {
-        const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+        requestAnimationFrame(loop);
+        const occupied=state.slots.reduce((n,s)=>n+(s.hasVideo&&s.enabled?1:0),0);
+        const maxFps=mobileBudget?(occupied>8?20:occupied>4?24:30):60;
+        const interval=1000/(state.playing||mr&&mr.state==="recording"?maxFps:12);
+        if(document.hidden||busyRendering||loadingFavorites||sessionRestoring){lastTs=ts;return;}
+        if(ts-lastTs<interval-2)return;
+        const dt = Math.min(0.12, Math.max(0.001, (ts - lastTs) / 1000));
         lastTs = ts; frames++;
         if (ts - fpsLast >= 500) { setText("diag-fps", `${Math.round((frames * 1000) / (ts - fpsLast))} FPS`); frames = 0; fpsLast = ts; }
         if (state.playing) {
@@ -3399,7 +3434,6 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         updateSynth(ts);
         renderComposite();
         if (mr && mr.state === "recording") { recCtx.drawImage(mainCanvas, 0, 0); drawExportFooter(recCtx, recCanvas.width, recCanvas.height); }
-        requestAnimationFrame(loop);
       }
 
 
@@ -3619,7 +3653,7 @@ function makeCompositionShelf(opts){
 }
 
       const compositionShelf=makeCompositionShelf({
-        key:"aetheric-loom-v24",notify:toast,ready:()=>!sessionRestoring&&(!mr||mr.state!=="recording"),
+        key:"aetheric-loom-v24",notify:toast,ready:()=>!recovering&&!sessionRestoring&&(!mr||mr.state!=="recording"),
         capture:()=>{
           const record=sessionSnapshot();
           for(const k of ["rollHistory","tab","creatorExpanded","pinned","playing","cutLines"])delete record.settings[k];
@@ -3644,9 +3678,16 @@ function makeCompositionShelf(opts){
       renderLib();
       setLoomTask(state.tab,true);
       // Don't write an empty startup session before the saved one is loaded.
-      if (new URLSearchParams(location.search).get("resume")==="1") sessionReady=restoreLoomSession();
-      const initialSession=sessionReady;sessionReady=Promise.all([initialSession,readTransferredFavorites().then(items=>{transferredFavorites=items;renderTransferredFavorites();}).catch(()=>{favoritesStatus("Transferred favorites could not be opened.");})]);
-      processDirectHandoff();
+      if(recovering){
+        state.playing=false;syncRestoredSessionUI();
+        startupFlag(false);
+        handoffStatus("Recovery mode · Saved sources and favorites have not been changed. Use Resume saved session to try opening them.",true);
+        setText("direct-handoff-retry","Resume saved session");
+      }else{
+        startupFlag(true);
+        if (new URLSearchParams(location.search).get("resume")==="1") sessionReady=restoreLoomSession();
+        Promise.resolve(processDirectHandoff()).finally(()=>{Promise.resolve(sessionReady).finally(()=>startupFlag(false));});
+      }
       document.addEventListener("click",e=>{if(e.target.closest("button")&&!sessionRestoring)scheduleLoomSessionSave();});
       document.addEventListener("change",scheduleLoomSessionSave);
       document.addEventListener("input",scheduleLoomSessionSave);
