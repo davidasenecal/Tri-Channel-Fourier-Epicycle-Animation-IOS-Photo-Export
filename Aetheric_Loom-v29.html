@@ -383,6 +383,8 @@
       flex-shrink: 0;
     }
 
+    .preview-remix-action{flex-shrink:0;min-height:32px;padding:3px 10px;border:1px solid #608780;border-radius:6px;color:#a9d6ce;background:#253a37;font:600 12px/1.1 system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+    .preview-remix-action[hidden]{display:none!important}
     /* 5. Roll, Undo and Tab Navigation + Quick BG/Blend Strip */
     .tabs {
       display: grid;
@@ -1150,7 +1152,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
     <div id="direct-handoff-status" role="status" aria-live="polite"><div id="direct-handoff-message"></div><button id="direct-handoff-retry" type="button" hidden>Retry transfer</button><button id="direct-handoff-dismiss" type="button" hidden>Dismiss</button></div>
     <dialog id="direct-handoff-choice" aria-labelledby="direct-handoff-title"><h2 id="direct-handoff-title">Choose a source</h2><p id="direct-handoff-instruction" class="ui-guidance"></p><div class="handoff-options" id="direct-handoff-options"></div></dialog>
     <nav class="companion-nav" aria-label="Companion instrument and artist website">
-      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=40" target="_self">Open Sigil Engine</a>
+      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=41" target="_self">Open Sigil Engine</a>
       <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
     </nav>
 
@@ -1183,6 +1185,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         <!-- 4. Compact Diagnostics Bar -->
         <div class="diag-bar">
           <span id="diag-summary" class="diag-summary">C2D · source-over · off · 1.00×</span>
+          <button id="view-remix" class="preview-remix-action" type="button" hidden>View Remix</button>
           <span id="diag-fps" class="diag-fps">60 FPS</span>
         </div>
 
@@ -1543,6 +1546,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         sliceGap: 0,
         sliceScatter: 0,
         sliceAngle: 0,
+        sourcePreview: [],
         sliceOrder: [],
         sliceSeams: false,
         slipUv: 0,
@@ -1762,14 +1766,15 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         const rate = clamp(state.tempo, 0.25, 2.5);
         state.slots.forEach((s) => {
           if (s.videoEl) {
-            try { s.videoEl.playbackRate = rate; } catch (_) {}
+            try { s.videoEl.playbackRate = isOriginalPreviewSlot(s)?1:rate; } catch (_) {}
           }
         });
       }
 
       function safeInlinePlay(v, slot) {
-        if (!v || !v.src || !slot || slot.videoEl !== v || !slot.enabled ||
-            !state.playing || state.pads.reverse || state.pingPong || slot.playPending) return;
+        const original=slot&&isOriginalPreviewSlot(slot);
+        if (!v || !v.src || !slot || slot.videoEl !== v || (!slot.enabled&&!original) ||
+            !state.playing || (!original&&(state.pads.reverse||state.pingPong)) || slot.playPending) return;
         try {
           if (v.webkitDisplayingFullscreen) {
             if (slot) slot.fsBlocked = true;
@@ -1785,7 +1790,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           v.webkitPlaysInline = true;
           v.setAttribute("playsinline", "");
           v.setAttribute("webkit-playsinline", "");
-          try { v.playbackRate = clamp(state.tempo, 0.25, 2.5); } catch (_) {}
+          try { v.playbackRate = original?1:clamp(state.tempo, 0.25, 2.5); } catch (_) {}
           if (v.paused) {
             slot.lastPlayAttempt = performance.now();
             // Allow native playback to recover without the manual seek loop pausing it.
@@ -1797,7 +1802,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
                 if (slot.videoEl !== v) return;
                 slot.playPending = false;
                 if (!v.webkitDisplayingFullscreen) slot.fsBlocked = false;
-                if (!state.playing || !slot.enabled || state.pads.reverse || state.pingPong) {
+                if (!state.playing || (!isOriginalPreviewSlot(slot)&&(!slot.enabled||state.pads.reverse||state.pingPong))) {
                   try { v.pause(); } catch (_) {}
                 }
               }, (err) => {
@@ -1819,9 +1824,9 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       }
 
       function resumeActiveVideos() {
-        if (!state.playing || state.pads.reverse || state.pingPong) return;
+        if (!state.playing) return;
         state.slots.forEach((s) => {
-          if (s.enabled && s.videoEl) safeInlinePlay(s.videoEl, s);
+          if ((s.enabled||isOriginalPreviewSlot(s)) && s.videoEl) safeInlinePlay(s.videoEl, s);
         });
       }
 
@@ -1887,8 +1892,11 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           const revision=s.mediaRevision;
           const ready=prepareImage(file).then(entry=>{
             if(s.mediaFile!==file||s.mediaRevision!==revision){releasePrepared(entry);return;}
-            s.imageEl=entry.image;renderSlots();toast(`Loaded ${s.label}: ${s.ext}`);
-          }).catch(()=>toast(`Could not preview source ${s.label}; source file preserved`));
+            s.imageEl=entry.image;renderSlots();if(isOriginalPreviewSlot(s))renderComposite();toast(`Loaded ${s.label}: ${s.ext}`);
+          }).catch(()=>{
+            if(s.mediaFile===file&&s.mediaRevision===revision&&isOriginalPreviewSlot(s)){state.sourcePreview=state.sourcePreview.filter(label=>label!==s.label);renderComposite();scheduleLoomSessionSave();}
+            toast(`Could not preview source ${s.label}; source file preserved`);
+          });
           renderSlots();scheduleLoomSessionSave();return ready;
         } else {
           s.blobUrl=URL.createObjectURL(file);
@@ -1922,8 +1930,9 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           v.addEventListener("canplay", () => {
             s.virtualTime = v.currentTime || 0;
             if (state.playing && s.enabled && !s.fsBlocked) safeInlinePlay(v, s);
-            renderSlots();
+            renderSlots();if(isOriginalPreviewSlot(s))renderComposite();
           });
+          v.addEventListener("error",()=>{if(s.videoEl===v&&isOriginalPreviewSlot(s)){state.sourcePreview=state.sourcePreview.filter(label=>label!==s.label);renderComposite();scheduleLoomSessionSave();toast("Could not preview source "+s.label);}});
           s.videoEl = v;
         }
         renderSlots();
@@ -2290,8 +2299,62 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         return rgbToHex(r * (1 - t), g * (1 - t), b * (1 - t));
       }
 
+      // Original-source preview is a reversible viewing state, not a remix reset.
+      // It never changes source inclusion, color, blend, slice, effects or locks.
+      function originalPreviewSlots(){
+        const labels=Array.isArray(state.sourcePreview)?state.sourcePreview:[];
+        return labels.map(label=>state.slots.find(s=>s.label===label&&s.hasVideo)).filter(Boolean);
+      }
+      function isOriginalPreviewSlot(s){return Array.isArray(state.sourcePreview)&&state.sourcePreview.includes(s.label)&&s.hasVideo;}
+      function showOriginalSources(slots){
+        state.sourcePreview=[...new Set(slots.filter(s=>s&&s.hasVideo).map(s=>s.label))];
+        for(const slot of state.slots)if(!slot.enabled&&!isOriginalPreviewSlot(slot)&&slot.videoEl)try{slot.videoEl.pause();}catch(_){}
+        applyTempoToVideos();resumeActiveVideos();renderComposite();
+      }
+      function exitOriginalPreview(redraw=true){
+        if(!state.sourcePreview?.length)return false;
+        state.sourcePreview=[];
+        for(const slot of state.slots)if(!slot.enabled&&slot.videoEl)try{slot.videoEl.pause();}catch(_){}
+        applyTempoToVideos();resumeActiveVideos();
+        if(redraw)renderComposite();
+        scheduleLoomSessionSave();
+        return true;
+      }
+      on("view-remix","click",()=>exitOriginalPreview());
+      function drawOriginalPreview(slots,s){
+        const ctx=mainCtx;
+        ctx.save();ctx.setTransform(1,0,0,1,0,0);
+        ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+        ctx.fillStyle="#151a1b";ctx.fillRect(0,0,s,s);
+        const n=slots.length,cols=n===1?1:Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols),gap=n===1?0:Math.max(2,Math.round(s*.008));
+        const cw=(s-gap*(cols-1))/cols,ch=(s-gap*(rows-1))/rows;
+        for(let i=0;i<n;i++){
+          const slot=slots[i],row=Math.floor(i/cols),col=i%cols;
+          const inRow=Math.min(cols,n-row*cols),x=(s-(inRow*cw+(inRow-1)*gap))/2+col*(cw+gap),y=row*(ch+gap);
+          // Deliberately bypass getSlotDrawable: Luma-Key must not alter the original.
+          const src=slot.mediaType==="image"?slot.imageEl:slot.videoEl?.readyState>=2?slot.videoEl:null;
+          const w=src&&(src.videoWidth||src.naturalWidth||src.width),h=src&&(src.videoHeight||src.naturalHeight||src.height);
+          if(w&&h){
+            const fit=Math.min(cw/w,ch/h);
+            try{ctx.drawImage(src,x+(cw-w*fit)/2,y+(ch-h*fit)/2,w*fit,h*fit);}catch(_){}
+          }else{
+            ctx.fillStyle="#222a2b";ctx.fillRect(x,y,cw,ch);
+            ctx.fillStyle="#b8c9c5";ctx.font=Math.max(12,Math.min(20,cw/8))+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+            ctx.fillText("Loading "+slot.label+"…",x+cw/2,y+ch/2,cw*.9);
+          }
+        }
+        ctx.restore();
+      }
       function renderComposite() {
         const s = renderSize, cx = s / 2, cy = s / 2;
+        const originals=originalPreviewSlots(),previewButton=byId("view-remix");
+        previewButton.hidden=!originals.length;
+        if(originals.length){
+          drawOriginalPreview(originals,s);
+          setText("diag-summary",originals.length===1?"Original · Source "+originals[0].label:"Originals · "+originals.length+" sources");
+          return;
+        }
+        if(state.sourcePreview?.length)state.sourcePreview=[];
         const pulse = 1 + Math.sin(state.globalTime * 2.1) * ((state.pulse / 100) * 0.14);
         const effBg = getEffectiveBgHex();
         mainCtx.save();
@@ -2468,7 +2531,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           const label=()=>{status.textContent=s.label+" · "+(s.hasVideo?(s.mediaType==="video"?"Video":"Image"):"Demo");card.dataset.enabled=String(s.enabled);thumb.setAttribute("aria-pressed",String(s.enabled));describe();};
           label();footer.append(status);card.append(thumb,footer);
           thumb.addEventListener("click",()=>{
-            s.enabled=!s.enabled;
+            exitOriginalPreview(false);s.enabled=!s.enabled;
             if(s.videoEl){if(s.enabled&&state.playing)safeInlinePlay(s.videoEl,s);else try{s.videoEl.pause();}catch(_){}}
             label();
             const n=state.slots.filter(x=>x.hasVideo&&x.enabled).length;
@@ -2479,6 +2542,8 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
             const menu=document.createElement("button");menu.type="button";menu.className="source-options-btn";menu.textContent="⋯";menu.setAttribute("aria-label","Options for source "+s.label);menu.setAttribute("aria-expanded","false");
             const commands=document.createElement("div");commands.className="source-commands";commands.hidden=true;
             const replace=document.createElement("button");replace.type="button";replace.className="pill-btn";replace.textContent="Replace";
+            const preview=document.createElement("button");preview.type="button";preview.className="pill-btn";preview.textContent="Preview Original";
+            preview.addEventListener("click",()=>{showOriginalSources([s]);commands.hidden=true;menu.setAttribute("aria-expanded","false");scheduleLoomSessionSave();});
             const remove=document.createElement("button");remove.type="button";remove.className="pill-btn source-remove";remove.textContent="Remove…";
             menu.addEventListener("click",()=>{
               const open=commands.hidden;
@@ -2492,9 +2557,10 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
               if(!s.hasVideo||!await confirmDestructive("Remove source "+s.label+"?","This removes media from the current remix only. Saved designs are preserved.","Remove"))return;
               if(!s.hasVideo||(s.mediaRevision||0)!==rev)return;
               revokeSlotMedia(s);Object.assign(s,{hasVideo:false,enabled:true,name:"",mediaType:null,ext:""});
+              state.sourcePreview=(state.sourcePreview||[]).filter(label=>label!==s.label);
               renderSlots();scheduleLoomSessionSave();renderComposite();
             });
-            footer.append(menu);commands.append(replace,remove);card.append(commands);
+            footer.append(menu);commands.append(preview,replace,remove);card.append(commands);
           }
           grid.append(card);
         }
@@ -2552,7 +2618,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         return out;
       }
       function applyLoomPreset(p){
-        const clean=sanitizeLoomPreset(p);const {name,...settings}=clean;Object.assign(state,settings);
+        const clean=sanitizeLoomPreset(p);const {name,...settings}=clean;exitOriginalPreview(false);Object.assign(state,settings);
         syncRestoredSessionUI();scheduleLoomSessionSave();toast("Applied "+name);
       }
       function escapePresetText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -2637,7 +2703,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         e.currentTarget.textContent = state.playing ? "❚❚ Pause" : "▶ Play";
         e.currentTarget.classList.toggle("active-gold", !state.playing);
         state.slots.forEach((s) => {
-          if (s.videoEl) { if (state.playing && s.enabled) safeInlinePlay(s.videoEl, s); else try { s.videoEl.pause(); } catch (_) {} }
+          if (s.videoEl) { if (state.playing && (s.enabled||isOriginalPreviewSlot(s))) safeInlinePlay(s.videoEl, s); else try { s.videoEl.pause(); } catch (_) {} }
         });
       });
       function syncViewButton(){
@@ -2680,15 +2746,15 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           fills+"Replace only "+slotNames(plan.replace)+". Other sources and saved designs are preserved.","Replace & Load");
       }
       function importIntoAvailableSlots(files) {
-        let imported = 0;
+        const imported=[];
         for (const file of files) {
           const slot = firstAvailableSlot();
           if (!slot) break;
           loadFileIntoSlot(file, slot.id);
-          imported++;
+          imported.push(slot);
         }
-        if(imported) setLoomTask("sources");
-        if (imported < files.length) toast("Sources full · Clear or swap a source to import more");
+        if(imported.length){showOriginalSources(imported);setLoomTask("sources");scheduleLoomSessionSave();}
+        if (imported.length < files.length) toast("Sources full · Clear or swap a source to import more");
       }
       on("multi-file-input", "change", (e) => {
         importIntoAvailableSlots(Array.from(e.target.files || []));
@@ -2793,7 +2859,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           if(onlyIfNew&&record.revision===sessionRevision)return true;
           if(!historyRecord){latestHandoffId=record.handoffId||null;sessionRevision=record.revision||null;}
           const settings=record.settings||{};
-          state.sliceOrder=[];state.sliceSeams=false;
+          state.sliceOrder=[];state.sliceSeams=false;state.sourcePreview=[];
           Object.keys(settings).forEach(key=>{if(key in state && !["slots","audioEnabled","swapTarget","pads","rollLocks","creatorExpanded"].includes(key))state[key]=settings[key];});
           if(!historyRecord)state.audioEnabled=false;
           for(let i=0;i<state.slots.length;i++){
@@ -2814,7 +2880,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 
       // Receive a PNG snapshot directly from the companion Sigil Engine.
       const SIGIL_ORIGIN = location.origin;
-      const SIGIL_URL = new URL("./index44.html?v=40",location.href).href;
+      const SIGIL_URL = new URL("./index44.html?v=41",location.href).href;
       const LOOM_TAB_NAME = "AethericLoomCompanion";
       const sigilReturnLink = byId("return-to-sigil");
       sigilReturnLink.href = SIGIL_URL;
@@ -2921,7 +2987,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
                 ext: "PNG", mediaType: "image", mediaFile: entry.file, blobUrl: entry.url, imageEl: entry.image, virtualTime: 0 });
             });
             committed = true;
-            renderSlots();
+            showOriginalSources(plan.targets);renderSlots();setLoomTask("sources");
             const persisted = await saveLoomSession(msg.id);
             finish({ ok: true, count: 4, persisted });
             toast("Four Sigil designs received · "+slotNames(plan.targets));
@@ -2960,7 +3026,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           Object.assign(slot, { hasVideo: true, enabled: true, name: file.name,
             ext: "PNG", mediaType: "image", mediaFile: file, blobUrl: url, imageEl: image, virtualTime: 0 });
           committed = true;
-          renderSlots();
+          showOriginalSources([slot]);renderSlots();
           const persisted = await saveLoomSession(msg.id);
           finish({ ok: true, slot: slot.label, replaced: replacement && !available, persisted });
           setLoomTask("sources");toast("Sigil received · Source " + slot.label);
@@ -3041,7 +3107,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         frame.style.cssText="position:fixed;left:-2000px;top:0;width:320px;height:480px;border:0;pointer-events:none";
         try{
           const loaded=new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(Error("Could not load the companion renderer."));});
-          frame.src="./index44.html?quadTile=1&handoffRender=1&variationEngine=3&v=40";document.body.append(frame);
+          frame.src="./index44.html?quadTile=1&handoffRender=1&variationEngine=3&v=41";document.body.append(frame);
           await handoffTimeout(loaded,15000,"The companion renderer took too long to load. Retry the transfer.");
           const api=frame.contentWindow.__quadTileEngine;
           if(!api||typeof api.capture!=="function")throw Error("The companion renderer is not ready. Retry the transfer.");
@@ -3193,7 +3259,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
             Object.assign(slot,{hasVideo:true,enabled:true,name:item.file.name,ext:"PNG",mediaType:"image",mediaFile:item.file,blobUrl:item.url,imageEl:item.image,virtualTime:0});
           });
           committed=true;state.showDemos=false;setText("btn-demos","Demos: OFF");byId("btn-demos").classList.remove("active-emerald");
-          renderSlots();setLoomTask("sources");renderComposite();
+          showOriginalSources(plan.targets);renderSlots();setLoomTask("sources");
           const saved=await saveLoomSession();favoritesStatus(chosen.length+" favorites loaded. "+(saved?"":"Local session could not be saved."));
           toast(chosen.length+" favorites loaded · "+slotNames(plan.targets));
         }catch(e){favoritesStatus(e.message||"Could not load selected favorites. Existing sources preserved.");toast(e.message||"Could not load favorites");}
@@ -3246,7 +3312,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
             const vacant=firstAvailableSlot();
             if(vacant)slot=vacant;
             else if(!slot||(slot.mediaRevision||0)!==revision)throw Error("Source changed during transfer. Please retry.");
-            loadFileIntoSlot(file,slot.id);committed=true;setLoomTask("sources");
+            loadFileIntoSlot(file,slot.id);committed=true;showOriginalSources([slot]);setLoomTask("sources");
             const saved=await handoffTimeout(saveLoomSession(packet.id),15000,"Local save timed out. Your video clip is open.");
             await finishURL();toast("Video clip received · Source "+slot.label);
             if(!saved)handoffStatus("Video is loaded, but local storage is unavailable. Export before leaving.",true);
@@ -3270,7 +3336,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
             const target=plan?plan.targets[i]:slot;
             revokeSlotMedia(target);Object.assign(target,{hasVideo:true,enabled:true,name:entry.file.name,ext:"PNG",mediaType:"image",mediaFile:entry.file,blobUrl:entry.url,imageEl:entry.image,virtualTime:0});
           });
-          committed=true;renderSlots();setLoomTask("sources");
+          committed=true;showOriginalSources(plan?plan.targets:[slot]);renderSlots();setLoomTask("sources");
           if(Array.isArray(packet.galleryItems)&&packet.galleryItems.length&&packet.galleryItems.every(validTransferredFavorite)){
             try{await handoffTimeout(mergeTransferredFavorites(packet.galleryItems,true),6000,"");}catch(_){}
           }
@@ -3285,7 +3351,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           if(finished)sigilReturnLink.textContent="Return to Sigil Engine";
         }
       }
-      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","40");location.assign(url.href);}else location.reload();});
+      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","41");location.assign(url.href);}else location.reload();});
       on("direct-handoff-dismiss","click",()=>byId("direct-handoff-status").classList.remove("show"));
 
       // If launched by Sigil Engine, identify this tab once its listener is ready.
@@ -3294,7 +3360,9 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       }
 
       on("single-slot-input", "change", (e) => {
-        if (e.target.files && e.target.files[0] && state.swapTarget !== null) loadFileIntoSlot(e.target.files[0], state.swapTarget);
+        if (e.target.files && e.target.files[0] && state.swapTarget !== null){
+          loadFileIntoSlot(e.target.files[0],state.swapTarget);showOriginalSources([state.slots[state.swapTarget]]);scheduleLoomSessionSave();
+        }
         state.swapTarget = null; e.target.value = "";
       });
 
@@ -3321,6 +3389,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         if(!occupied.length||!await confirmDestructive("Clear all active sources?","This clears the working remix. Saved designs and favorites remain in their galleries.","Clear All"))return;
         if(state.slots.some(s=>s.hasVideo&&!occupied.some(o=>o.s===s&&(s.mediaRevision||0)===o.rev))){toast("Sources changed. Please confirm again.");return;}
         for(const {s} of occupied){revokeSlotMedia(s);Object.assign(s,{hasVideo:false,enabled:true,name:"",mediaType:null,ext:""});}
+        state.sourcePreview=[];
         renderSlots();scheduleLoomSessionSave();renderComposite();toast("Active sources cleared");
       });
 
@@ -3476,11 +3545,12 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         const sources = remixSlots().filter(slot => getSlotDrawable(slot));
         if (!sources.length) { toast("Load or enable a source before rolling."); return; }
         let groups = Object.keys(ROLL_GROUPS).filter(key => !state.rollLocks[key]);
-        if (!groups.length) { toast("All Roll settings are locked. Unlock one to explore."); return; }
+        if (!groups.length) { exitOriginalPreview();toast("All Roll settings are locked. Unlock one to explore."); return; }
         const intensity=compositionShelf.level();
         if(intensity===1)groups=[groups[Math.floor(Math.random()*groups.length)]];
         compositionShelf.capture();
-        const snapshot = {};
+        const snapshot = {sourcePreview:[...(state.sourcePreview||[])]};
+        exitOriginalPreview(false);
         groups.forEach(key => ROLL_GROUPS[key].forEach(prop => snapshot[prop] = state[prop]));
         pushRollHistory(snapshot);
         const profile=analyzeRollSources(sources);
@@ -3570,7 +3640,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         setText("val-fold", `${state.kaleido}x`);
         setText("val-bg-shade", `${(state.bgShade || 0) > 0 ? "+" : ""}${state.bgShade || 0}%`);
         renderSwatches(); renderSliceModes();
-        syncRollSettings();toast("Undid roll");
+        syncRollSettings();applyTempoToVideos();resumeActiveVideos();renderComposite();toast("Undid roll");
       });
 
       on("slider-tempo", "input", (e) => {
@@ -3757,7 +3827,8 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         if (v.webkitDisplayingFullscreen) {
           s.fsBlocked = true; try { v.pause(); } catch (_) {} exitAnyFullscreen(); return;
         }
-        const manual = state.pingPong || state.pads.reverse || s.fsBlocked;
+        const original=isOriginalPreviewSlot(s);
+        const manual = (!original&&(state.pingPong || state.pads.reverse)) || s.fsBlocked;
         if (manual) {
           if (!s.manualSeeking) {
             s.manualSeeking = true;
@@ -3766,7 +3837,8 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           }
           if (!v.paused) try { v.pause(); } catch (_) {}
           if (v.readyState >= 1 && Number.isFinite(v.duration) && v.duration > 0) {
-            s.virtualTime = (((s.virtualTime + tDt * rev) % v.duration) + v.duration) % v.duration;
+            const advance=original?tDt/Math.max(.01,state.tempo):tDt*rev;
+            s.virtualTime = (((s.virtualTime + advance) % v.duration) + v.duration) % v.duration;
             if (!v.seeking && nowMs - s.lastSeek > (state.pads.reverse ? 65 : 140) &&
                 Math.abs((v.currentTime || 0) - s.virtualTime) > 0.03) {
               s.lastSeek = nowMs;
@@ -3800,7 +3872,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           state.globalTime += tDt * rev;
           state.rotation += (rev < 0 ? -2.4 : state.rotSpeed) * state.spinMul * tDt;
           state.slots.forEach((s) => {
-            if (!s.enabled) return;
+            if (!s.enabled&&!isOriginalPreviewSlot(s)) return;
             if (!s.hasVideo && demosAvailable() && s.id<DEMO_SLOTS) {
               drawDemoSigil(s, state.globalTime);
             } else if (s.mediaType === "video" && s.videoEl) {
@@ -4035,13 +4107,18 @@ function makeCompositionShelf(opts){
           const record=sessionSnapshot();
           for(const k of ["rollHistory","tab","creatorExpanded","pinned","playing","cutLines"])delete record.settings[k];
           const key=JSON.stringify([{...record.settings,globalTime:0,rotation:0},record.slots.map(x=>[x.revision,x.enabled,x.file?.name,x.file?.size])]);
-          return {key,label:state.sliceMode==="off"?state.globalBlend:state.sliceMode.replaceAll("-"," "),canvas:mainCanvas,payload:record};
+          return {key,label:originalPreviewSlots().length?"Original source preview":state.sliceMode==="off"?state.globalBlend:state.sliceMode.replaceAll("-"," "),canvas:mainCanvas,payload:record};
         },
         restore:async record=>{if(mr&&mr.state==="recording")return false;const ok=await restoreLoomSession(false,record);if(ok)scheduleLoomSessionSave();return ok;}
       });
       let compositionCaptureTimer=0;
       function scheduleCompositionCapture(){clearTimeout(compositionCaptureTimer);compositionCaptureTimer=setTimeout(()=>compositionShelf.capture(),350);}
-      document.addEventListener("change",e=>{if(e.target.matches("#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slider-scount,#slider-sgap,#slider-sscatter,#slider-sangle,#slider-slip"))scheduleCompositionCapture();});
+      // Direct visual edits resume the remix, but browsing, locks and playback do not.
+      const remixInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slider-scount,#slider-sgap,#slider-sscatter,#slider-sangle,#slider-slip";
+      for(const event of ["input","change"])document.addEventListener(event,e=>{if(e.target.matches(remixInputs))exitOriginalPreview(false);},true);
+      document.addEventListener("click",e=>{if(e.target.closest("[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-regen-cuts,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong"))exitOriginalPreview(false);},true);
+      document.addEventListener("pointerdown",e=>{if(e.target.closest("[data-pad]"))exitOriginalPreview(false);},true);
+      document.addEventListener("change",e=>{if(e.target.matches(remixInputs))scheduleCompositionCapture();});
       document.addEventListener("click",e=>{if(e.target.closest("[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-regen-cuts,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong,#btn-undo"))scheduleCompositionCapture();});
       document.body.classList.toggle("creator-expanded",state.creatorExpanded);syncViewButton();
       window.addEventListener("resize", resizeCanvas);
