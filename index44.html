@@ -2008,6 +2008,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           <small class="catalog-note">19 pulsars · <a href="https://www.jb.man.ac.uk/vlbi/inter/pulsars.html" target="_blank" rel="noopener">Jodrell Bank data</a> · synthetic pulse profiles</small>
         </div></details>
         <details id="adeptRandomLocks" class="motion-disclosure"><summary>Randomization locks</summary><div class="toolbar-group">
+        <label class="frame-slider-row"><span class="frame-slider-label">Keep Sigil</span><input type="checkbox" id="lockSigil" title="Preserve the sigil geometry, size, orientation and line thickness" /></label>
         <label class="frame-slider-row"><span class="frame-slider-label">Keep Plate</span><input type="checkbox" id="lockPlate" /></label>
 <label class="frame-slider-row"><span class="frame-slider-label">Keep Pulsar</span><input type="checkbox" id="lockPulsar" /></label>
 <label class="frame-slider-row"><span class="frame-slider-label">Keep Boundary</span><input type="checkbox" id="lockBoundary" /></label>
@@ -2701,6 +2702,7 @@ R O T A S"></textarea>
         <button id="quadSendFour" class="companion-send" type="button" disabled>Send All 4 Designs to Aetheric Loom</button>
       </div>
       <label class="variation-control" for="quad-variation-level">Variation <select id="quad-variation-level"><option value="1">Subtle</option><option value="2" selected>Balanced</option><option value="3">Radical</option></select></label>
+      <label class="frame-slider-row"><span class="frame-slider-label">Keep Sigil</span><input id="quadLockSigil" type="checkbox" title="Preserve the original sigil geometry in all four variations" /></label>
       <div class="quad-actions">
         <button id="quadGenerate" type="button">Randomize Four</button><button id="quadPause" type="button" aria-pressed="false">Pause Preview</button>
         <label>Clip:<select id="quadDuration" aria-label="Preview clip duration"><option value="5">5s</option><option value="10" selected>10s</option><option value="15">15s</option></select></label>
@@ -9509,6 +9511,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   function rememberCanvasGesture(){if(!gestureHistoryRecorded){rememberRandomization();gestureHistoryRecorded=true;}else refreshHistoryBaseline();}
 
   const lockGroups={
+    Sigil:['seed','isRandomized','isFitted','sigilScale','sigilRot','sigilOffset','sigilThickness','dispersion','force','flowImpulses','customVectorSvgMarkup'],
     Plate:['plateIdx','displayPlateIdx','plateTransform'],Pulsar:['pulsarId'],Boundary:['boundShape','boundScale','boundRot','boundTiltX','boundTiltY','boundPlanarTilt','boundSpinAxis','boundAutoRotDir','boundAutoRotSpeed','doubleCircleInnerScale','doubleCircleOuterScale','doubleCircleInnerWidth','doubleCircleOuterWidth','boundOffset','boundWidth','compoundSize1','compoundSize2','compoundWidth1','compoundWidth2','secondaryBoundary'],
     Colors:['sigilInk','sigilColor','boundColor','boundColorSelect','doubleCircleInnerColor','doubleCircleOuterColor','compoundColor1','compoundColor2'],
     Motion:['autoRotDir','autoRotSpeed','speed','dispersion','force','sigilRot','sigilScale','sigilOffset'],
@@ -9618,6 +9621,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   window.addEventListener('focus',()=>syncPresets());
   syncPresets();
   randomizeBtn.addEventListener('click', () => {
+    if($id('lockSigil').checked){showToast('Unlock Keep Sigil to randomize its geometry.');return;}
     rememberRandomization();
     const intensity=Number($id('variation-level').value)||2;
     if(intensity===1){const st=studioSnapshot();st.sigilRot=((Number(st.sigilRot)||0)+ (Math.random()<.5? -12:12)+360)%360;
@@ -9639,12 +9643,13 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   }
 
   randomizeAllBtn.addEventListener('click', () => {
-    const prior=studioSnapshot();rememberRandomization();
+    const keepSigil=$id('lockSigil').checked,priorEntry=keepSigil?historySnapshot():null;
+    const prior=priorEntry?priorEntry.state:studioSnapshot();rememberRandomization();
     const intensity=Number($id('variation-level').value)||2;
     if(intensity===1){
       const entry=historySnapshot(),choices=[];
       if(!$id('lockColors').checked)choices.push(()=>{entry.state.sigilInk='custom';entry.state.sigilColor=mixVariationColor(entry.state.sigilColor,randomRichHexColor(),.22);});
-      if(!$id('lockMotion').checked)choices.push(()=>{entry.state.sigilRot=((Number(entry.state.sigilRot)||0)+15)%360;});
+      if(!$id('lockMotion').checked&&!keepSigil)choices.push(()=>{entry.state.sigilRot=((Number(entry.state.sigilRot)||0)+15)%360;});
       if(!$id('lockOpacity').checked)choices.push(()=>{entry.state.plateOpacity=Math.max(0,Math.min(100,(Number(entry.state.plateOpacity)||0)+(Math.random()<.5?12:-12)));});
       if(!$id('lockBoundary').checked)choices.push(()=>{entry.state.boundRot=((Number(entry.state.boundRot)||0)+18)%360;});
       if(choices.length){choices[Math.floor(Math.random()*choices.length)]();restoreHistoryEntry(entry);showToast('Subtle variation');}else showToast('Unlock a setting to vary it.');
@@ -9668,8 +9673,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       ? 'none'
       : boundShapes[Math.floor(Math.random() * (boundShapes.length - 1))];
 
-    customVectorSigilOverride = null;
-    importVecBtn.textContent = 'Import SVG';
+    if(!keepSigil){customVectorSigilOverride = null;importVecBtn.textContent = 'Import SVG';}
 
     const randomized={
       plateIdx,
@@ -9708,7 +9712,10 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       if($id('lockColors').checked){randomized.baseColor=prior.baseColor;randomized.backgroundGradient=prior.backgroundGradient;}
     }
     for(const [group,keys] of Object.entries(lockGroups))if($id('lock'+group).checked)for(const k of keys)randomized[k]=prior[k];
-    applyStateObject(randomized);
+    if(keepSigil){
+      // Restore the actual paths and SVG, not merely the original seed.
+      restoreHistoryEntry({...priorEntry,state:{...prior,...randomized}});
+    }else applyStateObject(randomized);
     showToast('Randomized All — '+getActivePlate().code+' × '+currentPulsar.shortName);
   });
 
@@ -10135,7 +10142,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     for(const id of quadOutputIds)$id(id).disabled=!ready||rec;
     for(const id of ['quadSendOne','quadSendFour'])$id(id).disabled=!ready||rec||!!pendingLoomTransfer;
     $id('quadUse').textContent=ready?'Edit Design '+(quadSelected+1)+' in Adept Mode':'Edit Selected Design in Adept Mode';
-    $id('quadGenerate').disabled=rec;$id('quadClose').disabled=rec;$id('quadPause').disabled=!ready||rec;$id('quadDuration').disabled=rec;$id('quad-variation-level').disabled=rec;
+    $id('quadGenerate').disabled=rec;$id('quadClose').disabled=rec;$id('quadPause').disabled=!ready||rec;$id('quadDuration').disabled=rec;$id('quad-variation-level').disabled=rec;$id('quadLockSigil').disabled=rec;
     for(const tile of quadTiles){tile.button.disabled=rec;tile.button.setAttribute('aria-pressed',String(tile.index===quadSelected));tile.card.classList.toggle('selected',tile.index===quadSelected);}
     if(rec){const b=$id(quadRecording.all?'quadVideoAll':'quadVideoOne');b.disabled=false;b.textContent='Stop Recording';}
     else{$id('quadVideoAll').textContent='Record Four-Panel Video';$id('quadVideoOne').textContent='Record Selected Video';}
@@ -10148,6 +10155,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   function quadEntries(){
     const base=quadBaseSnapshot||JSON.parse(JSON.stringify(historySnapshot()));
     const intensity=Number($id('quad-variation-level').value)||2;
+    const keepSigil=$id('lockSigil').checked;
     const spirit=base.theme==='spirit';
     const names=spirit?['Silver Plate','Double Exposure','Nocturne','Ectoplasmic Trace']:quadVariationNames;
     const palettes=spirit?[['#d4d0c8','#35353a','#6b6b73','#a59d91'],['#a6a9ad','#25272e','#6a7076','#c5c6cc'],['#24272f','#e0d9cd','#a6b3b9','#b5aa9d'],['#443f3c','#f2e9db','#b6aa9c','#796d65']]:[
@@ -10198,12 +10206,15 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         for(const [group,keys] of Object.entries(lockGroups))if($id('lock'+group).checked)for(const k of keys)if(k in base.state)st[k]=JSON.parse(JSON.stringify(base.state[k]));
         if($id('lockColors').checked){st.baseColor=base.state.baseColor;st.backgroundGradient=base.state.backgroundGradient?JSON.parse(JSON.stringify(base.state.backgroundGradient)):undefined;}
       }
+      // Keep the original shape in either mode, independent of color and opacity locks.
+      if(keepSigil)for(const k of lockGroups.Sigil)if(k in base.state)st[k]=JSON.parse(JSON.stringify(base.state[k]));
       // Affine reshaping retains the main sigil's connections, not unrelated seeds.
-      if(!entry.custom){
+      if(!keepSigil&&!entry.custom){
         const cx=entry.centroid.x,cy=entry.centroid.y,amount=intensity===1?.25:intensity===3?1.75:1,stretch=1+([1.08,.82,1.19,.94][index]-1)*amount,shear=[.09,-.19,.24,-.12][index]*(.65+r()*.7)*amount;
         entry.segments=entry.segments.map(seg=>({...seg,pts:seg.pts.map(pt=>{const x=pt.bx-cx,y=pt.by-cy;return {...pt,bx:cx+x*stretch+y*shear,by:cy+y/stretch};})}));
       }
-      entry.scale=st.sigilScale/100;entry.reveal=1;entry.phase=0;entry.cycles=0;
+      if(!keepSigil)entry.scale=st.sigilScale/100;
+      entry.reveal=1;entry.phase=0;entry.cycles=0;
       return {theme:entry.theme,seed,index,name,state:st,snapshot:entry};
     });
   }
@@ -10246,7 +10257,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           updateQuadControls();
         }catch(e){tile.api=null;label.textContent='Preview failed';quadStatus.textContent='A preview could not load. Tap Randomize Four to retry.';updateQuadControls();}
       });
-      const url=new URL(location.pathname,location.origin);url.searchParams.set('quadTile','1');url.searchParams.set('variationEngine','2');url.searchParams.set('v','30');frame.src=url.href;
+      const url=new URL(location.pathname,location.origin);url.searchParams.set('quadTile','1');url.searchParams.set('variationEngine','2');url.searchParams.set('v','37');frame.src=url.href;
       card.append(frame,button);quadGrid.append(card);
     });
     quadLoadTimer=setTimeout(()=>{if(quadModalOpen&&generation===quadGeneration&&!quadReady())quadStatus.textContent='Preview is taking longer than expected. Tap Randomize Four to retry.';},18000);
@@ -10257,6 +10268,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     if(quadModalOpen)return;
     quadBaseSnapshot=JSON.parse(JSON.stringify(historySnapshot()));
     $id('quad-variation-level').value=$id('variation-level').value;
+    $id('quadLockSigil').checked=$id('lockSigil').checked;
     quadModalOpen=true;quadModal.classList.add('open');
     const duration=Number(videoDurationSelect.value);$id('quadDuration').value=duration===5||duration===15?String(duration):'10';
     regenerateQuad();$id('quadClose').focus();
@@ -10336,6 +10348,10 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     }catch(e){console.error(e);if(stream)stream.getTracks().forEach(t=>t.stop());if(plan)plan.out.remove();quadRecording=null;updateQuadControls();quadStatus.textContent='Unable to record this preview in this browser. Try saving an image or a shorter clip.';}
   }
   $id('quadGenerate').addEventListener('click',regenerateQuad);
+  $id('quadLockSigil').addEventListener('change',()=>{
+    $id('lockSigil').checked=$id('quadLockSigil').checked;regenerateQuad();
+  });
+  $id('lockSigil').addEventListener('change',()=>{$id('quadLockSigil').checked=$id('lockSigil').checked;});
   $id('quad-variation-level').addEventListener('change',()=>{
     $id('variation-level').value=$id('quad-variation-level').value;
     $id('variation-level').dispatchEvent(new Event('change'));regenerateQuad();
@@ -10395,7 +10411,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   const LOOM_TAB_NAME = 'AethericLoomCompanion';
   let loomWindow = null;
   var pendingLoomTransfer = null;
-  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=36';
+  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=37';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -10407,7 +10423,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const tab=window.open('',LOOM_TAB_NAME);
     if(!tab)return null;
     loomWindow=tab;
-    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=36');}catch(_){}
+    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=37');}catch(_){}
     return tab;
   }
 
@@ -10531,7 +10547,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=36');
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=37');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
@@ -10854,7 +10870,7 @@ function makeCompositionShelf(opts){
       const id=newLoomId(),packet={version:1,id,kind:'favorites',collection,favorites,main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Please retry.');
       rememberSigilComposition();
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=36');url.searchParams.set('packet',id);
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=37');url.searchParams.set('packet',id);
       statuses.forEach(n=>n.textContent='Opening Aetheric Loom…');location.assign(url.href);
     }catch(e){showToast(e.message||'Favorites could not be sent.');statuses.forEach(n=>n.textContent=e.message||'Transfer failed.');}
     finally{favoritesSending=false;sigilShelf.refresh();}
@@ -10865,10 +10881,10 @@ function makeCompositionShelf(opts){
     const buttons=[...document.querySelectorAll('[data-send-all-favorites],.favorite-single-send,#shelf-send-collection')];buttons.forEach(b=>b.disabled=true);
     try{
       const [favorite]=await sigilShelf.listSaved(null,favoriteId);if(!favorite)throw Error('This saved design is no longer in the gallery.');
-      const id=newLoomId(),packet={version:1,id,count:1,entries:[favorite.entry],main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
+      const id=newLoomId(),packet={version:1,id,count:1,entries:[favorite.entry],galleryItems:[favorite],main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Please retry.');
       rememberSigilComposition();
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=36');url.searchParams.set('packet',id);
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=37');url.searchParams.set('packet',id);
       showToast('Opening Aetheric Loom…');location.assign(url.href);
     }catch(e){showToast(e.message||'Could not send this favorite.');}
     finally{favoritesSending=false;sigilShelf.refresh();}
@@ -10884,7 +10900,7 @@ function makeCompositionShelf(opts){
       const video=new File([recordedVideoBlob],filename,{type:recordedVideoMime});
       const packet={version:1,id,count:1,kind:'video',video,main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Download the clip or retry.');
-      rememberSigilComposition();const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=36');url.searchParams.set('packet',id);location.assign(url.href);
+      rememberSigilComposition();const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=37');url.searchParams.set('packet',id);location.assign(url.href);
     }catch(e){showToast(e.message||'Clip transfer failed. Your video remains available for download.');}
     finally{btn.disabled=false;favoritesSending=false;}
   });
