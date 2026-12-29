@@ -1588,14 +1588,14 @@ body:not(.mode-chooser):not(.quad-tile-mode) #quadModal .quad-card:not(.selected
 #adeptWorkspace[data-task]:not([data-task="create"]):not([data-task="transfer"]) #adeptRandomLocks,
 #adeptWorkspace[data-task]:not([data-task="transfer"]):not([data-task="send"]) #companionActions,
 #adeptWorkspace[data-task]:not([data-task="history"]) #composition-tools,
-#adeptWorkspace[data-task]:not([data-task="refine"]):not([data-task="export"]):not([data-task="record"]) .tab-panels,
+#adeptWorkspace[data-task]:not([data-task="refine"]):not([data-task="export"]):not([data-task="save"]):not([data-task="load"]):not([data-task="record"]) .tab-panels,
 #adeptWorkspace[data-task]:not([data-task="refine"]) .tab-bar,
 #adeptWorkspace[data-task="refine"] .tab-bar>.tab-btn[data-tab="tab-export"],
 #adeptWorkspace[data-task]:not([data-task="refine"]) .persistent-controls>label,
 #adeptWorkspace[data-task]:not([data-task="refine"]) #collapseMenusBtn,
 #adeptWorkspace[data-task]:not([data-task="studio"]) #studioOptions,
 #adeptWorkspace[data-task="refine"] .header-top,
-#adeptWorkspace[data-task="export"] .header-top,
+#adeptWorkspace[data-task="export"] .header-top,#adeptWorkspace[data-task="save"] .header-top,#adeptWorkspace[data-task="load"] .header-top,
 #adeptWorkspace[data-task="studio"] .header-top{display:none!important}
 #adeptWorkspace[data-task="refine"] .tab-bar{grid-template-columns:repeat(3,minmax(0,1fr))}
 #adeptWorkspace[data-task="transfer"] #companionActions{grid-template-columns:1fr;gap:6px}
@@ -1637,7 +1637,12 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
 #explorerPanel:not([data-task="create"])>[data-intent="create"],#explorerPanel:not([data-task="motion"])>[data-intent="motion"],#explorerPanel:not([data-task="record"])>[data-intent="record"],#explorerPanel:not([data-task="export"])>[data-intent="export"],#explorerPanel:not([data-task="about"])>[data-intent="about"],#explorerPanel:not([data-task="transfer"]):not([data-task="send"])>#companionActions,#explorerPanel:not([data-task="transfer"])>#variationControl,#explorerPanel:not([data-task="history"])>#composition-tools{display:none!important}
 #explorerPanel[data-task="motion"] .explorer-essentials{grid-template-columns:1fr}
 .acolyte-record{display:grid;gap:8px}
-#adeptWorkspace[data-task="record"] #tab-export [data-output="export"],#adeptWorkspace[data-task="export"] #tab-export [data-output="record"]{display:none!important}
+#adeptWorkspace:not([data-task="record"]) #tab-export [data-output="record"],
+#adeptWorkspace:not([data-task="export"]) #tab-export [data-output="export"],
+#adeptWorkspace:not([data-task="save"]) #tab-export [data-output="save"],
+#adeptWorkspace:not([data-task="load"]) #tab-export [data-output="load"]{display:none!important}
+#tab-export [data-output]>button{width:100%;min-height:40px}
+#explorerPanel:not([data-task="save"])>[data-intent="save"],#explorerPanel:not([data-task="load"])>[data-intent="load"]{display:none!important}
 #adeptWorkspace[data-task="record"] #tab-export #recordBtn{width:100%;min-height:44px}
 #deletePresetBtn{color:#b5acaa!important;background:transparent!important;font-size:12px!important}
 
@@ -1655,6 +1660,17 @@ body:not(.sigil-ready) #adeptWorkspace .header-top>.quick-actions{grid-template-
 :is(#adeptWorkspace,#explorerPanel)[data-task="transfer"] #companionActions{grid-template-columns:minmax(0,1fr);gap:6px}
 :is(#adeptWorkspace,#explorerPanel)[data-task="send"] #companionActions>button{width:100%;min-height:42px;white-space:nowrap}
 @media(max-width:380px){#acolyteTask,#adeptTask{font-size:11.5px!important}}
+
+.shelf-backup-tools[hidden],#shelf-backup-file[hidden],#shelf-backup-status[hidden]{display:none!important}
+.shelf-backup-tools{display:grid;gap:5px;padding:0 0 7px;border-bottom:1px solid #424849}
+.shelf-backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#shelf-backup-tools button{min-width:0;height:auto!important;min-height:40px;font:600 12px/1.2 system-ui,sans-serif;white-space:nowrap;padding:5px 6px}
+#shelf-backup-tools #shelf-export-all{color:#a5cec7;background:#293d3a;border-color:#557d75}
+#shelf-backup-tools .shelf-purge{justify-self:end;min-height:34px;border:1px solid transparent;background:transparent;color:#b8a9a2;font-weight:500}
+#shelf-backup-tools .shelf-purge:focus-visible,#shelf-backup-tools .shelf-purge:hover{background:#342827;color:#f1c6bb;border-color:#805d55}
+#shelf-backup-tools #shelf-backup-status{font:12px/1.4 system-ui,sans-serif;color:#e4bd85;margin:0;padding:3px 2px}
+@media(max-width:380px){#shelf-backup-tools button{font-size:11px;padding-inline:4px}}
+
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -1714,14 +1730,14 @@ body:not(.sigil-ready) #adeptWorkspace .header-top>.quick-actions{grid-template-
 
   <section id="explorerPanel" class="explorer-only explorer-panel" data-task="create" aria-label="Acolyte — Exploration Mode">
     <label class="intent-control" for="acolyteTask"><span>I want to…</span><select id="acolyteTask" aria-label="I want to">
-      <option value="create">Generate a sigil</option>
-      <option value="transfer" data-needs-design>Make 4 variations of the sigil</option>
-      <option value="send" data-needs-design>Send sigil to Aetheric Loom</option>
-      <option value="motion" data-needs-design>Change motion &amp; sound</option>
-      <option value="history">View favorites &amp; history</option>
-      <option value="record" data-needs-design>Record a video</option>
-      <option value="export" data-needs-design>Save or share</option>
-      <option value="about" data-needs-design>Learn about the sigil</option>
+      <option value="create">Generate Sigil</option>
+      <option value="transfer" data-needs-design>Make 4 Variations</option>
+      <option value="send" data-needs-design>Send to Aetheric Loom</option>
+      <option value="motion" data-needs-design>Edit Sigil Video</option>
+      <option value="history">Favorites &amp; History</option>
+      <option value="record" data-needs-design>Record</option>
+      <option value="save" data-needs-design>Save</option><option value="load">Load</option><option value="export" data-needs-design>Export</option>
+      <option value="about" data-needs-design>About the Sigil</option>
     </select></label>
     <h2 data-intent="create">Create your sigil</h2>
     <p data-intent="create" class="ui-guidance">Choose a theme, enter a word if you like, then generate.</p>
@@ -1750,6 +1766,12 @@ body:not(.sigil-ready) #adeptWorkspace .header-top>.quick-actions{grid-template-
       <div class="shelf-body">
         <button id="favorite-current" class="favorite-current" type="button">☆ Favorite Current Design</button>
         <div class="shelf-tabs" role="group" aria-label="Composition collection"><button id="shelf-recent" type="button" aria-pressed="true">Recent</button><button id="shelf-favorites" type="button" aria-pressed="false">Favorites</button></div>
+        <div id="shelf-backup-tools" class="shelf-backup-tools" hidden>
+          <div class="shelf-backup-actions"><button id="shelf-export-all" type="button">Export All Favorites</button><button id="shelf-import-all" type="button">Import Favorites</button></div>
+          <button id="shelf-purge-all" class="shelf-purge" type="button">Purge Favorites…</button>
+          <input id="shelf-backup-file" type="file" accept=".json,application/json" hidden>
+          <p id="shelf-backup-status" role="status" aria-live="polite" hidden></p>
+        </div>
         <div id="shelf-grid" class="shelf-grid" aria-live="polite"></div>
       </div>
     </details>
@@ -1812,10 +1834,12 @@ body:not(.sigil-ready) #adeptWorkspace .header-top>.quick-actions{grid-template-
 
       <button id="explorerSaveGrid" hidden style="display:none!important" class="primary" type="button" aria-label="Preview Four Designs">Preview Four Designs<small>Compare live sigils before exporting</small></button>
       <button id="explorerShare" type="button" aria-label="Share / QR">Share / QR<small>Share this design</small></button>
-      <button id="explorerSave" class="primary requires-sigil" type="button" aria-label="Save Artwork">Save Artwork</button>
+      <button id="explorerExportSettings" type="button">Export Sigil Settings</button>
     </div>
       </div>
     </details>
+    <div data-intent="save" class="explorer-actions"><button id="explorerSave" class="primary requires-sigil" type="button" aria-label="Save Artwork">Save Artwork</button></div>
+    <div data-intent="load" class="explorer-actions"><button id="explorerLoadSettings" type="button">Load Sigil Settings</button></div>
     <div data-intent="record" class="acolyte-record">
       <label for="acolyteDuration">Clip duration</label><select id="acolyteDuration" aria-label="Clip duration"><option value="5">5s</option><option value="10" selected>10s</option><option value="15">15s</option><option value="0">Manual stop</option></select>
       <button id="explorerRecord" class="accent" type="button"><span id="explorerRecordLabel">Record Clip</span></button>
@@ -1852,14 +1876,14 @@ body:not(.sigil-ready) #adeptWorkspace .header-top>.quick-actions{grid-template-
   <header id="adeptWorkspace" data-task="create">
     <label class="intent-control" for="adeptTask"><span>I want to…</span>
       <select id="adeptTask" aria-label="I want to">
-        <option value="create">Randomize the sigil</option>
-        <option value="refine">Edit the sigil</option>
-        <option value="transfer" data-needs-design>Make 4 variations of the sigil</option>
-        <option value="send" data-needs-design>Send sigil to Aetheric Loom</option>
-        <option value="history">View favorites &amp; history</option>
-        <option value="record">Record a video</option>
-        <option value="export">Save or share</option>
-        <option value="studio">Change studio settings</option>
+        <option value="create">Randomize Sigil</option>
+        <option value="refine">Edit Sigil</option>
+        <option value="transfer" data-needs-design>Make 4 Variations</option>
+        <option value="send" data-needs-design>Send to Aetheric Loom</option>
+        <option value="history">Favorites &amp; History</option>
+        <option value="record">Record</option>
+        <option value="save">Save</option><option value="load">Load</option><option value="export">Export</option>
+        <option value="studio">Studio Settings</option>
       </select>
     </label>
     <div class="header-top">
@@ -2425,15 +2449,11 @@ body:not(.sigil-ready) #adeptWorkspace .header-top>.quick-actions{grid-template-
           <div class="controls-row export-stack-row" data-output="record">
             <button id="recordBtn" class="accent">Record Clip</button>
           </div>
-          <div class="controls-row export-stack-row export-pair" data-output="export">
-            <button id="saveBtn" class="primary">Save Image</button>
-            <button id="shareQrBtn" class="active-toggle">Share / QR</button>
-          </div>
+          <div class="controls-row export-stack-row" data-output="save"><button id="saveBtn" class="primary">Save Image</button></div>
+          <div class="controls-row export-stack-row" data-output="export"><button id="shareQrBtn" class="active-toggle">Share / QR</button></div>
           <button id="saveGridBtn" type="button" hidden style="display:none!important">Preview Four Designs</button>
-          <div class="controls-row export-stack-row export-pair" data-output="export">
-            <button id="loadSettingsBtn" class="active-toggle" title="Load a previously exported Sigil Engine settings JSON file">Import Sigil Settings</button>
-            <button id="exportSettingsBtn" class="primary" title="Export all current settings &amp; custom assets to a .json file">Export Sigil Settings</button>
-          </div>
+          <div class="controls-row export-stack-row" data-output="load"><button id="loadSettingsBtn" class="active-toggle">Load Sigil Settings</button></div>
+          <div class="controls-row export-stack-row" data-output="export"><button id="exportSettingsBtn" class="primary">Export Sigil Settings</button></div>
           <input id="loadSettingsFileInput" type="file" accept=".json,application/json" style="display:none;" aria-label="Load Settings JSON File" />
         </div>
       </div>
@@ -9847,8 +9867,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const old=workspace.dataset.task;
     if(isRecordingVideo&&old==='record'&&task!==old){select.value=old;showToast('Stop recording before switching tasks.');return;}
     if(old==='refine'){const active=document.querySelector('header .tab-btn.active');if(active&&active.dataset.tab!=='tab-export')adeptRefineTab=active.dataset.tab;}
-    workspace.dataset.task=task;select.value=task;$id("outputHeading").textContent=task==="record"?"RECORD ANIMATION":"EXPORT & SHARE";
-    if(task==='export'||task==='record')document.querySelector('header .tab-btn[data-tab="tab-export"]').click();
+    workspace.dataset.task=task;select.value=task;$id("outputHeading").textContent=({record:"RECORD ANIMATION",save:"SAVE",load:"LOAD",export:"EXPORT & SHARE"}[task]||"EXPORT & SHARE");
+    if(['export','record','save','load'].includes(task))document.querySelector('header .tab-btn[data-tab="tab-export"]').click();
     if(task==='refine')document.querySelector('header .tab-btn[data-tab="'+adeptRefineTab+'"]').click();
     if(task==='history')$id('composition-shelf').open=true;
     if(task==='studio')$id('studioOptions').open=true;
@@ -10008,6 +10028,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   $id('explorerPause').addEventListener('click',()=>{pauseBtn.click();updateExplorerControls();});
   $id('explorerDrag').addEventListener('change',()=>{dragModeSelect.value=$id('explorerDrag').value;dragModeSelect.dispatchEvent(new Event('change'));});
   $id('explorerSave').addEventListener('click',()=>saveBtn.click());
+  $id('explorerLoadSettings').addEventListener('click',()=>loadSettingsBtn.click());
+  $id('explorerExportSettings').addEventListener('click',()=>exportSettingsBtn.click());
   $id('explorerSaveGrid').addEventListener('click',()=>$id('saveGridBtn').click());
   $id('explorerShare').addEventListener('click',()=>shareQrBtn.click());
   $id('explorerRecord').addEventListener('click',()=>{if(!isRecordingVideo)$id('videoDurationSelect').value=$id('acolyteDuration').value;recordBtn.click();updateExplorerControls();});
@@ -10135,7 +10157,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           updateQuadControls();
         }catch(e){tile.api=null;label.textContent='Preview failed';quadStatus.textContent='A preview could not load. Tap Randomize Four to retry.';updateQuadControls();}
       });
-      const url=new URL(location.pathname,location.origin);url.searchParams.set('quadTile','1');url.searchParams.set('variationEngine','2');url.searchParams.set('v','29');frame.src=url.href;
+      const url=new URL(location.pathname,location.origin);url.searchParams.set('quadTile','1');url.searchParams.set('variationEngine','2');url.searchParams.set('v','30');frame.src=url.href;
       card.append(frame,button);quadGrid.append(card);
     });
     quadLoadTimer=setTimeout(()=>{if(quadModalOpen&&generation===quadGeneration&&!quadReady())quadStatus.textContent='Preview is taking longer than expected. Tap Randomize Four to retry.';},18000);
@@ -10283,7 +10305,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   const LOOM_TAB_NAME = 'AethericLoomCompanion';
   let loomWindow = null;
   var pendingLoomTransfer = null;
-  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=29';
+  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=30';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -10295,7 +10317,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const tab=window.open('',LOOM_TAB_NAME);
     if(!tab)return null;
     loomWindow=tab;
-    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=29');}catch(_){}
+    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=30');}catch(_){}
     return tab;
   }
 
@@ -10419,7 +10441,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=29');
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=30');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
@@ -10491,7 +10513,7 @@ function makeCompositionShelf(opts){
     if(restoreBusy||!opts.ready())return Promise.resolve(false);
     let item;try{item=opts.capture();if(!item)return Promise.resolve(false);const key=item.key;if(!favorite&&key===lastKey)return Promise.resolve(false);lastKey=key;item.thumb=thumbnail(item.canvas);}catch(e){if(favorite)opts.notify('Could not capture composition.');return Promise.resolve(false);}
     return enqueue(async()=>{
-      const all=await read('cards');if(favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Remove a favorite first.');return false;}
+      const all=await read('cards');if(favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Export All Favorites, then purge or remove some favorites.');return false;}
       const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),card={id,thumb:item.thumb,label:item.label,created:Date.now(),favorite};
       const drop=all.filter(c=>!c.favorite).sort((a,b)=>b.created-a.created).slice(favorite?12:11).map(c=>c.id);
       await write(card,item.payload,drop);
@@ -10504,6 +10526,10 @@ function makeCompositionShelf(opts){
     const fav=all.filter(c=>c.favorite).length,rec=all.length-fav;
     el('shelf-count').textContent=rec+' recent · '+fav+' saved';
     if(!el('composition-shelf').open)return;
+    el('shelf-backup-tools').hidden=!showFavorites;
+    el('shelf-export-all').disabled=fav===0||archiveBusy;
+    el('shelf-purge-all').disabled=fav===0||archiveBusy;
+    el('shelf-import-all').disabled=archiveBusy;
     el('shelf-recent').setAttribute('aria-pressed',String(!showFavorites));el('shelf-favorites').setAttribute('aria-pressed',String(showFavorites));
     const grid=el('shelf-grid');grid.replaceChildren();
     const cards=all.filter(c=>c.favorite===showFavorites).sort((a,b)=>b.created-a.created);
@@ -10516,11 +10542,143 @@ function makeCompositionShelf(opts){
       const star=document.createElement('button');star.type='button';star.className='shelf-star'+(card.favorite?' is-removal':'');star.textContent=card.favorite?'Remove':'☆ Favorite';star.setAttribute('aria-label',(card.favorite?'Remove favorite ':'Favorite ')+card.label);
       star.addEventListener('click',async()=>{
         if(card.favorite&&!await confirmDestructive('Remove favorite?','This design will move to Recent history and will no longer be protected as a favorite.'))return;
-        enqueue(async()=>{const all=await read('cards');const fresh=all.find(c=>c.id===card.id);if(!fresh||fresh.favorite!==card.favorite)return;if(!fresh.favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Remove a favorite first.');return;}fresh.favorite=!fresh.favorite;const recent=all.filter(c=>c.id!==fresh.id&&!c.favorite);if(!fresh.favorite){fresh.created=Date.now();recent.push(fresh);}const drop=recent.sort((a,b)=>b.created-a.created).slice(12).map(c=>c.id);await write(fresh,undefined,drop);if(!fresh.favorite)opts.notify('Removed from Favorites · kept in Recent');await refresh();},true);
+        enqueue(async()=>{const all=await read('cards');const fresh=all.find(c=>c.id===card.id);if(!fresh||fresh.favorite!==card.favorite)return;if(!fresh.favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Export All Favorites, then purge or remove some favorites.');return;}fresh.favorite=!fresh.favorite;const recent=all.filter(c=>c.id!==fresh.id&&!c.favorite);if(!fresh.favorite){fresh.created=Date.now();recent.push(fresh);}const drop=recent.sort((a,b)=>b.created-a.created).slice(12).map(c=>c.id);await write(fresh,undefined,drop);if(!fresh.favorite)opts.notify('Removed from Favorites · kept in Recent');await refresh();},true);
       });
       tile.append(b,star);grid.append(tile);
     }
   }
+
+  // Portable, versioned full-library backup. Loom media is embedded in the file.
+  const FAVORITE_LIMIT=24,ARCHIVE_FORMAT='aetheric-favorites-v1';
+  let archiveBusy=false,archiveIntent='import';
+  const loomArchive=opts.key==='aetheric-loom-v24';
+  const archiveStatus=(message)=>{const node=el('shelf-backup-status');node.textContent=message;node.hidden=!message;};
+  function setArchiveBusy(on){archiveBusy=on;for(const id of ['shelf-export-all','shelf-import-all','shelf-purge-all'])el(id).disabled=on; if(!on)refreshSafe();}
+  function blobData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('Could not read imported media'));r.readAsDataURL(file);});}
+  async function encodePayload(p){
+    if(!loomArchive)return p;
+    if(!p||!Array.isArray(p.slots))throw Error('A favorite has unreadable settings');
+    const slots=[];
+    for(const slot of p.slots){const file=slot.file;slots.push({...slot,file:file instanceof Blob?{name:file.name||'Source media',type:file.type,size:file.size,lastModified:file.lastModified||0,data:await blobData(file)}:null});}
+    return {...p,slots};
+  }
+  function validThumb(t){return typeof t==='string'&&t.length<=1000000&&/^data:image[/](?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t);}
+  function validCard(c){return c&&typeof c.id==='string'&&/^[a-z0-9-]{1,100}$/i.test(c.id)&&typeof c.label==='string'&&c.label.length<=300&&Number.isFinite(c.created)&&validThumb(c.thumb)&&c.favorite===true;}
+  function decodeMedia(o){
+    if(o===null)return null;
+    if(!o||typeof o.name!=='string'||o.name.length>1000||typeof o.type!=='string'||!Number.isSafeInteger(o.size)||o.size<=0||typeof o.data!=='string')throw Error('Invalid media in backup');
+    const m=o.data.match(/^data:([^,]*);base64,([A-Za-z0-9+/=]+)$/);
+    if(!m)throw Error('Invalid embedded media');
+    const raw=atob(m[2]);if(raw.length!==o.size)throw Error('Incomplete embedded media');
+    const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+    return new File([bytes],o.name,{type:o.type,lastModified:Number(o.lastModified)||0});
+  }
+  function decodePayload(p){
+    if(!p||typeof p!=='object')throw Error('Missing favorite settings');
+    if(!loomArchive){
+      if(!p.state||!Array.isArray(p.segments)||!Array.isArray(p.anchors)||!p.centroid||typeof p.theme!=='string')throw Error('Invalid Sigil Engine favorite');
+      return p;
+    }
+    if(p.version!==1||!p.settings||!Array.isArray(p.slots)||p.slots.length!==4)throw Error('Invalid Aetheric Loom favorite');
+    return {...p,slots:p.slots.map(slot=>({...slot,file:decodeMedia(slot.file)}))};
+  }
+  async function getArchive(file){
+    if(!file)throw Error('Choose a favorites backup file');
+    let archive;try{archive=JSON.parse(await file.text());}catch(_){throw Error('Cannot read this JSON backup');}
+    if(archive.format!==ARCHIVE_FORMAT||archive.app!==opts.key||!Array.isArray(archive.favorites)||archive.favorites.length>FAVORITE_LIMIT)throw Error('This is not a compatible favorites backup for this app');
+    const unique=new Set(),items=[];
+    for(const item of archive.favorites){
+      if(!validCard(item.card)||unique.has(item.card.id))throw Error('Invalid or duplicate favorite');
+      unique.add(item.card.id);items.push({card:{...item.card,favorite:true},payload:decodePayload(item.payload)});
+    }
+    return items;
+  }
+  async function exportFavorites(){
+    const cards=(await read('cards')).filter(c=>c.favorite).sort((a,b)=>b.created-a.created);
+    if(!cards.length){archiveStatus('No favorites to export.');return;}
+    const parts=['{"format":'+JSON.stringify(ARCHIVE_FORMAT)+',"app":'+JSON.stringify(opts.key)+',"exportedAt":'+JSON.stringify(new Date().toISOString())+',"favorites":['];
+    for(let i=0;i<cards.length;i++){
+      archiveStatus('Backing up '+(i+1)+' of '+cards.length+' favorites…');
+      const payload=await read('payloads',cards[i].id);
+      if(payload===undefined)throw Error('A favorite is missing its settings. Nothing was removed.');
+      parts.push((i?',':'')+JSON.stringify({card:cards[i],payload:await encodePayload(payload)}));
+    }
+    parts.push(']}');const blob=new Blob(parts,{type:'application/json'}),url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=(loomArchive?'aetheric-loom':'sigil-engine')+'-favorites-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    archiveStatus(cards.length+' favorites exported. Save the file before purging.');opts.notify('Favorites backup ready');
+  }
+  async function writeArchive(items,remove=[]){
+    const db=await open();return new Promise((resolve,reject)=>{
+      const tx=db.transaction(['cards','payloads'],'readwrite'),cs=tx.objectStore('cards'),ps=tx.objectStore('payloads');
+      for(const id of remove){cs.delete(id);ps.delete(id);}
+      for(const item of items){cs.put(item.card);ps.put(item.payload,item.card.id);}
+      tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||Error('Browser storage full; no changes saved'));
+    });
+  }
+  async function importFavorites(items){
+    const cards=await read('cards'),byId=new Map(cards.map(c=>[c.id,c]));
+    const add=items.filter(x=>!byId.get(x.card.id)?.favorite);
+    const count=cards.filter(c=>c.favorite).length;
+    if(!add.length){archiveStatus('All favorites from this backup are already saved.');return;}
+    if(count+add.length>FAVORITE_LIMIT)throw Error('This backup would exceed 24 favorites. Back up and purge the current gallery first.');
+    await writeArchive(add);showFavorites=true;archiveStatus('Imported '+add.length+' favorites. Existing favorites preserved.');opts.notify('Favorites restored');
+  }
+  // Verify backup content against the current favorites before enabling a deliberate purge.
+  async function verifySnapshot(items,cards){
+    if(!cards.length||items.length!==cards.length)return false;
+    const byId=new Map(items.map(x=>[x.card.id,x]));
+    for(const card of cards){
+      const item=byId.get(card.id);
+      if(!item||item.card.created!==card.created||item.card.thumb!==card.thumb||item.card.label!==card.label)return false;
+      const current=await read('payloads',card.id);
+      if(!current)return false;
+      if(loomArchive){
+        if(JSON.stringify({...current,slots:current.slots.map(s=>({...s,file:null}))})!==JSON.stringify({...item.payload,slots:item.payload.slots.map(s=>({...s,file:null}))}))return false;
+        for(let i=0;i<current.slots.length;i++){
+          const a=current.slots[i].file,b=item.payload.slots[i].file;
+          if(Boolean(a)!==Boolean(b))return false;
+          if(a&&b){
+            if(a.size!==b.size||a.type!==b.type)return false;
+            // Check actual media in bounded chunks, not just filenames or lengths.
+            for(let offset=0;offset<a.size;offset+=1048576){
+              const x=new Uint8Array(await a.slice(offset,offset+1048576).arrayBuffer()),y=new Uint8Array(await b.slice(offset,offset+1048576).arrayBuffer());
+              if(x.length!==y.length||x.some((v,j)=>v!==y[j]))return false;
+            }
+          }
+        }
+      }else if(JSON.stringify(current)!==JSON.stringify(item.payload))return false;
+    }
+    return true;
+  }
+  async function purgeFavorites(items){
+    const cards=(await read('cards')).filter(c=>c.favorite);
+    if(!await verifySnapshot(items,cards))throw Error('Backup does not match the current gallery. Export all favorites again.');
+    if(!await confirmDestructive('Purge '+cards.length+' favorites?','Your selected backup matches the gallery. This removes all favorites from this browser, but keeps Recent history. You can import the backup later.','Purge Favorites')){archiveStatus('Purge cancelled. Favorites preserved.');return;}
+    const live=(await read('cards')).filter(c=>c.favorite);
+    if(live.length!==cards.length||live.some(c=>!cards.some(x=>x.id===c.id&&x.created===c.created)))throw Error('Favorites changed; export a new backup first.');
+    await writeArchive([],cards.map(c=>c.id));showFavorites=true;archiveStatus('Gallery purged. Keep the backup file to restore it.');opts.notify('Favorites purged · Recent preserved');
+  }
+  function chooseArchive(intent){
+    if(archiveBusy)return;
+    archiveIntent=intent;const input=el('shelf-backup-file');input.value='';
+    if(intent==='purge')archiveStatus('Choose the exported backup file to verify before purging.');
+    input.click();
+  }
+  el('shelf-export-all').addEventListener('click',()=>{
+    if(archiveBusy)return;
+    setArchiveBusy(true);
+    enqueue(async()=>{try{await exportFavorites();}catch(e){archiveStatus(e.message||'Export failed. Favorites preserved.');}finally{setArchiveBusy(false);}},true);
+  });
+  el('shelf-import-all').addEventListener('click',()=>chooseArchive('import'));
+  el('shelf-purge-all').addEventListener('click',()=>chooseArchive('purge'));
+  el('shelf-backup-file').addEventListener('change',e=>{
+    const file=e.target.files?.[0],intent=archiveIntent;e.target.value='';if(!file||archiveBusy)return;
+    setArchiveBusy(true);archiveStatus('Checking backup…');
+    enqueue(async()=>{try{const items=await getArchive(file);if(intent==='purge')await purgeFavorites(items);else await importFavorites(items);}
+      catch(err){archiveStatus(err.message||'Backup could not be processed. No favorites were removed.');}
+      finally{setArchiveBusy(false);}},true);
+  });
   const refreshSafe=()=>refresh().catch(()=>{el('shelf-count').textContent='Storage unavailable';});
   el('favorite-current').addEventListener('click',()=>capture(true));
   for(const id of ['adeptQuickFavorite','acolyteQuickFavorite'])el(id).addEventListener('click',()=>capture(true));
