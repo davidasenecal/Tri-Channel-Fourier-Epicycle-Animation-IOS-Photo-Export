@@ -1709,6 +1709,15 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 .favorites-export-status{margin:3px 0;padding:0 3px;font:12px/1.4 system-ui,sans-serif;color:#e4bd85}
 .favorites-export-status[hidden]{display:none!important}
 
+
+/* Favorites transfer is a focused task, independent of the current artwork. */
+#adeptWorkspace:not([data-task="sendFavorites"]) #adeptFavoritesSend,
+#explorerPanel:not([data-task="sendFavorites"]) > [data-intent="sendFavorites"]{display:none!important}
+.favorites-send-panel{display:grid;grid-template-columns:1fr!important;gap:7px;padding:10px;border:1px solid var(--mode-section-line,var(--border-subtle));border-radius:8px}
+.favorites-send-panel p{margin:0;font-size:13px;line-height:1.4}
+.favorites-send-panel button{width:100%;min-height:42px;white-space:nowrap;font-size:clamp(10px,3.05vw,13px)}
+.favorites-send-panel [data-send-favorites-count]{color:var(--text-muted)}
+
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -1771,6 +1780,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       <option value="create">Generate Sigil</option>
       <option value="transfer" data-needs-design>Make 4 Variations</option>
       <option value="send" data-needs-design>Send to Aetheric Loom</option>
+      <option value="sendFavorites">Send All Favorites to Aetheric Loom</option>
       <option value="motion" data-needs-design>Edit Sigil Video</option>
       <option value="history">Favorites &amp; History</option>
       <option value="record" data-needs-design>Record</option>
@@ -1878,6 +1888,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
     <p class="favorites-export-status" data-favorites-export-status role="status" aria-live="polite" hidden></p>
       </div>
     </details>
+    <div data-intent="sendFavorites" class="explorer-actions favorites-send-panel"><p class="ui-guidance">Send copies of your saved favorites. Choose up to 12 for remixing in Aetheric Loom.</p><button class="primary" type="button" data-send-all-favorites disabled>Send All Favorites to Aetheric Loom</button><p data-send-favorites-count role="status"></p></div>
     <div data-intent="save" class="explorer-actions"><button id="explorerSave" class="primary requires-sigil" type="button" aria-label="Save Artwork">Save Artwork</button></div>
     <div data-intent="load" class="explorer-actions"><button id="explorerLoadSettings" type="button">Load Sigil Settings</button></div>
     <div data-intent="record" class="acolyte-record">
@@ -1920,12 +1931,14 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         <option value="refine">Edit Sigil</option>
         <option value="transfer" data-needs-design>Make 4 Variations</option>
         <option value="send" data-needs-design>Send to Aetheric Loom</option>
+      <option value="sendFavorites">Send All Favorites to Aetheric Loom</option>
         <option value="history">Favorites &amp; History</option>
         <option value="record">Record</option>
         <option value="save">Save</option><option value="load">Load</option><option value="export">Export</option>
         <option value="studio">Studio Settings</option>
       </select>
     </label>
+    <div class="favorites-send-panel" id="adeptFavoritesSend"><p class="ui-guidance">Send copies of your saved favorites. Choose up to 12 for remixing in Aetheric Loom.</p><button class="primary" type="button" data-send-all-favorites disabled>Send All Favorites to Aetheric Loom</button><p data-send-favorites-count role="status"></p></div>
     <div class="header-top">
       <div class="quick-actions">
         <button id="randomizeBtn" class="accent">Randomize Sigil</button>
@@ -10347,7 +10360,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   const LOOM_TAB_NAME = 'AethericLoomCompanion';
   let loomWindow = null;
   var pendingLoomTransfer = null;
-  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=32';
+  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=33';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -10359,13 +10372,13 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const tab=window.open('',LOOM_TAB_NAME);
     if(!tab)return null;
     loomWindow=tab;
-    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=32');}catch(_){}
+    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=33');}catch(_){}
     return tab;
   }
 
   function offerLoomReplacement(packet,slots){
     const modal=$id('loomReplaceModal'),grid=$id('loomReplacementSlots');grid.replaceChildren();
-    const choices=Array.isArray(slots)?slots.filter(x=>x&&/^[A-D]$/.test(x.label)&&Number.isInteger(x.revision)):[];
+    const choices=Array.isArray(slots)?slots.filter(x=>x&&/^[A-L]$/.test(x.label)&&Number.isInteger(x.revision)):[];
     if(!choices.length){showToast('Aetheric Loom is full. Clear or swap a source, then send again.');return;}
     choices.forEach(choice=>{
       const btn=document.createElement('button');btn.type='button';btn.textContent='Replace '+choice.label+' · '+String(choice.name||'Existing source').slice(0,45);
@@ -10423,7 +10436,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       finishLoomTransfer('Four designs sent to Aetheric Loom · Sources A–D');
       if(msg.persisted===true)goToLoom();
       else showToast('Designs received, but the local session could not be saved. Keep the receiving tab open.');
-    } else if (msg.ok && p.count === 1 && /^[A-D]$/.test(msg.slot)) {
+    } else if (msg.ok && p.count === 1 && /^[A-L]$/.test(msg.slot)) {
       finishLoomTransfer('Sent to Aetheric Loom · Source ' + msg.slot);
       if(msg.persisted===true)goToLoom();
       else showToast('Design received, but the local session could not be saved. Keep the receiving tab open.');
@@ -10483,7 +10496,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=32');
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=33');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
@@ -10567,6 +10580,8 @@ function makeCompositionShelf(opts){
     const token=++viewToken,all=await read('cards');if(token!==viewToken)return;
     const fav=all.filter(c=>c.favorite).length,rec=all.length-fav;
     el('shelf-count').textContent=rec+' recent · '+fav+' saved';
+    for(const b of document.querySelectorAll('[data-send-all-favorites]'))b.disabled=fav===0||archiveBusy||favoritesSending;
+    for(const n of document.querySelectorAll('[data-send-favorites-count]'))if(!favoritesSending)n.textContent=fav+' favorites available';
     for(const button of document.querySelectorAll('[data-favorites-export]'))button.disabled=fav===0||archiveBusy;
     if(!el('composition-shelf').open)return;
     el('shelf-backup-tools').hidden=!showFavorites;
@@ -10727,7 +10742,14 @@ function makeCompositionShelf(opts){
   el('composition-shelf').addEventListener('toggle',refreshSafe);
   el('shelf-recent').addEventListener('click',()=>{showFavorites=false;refreshSafe();});
   el('shelf-favorites').addEventListener('click',()=>{showFavorites=true;refreshSafe();});
-  refreshSafe();return {capture,level:()=>Number(level.value)||2,refresh:refreshSafe};
+  async function listFavorites(){
+    await queue;
+    const cards=(await read('cards')).filter(c=>c.favorite).sort((a,b)=>b.created-a.created);
+    const items=[];
+    for(const card of cards){const payload=await read('payloads',card.id);if(!payload)throw Error('A favorite is missing its saved design. No favorites were changed.');items.push({id:card.id,label:card.label,thumb:card.thumb,created:card.created,entry:payload});}
+    return items;
+  }
+  refreshSafe();return {capture,level:()=>Number(level.value)||2,refresh:refreshSafe,listFavorites};
 }
 
   function mixVariationColor(hex,target,t){
@@ -10736,6 +10758,7 @@ function makeCompositionShelf(opts){
   }
   let sigilShelfTimer=0;
   let sigilShelf=null;
+  let favoritesSending=false;
   function scheduleSigilShelf(){
     if(quadTileMode)return;
     clearTimeout(sigilShelfTimer);sigilShelfTimer=setTimeout(()=>{if(sigilShelf)sigilShelf.capture();},280);
@@ -10755,6 +10778,24 @@ function makeCompositionShelf(opts){
       finally{historyRestoring=false;historyUI();}
     }
   });
+  async function sendAllFavoritesToLoom(){
+    if(favoritesSending||pendingLoomTransfer||isRecordingVideo||quadRecording||!sigilShelf)return;
+    favoritesSending=true;
+    const buttons=[...document.querySelectorAll('[data-send-all-favorites]')];
+    const statuses=[...document.querySelectorAll('[data-send-favorites-count]')];
+    buttons.forEach(b=>b.disabled=true);statuses.forEach(n=>n.textContent='Preparing saved favorites…');
+    try{
+      const favorites=await sigilShelf.listFavorites();
+      if(!favorites.length)throw Error('Save a favorite first.');
+      const id=newLoomId(),packet={version:1,id,kind:'favorites',favorites,main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
+      await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Please retry.');
+      rememberSigilComposition();
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=33');url.searchParams.set('packet',id);
+      statuses.forEach(n=>n.textContent='Opening Aetheric Loom…');location.assign(url.href);
+    }catch(e){showToast(e.message||'Favorites could not be sent.');statuses.forEach(n=>n.textContent=e.message||'Transfer failed.');}
+    finally{favoritesSending=false;sigilShelf.refresh();}
+  }
+  for(const button of document.querySelectorAll('[data-send-all-favorites]'))button.addEventListener('click',sendAllFavoritesToLoom);
   // Initialize from URL permalink hash if present, otherwise load Plate I
   let roundtripRestore=null;
   if(!quadTileMode&&!location.hash){try{const raw=sessionStorage.getItem(SIGIL_SESSION_KEY);if(raw){roundtripRestore=JSON.parse(raw);sessionStorage.removeItem(SIGIL_SESSION_KEY);}}catch(_) {}}
