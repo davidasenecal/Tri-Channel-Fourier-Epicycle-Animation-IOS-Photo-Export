@@ -1039,6 +1039,29 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
 .roll-quick-actions .variation-control{background:var(--panel);border:1px solid #424849;padding:3px 8px;border-radius:6px}
 .roll-quick-actions .favorite-current{color:#edc285;background:#292722;border:1px solid #8e7958;border-radius:6px;font-size:12px;min-height:34px;white-space:nowrap;padding:4px 10px}
 #composition-tools{grid-template-columns:1fr}
+
+.shelf-backup-tools[hidden],#shelf-backup-file[hidden],#shelf-backup-status[hidden]{display:none!important}
+.shelf-backup-tools{display:grid;gap:5px;padding:0 0 7px;border-bottom:1px solid #424849}
+.shelf-backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#shelf-backup-tools button{min-width:0;height:auto!important;min-height:40px;font:600 12px/1.2 system-ui,sans-serif;white-space:nowrap;padding:5px 6px}
+#shelf-backup-tools #shelf-export-all{color:#a5cec7;background:#293d3a;border-color:#557d75}
+#shelf-backup-tools .shelf-purge{justify-self:end;min-height:34px;border:1px solid transparent;background:transparent;color:#b8a9a2;font-weight:500}
+#shelf-backup-tools .shelf-purge:focus-visible,#shelf-backup-tools .shelf-purge:hover{background:#342827;color:#f1c6bb;border-color:#805d55}
+#shelf-backup-tools #shelf-backup-status{font:12px/1.4 system-ui,sans-serif;color:#e4bd85;margin:0;padding:3px 2px}
+@media(max-width:380px){#shelf-backup-tools button{font-size:11px;padding-inline:4px}}
+
+
+.loom-intent-control{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;padding:5px 8px;min-height:46px;border:1px solid #506e67;border-radius:8px;background:var(--bg-surface);color:var(--cyan);font:650 14px/1.2 var(--font-sans);white-space:nowrap}
+#loomTask{min-width:0;width:100%;height:34px;padding:4px 22px 4px 8px;color:var(--text);background:var(--bg-elevated);border:1px solid var(--border);border-radius:5px;font:600 13px/1.2 var(--font-sans);text-overflow:ellipsis}
+.tabs.loom-quick-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.loom-quick-actions #favorite-current{color:var(--gold);border:1px solid #725d40;background:#292722;font-size:13px}
+[data-loom-task][hidden]{display:none!important}
+.roll-quick-actions{display:block;padding:0}
+.roll-quick-actions .variation-control{padding:5px 8px;background:var(--bg-surface)}
+.roll-quick-actions #variation-level{min-height:32px}
+[data-loom-task="color"] .quick-bg-blend-bar,[data-loom-task="color"] .quick-swatch-strip{padding-inline:0}
+[data-loom-task="record"] #btn-rec,[data-loom-task="save"] #btn-png{width:100%;min-height:44px}
+@media(max-width:380px){.loom-intent-control{font-size:13px;gap:5px}#loomTask{font-size:12px;padding-left:5px}.loom-quick-actions #favorite-current{font-size:12px}}
 </style>
 </head>
 <body class="pinned-stage creator-expanded">
@@ -1068,7 +1091,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
     <div id="direct-handoff-status" role="status" aria-live="polite"><div id="direct-handoff-message"></div><button id="direct-handoff-retry" type="button" hidden>Retry transfer</button><button id="direct-handoff-dismiss" type="button" hidden>Dismiss</button></div>
     <dialog id="direct-handoff-choice" aria-labelledby="direct-handoff-title"><h2 id="direct-handoff-title">Choose a source</h2><p id="direct-handoff-instruction" class="ui-guidance"></p><div class="handoff-options" id="direct-handoff-options"></div></dialog>
     <nav class="companion-nav" aria-label="Companion instrument and artist website">
-      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=29" target="_self">Open Sigil Engine</a>
+      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=30" target="_self">Open Sigil Engine</a>
       <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
     </nav>
 
@@ -1105,30 +1128,35 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
         </div>
 
         <!-- 5. Roll, Undo and Tab Navigation -->
-        <div class="tabs" role="tablist">
-          <button class="tab-btn active" type="button" data-tab="fx">Mix</button>
-          <button class="tab-btn" type="button" data-tab="slice">Slice</button>
-          <button class="tab-btn" type="button" data-tab="export">Export</button>
+        <div class="tabs loom-quick-actions" role="group" aria-label="Creative actions">
+          <button id="favorite-current" class="tab-btn quick-favorite" type="button">☆ Favorite</button>
+          <button id="btn-roll-locks" class="tab-btn" type="button" aria-controls="roll-locks-panel" aria-expanded="false">Locks</button>
           <button id="btn-undo" class="tab-btn" type="button" disabled>Undo</button>
           <button id="btn-roll-nav" class="tab-btn roll-tab" type="button">Roll</button>
-          <button id="btn-roll-locks" class="tab-btn" type="button" aria-controls="roll-locks-panel" aria-expanded="false">Locks</button>
         </div>
-        <div class="roll-quick-actions" aria-label="Randomization options">
-    <label class="variation-control" for="variation-level">Variation <select id="variation-level"><option value="1">Subtle</option><option value="2" selected>Balanced</option><option value="3">Radical</option></select></label>
-    <button id="favorite-current" class="favorite-current" type="button">☆ Favorite</button>
-        </div>
-        <div class="quick-bg-blend-bar" aria-label="Background color and blend mode">
-          <button id="quick-bg-chip" class="quick-bg-chip" type="button" title="Cycle background swatch" style="background:#f2eadb;"></button>
-          <input id="bg-picker" class="bg-color-input" type="color" value="#f2eadb" aria-label="Background Color Picker" title="Pick custom background color" />
-          <button id="btn-match-bg-top" class="quick-match-btn" type="button">Match BG</button>
-          <select id="blend-select-top" class="quick-blend-select" aria-label="Global Blend Mode"></select>
-        </div>
-        <div id="quick-swatch-strip" class="quick-swatch-strip" aria-label="Background color presets"></div>
       </div>
 
       <!-- Inspector Panels Column -->
       <div class="panels-column">
-        <details id="roll-locks-panel" class="glass-group roll-lock-panel">
+        <label class="loom-intent-control" for="loomTask"><span>I want to…</span>
+          <select id="loomTask" aria-label="I want to">
+            <option value="roll">Randomize</option>
+            <option value="sources">Load</option>
+            <option value="motion">Edit Sigil Video</option>
+            <option value="color">Color &amp; Blend</option>
+            <option value="slice">Slice</option>
+            <option value="effects">Live Effects</option>
+            <option value="sound">Sound</option>
+            <option value="history">Favorites &amp; History</option>
+            <option value="record">Record</option>
+            <option value="save">Save</option>
+            <option value="export">Export</option>
+          </select>
+        </label>
+        <div class="roll-quick-actions" data-loom-task="roll">
+          <label class="variation-control" for="variation-level">Variation strength <select id="variation-level"><option value="1">Subtle</option><option value="2" selected>Balanced</option><option value="3">Radical</option></select></label>
+        </div>
+        <details id="roll-locks-panel" class="glass-group roll-lock-panel" data-loom-task="roll">
           <summary><span>Roll locks</span><span id="roll-lock-count" class="card-meta" aria-live="polite">0 of 4 locked</span></summary>
           <div class="details-body roll-lock-body">
             <div class="roll-lock-grid" role="group" aria-label="Settings preserved during Roll">
@@ -1140,19 +1168,25 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
             <div class="roll-lock-footer"><span class="ui-guidance">Locks preserve settings when rolling. Manual edits still work.</span><button class="roll-lock-clear" id="btn-clear-roll-locks" type="button" hidden>Clear locks</button></div>
           </div>
         </details>
-<div id="composition-tools" class="composition-tools">
+<div id="composition-tools" class="composition-tools" data-loom-task="history">
     <details id="composition-shelf">
       <summary><span>Composition history</span><span id="shelf-count" style="margin-left:auto;color:#b9bfbc;font-size:12px"></span></summary>
       <div class="shelf-body">
         <div class="shelf-tabs" role="group" aria-label="Composition collection"><button id="shelf-recent" type="button" aria-pressed="true">Recent</button><button id="shelf-favorites" type="button" aria-pressed="false">Favorites</button></div>
+        <div id="shelf-backup-tools" class="shelf-backup-tools" hidden>
+          <div class="shelf-backup-actions"><button id="shelf-export-all" type="button">Export All Favorites</button><button id="shelf-import-all" type="button">Import Favorites</button></div>
+          <button id="shelf-purge-all" class="shelf-purge" type="button">Purge Favorites…</button>
+          <input id="shelf-backup-file" type="file" accept=".json,application/json" hidden>
+          <p id="shelf-backup-status" role="status" aria-live="polite" hidden></p>
+        </div>
         <div id="shelf-grid" class="shelf-grid" aria-live="polite"></div>
       </div>
     </details>
   </div>
         <!-- TAB 1: FX & REMIX -->
-        <section class="tab-panel active" id="panel-fx">
+        <section class="tab-panel" id="panel-fx">
           <!-- Lowered Sources (A–D) & Feathered Paper Luma-Key -->
-          <div class="glass-group">
+          <div class="glass-group" data-loom-task="sources">
             <div class="card-header">
               <span class="card-title">Source media · A–D</span>
               <span id="sources-count" class="card-meta">0/4</span>
@@ -1165,7 +1199,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
             </div>
           </div>
           <!-- Dynamics Card above DJ Pads -->
-          <div class="glass-group">
+          <div class="glass-group" data-loom-task="motion">
             <div class="card-header">
               <span class="card-title">Motion &amp; symmetry</span>
               <span id="val-tempo-sum" class="card-meta mono">1.00×</span>
@@ -1195,14 +1229,24 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
                 </select>
               </div>
             </div>
+
+          </div>
+
+          <div class="glass-group" data-loom-task="color"><div class="card-header"><span class="card-title">Color &amp; blend</span></div>
+        <div class="quick-bg-blend-bar" aria-label="Background color and blend mode">
+          <button id="quick-bg-chip" class="quick-bg-chip" type="button" title="Cycle background swatch" style="background:#f2eadb;"></button>
+          <input id="bg-picker" class="bg-color-input" type="color" value="#f2eadb" aria-label="Background Color Picker" title="Pick custom background color" />
+          <button id="btn-match-bg-top" class="quick-match-btn" type="button">Match BG</button>
+          <select id="blend-select-top" class="quick-blend-select" aria-label="Global Blend Mode"></select>
+        </div>
+        <div id="quick-swatch-strip" class="quick-swatch-strip" aria-label="Background color presets"></div>
             <div class="slider-box">
               <div class="slider-top"><span>BG Brightness / Darkness</span><span id="val-bg-shade" class="mono">0%</span></div>
               <input id="slider-bg-shade" type="range" min="-85" max="85" step="1" value="0" />
             </div>
           </div>
-
           <!-- DJ Pads -->
-          <div class="glass-group">
+          <div class="glass-group" data-loom-task="effects">
             <div class="card-header">
               <span class="card-title">Performance pads</span>
               <span id="latch-label" class="card-meta mono">OFF</span>
@@ -1224,7 +1268,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
           </div>
 
           <!-- Collapsible Sound synthesis -->
-          <details class="glass-group">
+          <details id="loom-sound-panel" class="glass-group" data-loom-task="sound">
             <summary>
               <span>Sound synthesis</span>
               <span id="synth-readout" class="mono">D₁ · 220 HZ</span>
@@ -1318,26 +1362,25 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
 
         <!-- TAB 3: EXPORT -->
         <section class="tab-panel" id="panel-export">
-          <div class="glass-group">
-            <div class="card-header">
-              <span class="card-title">Export artwork</span>
-              <span class="card-meta mono">PNG · VIDEO</span>
-            </div>
-            <div class="row-grid-2">
-              <button id="btn-png" class="btn-export emerald" type="button">Save PNG</button>
-              <button id="btn-rec" class="btn-export primary" type="button">Record video</button>
-            </div>
+          <div class="glass-group" data-loom-task="record">
+            <div class="card-header"><span class="card-title">Record animation</span></div>
+            <button id="btn-rec" class="btn-export primary" type="button">Record video</button>
             <a id="dl-video" class="download-link" href="#" download="aetheric-loom-david-a-senecal.mp4">↓ Download Video</a>
-            <div class="card-header preset-heading"><span class="card-title">Preset library</span></div>
-            <div class="preset-name-row row-flex">
-              <input id="preset-name" class="text-input" type="text" placeholder="Preset name…" />
-              <button id="btn-save-preset" class="btn-export primary" type="button" style="min-height:32px;">Save</button>
-            </div>
-            <div class="row-grid-2">
-              <button id="btn-export-json" class="btn-export" type="button" style="min-height:32px;">Export JSON</button>
-              <button id="btn-import-json" class="btn-export" type="button" style="min-height:32px;">Import JSON</button>
-              <input id="loom-preset-input" type="file" accept=".json,application/json" class="sr-file-input" />
-            </div>
+          </div>
+          <div class="glass-group" data-loom-task="save">
+            <div class="card-header"><span class="card-title">Save artwork</span></div>
+            <button id="btn-png" class="btn-export emerald" type="button">Save PNG</button>
+            <div class="card-header preset-heading"><span class="card-title">Save preset</span></div>
+            <div class="preset-name-row row-flex"><input id="preset-name" class="text-input" type="text" placeholder="Preset name…" /><button id="btn-save-preset" class="btn-export primary" type="button">Save</button></div>
+          </div>
+          <div class="glass-group" data-loom-task="export">
+            <div class="card-header"><span class="card-title">Export preset library</span></div>
+            <button id="btn-export-json" class="btn-export" type="button">Export JSON</button>
+          </div>
+          <div class="glass-group" data-loom-task="sources">
+            <div class="card-header"><span class="card-title">Load presets</span></div>
+            <button id="btn-import-json" class="btn-export" type="button">Import JSON</button>
+            <input id="loom-preset-input" type="file" accept=".json,application/json" class="sr-file-input" />
             <div id="lib-list" class="lib-list"></div>
           </div>
         </section>
@@ -1395,7 +1438,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
         showDemos: true,
         pinned: true,
         creatorExpanded: (()=>{try{return localStorage.getItem("loom_view_v24")!=="large";}catch(_){return true;}})(),
-        tab: "fx",
+        tab: "roll",
         globalTime: 0,
         rotation: 0,
         rotSpeed: 0,
@@ -2290,11 +2333,23 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
       }
 
       /* Event Wiring */
-      document.querySelectorAll(".tab-btn[data-tab]").forEach((b) => b.addEventListener("click", () => {
-        state.tab = b.dataset.tab;
-        document.querySelectorAll(".tab-btn[data-tab]").forEach((x) => x.classList.toggle("active", x === b));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${state.tab}`));
-      }));
+      const LOOM_TASKS=["roll","sources","color","motion","slice","effects","sound","history","record","save","export"];
+      function setLoomTask(task,force=false){
+        const select=byId("loomTask");
+        if(task==="fx")task="sources";
+        if(!LOOM_TASKS.includes(task))task="roll";
+        if(!force&&byId("btn-rec").classList.contains("recording")&&task!=="record"){
+          select.value="record";toast("Stop recording before switching tasks.");return;
+        }
+        state.tab=task;select.value=task;document.body.dataset.loomTask=task;
+        const panels=["sources","color","motion","effects","sound"].includes(task)?["fx"]:task==="slice"?["slice"]:["record","save","export"].includes(task)?["export"]:[];
+        if(task==="sources")panels.push("export");
+        document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",panels.includes(p.id.slice(6))));
+        document.querySelectorAll("[data-loom-task]").forEach(el=>{el.hidden=el.dataset.loomTask!==task;});
+        if(task==="history")byId("composition-shelf").open=true;
+        if(task==="sound")byId("loom-sound-panel").open=true;
+      }
+      on("loomTask","change",e=>setLoomTask(e.target.value));
 
       on("btn-demos", "click", (e) => {
         state.showDemos = !state.showDemos;
@@ -2349,6 +2404,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
           loadFileIntoSlot(file, slot.id);
           imported++;
         }
+        if(imported) setLoomTask("sources");
         if (imported < files.length) toast("Sources full · Clear or swap a source to import more");
       }
       on("multi-file-input", "change", (e) => {
@@ -2439,8 +2495,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
         setText("val-tempo-sum",Number(state.tempo).toFixed(2)+"×");
         input("synth-scale",state.synthScale);input("synth-timbre",state.synthTimbre);input("synth-arp",state.synthArp);
         byId("btn-undo").disabled=!state.rollHistory.length;
-        document.querySelectorAll(".tab-btn[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===state.tab));
-        document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+state.tab));
+        setLoomTask(state.tab,true);
         state.pads={...state.padLatched}; syncPadUI(); applyTempoToVideos();
         rebuildCuts(state.sliceSeed);renderSlots();renderSwatches();renderSliceModes();resizeCanvas();
       }
@@ -2475,7 +2530,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
 
       // Receive a PNG snapshot directly from the companion Sigil Engine.
       const SIGIL_ORIGIN = location.origin;
-      const SIGIL_URL = new URL("./index44.html?v=29",location.href).href;
+      const SIGIL_URL = new URL("./index44.html?v=30",location.href).href;
       const LOOM_TAB_NAME = "AethericLoomCompanion";
       const sigilReturnLink = byId("return-to-sigil");
       sigilReturnLink.href = SIGIL_URL;
@@ -2635,7 +2690,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
           renderSlots();
           const persisted = await saveLoomSession(msg.id);
           finish({ ok: true, slot: slot.label, replaced: replacement, persisted });
-          toast("Sigil received · Source " + slot.label);
+          setLoomTask("sources");toast("Sigil received · Source " + slot.label);
         } catch (_) {
           finish({ ok: false, reason: "decode" });
           toast("Could not import the Sigil image. Existing sources preserved.");
@@ -2709,7 +2764,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
         frame.style.cssText="position:fixed;left:-2000px;top:0;width:320px;height:480px;border:0;pointer-events:none";
         try{
           const loaded=new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(Error("Could not load the companion renderer."));});
-          frame.src="./index44.html?quadTile=1&variationEngine=3&v=29";document.body.append(frame);
+          frame.src="./index44.html?quadTile=1&variationEngine=3&v=30";document.body.append(frame);
           await handoffTimeout(loaded,15000,"The companion renderer took too long to load. Retry the transfer.");
           const api=frame.contentWindow.__quadTileEngine;
           if(!api||typeof api.capture!=="function")throw Error("The companion renderer is not ready. Retry the transfer.");
@@ -2770,7 +2825,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
             const target=packet.count===4?state.slots[i]:slot;
             revokeSlotMedia(target);Object.assign(target,{hasVideo:true,enabled:true,name:entry.file.name,ext:"PNG",mediaType:"image",mediaFile:entry.file,blobUrl:entry.url,imageEl:entry.image,virtualTime:0});
           });
-          committed=true;renderSlots();
+          committed=true;renderSlots();setLoomTask("sources");
           const saved=await handoffTimeout(saveLoomSession(packet.id),12000,"Local save timed out. Your imported designs are open.");
           await finishURL();
           toast(packet.count===4?"Four designs received · Sources A–D":"Sigil received · Source "+slot.label);
@@ -2868,7 +2923,8 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
         shortcut.setAttribute("aria-label","Roll locks, "+n+" locked");
       }
       on("btn-roll-locks","click",()=>{
-        const panel=byId("roll-locks-panel");panel.open=!panel.open;
+        if(byId("btn-rec").classList.contains("recording")){toast("Stop recording before switching tasks.");return;}
+        const panel=byId("roll-locks-panel"),wasRoll=state.tab==="roll";setLoomTask("roll");panel.open=wasRoll?!panel.open:true;
         if(panel.open){const r=panel.getBoundingClientRect(),stage=document.querySelector(".stage-column").getBoundingClientRect();
           if(r.bottom>window.innerHeight||r.top<stage.bottom)panel.scrollIntoView({block:"end",behavior:"smooth"});}
       });
@@ -3258,7 +3314,7 @@ function makeCompositionShelf(opts){
     if(restoreBusy||!opts.ready())return Promise.resolve(false);
     let item;try{item=opts.capture();if(!item)return Promise.resolve(false);const key=item.key;if(!favorite&&key===lastKey)return Promise.resolve(false);lastKey=key;item.thumb=thumbnail(item.canvas);}catch(e){if(favorite)opts.notify('Could not capture composition.');return Promise.resolve(false);}
     return enqueue(async()=>{
-      const all=await read('cards');if(favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Remove a favorite first.');return false;}
+      const all=await read('cards');if(favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Export All Favorites, then purge or remove some favorites.');return false;}
       const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),card={id,thumb:item.thumb,label:item.label,created:Date.now(),favorite};
       const drop=all.filter(c=>!c.favorite).sort((a,b)=>b.created-a.created).slice(favorite?12:11).map(c=>c.id);
       await write(card,item.payload,drop);
@@ -3271,6 +3327,10 @@ function makeCompositionShelf(opts){
     const fav=all.filter(c=>c.favorite).length,rec=all.length-fav;
     el('shelf-count').textContent=rec+' recent · '+fav+' saved';
     if(!el('composition-shelf').open)return;
+    el('shelf-backup-tools').hidden=!showFavorites;
+    el('shelf-export-all').disabled=fav===0||archiveBusy;
+    el('shelf-purge-all').disabled=fav===0||archiveBusy;
+    el('shelf-import-all').disabled=archiveBusy;
     el('shelf-recent').setAttribute('aria-pressed',String(!showFavorites));el('shelf-favorites').setAttribute('aria-pressed',String(showFavorites));
     const grid=el('shelf-grid');grid.replaceChildren();
     const cards=all.filter(c=>c.favorite===showFavorites).sort((a,b)=>b.created-a.created);
@@ -3283,11 +3343,143 @@ function makeCompositionShelf(opts){
       const star=document.createElement('button');star.type='button';star.className='shelf-star'+(card.favorite?' is-removal':'');star.textContent=card.favorite?'Remove':'☆ Favorite';star.setAttribute('aria-label',(card.favorite?'Remove favorite ':'Favorite ')+card.label);
       star.addEventListener('click',async()=>{
         if(card.favorite&&!await confirmDestructive('Remove favorite?','This design will move to Recent history and will no longer be protected as a favorite.'))return;
-        enqueue(async()=>{const all=await read('cards');const fresh=all.find(c=>c.id===card.id);if(!fresh||fresh.favorite!==card.favorite)return;if(!fresh.favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Remove a favorite first.');return;}fresh.favorite=!fresh.favorite;const recent=all.filter(c=>c.id!==fresh.id&&!c.favorite);if(!fresh.favorite){fresh.created=Date.now();recent.push(fresh);}const drop=recent.sort((a,b)=>b.created-a.created).slice(12).map(c=>c.id);await write(fresh,undefined,drop);if(!fresh.favorite)opts.notify('Removed from Favorites · kept in Recent');await refresh();},true);
+        enqueue(async()=>{const all=await read('cards');const fresh=all.find(c=>c.id===card.id);if(!fresh||fresh.favorite!==card.favorite)return;if(!fresh.favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Export All Favorites, then purge or remove some favorites.');return;}fresh.favorite=!fresh.favorite;const recent=all.filter(c=>c.id!==fresh.id&&!c.favorite);if(!fresh.favorite){fresh.created=Date.now();recent.push(fresh);}const drop=recent.sort((a,b)=>b.created-a.created).slice(12).map(c=>c.id);await write(fresh,undefined,drop);if(!fresh.favorite)opts.notify('Removed from Favorites · kept in Recent');await refresh();},true);
       });
       tile.append(b,star);grid.append(tile);
     }
   }
+
+  // Portable, versioned full-library backup. Loom media is embedded in the file.
+  const FAVORITE_LIMIT=24,ARCHIVE_FORMAT='aetheric-favorites-v1';
+  let archiveBusy=false,archiveIntent='import';
+  const loomArchive=opts.key==='aetheric-loom-v24';
+  const archiveStatus=(message)=>{const node=el('shelf-backup-status');node.textContent=message;node.hidden=!message;};
+  function setArchiveBusy(on){archiveBusy=on;for(const id of ['shelf-export-all','shelf-import-all','shelf-purge-all'])el(id).disabled=on; if(!on)refreshSafe();}
+  function blobData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('Could not read imported media'));r.readAsDataURL(file);});}
+  async function encodePayload(p){
+    if(!loomArchive)return p;
+    if(!p||!Array.isArray(p.slots))throw Error('A favorite has unreadable settings');
+    const slots=[];
+    for(const slot of p.slots){const file=slot.file;slots.push({...slot,file:file instanceof Blob?{name:file.name||'Source media',type:file.type,size:file.size,lastModified:file.lastModified||0,data:await blobData(file)}:null});}
+    return {...p,slots};
+  }
+  function validThumb(t){return typeof t==='string'&&t.length<=1000000&&/^data:image[/](?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t);}
+  function validCard(c){return c&&typeof c.id==='string'&&/^[a-z0-9-]{1,100}$/i.test(c.id)&&typeof c.label==='string'&&c.label.length<=300&&Number.isFinite(c.created)&&validThumb(c.thumb)&&c.favorite===true;}
+  function decodeMedia(o){
+    if(o===null)return null;
+    if(!o||typeof o.name!=='string'||o.name.length>1000||typeof o.type!=='string'||!Number.isSafeInteger(o.size)||o.size<=0||typeof o.data!=='string')throw Error('Invalid media in backup');
+    const m=o.data.match(/^data:([^,]*);base64,([A-Za-z0-9+/=]+)$/);
+    if(!m)throw Error('Invalid embedded media');
+    const raw=atob(m[2]);if(raw.length!==o.size)throw Error('Incomplete embedded media');
+    const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+    return new File([bytes],o.name,{type:o.type,lastModified:Number(o.lastModified)||0});
+  }
+  function decodePayload(p){
+    if(!p||typeof p!=='object')throw Error('Missing favorite settings');
+    if(!loomArchive){
+      if(!p.state||!Array.isArray(p.segments)||!Array.isArray(p.anchors)||!p.centroid||typeof p.theme!=='string')throw Error('Invalid Sigil Engine favorite');
+      return p;
+    }
+    if(p.version!==1||!p.settings||!Array.isArray(p.slots)||p.slots.length!==4)throw Error('Invalid Aetheric Loom favorite');
+    return {...p,slots:p.slots.map(slot=>({...slot,file:decodeMedia(slot.file)}))};
+  }
+  async function getArchive(file){
+    if(!file)throw Error('Choose a favorites backup file');
+    let archive;try{archive=JSON.parse(await file.text());}catch(_){throw Error('Cannot read this JSON backup');}
+    if(archive.format!==ARCHIVE_FORMAT||archive.app!==opts.key||!Array.isArray(archive.favorites)||archive.favorites.length>FAVORITE_LIMIT)throw Error('This is not a compatible favorites backup for this app');
+    const unique=new Set(),items=[];
+    for(const item of archive.favorites){
+      if(!validCard(item.card)||unique.has(item.card.id))throw Error('Invalid or duplicate favorite');
+      unique.add(item.card.id);items.push({card:{...item.card,favorite:true},payload:decodePayload(item.payload)});
+    }
+    return items;
+  }
+  async function exportFavorites(){
+    const cards=(await read('cards')).filter(c=>c.favorite).sort((a,b)=>b.created-a.created);
+    if(!cards.length){archiveStatus('No favorites to export.');return;}
+    const parts=['{"format":'+JSON.stringify(ARCHIVE_FORMAT)+',"app":'+JSON.stringify(opts.key)+',"exportedAt":'+JSON.stringify(new Date().toISOString())+',"favorites":['];
+    for(let i=0;i<cards.length;i++){
+      archiveStatus('Backing up '+(i+1)+' of '+cards.length+' favorites…');
+      const payload=await read('payloads',cards[i].id);
+      if(payload===undefined)throw Error('A favorite is missing its settings. Nothing was removed.');
+      parts.push((i?',':'')+JSON.stringify({card:cards[i],payload:await encodePayload(payload)}));
+    }
+    parts.push(']}');const blob=new Blob(parts,{type:'application/json'}),url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=(loomArchive?'aetheric-loom':'sigil-engine')+'-favorites-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    archiveStatus(cards.length+' favorites exported. Save the file before purging.');opts.notify('Favorites backup ready');
+  }
+  async function writeArchive(items,remove=[]){
+    const db=await open();return new Promise((resolve,reject)=>{
+      const tx=db.transaction(['cards','payloads'],'readwrite'),cs=tx.objectStore('cards'),ps=tx.objectStore('payloads');
+      for(const id of remove){cs.delete(id);ps.delete(id);}
+      for(const item of items){cs.put(item.card);ps.put(item.payload,item.card.id);}
+      tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||Error('Browser storage full; no changes saved'));
+    });
+  }
+  async function importFavorites(items){
+    const cards=await read('cards'),byId=new Map(cards.map(c=>[c.id,c]));
+    const add=items.filter(x=>!byId.get(x.card.id)?.favorite);
+    const count=cards.filter(c=>c.favorite).length;
+    if(!add.length){archiveStatus('All favorites from this backup are already saved.');return;}
+    if(count+add.length>FAVORITE_LIMIT)throw Error('This backup would exceed 24 favorites. Back up and purge the current gallery first.');
+    await writeArchive(add);showFavorites=true;archiveStatus('Imported '+add.length+' favorites. Existing favorites preserved.');opts.notify('Favorites restored');
+  }
+  // Verify backup content against the current favorites before enabling a deliberate purge.
+  async function verifySnapshot(items,cards){
+    if(!cards.length||items.length!==cards.length)return false;
+    const byId=new Map(items.map(x=>[x.card.id,x]));
+    for(const card of cards){
+      const item=byId.get(card.id);
+      if(!item||item.card.created!==card.created||item.card.thumb!==card.thumb||item.card.label!==card.label)return false;
+      const current=await read('payloads',card.id);
+      if(!current)return false;
+      if(loomArchive){
+        if(JSON.stringify({...current,slots:current.slots.map(s=>({...s,file:null}))})!==JSON.stringify({...item.payload,slots:item.payload.slots.map(s=>({...s,file:null}))}))return false;
+        for(let i=0;i<current.slots.length;i++){
+          const a=current.slots[i].file,b=item.payload.slots[i].file;
+          if(Boolean(a)!==Boolean(b))return false;
+          if(a&&b){
+            if(a.size!==b.size||a.type!==b.type)return false;
+            // Check actual media in bounded chunks, not just filenames or lengths.
+            for(let offset=0;offset<a.size;offset+=1048576){
+              const x=new Uint8Array(await a.slice(offset,offset+1048576).arrayBuffer()),y=new Uint8Array(await b.slice(offset,offset+1048576).arrayBuffer());
+              if(x.length!==y.length||x.some((v,j)=>v!==y[j]))return false;
+            }
+          }
+        }
+      }else if(JSON.stringify(current)!==JSON.stringify(item.payload))return false;
+    }
+    return true;
+  }
+  async function purgeFavorites(items){
+    const cards=(await read('cards')).filter(c=>c.favorite);
+    if(!await verifySnapshot(items,cards))throw Error('Backup does not match the current gallery. Export all favorites again.');
+    if(!await confirmDestructive('Purge '+cards.length+' favorites?','Your selected backup matches the gallery. This removes all favorites from this browser, but keeps Recent history. You can import the backup later.','Purge Favorites')){archiveStatus('Purge cancelled. Favorites preserved.');return;}
+    const live=(await read('cards')).filter(c=>c.favorite);
+    if(live.length!==cards.length||live.some(c=>!cards.some(x=>x.id===c.id&&x.created===c.created)))throw Error('Favorites changed; export a new backup first.');
+    await writeArchive([],cards.map(c=>c.id));showFavorites=true;archiveStatus('Gallery purged. Keep the backup file to restore it.');opts.notify('Favorites purged · Recent preserved');
+  }
+  function chooseArchive(intent){
+    if(archiveBusy)return;
+    archiveIntent=intent;const input=el('shelf-backup-file');input.value='';
+    if(intent==='purge')archiveStatus('Choose the exported backup file to verify before purging.');
+    input.click();
+  }
+  el('shelf-export-all').addEventListener('click',()=>{
+    if(archiveBusy)return;
+    setArchiveBusy(true);
+    enqueue(async()=>{try{await exportFavorites();}catch(e){archiveStatus(e.message||'Export failed. Favorites preserved.');}finally{setArchiveBusy(false);}},true);
+  });
+  el('shelf-import-all').addEventListener('click',()=>chooseArchive('import'));
+  el('shelf-purge-all').addEventListener('click',()=>chooseArchive('purge'));
+  el('shelf-backup-file').addEventListener('change',e=>{
+    const file=e.target.files?.[0],intent=archiveIntent;e.target.value='';if(!file||archiveBusy)return;
+    setArchiveBusy(true);archiveStatus('Checking backup…');
+    enqueue(async()=>{try{const items=await getArchive(file);if(intent==='purge')await purgeFavorites(items);else await importFavorites(items);}
+      catch(err){archiveStatus(err.message||'Backup could not be processed. No favorites were removed.');}
+      finally{setArchiveBusy(false);}},true);
+  });
   const refreshSafe=()=>refresh().catch(()=>{el('shelf-count').textContent='Storage unavailable';});
   el('favorite-current').addEventListener('click',()=>capture(true));
   el('composition-shelf').addEventListener('toggle',refreshSafe);
@@ -3320,6 +3512,7 @@ function makeCompositionShelf(opts){
       renderSliceModes();
       renderRollLocks();
       renderLib();
+      setLoomTask(state.tab,true);
       // Don't write an empty startup session before the saved one is loaded.
       if (new URLSearchParams(location.search).get("resume")==="1") sessionReady=restoreLoomSession();
       processDirectHandoff();
