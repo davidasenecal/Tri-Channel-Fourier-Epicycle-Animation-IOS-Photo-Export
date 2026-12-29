@@ -1157,6 +1157,22 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
 .compact-disclosure #reset-grade{justify-self:end}
 .gallery-tools{margin:0}
 .gallery-tools .gallery-management{display:grid;grid-template-columns:1fr 1fr}
+
+#empty-remix-actions[hidden],.gallery-loaded-badge[hidden],#btn-unlock[hidden],#btn-png[hidden]{display:none!important}
+body.no-remix-media .roll-quick-actions,body.no-remix-media #gradeDetails,body.no-remix-media #roll-locks-panel{display:none!important}
+body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
+#empty-remix-actions p{margin:0}
+.transferred-card .gallery-loaded-badge{display:block;color:#a4d4c9;background:#29483e;border-radius:4px;padding:3px 5px;font-size:10px;white-space:nowrap}
+#padsDetails.has-active-effects>summary{color:var(--gold)}
+#slice-mode-grid .slice-choice{display:flex;align-items:center;gap:7px;text-align:left;min-height:46px;padding:4px 5px;white-space:normal;text-transform:capitalize}
+.slice-choice canvas{width:50px;height:29px;flex:0 0 50px;border-radius:4px}
+.slice-choice span{min-width:0;line-height:1.15}
+.shelf-item-options{border:1px solid var(--border);border-radius:6px}
+.shelf-item-options summary{display:flex;justify-content:space-between;align-items:center;min-height:34px;padding:5px 7px;cursor:pointer;list-style:none;font-size:12px;color:var(--muted)}
+.shelf-item-options summary::-webkit-details-marker{display:none}
+.shelf-item-options summary:after{content:'+'}.shelf-item-options[open] summary:after{content:'−'}
+.shelf-item-options .shelf-star{margin:4px}
+#loom-rec-duration{min-height:36px}
 </style>
 </head>
 <body class="pinned-stage creator-expanded">
@@ -1255,15 +1271,10 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
             <option value="export">Export</option>
           </select>
         </label>
+        <div id="empty-remix-actions" class="glass-group" hidden><button id="empty-add-gallery" class="pill-btn active" type="button">Add Sigils from Gallery</button><p class="ui-guidance">Import media or choose designs to begin remixing.</p></div>
         <div class="roll-quick-actions" data-loom-task="roll">
           <label class="variation-control" for="variation-level">Variation strength <select id="variation-level"><option value="1">Subtle</option><option value="2" selected>Balanced</option><option value="3">Radical</option></select></label>
         </div>
-        <details class="glass-group remix-grade compact-disclosure" data-loom-task="grade" id="gradeDetails"><summary><span>Overall appearance</span></summary><div class="details-body"><button id="reset-grade" class="pill-btn" type="button">Reset</button>
-          <div class="slider-grid">
-            <div class="slider-box"><div class="slider-top"><label for="slider-contrast">Contrast</label><span id="val-contrast" class="mono">100%</span></div><input id="slider-contrast" type="range" min="25" max="200" step="1" value="100"></div>
-            <div class="slider-box"><div class="slider-top"><label for="slider-color-intensity">Color intensity</label><span id="val-color-intensity" class="mono">100%</span></div><input id="slider-color-intensity" type="range" min="0" max="250" step="1" value="100"></div>
-          </div>
-        </div></details>
         <details id="roll-locks-panel" class="glass-group roll-lock-panel" data-loom-task="roll">
           <summary><span>Roll locks</span><span id="roll-lock-count" class="card-meta" aria-live="polite">0 of 4 locked</span></summary>
           <div class="details-body roll-lock-body">
@@ -1276,6 +1287,12 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
             <div class="roll-lock-footer"><span class="ui-guidance">Balanced follows source palette and flow. Radical explores bold transformations. Locks preserve settings.</span><button class="roll-lock-clear" id="btn-clear-roll-locks" type="button" hidden>Clear locks</button></div>
           </div>
         </details>
+        <details class="glass-group remix-grade compact-disclosure" data-loom-task="grade" id="gradeDetails"><summary><span>Overall appearance</span></summary><div class="details-body"><button id="reset-grade" class="pill-btn" type="button">Reset</button>
+          <div class="slider-grid">
+            <div class="slider-box"><div class="slider-top"><label for="slider-contrast">Contrast</label><span id="val-contrast" class="mono">100%</span></div><input id="slider-contrast" type="range" min="25" max="200" step="1" value="100"></div>
+            <div class="slider-box"><div class="slider-top"><label for="slider-color-intensity">Color intensity</label><span id="val-color-intensity" class="mono">100%</span></div><input id="slider-color-intensity" type="range" min="0" max="250" step="1" value="100"></div>
+          </div>
+        </div></details>
 <section id="transferred-favorites" class="glass-group transferred-favorites" data-loom-task="sigilFavorites" hidden aria-label="Transferred Sigil Designs">
           <div class="card-header"><span class="card-title">Sigil Gallery</span><span id="transferred-count" class="card-meta" role="status">0 / 12 selected</span></div>
           <p class="ui-guidance" id="transferred-help">Choose saved designs to add to your remix. Your gallery stays intact.</p>
@@ -1377,7 +1394,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
             </div>
             <div class="row-flex">
               <button id="btn-latch" class="pill-btn" type="button" style="flex:1;">Latch Mode: OFF</button>
-              <button id="btn-unlock" class="pill-btn" type="button" style="flex:1;">Unlock All</button>
+              <button id="btn-unlock" class="pill-btn" type="button" hidden style="flex:1;">Unlock All</button>
               <button id="btn-pingpong" class="pill-btn" type="button" style="flex:1;">Ping-Pong: OFF</button>
             </div>
           </div></details>
@@ -1479,14 +1496,13 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         <section class="tab-panel" id="panel-export">
           <div class="glass-group" data-loom-task="record">
             <div class="card-header"><span class="card-title">Record animation</span></div>
-            <button id="btn-rec" class="btn-export primary" type="button">Record video</button>
+            <label class="variation-control" for="loom-rec-duration">Clip duration <select id="loom-rec-duration"><option value="0">Manual stop</option><option value="5">5s</option><option value="10">10s</option><option value="15">15s</option><option value="30">30s</option></select></label><button id="btn-rec" class="btn-export primary" type="button">Record video</button>
             <a id="dl-video" class="download-link" href="#" download="aetheric-loom-david-a-senecal.mp4">↓ Download Video</a>
           </div>
           <div class="glass-group" data-loom-task="save">
             <div class="card-header"><span class="card-title">Save artwork</span></div>
             <button id="btn-png" class="btn-export emerald" type="button">Save PNG</button>
-            <div class="card-header preset-heading"><span class="card-title">Save preset</span></div>
-            <div class="preset-name-row row-flex"><input id="preset-name" class="text-input" type="text" placeholder="Preset name…" /><button id="btn-save-preset" class="btn-export primary" type="button">Save</button></div>
+            <details class="glass-group compact-disclosure"><summary>Save preset</summary><div class="details-body"><div class="preset-name-row row-flex"><input id="preset-name" class="text-input" type="text" placeholder="Preset name…" /><button id="btn-save-preset" class="btn-export primary" type="button">Save</button></div></div></details>
           </div>
           <div class="glass-group" data-loom-task="export">
             <div class="card-header"><span class="card-title">Export preset library</span></div>
@@ -1873,7 +1889,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
 
       function revokeSlotMedia(s) {
         s.mediaRevision = (s.mediaRevision || 0) + 1;
-        s.mediaFile = null;
+        s.mediaFile = null;s.galleryId=null;
         if (s.videoEl) {
           try { s.videoEl.pause(); s.videoEl.removeAttribute("src"); s.videoEl.load(); } catch (_) {}
           if (s.videoEl.parentNode) s.videoEl.parentNode.removeChild(s.videoEl);
@@ -2631,13 +2647,15 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
       }
       function renderSlots() {
         const loaded=state.slots.filter(s=>s.hasVideo),visible=sourceCardSlots(),enabled=loaded.filter(s=>s.enabled).length;
-        const count=loaded.length?(enabled===loaded.length?loaded.length+"/"+MAX_SLOTS:enabled+" active · "+loaded.length+"/"+MAX_SLOTS):visible.length?visible.filter(s=>s.enabled).length+" demos":"0/"+MAX_SLOTS;
+        const count=loaded.length?(enabled===loaded.length?loaded.length+"/"+MAX_SLOTS+" loaded":enabled+" active · "+loaded.length+"/"+MAX_SLOTS+" loaded"):visible.length?visible.filter(s=>s.enabled).length+" demos":"0/"+MAX_SLOTS+" loaded";
         setText("sources-count", count);
         byId("btn-view-active").setAttribute("aria-label","View Imported Content · "+loaded.length+" of "+MAX_SLOTS+" loaded");
         byId("source-empty").hidden=visible.length>0;
         byId("source-guidance").hidden=!visible.length;
         byId("btn-clear-slots").hidden=!loaded.length&&!demosAvailable();
         byId("btn-add-sources").disabled=loaded.length>=MAX_SLOTS;
+        syncMediaTaskUI();
+        if(state.tab==="sigilFavorites")renderTransferredFavorites();
         const grid=byId("slot-grid");
         // Avoid preparing thumbnail canvases in unrelated tasks.
         if(byId("active-sources-panel").hidden||!byId("active-sources-panel").open){grid.replaceChildren();return;}
@@ -2659,7 +2677,8 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
             if(s.videoEl){if(s.enabled&&state.playing)safeInlinePlay(s.videoEl,s);else try{s.videoEl.pause();}catch(_){}}
             label();
             const n=state.slots.filter(x=>x.hasVideo&&x.enabled).length;
-            setText("sources-count",loaded.length?(n===loaded.length?loaded.length+"/"+MAX_SLOTS:n+" active · "+loaded.length+"/"+MAX_SLOTS):visible.filter(x=>x.enabled).length+" demos");
+            setText("sources-count",loaded.length?(n===loaded.length?loaded.length+"/"+MAX_SLOTS+" loaded":n+" active · "+loaded.length+"/"+MAX_SLOTS+" loaded"):visible.filter(x=>x.enabled).length+" demos");
+            syncMediaTaskUI();
             scheduleLoomSessionSave();renderComposite();
           });
           if(s.hasVideo){
@@ -2713,12 +2732,33 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         syncQuickBlendUI();
       }
 
+      function drawSliceDiagram(canvas,mode){
+        const c=canvas.getContext("2d");if(!c)return;
+        const w=72,h=42;canvas.width=w;canvas.height=h;
+        c.fillStyle="#243332";c.fillRect(0,0,w,h);c.strokeStyle="#a3cabe";c.lineWidth=1.1;
+        const line=(x,y,X,Y)=>{c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke();};
+        const ring=(rx,ry)=>{c.beginPath();c.ellipse(w/2,h/2,rx,ry,0,0,Math.PI*2);c.stroke();};
+        if(mode==="off"){c.strokeRect(10,7,w-20,h-14);return;}
+        if(/rings|contours/.test(mode)){for(let r=7;r<45;r+=8)ring(r,mode==="elliptic-contours"?r*.55:r);if(mode==="astrolabe-rings")line(0,h/2,w,h/2);return;}
+        if(mode==="spiral-blades"){for(let i=0;i<6;i++){c.beginPath();for(let j=0;j<=35;j++){const r=j*1.5,a=i*Math.PI/3+j*.045,x=w/2+r*Math.cos(a),y=h/2+r*Math.sin(a);if(j===0)c.moveTo(x,y);else c.lineTo(x,y);}c.stroke();}return;}
+        if(mode==="hex-tess"){for(let y=-5;y<h+10;y+=13)for(let x=-6;x<w+12;x+=22){c.beginPath();for(let j=0;j<6;j++){const a=j*Math.PI/3,X=x+((Math.round(y/13)&1)?11:0)+8*Math.cos(a),Y=y+8*Math.sin(a);if(j===0)c.moveTo(X,Y);else c.lineTo(X,Y);}c.closePath();c.stroke();}return;}
+        if(/wedges|burst|blades/.test(mode)){for(let i=0;i<12;i++){const a=i*Math.PI/6;line(w/2,h/2,w/2+55*Math.cos(a),h/2+55*Math.sin(a));}return;}
+        if(/flowing|wave|spiral/.test(mode)){for(let j=-2;j<7;j++){c.beginPath();for(let x=0;x<=w;x+=2){const y=j*8+4*Math.sin(x*.12+j*.6);if(x===0)c.moveTo(x,y);else c.lineTo(x,y);}c.stroke();}return;}
+        if(/horizontal|venetian|line-slice/.test(mode)){for(let y=7;y<h;y+=7)line(0,y,w,y);return;}
+        if(mode==="vertical-strips"){for(let x=8;x<w;x+=8)line(x,0,x,h);return;}
+        if(/diagonal/.test(mode)){for(let k=-40;k<85;k+=12)line(k,0,k+42,h);return;}
+        if(/chevron/.test(mode)){for(let y=-12;y<52;y+=10){line(0,y,w/2,y+15);line(w/2,y+15,w,y);}return;}
+        if(/triangular|hex|voronoi/.test(mode)){for(let y=0;y<55;y+=13){line(0,y,w,y);for(let x=-13;x<w;x+=20){line(x,y,x+10,y+13);line(x+10,y+13,x+20,y);}}return;}
+        if(/asymmetric|bsp|masonry|quadtree|terraces/.test(mode)){for(let y=0;y<h;y+=14){line(0,y,w,y);for(let x=(y%3)*8;x<w;x+=19)line(x,y,x,y+14);}return;}
+        for(let x=0;x<w;x+=12)line(x,0,x,h);for(let y=0;y<h;y+=10)line(0,y,w,y);
+      }
       function renderSliceModes() {
         setText("slice-active-label", state.sliceMode.toUpperCase());
         const grid = byId("slice-mode-grid");
         grid.innerHTML = SLICE_MODES.filter(m=>m!=="star-burst"||state.sliceMode===m).map((m) =>
-          `<button class="pill-btn ${state.sliceMode === m ? "active" : ""}" type="button" data-sm="${m}">${m}</button>`
+          `<button class="pill-btn slice-choice ${state.sliceMode === m ? "active" : ""}" type="button" data-sm="${m}" aria-pressed="${state.sliceMode===m}"><canvas aria-hidden="true"></canvas><span>${m.replace(/-/g," ")}</span></button>`
         ).join("");
+        grid.querySelectorAll("[data-sm]").forEach(b=>drawSliceDiagram(b.querySelector("canvas"),b.dataset.sm));
         grid.querySelectorAll("[data-sm]").forEach((b) => b.addEventListener("click", () => {
           state.sliceMode = b.dataset.sm;
           if (state.sliceMode !== "off") rebuildCuts(state.sliceSeed);
@@ -2784,10 +2824,26 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
 
       /* Event Wiring */
       const LOOM_TASKS=["roll","sources","sigilFavorites","color","motion","slice","effects","sound","history","record","save","presets","export"];
+      function mediaAvailable(){return state.slots.some(s=>s.hasVideo)||demosAvailable();}
+      function syncMediaTaskUI(){
+        const available=mediaAvailable(),recording=byId("btn-rec").classList.contains("recording");
+        document.body.classList.toggle("no-remix-media",!available);
+        for(const opt of byId("loomTask").options){
+          if(["motion","color","slice","effects","record"].includes(opt.value)){opt.disabled=!available&&!recording;opt.hidden=opt.disabled;}
+        }
+        byId("btn-roll-nav").disabled=!available;byId("favorite-current").disabled=!available;
+        byId("btn-png").hidden=!available;
+        byId("empty-remix-actions").hidden=available;
+        if(!available&&!recording&&["motion","color","slice","effects","record"].includes(state.tab)){
+          // Avoid recursively re-entering the task update from renderSlots.
+          state.tab="roll";setLoomTask("roll",true);
+        }
+      }
       function setLoomTask(task,force=false){
         const select=byId("loomTask");
         if(task==="fx")task="sources";
         if(!LOOM_TASKS.includes(task))task="roll";
+        if(!mediaAvailable()&&["motion","color","slice","effects","record"].includes(task)&&!byId("btn-rec").classList.contains("recording"))task="roll";
         if(!force&&byId("btn-rec").classList.contains("recording")&&task!=="record"){
           select.value="record";toast("Stop recording before switching tasks.");return;
         }
@@ -2812,6 +2868,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         }
       }
       on("loomTask","change",e=>setLoomTask(e.target.value));
+      on("empty-add-gallery","click",()=>setLoomTask("sigilFavorites"));
       on("btn-favorites-shortcut","click",()=>{if(byId("btn-rec").classList.contains("recording")){toast("Stop recording before switching tasks.");return;}setLoomTask("history");byId("shelf-favorites").click();});
       on("active-sources-panel","toggle",()=>renderSlots());
       on("btn-add-sources","click",()=>{const input=byId("multi-file-input");input.value="";input.click();});
@@ -2944,7 +3001,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         return { version: 1, revision: Date.now()+"-"+Math.random().toString(36).slice(2), handoffId: latestHandoffId,
           settings: JSON.parse(JSON.stringify(settings)),
           slots: state.slots.map(slot => ({
-            file: slot.hasVideo ? slot.mediaFile : null,
+            file: slot.hasVideo ? slot.mediaFile : null,galleryId:slot.hasVideo?slot.galleryId||null:null,
             enabled: slot.enabled, virtualTime: slot.videoEl ? (slot.videoEl.currentTime || 0) : slot.virtualTime,
             revision: slot.mediaRevision || 0
           })) };
@@ -3033,7 +3090,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
               await loadFileIntoSlot(file,i);
               if(slot.videoEl&&Number.isFinite(saved.virtualTime))slot.videoEl.addEventListener("loadedmetadata",()=>{try{slot.videoEl.currentTime=saved.virtualTime;}catch(_){}},{once:true});
             }else if(slot.hasVideo){revokeSlotMedia(slot);slot.hasVideo=false;slot.mediaType=null;slot.ext="";}
-            slot.enabled=saved.enabled!==false;slot.mediaRevision=saved.revision||0;
+            slot.enabled=saved.enabled!==false;slot.mediaRevision=saved.revision||0;slot.galleryId=slot.hasVideo&&typeof saved.galleryId==="string"?saved.galleryId:null;
           }
           syncRestoredSessionUI();
           if (record.slots.some(slot=>slot.file)) toast("Aetheric Loom session restored");
@@ -3396,6 +3453,14 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
       on("get-sigil-favorites","click",()=>fetchSigilCollection("favorites"));
       on("get-sigil-recent","click",()=>fetchSigilCollection("recent"));
       function favoritesStatus(message){const el=byId("transferred-status");el.textContent=message;el.hidden=!message;}
+      function galleryLoadedSlots(id){
+        return state.slots.filter(slot=>slot.hasVideo&&(slot.galleryId===id||slot.name==="Sigil-Favorite-"+id+".png"));
+      }
+      function updateGalleryCardLoaded(card){
+        const slots=galleryLoadedSlots(card.dataset.favoriteId),badge=card.querySelector(".gallery-loaded-badge");
+        if(badge){badge.hidden=!slots.length;badge.textContent=slots.length?"Loaded · "+slots.map(s=>s.label).join(", "):"";}
+        card.dataset.loaded=String(slots.length>0);
+      }
       function renderTransferredFavorites(){
         const grid=byId("transferred-gallery");if(!grid||state.tab!=="sigilFavorites")return;
         selectedFavorites=new Set([...selectedFavorites].filter(id=>transferredFavorites.some(item=>item.id===id)));
@@ -3414,7 +3479,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         byId("clear-transferred-selection").disabled=busy||!selectedFavorites.size;
         const cards=[...grid.querySelectorAll(".transferred-card")];
         if(galleryReady&&cards.length===transferredFavorites.length&&cards.length&&cards.every((card,i)=>card.dataset.favoriteId===transferredFavorites[i].id)){
-          cards.forEach(card=>{card.disabled=busy;card.setAttribute("aria-pressed",String(selectedFavorites.has(card.dataset.favoriteId)));});
+          cards.forEach(card=>{card.disabled=busy;card.setAttribute("aria-pressed",String(selectedFavorites.has(card.dataset.favoriteId)));updateGalleryCardLoaded(card);});
           return;
         }
         grid.replaceChildren();
@@ -3425,7 +3490,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
           button.setAttribute("aria-pressed",String(selectedFavorites.has(item.id)));
           button.setAttribute("aria-label","Select "+item.label+" · "+new Date(item.created).toLocaleString());
           const image=document.createElement("img");image.src=item.thumb;image.alt="";image.loading="lazy";image.decoding="async";
-          const caption=document.createElement("span");caption.textContent=item.label;button.append(image,caption);
+          const caption=document.createElement("span");caption.textContent=item.label;const badge=document.createElement("span");badge.className="gallery-loaded-badge";badge.hidden=true;button.append(image,caption,badge);updateGalleryCardLoaded(button);
           button.addEventListener("click",()=>{
             if(loadingFavorites||fetchingGallery||clearingGallery)return;
             if(selectedFavorites.has(item.id))selectedFavorites.delete(item.id);
@@ -3447,7 +3512,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         if(!sourcePlanUnchanged(plan))throw Error("Imported content changed during loading. Please retry.");
         plan.targets.forEach((slot,i)=>{
           revokeSlotMedia(slot);const item=prepared[i];
-          Object.assign(slot,{hasVideo:true,enabled:true,name:item.file.name,ext:"PNG",mediaType:"image",mediaFile:item.file,blobUrl:item.url,imageEl:item.image,virtualTime:0});
+          Object.assign(slot,{hasVideo:true,enabled:true,name:item.file.name,ext:"PNG",mediaType:"image",mediaFile:item.file,blobUrl:item.url,imageEl:item.image,virtualTime:0,galleryId:chosen[i].id});
         });
       }
       function revealLoadedGallerySources(targets){
@@ -3579,7 +3644,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
           }
           prepared.forEach((entry,i)=>{
             const target=plan?plan.targets[i]:slot;
-            revokeSlotMedia(target);Object.assign(target,{hasVideo:true,enabled:true,name:entry.file.name,ext:"PNG",mediaType:"image",mediaFile:entry.file,blobUrl:entry.url,imageEl:entry.image,virtualTime:0});
+            revokeSlotMedia(target);Object.assign(target,{hasVideo:true,enabled:true,name:entry.file.name,ext:"PNG",mediaType:"image",mediaFile:entry.file,blobUrl:entry.url,imageEl:entry.image,virtualTime:0,galleryId:packet.galleryItems?.[i]?.id||null});
           });
           committed=true;showOriginalSources(plan?plan.targets:[slot]);renderSlots();setLoomTask("sources");
           if(Array.isArray(packet.galleryItems)&&packet.galleryItems.length&&packet.galleryItems.every(validTransferredFavorite)){
@@ -3953,7 +4018,8 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
           p.setAttribute("aria-pressed", String(Boolean(state.pads[k])));
         });
         const lockedCount = Object.values(state.padLatched).filter(Boolean).length;
-        setText("latch-label", state.latchMode ? "LATCH ON" : (lockedCount ? `${lockedCount} LOCKED` : "OFF"));
+        const activeCount=Object.values(state.pads).filter(Boolean).length;byId("btn-unlock").hidden=!lockedCount;byId("padsDetails").classList.toggle("has-active-effects",activeCount>0);
+        setText("latch-label", state.latchMode ? "LATCH ON" : (lockedCount ? `${lockedCount} LOCKED` : activeCount ? `${activeCount} ACTIVE` : "OFF"));
         const reverseNow = Boolean(state.pads.reverse);
         const reverseEnded = previousReverse && !reverseNow;
         previousReverse = reverseNow;
@@ -4063,17 +4129,18 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
           recChunks = [];
           mr.ondataavailable = (ev) => { if (ev.data.size > 0) recChunks.push(ev.data); };
           mr.onstop = () => {
-            clearInterval(recTimer); badge.classList.remove("active"); btn.classList.remove("recording"); btn.textContent = "Record video";
+            clearInterval(recTimer);byId("loom-rec-duration").disabled=false; badge.classList.remove("active"); btn.classList.remove("recording"); btn.textContent = "Record video";
             const blob = new Blob(recChunks, { type: mr.mimeType || "video/webm" });
             if(dl.href.startsWith("blob:"))URL.revokeObjectURL(dl.href);
             dl.href = URL.createObjectURL(blob);recChunks=[];stream.getTracks().forEach(track=>track.stop());recCanvas.width=recCanvas.height=1;
             dl.download = (mr.mimeType || "").includes("mp4") ? "aetheric-loom-david-a-senecal.mp4" : "aetheric-loom-david-a-senecal.webm";
             dl.classList.add("visible"); toast("Video ready with creator footer");
           };
-          mr.start(200); recStart = Date.now(); badge.classList.add("active"); btn.classList.add("recording"); btn.textContent = "■ Stop Recording";
+          mr.start(200); recStart = Date.now();const seconds=Number(byId("loom-rec-duration").value)||0;byId("loom-rec-duration").disabled=true; badge.classList.add("active"); btn.classList.add("recording"); btn.textContent = "■ Stop Recording";
           recTimer = setInterval(() => {
             const s = Math.floor((Date.now() - recStart) / 1000);
             setText("rec-timer", `REC ${String((s / 60) | 0).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`);
+            if(seconds&&s>=seconds&&mr.state==="recording")mr.stop();
           }, 500);
         } catch (_) { toast("Recording unavailable"); }
       });
@@ -4245,7 +4312,7 @@ function makeCompositionShelf(opts){
         if(card.favorite&&!await confirmDestructive('Remove favorite?','This design will move to Recent history and will no longer be protected as a favorite.'))return;
         enqueue(async()=>{const all=await read('cards');const fresh=all.find(c=>c.id===card.id);if(!fresh||fresh.favorite!==card.favorite)return;if(!fresh.favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Export All Favorites, then purge or remove some favorites.');return;}fresh.favorite=!fresh.favorite;const recent=all.filter(c=>c.id!==fresh.id&&!c.favorite);if(!fresh.favorite){fresh.created=Date.now();recent.push(fresh);}const drop=recent.sort((a,b)=>b.created-a.created).slice(12).map(c=>c.id);await write(fresh,undefined,drop);if(!fresh.favorite)opts.notify('Removed from Favorites · kept in Recent');await refresh();},true);
       });
-      tile.append(b,star);grid.append(tile);
+      const options=document.createElement("details");options.className="shelf-item-options";const summary=document.createElement("summary");summary.textContent="More options";summary.setAttribute("aria-label","More options for "+card.label);options.append(summary,star);tile.append(b,options);grid.append(tile);
     }
   }
 
