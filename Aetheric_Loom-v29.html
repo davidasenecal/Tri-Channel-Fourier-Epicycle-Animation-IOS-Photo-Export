@@ -1088,6 +1088,9 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 #transferred-status{color:#dfb781}
 @media(max-width:360px){.transferred-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+.loom-intent-control{min-height:54px;padding:6px 9px;gap:10px;border:1.5px solid #a6cec4;background:#293d3a;color:#d3eae3;font-size:clamp(13px,3.8vw,16px);font-weight:750;box-shadow:inset 0 0 0 1px #ffffff08}
+#loomTask{height:auto;min-height:42px;font-size:clamp(13px,3.7vw,16px);font-weight:700;border-color:#84a99f;background:#242d2d}
 </style>
 </head>
 <body class="pinned-stage creator-expanded">
@@ -1117,7 +1120,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
     <div id="direct-handoff-status" role="status" aria-live="polite"><div id="direct-handoff-message"></div><button id="direct-handoff-retry" type="button" hidden>Retry transfer</button><button id="direct-handoff-dismiss" type="button" hidden>Dismiss</button></div>
     <dialog id="direct-handoff-choice" aria-labelledby="direct-handoff-title"><h2 id="direct-handoff-title">Choose a source</h2><p id="direct-handoff-instruction" class="ui-guidance"></p><div class="handoff-options" id="direct-handoff-options"></div></dialog>
     <nav class="companion-nav" aria-label="Companion instrument and artist website">
-      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=34" target="_self">Open Sigil Engine</a>
+      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=35" target="_self">Open Sigil Engine</a>
       <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
     </nav>
 
@@ -1168,7 +1171,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           <select id="loomTask" aria-label="I want to">
             <option value="roll">Randomize</option>
             <option value="sources">Load</option>
-            <option value="sigilFavorites">Sigil Favorites</option>
+            <option value="sigilFavorites">Sigil Gallery</option>
             <option value="motion">Edit Sigil Video</option>
             <option value="color">Color &amp; Blend</option>
             <option value="slice">Slice</option>
@@ -1195,11 +1198,11 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
             <div class="roll-lock-footer"><span class="ui-guidance">Locks preserve settings when rolling. Manual edits still work.</span><button class="roll-lock-clear" id="btn-clear-roll-locks" type="button" hidden>Clear locks</button></div>
           </div>
         </details>
-<section id="transferred-favorites" class="glass-group transferred-favorites" data-loom-task="sigilFavorites" hidden aria-label="Transferred Sigil Favorites">
-          <div class="card-header"><span class="card-title">Sigil Favorites</span><span id="transferred-count" class="card-meta" role="status">0 / 12 selected</span></div>
-          <p class="ui-guidance" id="transferred-help">Select the designs to remix. Loading replaces the current sources, not your saved favorites.</p>
+<section id="transferred-favorites" class="glass-group transferred-favorites" data-loom-task="sigilFavorites" hidden aria-label="Transferred Sigil Designs">
+          <div class="card-header"><span class="card-title">Sigil Gallery</span><span id="transferred-count" class="card-meta" role="status">0 / 12 selected</span></div>
+          <p class="ui-guidance" id="transferred-help">Select the designs to remix. Loading replaces the current sources, not your saved designs.</p>
           <div class="transferred-actions"><button id="select-all-transferred" class="pill-btn" type="button">Select All (up to 12)</button><button id="clear-transferred-selection" class="pill-btn" type="button">Clear Selection</button></div>
-          <div id="transferred-gallery" class="transferred-gallery" aria-label="Transferred favorites thumbnails"></div>
+          <div id="transferred-gallery" class="transferred-gallery" aria-label="Transferred Sigil thumbnails"></div>
           <button id="load-transferred" class="btn-export primary" type="button" disabled>Load Selected</button>
           <p id="transferred-status" role="status" aria-live="polite" hidden></p>
         </section>
@@ -2608,7 +2611,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 
       // Receive a PNG snapshot directly from the companion Sigil Engine.
       const SIGIL_ORIGIN = location.origin;
-      const SIGIL_URL = new URL("./index44.html?v=34",location.href).href;
+      const SIGIL_URL = new URL("./index44.html?v=35",location.href).href;
       const LOOM_TAB_NAME = "AethericLoomCompanion";
       const sigilReturnLink = byId("return-to-sigil");
       sigilReturnLink.href = SIGIL_URL;
@@ -2832,7 +2835,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         frame.style.cssText="position:fixed;left:-2000px;top:0;width:320px;height:480px;border:0;pointer-events:none";
         try{
           const loaded=new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(Error("Could not load the companion renderer."));});
-          frame.src="./index44.html?quadTile=1&handoffRender=1&variationEngine=3&v=34";document.body.append(frame);
+          frame.src="./index44.html?quadTile=1&handoffRender=1&variationEngine=3&v=35";document.body.append(frame);
           await handoffTimeout(loaded,15000,"The companion renderer took too long to load. Retry the transfer.");
           const api=frame.contentWindow.__quadTileEngine;
           if(!api||typeof api.capture!=="function")throw Error("The companion renderer is not ready. Retry the transfer.");
@@ -2892,7 +2895,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         }
         grid.replaceChildren();
         if(!galleryReady){const p=document.createElement("p");p.textContent=recovering?"Saved gallery preserved in recovery mode. Reopen normally to use it.":"Loading saved favorites…";grid.append(p);return;}
-        if(!transferredFavorites.length){const p=document.createElement("p");p.textContent="No transferred favorites yet. Send your favorites from Sigil Engine.";grid.append(p);return;}
+        if(!transferredFavorites.length){const p=document.createElement("p");p.textContent="No transferred designs yet. Send Recent or Favorites from Sigil Engine.";grid.append(p);return;}
         for(const item of transferredFavorites){
           const button=document.createElement("button");button.className="transferred-card";button.type="button";button.disabled=loadingFavorites;button.dataset.favoriteId=item.id;
           button.setAttribute("aria-pressed",String(selectedFavorites.has(item.id)));
@@ -2917,7 +2920,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         loadingFavorites=true;startupFlag(true);renderTransferredFavorites();
         const prepared=[];let committed=false;
         try{
-          if(state.slots.some(s=>s.hasVideo)&&!await confirmDestructive("Replace current sources?","Load "+chosen.length+" selected favorites into A–"+SLOT_LABELS[chosen.length-1]+". The current remix sources will be replaced. Saved favorites and transferred designs are preserved.","Load Selected"))return;
+          if(state.slots.some(s=>s.hasVideo)&&!await confirmDestructive("Replace current sources?","Load "+chosen.length+" selected "+(chosen.length===1?"favorite into A":"favorites into A–"+SLOT_LABELS[chosen.length-1])+". The current remix sources will be replaced. Saved favorites and transferred designs are preserved.","Load Selected"))return;
           const revisions=state.slots.map(s=>s.mediaRevision||0);
           const pngs=await renderHandoffEntries(chosen.map(item=>item.entry),favoritesStatus);
           favoritesStatus("Preparing "+chosen.length+" remix sources…");
@@ -2955,8 +2958,9 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           if(packet.main&&validHandoffEntry(packet.main.entry)){try{sessionStorage.setItem("sigil-engine-roundtrip-v43",JSON.stringify(packet.main));}catch(_){}}
           if(packet.kind==="favorites"){
             await mergeTransferredFavorites(packet.favorites);
-            setLoomTask("sigilFavorites");favoritesStatus(packet.favorites.length+" favorites received. Choose up to "+MAX_SLOTS+".");
-            await finishURL();toast(packet.favorites.length+" favorites received");return;
+            const collection=packet.collection==="recent"?"recent designs":"favorites";
+            setLoomTask("sigilFavorites");favoritesStatus(packet.favorites.length+" "+collection+" received. Choose up to "+MAX_SLOTS+".");
+            await finishURL();toast(packet.favorites.length+" "+collection+" received");return;
           }
           // Confirm replacement on the visible destination, not in a hidden tab.
           let slot=firstAvailableSlot(),revision=null;
@@ -2969,6 +2973,23 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           }
           if(slot)revision=slot.mediaRevision||0;
           const revisions=state.slots.map(s=>s.mediaRevision||0);
+          if(packet.kind==="video"){
+            const video=packet.video;
+            if(packet.count!==1||!(video instanceof Blob)||!/^video\/(mp4|webm)(;|$)/i.test(video.type)||!video.size||video.size>64*1024*1024)throw Error("Invalid or oversized video clip.");
+            const file=video instanceof File?video:new File([video],"Sigil-Clip."+(video.type.includes("webm")?"webm":"mp4"),{type:video.type});
+            handoffStatus("Checking recorded clip…");
+            const probe=document.createElement("video"),url=URL.createObjectURL(file);
+            try{
+              probe.preload="metadata";probe.muted=true;probe.playsInline=true;
+              await handoffTimeout(new Promise((resolve,reject)=>{probe.onloadedmetadata=()=>probe.videoWidth?resolve():reject(Error("Empty video clip"));probe.onerror=()=>reject(Error("This video format is not supported on this device."));probe.src=url;probe.load();}),15000,"Video metadata took too long to load.");
+            }finally{probe.onloadedmetadata=probe.onerror=null;probe.removeAttribute("src");probe.load();URL.revokeObjectURL(url);}
+            if(!slot||(slot.mediaRevision||0)!==revision)throw Error("Source changed during transfer. Please retry.");
+            loadFileIntoSlot(file,slot.id);committed=true;setLoomTask("sources");
+            const saved=await handoffTimeout(saveLoomSession(packet.id),15000,"Local save timed out. Your video clip is open.");
+            await finishURL();toast("Video clip received · Source "+slot.label);
+            if(!saved)handoffStatus("Video is loaded, but local storage is unavailable. Export before leaving.",true);
+            return;
+          }
           let pngs=packet.pngs;
           if(!pngs){
             if(!Array.isArray(packet.entries)||packet.entries.length!==packet.count||!packet.entries.every(validHandoffEntry))throw Error("Incoming render data is invalid.");
@@ -2995,7 +3016,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           if(finished)sigilReturnLink.textContent="Return to Sigil Engine";
         }
       }
-      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","34");location.assign(url.href);}else location.reload();});
+      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","35");location.assign(url.href);}else location.reload();});
       on("direct-handoff-dismiss","click",()=>byId("direct-handoff-status").classList.remove("show"));
 
       // If launched by Sigil Engine, identify this tab once its listener is ready.
