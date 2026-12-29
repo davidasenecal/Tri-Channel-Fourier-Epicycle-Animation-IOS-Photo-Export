@@ -1790,6 +1790,13 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
 #adeptWorkspace #extraTransport{width:100%}
 #adeptWorkspace .favorite-transfer-row,#explorerPanel .favorite-transfer-row{display:grid!important;grid-template-columns:1fr}
 .favorite-transfer-row .favorite-gallery-link{min-height:39px;font-size:13px}
+
+/* Bulk transfer belongs to the displayed collection, not a separate task. */
+#shelf-gallery-frame{display:grid;gap:9px;border:1px solid var(--mode-section-line,#657565);border-radius:8px;padding:6px;min-width:0}
+#shelf-gallery-frame #shelf-send-collection{min-height:44px;width:100%;background:#365b55;border-color:#69988d;color:#e4f5f0;white-space:nowrap;font:700 clamp(11px,3.3vw,15px)/1.15 system-ui,sans-serif;padding:6px 4px}
+#shelf-gallery-frame[data-collection="favorites"] #shelf-send-collection{background:#a4d4c9;border-color:#a4d4c9;color:#142e29}
+#shelf-gallery-frame #shelf-send-collection:disabled{opacity:.46}
+#shelf-gallery-frame #shelf-send-collection:focus-visible{outline:2px solid var(--studio-gold);outline-offset:2px}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -1852,7 +1859,6 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
       <option value="create">Generate Sigil</option>
       <option value="transfer" data-needs-design>Make 4 Variations</option>
       <option value="send" data-needs-design>Send to Aetheric Loom</option>
-      <option value="sendFavorites">Send All Favorites to Aetheric Loom</option>
       <option value="motion" data-needs-design>Edit Sigil Video</option>
       <option value="history">View Favorites &amp; History</option>
       <option value="record" data-needs-design>Record</option>
@@ -1886,15 +1892,17 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
       <div class="shelf-body">
         <button id="favorite-current" class="favorite-current" type="button">☆ Favorite Current Design</button>
         <div class="shelf-tabs" role="group" aria-label="Composition collection"><button id="shelf-recent" type="button" aria-pressed="false">Recent</button><button id="shelf-favorites" type="button" aria-pressed="true">Favorites</button></div>
-        <button id="shelf-send-collection" class="favorite-send-all" type="button" disabled>Send All Recent to Aetheric Loom</button>
-        <p id="shelf-transfer-status" class="ui-guidance" role="status" hidden></p>
         <div id="shelf-backup-tools" class="shelf-backup-tools" hidden><details class="motion-disclosure shelf-manage"><summary>Manage favorites</summary><div class="toolbar-group">
           <div class="shelf-backup-actions"><button id="shelf-export-all" data-favorites-export type="button" disabled>Export All Favorites</button><button id="shelf-import-all" type="button">Import Favorites</button></div>
           <button id="shelf-purge-all" class="shelf-purge" type="button">Purge Favorites…</button>
           <input id="shelf-backup-file" type="file" accept=".json,application/json" hidden>
           <p id="shelf-backup-status" role="status" aria-live="polite" hidden></p></div></details>
         </div>
-        <div id="shelf-grid" class="shelf-grid" aria-live="polite"></div>
+        <div id="shelf-gallery-frame" class="shelf-gallery-frame" data-collection="favorites">
+          <button id="shelf-send-collection" class="favorite-send-all" type="button" disabled>Send All Favorites to Aetheric Loom</button>
+          <p id="shelf-transfer-status" class="ui-guidance" role="status" hidden></p>
+          <div id="shelf-grid" class="shelf-grid" aria-live="polite"></div>
+        </div>
       </div>
     </details>
   </div>
@@ -1959,7 +1967,6 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
     <p class="favorites-export-status" data-favorites-export-status role="status" aria-live="polite" hidden></p>
       </div>
     </details>
-    <div data-intent="sendFavorites" class="explorer-actions favorites-send-panel"><p class="ui-guidance">Send copies of your saved favorites. Choose up to 12 for remixing in Aetheric Loom.</p><button class="primary" type="button" data-send-all-favorites disabled>Send All Favorites to Aetheric Loom</button><p data-send-favorites-count role="status"></p></div>
     <div data-intent="save" class="explorer-actions"><button id="explorerSave" class="primary requires-sigil" type="button" aria-label="Save Artwork">Save Artwork</button></div>
     <div data-intent="load" class="explorer-actions"><button id="explorerLoadSettings" type="button">Load Sigil Settings</button></div>
     <div data-intent="record" class="acolyte-record">
@@ -2002,14 +2009,12 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
         <option value="refine">Edit Sigil</option>
         <option value="transfer" data-needs-design>Make 4 Variations</option>
         <option value="send" data-needs-design>Send to Aetheric Loom</option>
-      <option value="sendFavorites">Send All Favorites to Aetheric Loom</option>
         <option value="history">View Favorites &amp; History</option>
         <option value="record">Record</option>
         <option value="save">Save</option><option value="load">Load</option><option value="export">Export</option>
         <option value="studio">Adjust Studio Settings</option>
       </select>
     </label>
-    <div class="favorites-send-panel" id="adeptFavoritesSend"><p class="ui-guidance">Send copies of your saved favorites. Choose up to 12 for remixing in Aetheric Loom.</p><button class="primary" type="button" data-send-all-favorites disabled>Send All Favorites to Aetheric Loom</button><p data-send-favorites-count role="status"></p></div>
     <div class="header-top">
       <div class="quick-actions">
         <button id="adeptQuickFavorite" class="quick-favorite" type="button" aria-label="Favorite current design">☆ Favorite</button>
@@ -10700,6 +10705,7 @@ function makeCompositionShelf(opts){
     if(!el('composition-shelf').open)return;
     const sendCollection=el('shelf-send-collection');
     sendCollection.textContent=showFavorites?'Send All Favorites to Aetheric Loom':'Send All Recent to Aetheric Loom';
+    el('shelf-gallery-frame').dataset.collection=showFavorites?'favorites':'recent';
     sendCollection.disabled=(showFavorites?fav:rec)===0||archiveBusy||favoritesSending;
     el('shelf-backup-tools').hidden=!showFavorites;
     el('shelf-purge-all').disabled=fav===0||archiveBusy;
