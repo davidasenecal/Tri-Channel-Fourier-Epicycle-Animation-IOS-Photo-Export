@@ -1341,6 +1341,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           <div class="slider-grid">
             <div class="slider-box"><div class="slider-top"><label for="slider-contrast">Contrast</label><span id="val-contrast" class="mono">100%</span></div><input id="slider-contrast" type="range" min="25" max="200" step="1" value="100"></div>
             <div class="slider-box"><div class="slider-top"><label for="slider-color-intensity">Color intensity</label><span id="val-color-intensity" class="mono">100%</span></div><input id="slider-color-intensity" type="range" min="0" max="250" step="1" value="100"></div>
+            <div class="slider-box" style="grid-column:1/-1"><div class="slider-top"><label for="slider-hue-shift">Hue Shift</label><span id="val-hue-shift" class="mono">0°</span></div><input id="slider-hue-shift" type="range" min="-180" max="180" step="1" value="0"></div>
           </div>
         </div></details>
 <section id="transferred-favorites" class="glass-group transferred-favorites" data-loom-task="sigilFavorites" hidden aria-label="Transferred Sigil Designs">
@@ -1437,10 +1438,16 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
             <div class="dj-grid">
               <button class="dj-pad" type="button" data-pad="aurora"><span>Aurora Borealis</span><small>Live Shimmer</small></button>
               <button class="dj-pad" type="button" data-pad="mirror"><span>❖ Snap Mirror</span><small>4-Way</small></button>
-              <button class="dj-pad" type="button" data-pad="uvjolt"><span>💥 UV Jolt</span><small>Scramble</small></button>
-              <button class="dj-pad" type="button" data-pad="slotwhip"><span>🔄 Slot Whip</span><small>A→L Fast</small></button>
-              <button class="dj-pad" type="button" data-pad="chromatic"><span>🌈 RGB Split</span><small>Chroma</small></button>
-              <button class="dj-pad" type="button" data-pad="reverse"><span>⏪ Reverse</span><small>-3x</small></button>
+              <button class="dj-pad" type="button" data-pad="uvjolt"><span>UV Warp</span><small>Shift &amp; scramble</small></button>
+              <button class="dj-pad" type="button" data-pad="slotwhip"><span>Slot Whip</span><small>Whip &amp; weave</small></button>
+              <button class="dj-pad" type="button" data-pad="chromatic"><span>RGB Split</span><small>Color separation</small></button>
+              <button class="dj-pad" type="button" data-pad="reverse"><span>Reverse</span><small>-3x motion</small></button>
+              <button class="dj-pad" type="button" data-pad="prism"><span>Color Cycle</span><small>Prismatic hues</small></button>
+              <button class="dj-pad" type="button" data-pad="negative"><span>Negative Dream</span><small>Color inversion</small></button>
+              <button class="dj-pad" type="button" data-pad="ripple"><span>Gravity Ripple</span><small>Liquid waves</small></button>
+              <button class="dj-pad" type="button" data-pad="echo"><span>Ghost Echo</span><small>Drifting doubles</small></button>
+              <button class="dj-pad" type="button" data-pad="orbit"><span>Orbit Fold</span><small>Spinning symmetry</small></button>
+              <button class="dj-pad" type="button" data-pad="lens"><span>Liquid Glass</span><small>Moving lenses</small></button>
             </div>
             <div class="row-flex">
               <button id="btn-latch" class="pill-btn" type="button" style="flex:1;">Latch Mode: OFF</button>
@@ -1631,12 +1638,14 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
 
       const ROLL_LOCK_KEY = "aetheric_loom_roll_locks_v1";
       const SLICE_MAPS=["cycle","mosaic","clusters","wave"];
-      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo"] };
+      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity","hueShift"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo"] };
       function loadRollLocks() {
         let saved = {};
         try { saved = JSON.parse(localStorage.getItem(ROLL_LOCK_KEY) || "{}") || {}; } catch (_) {}
         return Object.fromEntries(Object.keys(ROLL_GROUPS).map(key => [key, saved[key] === true]));
       }
+      const PAD_KEYS=["aurora","mirror","uvjolt","slotwhip","chromatic","reverse","prism","negative","ripple","echo","orbit","lens"];
+      const normalizePads=(p={})=>Object.fromEntries(PAD_KEYS.map(k=>[k,Boolean(p?.[k])]));
       const state = {
         playing: true,
         showDemos: false,
@@ -1655,6 +1664,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         bgShade: 0,
         contrast: 100,
         colorIntensity: 100,
+        hueShift: 0,
         globalLumaKey: false,
         globalLumaThreshold: 205,
         sliceMode: "off",
@@ -1672,8 +1682,8 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         zoomAperture: false,
         sliceSeed: 1337,
         cutLines: [],
-        pads: { aurora: false, mirror: false, uvjolt: false, slotwhip: false, chromatic: false, reverse: false },
-        padLatched: { aurora: false, mirror: false, uvjolt: false, slotwhip: false, chromatic: false, reverse: false },
+        pads: normalizePads(),
+        padLatched: normalizePads(),
         latchMode: false,
         rollHistory: [],
         rollLocks: loadRollLocks(),
@@ -2486,9 +2496,10 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       function applyRemixGrade(s){
         const contrast=clamp(Number(state.contrast)||100,25,200)/100;
         const saturation=clamp(Number.isFinite(state.colorIntensity)?state.colorIntensity:100,0,250)/100;
-        if(contrast===1&&saturation===1)return;
+        const hue=clamp(Number.isFinite(state.hueShift)?state.hueShift:0,-180,180);
+        if(contrast===1&&saturation===1&&hue===0)return;
         if("filter" in mainCtx){
-          const filter=`contrast(${contrast}) saturate(${saturation})`;
+          const filter=`contrast(${contrast}) saturate(${saturation}) hue-rotate(${hue}deg)`;
           mainCtx.save();mainCtx.filter=filter;
           if(mainCtx.filter!=="none"){
             chromaCtx.clearRect(0,0,s,s);chromaCtx.drawImage(mainCanvas,0,0);
@@ -2500,10 +2511,17 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         // Older iOS canvas engines do not support CanvasRenderingContext2D.filter.
         try{
           const image=mainCtx.getImageData(0,0,s,s),d=image.data;
+          const cos=Math.cos(hue*Math.PI/180),sin=Math.sin(hue*Math.PI/180);
+          // Same luminance-preserving hue matrix as the CSS hue-rotate filter.
+          const m=[.213+.787*cos-.213*sin,.715-.715*cos-.715*sin,.072-.072*cos+.928*sin,
+            .213-.213*cos+.143*sin,.715+.285*cos+.140*sin,.072-.072*cos-.283*sin,
+            .213-.213*cos-.787*sin,.715-.715*cos+.715*sin,.072+.928*cos+.072*sin];
           for(let i=0;i<d.length;i+=4){
             const r=clamp((d[i]-127.5)*contrast+127.5,0,255),g=clamp((d[i+1]-127.5)*contrast+127.5,0,255),b=clamp((d[i+2]-127.5)*contrast+127.5,0,255);
             const l=.213*r+.715*g+.072*b;
-            d[i]=l+(r-l)*saturation;d[i+1]=l+(g-l)*saturation;d[i+2]=l+(b-l)*saturation;
+            const rr=clamp(l+(r-l)*saturation,0,255),gg=clamp(l+(g-l)*saturation,0,255),bb=clamp(l+(b-l)*saturation,0,255);
+            if(hue===0){d[i]=rr;d[i+1]=gg;d[i+2]=bb;}
+            else{d[i]=m[0]*rr+m[1]*gg+m[2]*bb;d[i+1]=m[3]*rr+m[4]*gg+m[5]*bb;d[i+2]=m[6]*rr+m[7]*gg+m[8]*bb;}
           }
           mainCtx.putImageData(image,0,0);
         }catch(_){}
@@ -2558,6 +2576,105 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           ctx.fillStyle=haze;ctx.fillRect(0,0,s,s);
         }
         ctx.restore();
+      }
+      // Live effects share the existing two canvas buffers. No additional per-frame
+      // pixel readbacks or large allocations; all effects are included in the output canvas.
+      function copyEffectFrame(s){
+        chromaCtx.save();chromaCtx.setTransform(1,0,0,1,0,0);
+        chromaCtx.globalAlpha=1;chromaCtx.globalCompositeOperation="copy";
+        chromaCtx.drawImage(mainCanvas,0,0,s,s);chromaCtx.restore();
+      }
+      function applyColorCycle(s,t){
+        const c=mainCtx,h=((t*55+75)%360+360)%360;
+        // The color blend is supported on mobile Canvas2D, including older Safari.
+        // Spatially changing hues preserve underlying brightness and fine linework.
+        c.save();c.globalCompositeOperation="color";c.globalAlpha=.82;
+        const g=c.createLinearGradient(0,s*.5,s,s*.5);
+        g.addColorStop(0,`hsl(${h},95%,54%)`);
+        g.addColorStop(.52,`hsl(${(h+100)%360},87%,54%)`);
+        g.addColorStop(1,`hsl(${(h+210)%360},90%,52%)`);
+        c.fillStyle=g;c.fillRect(0,0,s,s);c.restore();
+      }
+      function applyNegativeDream(s,t){
+        const c=mainCtx,h=((t*25+190)%360+360)%360;
+        c.save();c.globalCompositeOperation="difference";c.globalAlpha=.86;
+        const g=c.createLinearGradient(0,0,s,s);
+        g.addColorStop(0,"#f9f4df");g.addColorStop(.5,`hsl(${h},75%,78%)`);g.addColorStop(1,"#edf8fc");
+        c.fillStyle=g;c.fillRect(0,0,s,s);c.restore();
+      }
+      function applyGravityRipple(s,t,strong=false){
+        copyEffectFrame(s);
+        const c=mainCtx,bands=strong?30:42,amp=s*(strong?.085:.055),overscan=amp+2;
+        c.save();c.globalCompositeOperation="source-over";c.globalAlpha=1;
+        for(let i=0;i<bands;i++){
+          const y=i*s/bands,h=(i+1)*s/bands-y;
+          const shift=Math.sin(i/bands*Math.PI*4+t*2.3)*amp+Math.sin(i*.36-t*1.3)*amp*.22;
+          c.save();c.beginPath();c.rect(0,y,s,h+.7);c.clip();
+          c.drawImage(chromaCanvas,-overscan*1.3+shift,0,s+overscan*2.6,s);c.restore();
+        }
+        c.restore();
+      }
+      function applyGhostEcho(s,t){
+        copyEffectFrame(s);const c=mainCtx;
+        c.save();c.globalCompositeOperation="source-over";
+        for(let i=3;i>=1;i--){
+          const a=t*.72+i*2.1,offset=s*(.023+i*.022),zoom=1+i*.04;
+          c.save();c.translate(s/2+Math.cos(a)*offset,s/2+Math.sin(a)*offset);
+          c.rotate(Math.sin(a)*.045*i);c.globalAlpha=.12+i*.035;
+          c.drawImage(chromaCanvas,-s*zoom/2,-s*zoom/2,s*zoom,s*zoom);c.restore();
+        }
+        c.restore();
+      }
+      function applyOrbitFold(s,t){
+        copyEffectFrame(s);const c=mainCtx,center=s/2,folds=8,step=Math.PI*2/folds,rad=Math.hypot(center,center)+2;
+        c.save();c.globalCompositeOperation="source-over";
+        for(let i=0;i<folds;i++){
+          c.save();c.translate(center,center);c.rotate(i*step+t*.16);
+          c.beginPath();c.moveTo(0,0);c.arc(0,0,rad,-step/2-.009,step/2+.009);c.closePath();c.clip();
+          if(i%2)c.scale(1,-1);
+          c.rotate(Math.sin(t*.45)*.50);const size=s*(1.45+.10*Math.sin(t*.55));
+          c.drawImage(chromaCanvas,-size/2,-size/2,size,size);c.restore();
+        }
+        c.restore();
+      }
+      function applyLiquidGlass(s,t){
+        copyEffectFrame(s);const c=mainCtx;
+        for(let i=0;i<3;i++){
+          const phase=t*.65+i*2.094,r=s*(.14+.025*Math.sin(phase*1.2)),x=s*(.50+.27*Math.cos(phase)),y=s*(.50+.27*Math.sin(phase*.92));
+          const z=1.65+.2*Math.sin(phase);
+          c.save();c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.clip();
+          c.drawImage(chromaCanvas,x-x*z,y-y*z,s*z,s*z);
+          const gloss=c.createRadialGradient(x-r*.34,y-r*.34,0,x,y,r);
+          gloss.addColorStop(0,"rgba(240,255,249,.18)");gloss.addColorStop(.78,"rgba(255,255,255,0)");gloss.addColorStop(1,"rgba(105,224,239,.22)");
+          c.fillStyle=gloss;c.fillRect(x-r,y-r,r*2,r*2);c.restore();
+          c.save();c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.lineWidth=Math.max(1,s*.0018);c.strokeStyle="rgba(179,240,238,.65)";c.stroke();c.restore();
+        }
+      }
+      function applyRGBSplit(s,t){
+        copyEffectFrame(s);const c=mainCtx,w=workCtx,shift=s*(.014+.013*(.5+.5*Math.sin(t*1.9))),a=t*.9;
+        c.save();c.globalCompositeOperation="source-over";c.globalAlpha=1;c.fillStyle="#000";c.fillRect(0,0,s,s);
+        c.globalCompositeOperation="screen";
+        for(const [i,color] of ["#ff0000","#00ff00","#0000ff"].entries()){
+          const phase=a+i*2*Math.PI/3,dx=Math.cos(phase)*shift,dy=Math.sin(phase)*shift,z=shift*1.15;
+          w.save();w.setTransform(1,0,0,1,0,0);w.globalAlpha=1;w.globalCompositeOperation="copy";
+          w.drawImage(chromaCanvas,dx-z,dy-z,s+2*z,s+2*z);
+          w.globalCompositeOperation="multiply";w.fillStyle=color;w.fillRect(0,0,s,s);w.restore();
+          c.drawImage(workCanvas,0,0,s,s);
+        }
+        c.restore();
+      }
+      function applyLiveEffects(s,t,activeSources){
+        if(!activeSources)return;
+        if(state.pads.uvjolt&&state.sliceMode==="off")applyGravityRipple(s,t,true);
+        if(state.pads.slotwhip&&(state.sliceMode==="off"||activeSources===1))applyGhostEcho(s,t*2.3);
+        if(state.pads.ripple)applyGravityRipple(s,t);
+        if(state.pads.orbit)applyOrbitFold(s,t);
+        if(state.pads.echo)applyGhostEcho(s,t);
+        if(state.pads.lens)applyLiquidGlass(s,t);
+        if(state.pads.chromatic)applyRGBSplit(s,t);
+        if(state.pads.negative)applyNegativeDream(s,t);
+        if(state.pads.prism)applyColorCycle(s,t);
+        if(state.pads.aurora)applyAuroraShimmer(s,t);
       }
       function renderComposite() {
         const s = renderSize, cx = s / 2, cy = s / 2;
@@ -2622,18 +2739,11 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           mainCtx.save(); mainCtx.translate(0, s); mainCtx.scale(1, -1); mainCtx.drawImage(chromaCanvas, 0, 0, h, h, 0, 0, h, h); mainCtx.restore();
           mainCtx.save(); mainCtx.translate(s, s); mainCtx.scale(-1, -1); mainCtx.drawImage(chromaCanvas, 0, 0, h, h, 0, 0, h, h); mainCtx.restore();
         }
-        if (state.pads.chromatic) {
-          const sh = Math.round(s * 0.02);
-          chromaCtx.clearRect(0, 0, s, s);
-          chromaCtx.drawImage(mainCanvas, 0, 0);
-          mainCtx.save(); mainCtx.globalCompositeOperation = "screen"; mainCtx.globalAlpha = 0.4;
-          mainCtx.drawImage(chromaCanvas, sh, 0); mainCtx.drawImage(chromaCanvas, -sh, sh * 0.4); mainCtx.restore();
-        }
-
         mainCtx.restore();
-        if(state.pads.aurora&&remixSlots().length)applyAuroraShimmer(s,state.globalTime);
         applyRemixGrade(s);
-        const revTag = (state.pads.aurora ? " · Aurora" : "") + (state.pads.reverse ? " · REV -3×" : "");
+        applyLiveEffects(s,state.globalTime,remixSlots().length);
+        const activeFX=PAD_KEYS.filter(k=>state.pads[k]&&k!=="reverse").length;
+        const revTag = (activeFX ? " · "+activeFX+" FX" : "") + (state.pads.reverse ? " · REV -3×" : "");
         setText("diag-summary", `C2D · ${state.globalBlend} · ${state.sliceMode} · ${state.tempo.toFixed(2)}×${revTag}`);
       }
 
@@ -2856,12 +2966,13 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         const out={name:String(p.name||"Imported mix").slice(0,100),globalBlend:p.globalBlend,sliceMode:p.sliceMode,
           sliceMap:SLICE_MAPS.includes(p.sliceMap)?p.sliceMap:"cycle",sliceSeams:p.sliceSeams===true,sliceOrder:Array.isArray(p.sliceOrder)?[...new Set(p.sliceOrder.filter(x=>SLOT_LABELS.includes(x)))].slice(0,MAX_SLOTS):[]};
         if(typeof p.canvasBase==="string"&&/^#[0-9a-f]{6}$/i.test(p.canvasBase))out.canvasBase=p.canvasBase;
-        const ranges={contrast:[25,200],colorIntensity:[0,250],bgShade:[-100,100],sliceCount:[2,576],sliceGap:[0,100],sliceLineWidth:[0,4],sliceScatter:[0,100],sliceAngle:[-360,360],kaleido:[1,32],rotSpeed:[-5,5],tempo:[0.1,4],pulse:[0,100],sliceSeed:[0,1e9],slipUv:[0,100]};
+        const ranges={contrast:[25,200],colorIntensity:[0,250],hueShift:[-180,180],bgShade:[-100,100],sliceCount:[2,576],sliceGap:[0,100],sliceLineWidth:[0,4],sliceScatter:[0,100],sliceAngle:[-360,360],kaleido:[1,32],rotSpeed:[-5,5],tempo:[0.1,4],pulse:[0,100],sliceSeed:[0,1e9],slipUv:[0,100]};
         for(const [key,[lo,hi]] of Object.entries(ranges))if(Number.isFinite(p[key]))out[key]=clamp(p[key],lo,hi);
         if(Number.isFinite(out.sliceCount))out.sliceCount=Math.round(out.sliceCount);
         out.sliceLineWidth=Number.isFinite(out.sliceLineWidth)?out.sliceLineWidth:(out.sliceSeams?0.7:1.3);
         out.contrast=Number.isFinite(out.contrast)?out.contrast:100;
         out.colorIntensity=Number.isFinite(out.colorIntensity)?out.colorIntensity:100;
+        out.hueShift=Number.isFinite(out.hueShift)?out.hueShift:0;
         for(const key of ["mirrorShards","zoomAperture"])if(typeof p[key]==="boolean")out[key]=p[key];
         return out;
       }
@@ -3160,7 +3271,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         input("slice-map",state.sliceMap);input("synth-scale",state.synthScale);input("synth-timbre",state.synthTimbre);input("synth-arp",state.synthArp);
         byId("btn-undo").disabled=!state.rollHistory.length;
         setLoomTask(state.tab,true);
-        state.padLatched=Object.fromEntries(Object.keys(state.pads).map(k=>[k,Boolean(state.padLatched?.[k])]));
+        state.padLatched=normalizePads(state.padLatched);
         state.pads={...state.padLatched}; syncPadUI(); applyTempoToVideos();
         rebuildCuts(state.sliceSeed);renderSlots();renderSwatches();renderSliceModes();resizeCanvas();
       }
@@ -3175,10 +3286,11 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           if(onlyIfNew&&record.revision===sessionRevision)return true;
           if(!historyRecord){latestHandoffId=record.handoffId||null;sessionRevision=record.revision||null;}
           const settings=record.settings||{};
-          state.sliceOrder=[];state.sliceMap="cycle";state.sliceSeams=false;state.sourcePreview=[];state.contrast=100;state.colorIntensity=100;
+          state.sliceOrder=[];state.sliceMap="cycle";state.sliceSeams=false;state.sourcePreview=[];state.contrast=100;state.colorIntensity=100;state.hueShift=0;
           Object.keys(settings).forEach(key=>{if(key in state && !["slots","audioEnabled","swapTarget","pads","rollLocks","creatorExpanded"].includes(key))state[key]=settings[key];});
           state.sliceCount=Math.round(clamp(Number.isFinite(settings.sliceCount)?settings.sliceCount:24,2,576));
           state.sliceMap=SLICE_MAPS.includes(state.sliceMap)?state.sliceMap:"cycle";
+          state.hueShift=clamp(Number.isFinite(state.hueShift)?state.hueShift:0,-180,180);
           state.sliceLineWidth=Number.isFinite(settings.sliceLineWidth)?clamp(settings.sliceLineWidth,0,4):(state.sliceSeams?0.7:1.3);
           if(!historyRecord)state.audioEnabled=false;
           for(let i=0;i<state.slots.length;i++){
@@ -3984,6 +4096,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
             state.contrast=pickDifferent(profile.contrast<24?[125,145,165,185,195,200]:[100,120,140,160,180,195,200],state.contrast);
             state.colorIntensity=pickDifferent(architectural?[85,100,115,140]:[0,20,50,85,100,150,180,210,235,250],state.colorIntensity);
             if(architectural)state.contrast=pickDifferent([105,120,135,150,165],state.contrast);
+            if(!architectural&&Math.random()<.4)state.hueShift=pickDifferent([-180,-120,-60,-30,0,30,60,120,180],state.hueShift);
           }else if(intensity===2){
             state.contrast=pickDifferent(profile.contrast<24?[135,150,165,180]:[120,135,150,165],state.contrast);
           }else state.contrast=clamp(Math.max(110,state.contrast+5),110,190);
@@ -4027,14 +4140,14 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         renderComposite();scheduleLoomSessionSave();compositionShelf.capture();
       }
       function syncGradeUI(){
-        for(const [key,id] of [["contrast","contrast"],["colorIntensity","color-intensity"]]){
-          byId("slider-"+id).value=String(state[key]);setText("val-"+id,state[key]+"%");
+        for(const [key,id,unit] of [["contrast","contrast","%"],["colorIntensity","color-intensity","%"],["hueShift","hue-shift","°"]]){
+          byId("slider-"+id).value=String(state[key]);setText("val-"+id,state[key]+unit);
         }
       }
-      for(const [key,id] of [["contrast","contrast"],["colorIntensity","color-intensity"]]){
+      for(const [key,id] of [["contrast","contrast"],["colorIntensity","color-intensity"],["hueShift","hue-shift"]]){
         on("slider-"+id,"input",e=>{state[key]=Number(e.target.value);syncGradeUI();renderComposite();});
       }
-      on("reset-grade","click",()=>{exitOriginalPreview(false);state.contrast=state.colorIntensity=100;syncGradeUI();renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();});
+      on("reset-grade","click",()=>{exitOriginalPreview(false);state.contrast=state.colorIntensity=100;state.hueShift=0;syncGradeUI();renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();});
       function syncRollSettings(){
         syncGradeUI();
         byId("slice-map").value=state.sliceMap;
@@ -4095,7 +4208,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       });
       // Reset only the remix: preserve imported media, favorites, locks and transport.
       const visualResetDefaults={
-        globalBlend:"source-over",canvasBase:"#f2eadb",bgShade:0,contrast:100,colorIntensity:100,
+        globalBlend:"source-over",canvasBase:"#f2eadb",bgShade:0,contrast:100,colorIntensity:100,hueShift:0,
         rotation:0,rotSpeed:0,tempo:1,kaleido:1,pulse:0,pingPong:false,
         globalLumaKey:false,globalLumaThreshold:205,sliceMode:"off",sliceCount:24,
         sliceGap:0,sliceLineWidth:0.7,sliceScatter:0,sliceAngle:0,sliceOrder:[],sliceMap:"cycle",
@@ -4121,7 +4234,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         for(const key of Object.keys(visualResetDefaults))snapshot[key]=Array.isArray(state[key])?[...state[key]]:state[key];
         pushRollHistory(snapshot);
         Object.assign(state,visualResetDefaults,{sliceOrder:[],sourcePreview:originals.map(s=>s.label)});
-        for(const key of Object.keys(state.pads)){
+        for(const key of PAD_KEYS){
           state.pads[key]=false;state.padLatched[key]=false;
           delete activePointerByPad[key];delete lastPadTap[key];
         }
@@ -4134,6 +4247,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         const prev = state.rollHistory.pop(); if (!prev) return;
         if("sliceMode" in prev){state.sliceOrder=[];state.sliceMap="cycle";state.sliceSeams=false;}
         Object.assign(state, prev);
+        if("contrast" in prev && !Number.isFinite(prev.hueShift))state.hueShift=0;
         if("sliceMode" in prev&&!Number.isFinite(prev.sliceLineWidth))state.sliceLineWidth=state.sliceSeams?0.7:1.3;
         if (Number.isFinite(prev.sliceSeed)) rebuildCuts(prev.sliceSeed);
         byId("btn-undo").disabled = !state.rollHistory.length;
@@ -4163,6 +4277,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       const activePointerByPad = {};
       let previousReverse = false;
       function syncPadUI() {
+        state.pads=normalizePads(state.pads);state.padLatched=normalizePads(state.padLatched);
         document.querySelectorAll("[data-pad]").forEach((p) => {
           const k = p.dataset.pad;
           p.classList.toggle("active", Boolean(state.pads[k]));
@@ -4196,13 +4311,19 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           } else {
             lastPadTap[k] = now; state.pads[k] = true;
           }
-          syncPadUI();
+          syncPadUI();scheduleLoomSessionSave();
         };
         const up = (e) => {
           if (activePointerByPad[k] === undefined || (e && e.pointerId !== activePointerByPad[k])) return;
           delete activePointerByPad[k];
           if (!state.padLatched[k]) { state.pads[k] = false; syncPadUI(); }
         };
+        p.addEventListener("keydown",e=>{
+          if(e.key!=="Enter"&&e.key!==" ")return;
+          e.preventDefault();if(e.repeat)return;
+          state.padLatched[k]=!state.padLatched[k];state.pads[k]=state.padLatched[k];
+          exitOriginalPreview(false);syncPadUI();scheduleLoomSessionSave();scheduleCompositionCapture();
+        });
         p.addEventListener("pointerdown", down);
         p.addEventListener("pointerup", up);
         p.addEventListener("pointercancel", up);
@@ -4219,7 +4340,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           state.padLatched[k] = false; state.pads[k] = false;
           delete lastPadTap[k]; delete activePointerByPad[k];
         });
-        syncPadUI(); toast("Unlocked all DJ pads");
+        syncPadUI();scheduleLoomSessionSave();scheduleCompositionCapture(); toast("Unlocked all DJ pads");
       });
       on("btn-pingpong", "click", (e) => {
         state.pingPong = !state.pingPong;
@@ -4365,7 +4486,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       });
       on("btn-save-preset", "click", () => {
         const inp = byId("preset-name"), list = loadLib(), name = inp.value.trim() || `Mix #${list.length + 1}`;
-        list.unshift({ name, globalBlend: state.globalBlend, canvasBase: state.canvasBase, bgShade: state.bgShade, contrast:state.contrast,colorIntensity:state.colorIntensity,slipUv:state.slipUv,mirrorShards:state.mirrorShards,zoomAperture:state.zoomAperture,sliceSeed:state.sliceSeed, sliceMode: state.sliceMode, sliceCount: state.sliceCount, sliceGap: state.sliceGap, sliceScatter: state.sliceScatter, sliceAngle: state.sliceAngle, sliceOrder:state.sliceOrder, sliceMap:state.sliceMap, sliceSeams:state.sliceSeams, sliceLineWidth:state.sliceLineWidth, kaleido: state.kaleido, rotSpeed: state.rotSpeed, tempo: state.tempo, pulse: state.pulse });
+        list.unshift({ name, globalBlend: state.globalBlend, canvasBase: state.canvasBase, bgShade: state.bgShade, contrast:state.contrast,colorIntensity:state.colorIntensity,hueShift:state.hueShift,slipUv:state.slipUv,mirrorShards:state.mirrorShards,zoomAperture:state.zoomAperture,sliceSeed:state.sliceSeed, sliceMode: state.sliceMode, sliceCount: state.sliceCount, sliceGap: state.sliceGap, sliceScatter: state.sliceScatter, sliceAngle: state.sliceAngle, sliceOrder:state.sliceOrder, sliceMap:state.sliceMap, sliceSeams:state.sliceSeams, sliceLineWidth:state.sliceLineWidth, kaleido: state.kaleido, rotSpeed: state.rotSpeed, tempo: state.tempo, pulse: state.pulse });
         saveLib(list); inp.value = ""; renderLib(); toast(`Saved "${name}"`);
       });
 
@@ -4708,7 +4829,7 @@ function makeCompositionShelf(opts){
       let compositionCaptureTimer=0;
       function scheduleCompositionCapture(){clearTimeout(compositionCaptureTimer);compositionCaptureTimer=setTimeout(()=>compositionShelf.capture(),350);}
       // Direct visual edits resume the remix, but browsing, locks and playback do not.
-      const remixInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity";
+      const remixInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift";
       for(const event of ["input","change"])document.addEventListener(event,e=>{if(e.target.matches(remixInputs))exitOriginalPreview(false);},true);
       document.addEventListener("click",e=>{if(e.target.closest("[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-regen-cuts,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong"))exitOriginalPreview(false);},true);
       document.addEventListener("pointerdown",e=>{if(e.target.closest("[data-pad]"))exitOriginalPreview(false);},true);
