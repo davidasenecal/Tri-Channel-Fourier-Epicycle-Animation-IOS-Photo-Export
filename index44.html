@@ -1702,6 +1702,13 @@ body:not(.sigil-ready) #adeptWorkspace .header-top>.quick-actions{grid-template-
   }
 }
 
+
+/* Favorites archive shortcuts in primary Export tasks. */
+button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;background:#293d3a;color:#a5cec7;border-color:#557d75}
+#explorerPanel .favorites-export-shortcut{grid-column:1/-1}
+.favorites-export-status{margin:3px 0;padding:0 3px;font:12px/1.4 system-ui,sans-serif;color:#e4bd85}
+.favorites-export-status[hidden]{display:none!important}
+
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -1767,7 +1774,7 @@ body:not(.sigil-ready) #adeptWorkspace .header-top>.quick-actions{grid-template-
       <option value="motion" data-needs-design>Edit Sigil Video</option>
       <option value="history">Favorites &amp; History</option>
       <option value="record" data-needs-design>Record</option>
-      <option value="save" data-needs-design>Save</option><option value="load">Load</option><option value="export" data-needs-design>Export</option>
+      <option value="save" data-needs-design>Save</option><option value="load">Load</option><option value="export">Export</option>
       <option value="about" data-needs-design>About the Sigil</option>
     </select></label>
     <h2 data-intent="create">Create your sigil</h2>
@@ -1798,7 +1805,7 @@ body:not(.sigil-ready) #adeptWorkspace .header-top>.quick-actions{grid-template-
         <button id="favorite-current" class="favorite-current" type="button">☆ Favorite Current Design</button>
         <div class="shelf-tabs" role="group" aria-label="Composition collection"><button id="shelf-recent" type="button" aria-pressed="true">Recent</button><button id="shelf-favorites" type="button" aria-pressed="false">Favorites</button></div>
         <div id="shelf-backup-tools" class="shelf-backup-tools" hidden>
-          <div class="shelf-backup-actions"><button id="shelf-export-all" type="button">Export All Favorites</button><button id="shelf-import-all" type="button">Import Favorites</button></div>
+          <div class="shelf-backup-actions"><button id="shelf-export-all" data-favorites-export type="button" disabled>Export All Favorites</button><button id="shelf-import-all" type="button">Import Favorites</button></div>
           <button id="shelf-purge-all" class="shelf-purge" type="button">Purge Favorites…</button>
           <input id="shelf-backup-file" type="file" accept=".json,application/json" hidden>
           <p id="shelf-backup-status" role="status" aria-live="polite" hidden></p>
@@ -1858,15 +1865,17 @@ body:not(.sigil-ready) #adeptWorkspace .header-top>.quick-actions{grid-template-
     </details>
       </div>
     </details>
-    <details class="explorer-disclosure requires-sigil" data-intent="export">
+    <details class="explorer-disclosure" data-intent="export">
       <summary>Export &amp; share</summary>
       <div class="explorer-disclosure-content">
     <div class="explorer-actions">
 
       <button id="explorerSaveGrid" hidden style="display:none!important" class="primary" type="button" aria-label="Preview Four Designs">Preview Four Designs<small>Compare live sigils before exporting</small></button>
-      <button id="explorerShare" type="button" aria-label="Share / QR">Share / QR<small>Share this design</small></button>
-      <button id="explorerExportSettings" type="button">Export Sigil Settings</button>
+      <button id="explorerShare" class="requires-sigil" type="button" aria-label="Share / QR">Share / QR<small>Share this design</small></button>
+      <button id="explorerExportSettings" class="requires-sigil" type="button">Export Sigil Settings</button>
+      <button id="acolyteExportFavorites" class="primary favorites-export-shortcut" data-favorites-export type="button" disabled>Export All Favorites</button>
     </div>
+    <p class="favorites-export-status" data-favorites-export-status role="status" aria-live="polite" hidden></p>
       </div>
     </details>
     <div data-intent="save" class="explorer-actions"><button id="explorerSave" class="primary requires-sigil" type="button" aria-label="Save Artwork">Save Artwork</button></div>
@@ -2485,6 +2494,8 @@ body:not(.sigil-ready) #adeptWorkspace .header-top>.quick-actions{grid-template-
           <button id="saveGridBtn" type="button" hidden style="display:none!important">Preview Four Designs</button>
           <div class="controls-row export-stack-row" data-output="load"><button id="loadSettingsBtn" class="active-toggle">Load Sigil Settings</button></div>
           <div class="controls-row export-stack-row" data-output="export"><button id="exportSettingsBtn" class="primary">Export Sigil Settings</button></div>
+          <div class="controls-row export-stack-row" data-output="export"><button id="adeptExportFavorites" class="primary favorites-export-shortcut" data-favorites-export type="button" disabled>Export All Favorites</button></div>
+          <div data-output="export"><p class="favorites-export-status" data-favorites-export-status role="status" aria-live="polite" hidden></p></div>
           <input id="loadSettingsFileInput" type="file" accept=".json,application/json" style="display:none;" aria-label="Load Settings JSON File" />
         </div>
       </div>
@@ -10336,7 +10347,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   const LOOM_TAB_NAME = 'AethericLoomCompanion';
   let loomWindow = null;
   var pendingLoomTransfer = null;
-  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=30';
+  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=32';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -10348,7 +10359,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const tab=window.open('',LOOM_TAB_NAME);
     if(!tab)return null;
     loomWindow=tab;
-    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=30');}catch(_){}
+    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=32');}catch(_){}
     return tab;
   }
 
@@ -10472,7 +10483,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=30');
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=32');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
@@ -10556,9 +10567,9 @@ function makeCompositionShelf(opts){
     const token=++viewToken,all=await read('cards');if(token!==viewToken)return;
     const fav=all.filter(c=>c.favorite).length,rec=all.length-fav;
     el('shelf-count').textContent=rec+' recent · '+fav+' saved';
+    for(const button of document.querySelectorAll('[data-favorites-export]'))button.disabled=fav===0||archiveBusy;
     if(!el('composition-shelf').open)return;
     el('shelf-backup-tools').hidden=!showFavorites;
-    el('shelf-export-all').disabled=fav===0||archiveBusy;
     el('shelf-purge-all').disabled=fav===0||archiveBusy;
     el('shelf-import-all').disabled=archiveBusy;
     el('shelf-recent').setAttribute('aria-pressed',String(!showFavorites));el('shelf-favorites').setAttribute('aria-pressed',String(showFavorites));
@@ -10583,8 +10594,8 @@ function makeCompositionShelf(opts){
   const FAVORITE_LIMIT=24,ARCHIVE_FORMAT='aetheric-favorites-v1';
   let archiveBusy=false,archiveIntent='import';
   const loomArchive=opts.key==='aetheric-loom-v24';
-  const archiveStatus=(message)=>{const node=el('shelf-backup-status');node.textContent=message;node.hidden=!message;};
-  function setArchiveBusy(on){archiveBusy=on;for(const id of ['shelf-export-all','shelf-import-all','shelf-purge-all'])el(id).disabled=on; if(!on)refreshSafe();}
+  const archiveStatus=(message)=>{for(const node of [el('shelf-backup-status'),...document.querySelectorAll('[data-favorites-export-status]')]){node.textContent=message;node.hidden=!message;}};
+  function setArchiveBusy(on){archiveBusy=on;for(const button of document.querySelectorAll('[data-favorites-export]'))button.disabled=true;for(const id of ['shelf-import-all','shelf-purge-all'])el(id).disabled=on; if(!on)refreshSafe();}
   function blobData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('Could not read imported media'));r.readAsDataURL(file);});}
   async function encodePayload(p){
     if(!loomArchive)return p;
@@ -10696,7 +10707,7 @@ function makeCompositionShelf(opts){
     if(intent==='purge')archiveStatus('Choose the exported backup file to verify before purging.');
     input.click();
   }
-  el('shelf-export-all').addEventListener('click',()=>{
+  for(const button of document.querySelectorAll('[data-favorites-export]'))button.addEventListener('click',()=>{
     if(archiveBusy)return;
     setArchiveBusy(true);
     enqueue(async()=>{try{await exportFavorites();}catch(e){archiveStatus(e.message||'Export failed. Favorites preserved.');}finally{setArchiveBusy(false);}},true);
