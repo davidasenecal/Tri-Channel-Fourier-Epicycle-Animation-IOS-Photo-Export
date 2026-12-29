@@ -1044,9 +1044,12 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
 
 .shelf-backup-tools[hidden],#shelf-backup-file[hidden],#shelf-backup-status[hidden]{display:none!important}
 .shelf-backup-tools{display:grid;gap:5px;padding:0 0 7px;border-bottom:1px solid #424849}
-.shelf-backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.shelf-backup-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;min-width:0}
 #shelf-backup-tools button{min-width:0;height:auto!important;min-height:40px;font:600 12px/1.2 system-ui,sans-serif;white-space:nowrap;padding:5px 6px}
 #shelf-backup-tools #shelf-export-all{color:#a5cec7;background:#293d3a;border-color:#557d75}
+#shelf-backup-tools .shelf-backup-actions>button{white-space:normal;overflow-wrap:normal;text-wrap:balance;min-height:44px;font-size:clamp(10px,2.8vw,12px);padding:5px 3px}
+#shelf-backup-tools #shelf-clear-all{color:#e4b3ab;background:transparent;border:1px solid #805d55}
+#shelf-backup-tools #shelf-clear-all:hover,#shelf-backup-tools #shelf-clear-all:focus-visible{background:#342827;color:#f1c6bb}
 #shelf-backup-tools .shelf-purge{justify-self:end;min-height:34px;border:1px solid transparent;background:transparent;color:#b8a9a2;font-weight:500}
 #shelf-backup-tools .shelf-purge:focus-visible,#shelf-backup-tools .shelf-purge:hover{background:#342827;color:#f1c6bb;border-color:#805d55}
 #shelf-backup-tools #shelf-backup-status{font:12px/1.4 system-ui,sans-serif;color:#e4bd85;margin:0;padding:3px 2px}
@@ -1361,7 +1364,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       <div class="shelf-body">
         <div class="shelf-tabs" role="group" aria-label="Composition collection"><button id="shelf-recent" type="button" aria-pressed="false">Recent</button><button id="shelf-favorites" type="button" aria-pressed="true">Favorites</button></div>
         <div id="shelf-backup-tools" class="shelf-backup-tools" hidden><details class="glass-group compact-disclosure"><summary>Manage favorites</summary><div class="details-body">
-          <div class="shelf-backup-actions"><button id="shelf-export-all" data-favorites-export type="button" disabled>Export All Favorites</button><button id="shelf-import-all" type="button">Import Favorites</button></div>
+          <div class="shelf-backup-actions"><button id="shelf-export-all" data-favorites-export type="button" disabled>Export All Favorites</button><button id="shelf-import-all" type="button">Import Favorites</button><button id="shelf-clear-all" type="button" disabled>Clear All Favorites</button></div>
           <button id="shelf-purge-all" class="shelf-purge" type="button">Purge Favorites…</button>
           <input id="shelf-backup-file" type="file" accept=".json,application/json" hidden>
           <p id="shelf-backup-status" role="status" aria-live="polite" hidden></p></div></details>
@@ -4403,6 +4406,7 @@ function makeCompositionShelf(opts){
     if(!el('composition-shelf').open)return;
     el('shelf-backup-tools').hidden=!showFavorites;
     el('shelf-purge-all').disabled=fav===0||archiveBusy;
+    el('shelf-clear-all').disabled=fav===0||archiveBusy;
     el('shelf-import-all').disabled=archiveBusy;
     el('shelf-recent').setAttribute('aria-pressed',String(!showFavorites));el('shelf-favorites').setAttribute('aria-pressed',String(showFavorites));
     const grid=el('shelf-grid');grid.replaceChildren();
@@ -4427,7 +4431,7 @@ function makeCompositionShelf(opts){
   let archiveBusy=false,archiveIntent='import';
   const loomArchive=opts.key==='aetheric-loom-v24';
   const archiveStatus=(message)=>{for(const node of [el('shelf-backup-status'),...document.querySelectorAll('[data-favorites-export-status]')]){node.textContent=message;node.hidden=!message;}};
-  function setArchiveBusy(on){archiveBusy=on;for(const button of document.querySelectorAll('[data-favorites-export]'))button.disabled=true;for(const id of ['shelf-import-all','shelf-purge-all'])el(id).disabled=on; if(!on)refreshSafe();}
+  function setArchiveBusy(on){archiveBusy=on;for(const button of document.querySelectorAll('[data-favorites-export]'))button.disabled=true;for(const id of ['shelf-import-all','shelf-purge-all','shelf-clear-all'])el(id).disabled=on; if(!on)refreshSafe();}
   function blobData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('Could not read imported media'));r.readAsDataURL(file);});}
   async function encodePayload(p){
     if(!loomArchive)return p;
@@ -4533,6 +4537,33 @@ function makeCompositionShelf(opts){
     if(live.length!==cards.length||live.some(c=>!cards.some(x=>x.id===c.id&&x.created===c.created)))throw Error('Favorites changed; export a new backup first.');
     await writeArchive([],cards.map(c=>c.id));showFavorites=true;archiveStatus('Gallery purged. Keep the backup file to restore it.');opts.notify('Favorites purged · Recent preserved');
   }
+  // Delete only the confirmed favorites in a single storage transaction.
+  // If another tab changed the set after confirmation, abort rather than delete newly saved work.
+  async function clearConfirmedFavorites(cards){
+    const expected=new Map(cards.map(c=>[c.id,c.created])),db=await open();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(['cards','payloads'],'readwrite'),cs=tx.objectStore('cards'),ps=tx.objectStore('payloads');
+      let changed=false;
+      tx.oncomplete=resolve;
+      tx.onerror=tx.onabort=()=>reject(Error(changed?'Favorites changed. Review the gallery and try again.':'Could not clear favorites. No favorites removed.'));
+      const req=cs.getAll();
+      req.onsuccess=()=>{
+        const live=req.result.filter(c=>c.favorite);
+        if(live.length!==expected.size||live.some(c=>!expected.has(c.id)||expected.get(c.id)!==c.created)){changed=true;tx.abort();return;}
+        for(const card of live){cs.delete(card.id);ps.delete(card.id);}
+      };
+    });
+  }
+  async function clearAllFavorites(){
+    const cards=(await read('cards')).filter(c=>c.favorite);
+    if(!cards.length){archiveStatus('Favorites are already empty.');return;}
+    if(!await confirmDestructive('Clear all '+cards.length+' favorites?','This permanently removes every saved favorite in this app. Recent history and your current artwork are preserved. Cancel and export a backup first if you want to restore them later.','Clear All Favorites')){
+      archiveStatus('Clear cancelled. Favorites preserved.');return;
+    }
+    await clearConfirmedFavorites(cards);showFavorites=true;
+    archiveStatus('All '+cards.length+' favorites cleared. Recent history preserved.');
+    opts.notify('Favorites cleared · Recent preserved');
+  }
   function chooseArchive(intent){
     if(archiveBusy)return;
     archiveIntent=intent;const input=el('shelf-backup-file');input.value='';
@@ -4546,6 +4577,11 @@ function makeCompositionShelf(opts){
   });
   el('shelf-import-all').addEventListener('click',()=>chooseArchive('import'));
   el('shelf-purge-all').addEventListener('click',()=>chooseArchive('purge'));
+  el('shelf-clear-all').addEventListener('click',()=>{
+    if(archiveBusy)return;
+    setArchiveBusy(true);
+    enqueue(async()=>{try{await clearAllFavorites();}catch(err){archiveStatus(err.message||'Could not clear favorites. No favorites removed.');}finally{setArchiveBusy(false);}},true);
+  });
   el('shelf-backup-file').addEventListener('change',e=>{
     const file=e.target.files?.[0],intent=archiveIntent;e.target.value='';if(!file||archiveBusy)return;
     setArchiveBusy(true);archiveStatus('Checking backup…');
