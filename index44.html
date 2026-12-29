@@ -1797,6 +1797,18 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
 #shelf-gallery-frame[data-collection="favorites"] #shelf-send-collection{background:#a4d4c9;border-color:#a4d4c9;color:#142e29}
 #shelf-gallery-frame #shelf-send-collection:disabled{opacity:.46}
 #shelf-gallery-frame #shelf-send-collection:focus-visible{outline:2px solid var(--studio-gold);outline-offset:2px}
+
+.disclosure-count{margin-left:auto;color:var(--mode-section-ink);font-size:11px;font-weight:500;white-space:nowrap}
+.layer-inactive>.toolbar-group>:not(.layer-enabler),.inactive-setting{display:none!important}
+#quadSelectedActions{display:grid;gap:7px}
+#quadSelectedActions[hidden],#quadOutputMenu[hidden]{display:none!important}
+#quadOutputMenu>.quad-actions{padding:7px}
+.shelf-item-options{border:1px solid var(--border-subtle);border-radius:6px}
+.shelf-item-options>summary{padding:6px 8px;cursor:pointer;list-style:none;font:600 12px/1.3 system-ui,sans-serif;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center;min-height:34px}
+.shelf-item-options>summary::-webkit-details-marker{display:none}
+.shelf-item-options>summary::after{content:'+'}
+.shelf-item-options[open]>summary::after{content:'−'}
+.shelf-item-options .shelf-card-actions{padding:4px;flex-wrap:wrap}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -2053,7 +2065,7 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
           <button id="squareEditorBtn">Magick Square</button>
           <small class="catalog-note">19 pulsars · <a href="https://www.jb.man.ac.uk/vlbi/inter/pulsars.html" target="_blank" rel="noopener">Jodrell Bank data</a> · synthetic pulse profiles</small>
         </div></details>
-        <details id="adeptRandomLocks" class="motion-disclosure"><summary>Randomization locks</summary><div class="toolbar-group">
+        <details id="adeptRandomLocks" class="motion-disclosure"><summary><span>Randomization locks</span><span id="sigilLockCount" class="disclosure-count">0 of 8 locked</span></summary><div class="toolbar-group">
         <label class="frame-slider-row"><span class="frame-slider-label">Keep Sigil</span><input type="checkbox" id="lockSigil" title="Preserve the sigil geometry, size, orientation and line thickness" /></label>
         <label class="frame-slider-row"><span class="frame-slider-label">Keep Plate</span><input type="checkbox" id="lockPlate" /></label>
 <label class="frame-slider-row"><span class="frame-slider-label">Keep Pulsar</span><input type="checkbox" id="lockPulsar" /></label>
@@ -2742,19 +2754,20 @@ R O T A S"></textarea>
       <div class="quad-top"><h2 id="quadTitle">Four Live Sigils</h2><button id="quadClose" type="button">Close</button></div>
       <div id="quadGrid" aria-label="Four animated designs"></div>
       <p id="quadStatus" role="status" aria-live="polite">Generating four designs…</p>
-      <button id="quadUse" type="button" disabled>Edit Selected Design in Adept Mode</button>
+      <div id="quadSelectedActions" hidden><button id="quadUse" type="button" disabled>Edit Selected Design in Adept Mode</button>
       <div class="loom-actions" aria-label="Send preview designs to Aetheric Loom">
         <button id="quadSendOne" class="companion-send" type="button" disabled>Send Selected to Aetheric Loom</button>
         <button id="quadSendFour" class="companion-send" type="button" disabled>Send All 4 Designs to Aetheric Loom</button>
-      </div>
+      </div></div>
       <label class="variation-control" for="quad-variation-level">Variation <select id="quad-variation-level"><option value="1">Subtle</option><option value="2" selected>Balanced</option><option value="3">Radical</option></select></label>
       <label class="frame-slider-row"><span class="frame-slider-label">Keep Sigil</span><input id="quadLockSigil" type="checkbox" title="Preserve the original sigil geometry in all four variations" /></label>
       <div class="quad-actions">
         <button id="quadGenerate" type="button">Randomize Four</button><button id="quadPause" type="button" aria-pressed="false">Pause Preview</button>
-        <label>Clip:<select id="quadDuration" aria-label="Preview clip duration"><option value="5">5s</option><option value="10" selected>10s</option><option value="15">15s</option></select></label>
-        <button id="quadImageOne" type="button" class="primary">Save Selected Image</button><button id="quadVideoOne" type="button" class="accent">Record Selected Video</button>
-        <button id="quadImageAll" type="button" class="primary">Save Four-Panel Image</button><button id="quadVideoAll" type="button" class="accent">Record Four-Panel Video</button>
       </div>
+      <details id="quadOutputMenu" class="motion-disclosure" hidden><summary>Save or record designs</summary><div class="quad-actions">
+        <details class="motion-disclosure"><summary>Save images</summary><div class="quad-actions"><button id="quadImageOne" type="button" class="primary">Save Selected Image</button><button id="quadImageAll" type="button" class="primary">Save Four-Panel Image</button></div></details>
+        <details class="motion-disclosure"><summary>Record videos</summary><div class="quad-actions"><label>Clip:<select id="quadDuration" aria-label="Preview clip duration"><option value="5">5s</option><option value="10" selected>10s</option><option value="15">15s</option></select></label><button id="quadVideoOne" type="button" class="accent">Record Selected Video</button><button id="quadVideoAll" type="button" class="accent">Record Four-Panel Video</button></div></details>
+      </div></details>
     </div>
   </div>
 
@@ -5642,8 +5655,33 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         scopeToggleBtn.classList.remove('active-toggle');
       }
     }
+    syncObjectSections();
   }
 
+  function syncObjectSections(){
+    const specs=[
+      ['motion-section-frame','boundShapeSelect','boundOpacitySlider'],
+      ['motion-section-secondary','secondaryShape','secondaryOpacity'],
+      ['creatorNebulaSection','nebulaSelect','nebulaOpacity'],
+      ['objectPlateSection','plateSelect','plateOpacitySlider'],
+      ['matter-section-material','materialSelect','matOpacitySlider'],
+      ['matter-section-elements','elementSelect','elemOpacitySlider'],
+      ['objectScopeSection','scopeToggleBtn',null]
+    ];
+    for(const [sectionId,controlId,opacityId] of specs){
+      const section=$id(sectionId),group=section?.querySelector('.toolbar-group'),control=$id(controlId),opacity=opacityId&&$id(opacityId);
+      if(!group||!control)continue;
+      const off=controlId==='scopeToggleBtn'?!showScope:control.value==='none'||Boolean(opacity&&Number(opacity.value)===0);
+      section.classList.toggle('layer-inactive',off);
+      for(const child of group.children){
+        if(child===control||child.contains(control)||opacity&&(child===opacity||child.contains(opacity)))child.classList.add('layer-enabler');
+      }
+    }
+    // Only show rotation speed when a direction is engaged.
+    for(const [dir,speed] of [['explorerSigilRotation','explorerSigilSpeed'],['explorerBoundaryRotation','explorerBoundarySpeed'],['explorerSecondaryRotation','explorerSecondarySpeed']]){
+      $id(speed).closest('.rotation-speed').classList.toggle('inactive-setting',$id(dir).value==='off');
+    }
+  }
   function buildSettingsExportFilename() {
     const plateCode = customVectorSigilOverride ? 'CUSTOM-SVG' : getActivePlate().code;
     const rawPsr = String(currentPulsar.bName || 'PULSAR')
@@ -9964,6 +10002,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     $id('explorerSecondaryRotation').value=secondaryAutoRotDir;
     $id('explorerSecondarySpeed').value=$id('secondarySpeed').value;
     $id('explorerSecondarySpeedValue').textContent=$id('secondarySpeed').value+'%';
+    syncObjectSections();
   }
   function stopExplorerAudio(){
     explorerAudioPlayer.pause();explorerAudioPanel.hidden=true;
@@ -10001,7 +10040,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   $id('explorerSecondarySpeed').addEventListener('input',e=>{$id('secondarySpeed').value=e.target.value;syncSecondary('Speed');updateExplorerControls();});
   function syncAcolyteTasks(){
     const select=$id('acolyteTask'),ready=document.body.classList.contains('sigil-ready');
-    for(const option of document.querySelectorAll('#acolyteTask [data-needs-design],#adeptTask [data-needs-design]'))option.disabled=!ready;
+    for(const option of document.querySelectorAll('#acolyteTask [data-needs-design],#adeptTask [data-needs-design]')){option.disabled=!ready;option.hidden=!ready;}
     if($id('adeptTask').selectedOptions[0]?.disabled)setAdeptTask('create');
     if(select.selectedOptions[0]?.disabled)setAcolyteTask('create');
   }
@@ -10198,17 +10237,18 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
 
   // Independent live previews use the same rendering engine in four same-origin frames.
   // Switching between them never overwrites the main studio state.
-  let quadModalOpen=false,quadTiles=[],quadSelected=0,quadPaused=false,quadRecording=null,quadGeneration=0,quadLoadTimer=0;
+  let quadModalOpen=false,quadTiles=[],quadSelected=0,quadHasSelection=false,quadPaused=false,quadRecording=null,quadGeneration=0,quadLoadTimer=0;
   const quadModal=$id('quadModal'),quadGrid=$id('quadGrid'),quadStatus=$id('quadStatus');
   const quadOutputIds=['quadUse','quadImageOne','quadVideoOne','quadImageAll','quadVideoAll'];
   function quadReady(){return quadTiles.length===4&&quadTiles.every(t=>!!t.api);}
   function updateQuadControls(){
     const ready=quadReady(),rec=!!quadRecording;
+    $id("quadSelectedActions").hidden=!ready||!quadHasSelection;$id("quadOutputMenu").hidden=!ready||!quadHasSelection;
     for(const id of quadOutputIds)$id(id).disabled=!ready||rec;
     for(const id of ['quadSendOne','quadSendFour'])$id(id).disabled=!ready||rec||!!pendingLoomTransfer;
     $id('quadUse').textContent=ready?'Edit Design '+(quadSelected+1)+' in Adept Mode':'Edit Selected Design in Adept Mode';
     $id('quadGenerate').disabled=rec;$id('quadClose').disabled=rec;$id('quadPause').disabled=!ready||rec;$id('quadDuration').disabled=rec;$id('quad-variation-level').disabled=rec;$id('quadLockSigil').disabled=rec;
-    for(const tile of quadTiles){tile.button.disabled=rec;tile.button.setAttribute('aria-pressed',String(tile.index===quadSelected));tile.card.classList.toggle('selected',tile.index===quadSelected);}
+    for(const tile of quadTiles){tile.button.disabled=rec;tile.button.setAttribute('aria-pressed',String(quadHasSelection&&tile.index===quadSelected));tile.card.classList.toggle('selected',quadHasSelection&&tile.index===quadSelected);}
     if(rec){const b=$id(quadRecording.all?'quadVideoAll':'quadVideoOne');b.disabled=false;b.textContent='Stop Recording';}
     else{$id('quadVideoAll').textContent='Record Four-Panel Video';$id('quadVideoOne').textContent='Record Selected Video';}
     $id('quadPause').textContent=quadPaused?'Resume Preview':'Pause Preview';$id('quadPause').setAttribute('aria-pressed',String(quadPaused));
@@ -10284,7 +10324,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     });
   }
   function setQuadSelection(index){
-    if(quadRecording)return;quadSelected=index;updateQuadControls();
+    if(quadRecording)return;quadSelected=index;quadHasSelection=true;updateQuadControls();
     if(quadReady())quadStatus.textContent='Design '+(index+1)+' selected · '+quadTiles[index].entry.name;
   }
   function clearQuadTiles(){clearTimeout(quadLoadTimer);quadGeneration++;quadTiles=[];quadGrid.replaceChildren();}
@@ -10298,9 +10338,9 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   }
   function regenerateQuad(){
     if(quadRecording)return;
-    const entries=quadEntries();quadSelected=0;quadPaused=false;
+    const entries=quadEntries();quadSelected=0;quadHasSelection=false;quadPaused=false;$id("quadOutputMenu").open=false;
     if(quadReady()){
-      try{quadTiles.forEach((tile,i)=>configureQuadTile(tile,entries[i]));updateQuadControls();quadStatus.replaceChildren(document.createTextNode('Design 1 selected · '),Object.assign(document.createElement('span'),{className:'ui-guidance',textContent:'Tap any panel to choose.'}));return;}
+      try{quadTiles.forEach((tile,i)=>configureQuadTile(tile,entries[i]));updateQuadControls();quadStatus.replaceChildren(document.createTextNode('Choose a design · '),Object.assign(document.createElement('span'),{className:'ui-guidance',textContent:'Tap any panel to choose.'}));return;}
       catch(e){console.error(e);}
     }
     clearQuadTiles();const generation=quadGeneration;
@@ -10318,7 +10358,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           const api=frame.contentWindow.__quadTileEngine;
           if(!api)throw Error('Preview engine did not initialize');
           tile.api=api;configureQuadTile(tile,entry);
-          if(quadReady()){clearTimeout(quadLoadTimer);quadStatus.replaceChildren(document.createTextNode('Design '+(quadSelected+1)+' selected · '),Object.assign(document.createElement('span'),{className:'ui-guidance',textContent:'Tap any panel to choose.'}));}
+          if(quadReady()){clearTimeout(quadLoadTimer);quadStatus.replaceChildren(document.createTextNode(quadHasSelection?'Design '+(quadSelected+1)+' selected · ':'Choose a design · '),Object.assign(document.createElement('span'),{className:'ui-guidance',textContent:'Tap any panel to choose.'}));}
           updateQuadControls();
         }catch(e){tile.api=null;label.textContent='Preview failed';quadStatus.textContent='A preview could not load. Tap Randomize Four to retry.';updateQuadControls();}
       });
@@ -10417,6 +10457,26 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     $id('lockSigil').checked=$id('quadLockSigil').checked;regenerateQuad();
   });
   $id('lockSigil').addEventListener('change',()=>{$id('quadLockSigil').checked=$id('lockSigil').checked;});
+  function syncSigilLockCount(){
+    const locks=[...$id('adeptRandomLocks').querySelectorAll('input[type=checkbox]')];
+    $id('sigilLockCount').textContent=locks.filter(x=>x.checked).length+' of '+locks.length+' locked';
+  }
+  $id('adeptRandomLocks').addEventListener('change',syncSigilLockCount);
+  $id('quadLockSigil').addEventListener('change',syncSigilLockCount);
+  syncSigilLockCount();
+  const objectSections=['objectScopeSection','motion-section-style','motion-section-frame','motion-section-secondary','matter-section-material','matter-section-elements','objectPlateSection','creatorNebulaSection','matter-section-base','matter-section-continuum','motion-section-signal'];
+  for(const id of objectSections){
+    const section=$id(id),summary=section?.querySelector('summary');
+    if(!summary)continue;
+    summary.addEventListener('click',()=>{
+      if(!section.open)for(const other of objectSections)if(other!==id&&$id(other))$id(other).open=false;
+      syncObjectSections();
+    });
+  }
+  for(const event of ['input','change','click'])document.addEventListener(event,e=>{
+    if(e.target.closest('#scopeToggleBtn,#boundShapeSelect,#secondaryShape,#nebulaSelect,#plateSelect,#materialSelect,#elementSelect,#boundOpacitySlider,#secondaryOpacity,#nebulaOpacity,#plateOpacitySlider,#matOpacitySlider,#elemOpacitySlider,#explorerSigilRotation,#explorerBoundaryRotation,#explorerSecondaryRotation,.layer-toggle'))queueMicrotask(syncObjectSections);
+  });
+  syncObjectSections();
   $id('quad-variation-level').addEventListener('change',()=>{
     $id('variation-level').value=$id('quad-variation-level').value;
     $id('variation-level').dispatchEvent(new Event('change'));regenerateQuad();
@@ -10737,7 +10797,9 @@ function makeCompositionShelf(opts){
             if(isPaused)pauseBtn.click();opts.notify('Choose clip duration, then Record Clip.');
           }catch(_){opts.notify('Could not open design for recording.');}finally{restoreBusy=false;record.disabled=false;}
         });
-        const cardActions=document.createElement('div');cardActions.className='shelf-card-actions';cardActions.append(record,star);tile.append(cardActions);
+        const options=document.createElement('details');options.className='shelf-item-options';
+        const summary=document.createElement('summary');summary.textContent='More options';summary.setAttribute('aria-label','More options for '+card.label);
+        const cardActions=document.createElement('div');cardActions.className='shelf-card-actions';cardActions.append(record,star);options.append(summary,cardActions);tile.append(options);
       }
       grid.append(tile);
     }
