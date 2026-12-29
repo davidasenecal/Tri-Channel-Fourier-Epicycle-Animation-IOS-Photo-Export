@@ -1583,7 +1583,6 @@ body:not(.mode-chooser):not(.quad-tile-mode) #quadModal .quad-card:not(.selected
 #explorerPanel #composition-shelf>summary{padding:7px 8px;gap:4px;white-space:nowrap;font-size:13px}
 #composition-tools .favorite-current{width:100%;min-height:38px;text-align:center}
 #explorerFour[hidden]{display:none!important}
-#adeptWorkspace[data-task]:not([data-task="create"]) .header-top>.quick-actions,
 #adeptWorkspace[data-task]:not([data-task="create"]):not([data-task="transfer"]) #variationControl,
 #adeptWorkspace[data-task]:not([data-task="create"]):not([data-task="transfer"]) #adeptRandomLocks,
 #adeptWorkspace[data-task]:not([data-task="transfer"]):not([data-task="send"]) #companionActions,
@@ -1593,10 +1592,7 @@ body:not(.mode-chooser):not(.quad-tile-mode) #quadModal .quad-card:not(.selected
 #adeptWorkspace[data-task="refine"] .tab-bar>.tab-btn[data-tab="tab-export"],
 #adeptWorkspace[data-task]:not([data-task="refine"]) .persistent-controls>label,
 #adeptWorkspace[data-task]:not([data-task="refine"]) #collapseMenusBtn,
-#adeptWorkspace[data-task]:not([data-task="studio"]) #studioOptions,
-#adeptWorkspace[data-task="refine"] .header-top,
-#adeptWorkspace[data-task="export"] .header-top,#adeptWorkspace[data-task="save"] .header-top,#adeptWorkspace[data-task="load"] .header-top,
-#adeptWorkspace[data-task="studio"] .header-top{display:none!important}
+#adeptWorkspace[data-task]:not([data-task="studio"]) #studioOptions{display:none!important}
 #adeptWorkspace[data-task="refine"] .tab-bar{grid-template-columns:repeat(3,minmax(0,1fr))}
 #adeptWorkspace[data-task="transfer"] #companionActions{grid-template-columns:1fr;gap:6px}
 #adeptWorkspace[data-task="transfer"] #companionActions>button{font:650 13px/1.15 system-ui,sans-serif;min-height:40px;height:auto;white-space:nowrap}
@@ -1725,7 +1721,6 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 /* Favorites: a quiet shortcut plus direct non-destructive gallery actions. */
 .favorite-transfer-row{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:6px;width:100%;margin-top:0}
 .favorite-transfer-row[hidden]{display:none!important}
-#adeptWorkspace:not([data-task="create"]) .favorite-transfer-row{display:none!important}
 .favorite-transfer-row button,.favorite-send-all{min-width:0;min-height:36px;white-space:nowrap;font:650 clamp(10px,2.95vw,12px)/1.2 system-ui,sans-serif;padding:5px 6px;border-radius:6px}
 .favorite-gallery-link{color:var(--mode-section-ink,#dfb781);background:transparent;border:1px solid var(--mode-section-line,#657565)}
 .favorite-send-all,#shelf-backup-tools .favorite-send-all{color:#d9f1ec;background:#293d3a;border-color:#608e85}
@@ -1790,6 +1785,7 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
 #adeptWorkspace #extraTransport{width:100%}
 #adeptWorkspace .favorite-transfer-row,#explorerPanel .favorite-transfer-row{display:grid!important;grid-template-columns:1fr}
 .favorite-transfer-row .favorite-gallery-link{min-height:39px;font-size:13px}
+.core-create-row>button,#adeptWorkspace .header-top>.quick-actions>button{min-height:44px;height:44px;align-self:stretch}
 
 /* Bulk transfer belongs to the displayed collection, not a separate task. */
 #shelf-gallery-frame{display:grid;gap:9px;border:1px solid var(--mode-section-line,#657565);border-radius:8px;padding:6px;min-width:0}
@@ -1877,10 +1873,10 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
       <option value="save" data-needs-design>Save</option><option value="load">Load</option><option value="export">Export</option>
       <option value="about" data-needs-design>Learn About the Sigil</option>
     </select></label>
-    <h2 data-intent="create">Create your sigil</h2>
-    <p data-intent="create" class="ui-guidance">Choose a theme, enter a word if you like, then generate.</p>
-    <label for="explorerTheme" data-intent="create">Artistic theme</label>
-    <select id="explorerTheme" data-intent="create">
+    <h2>Create your sigil</h2>
+    <p class="ui-guidance">Choose a theme, enter a word if you like, then generate.</p>
+    <label for="explorerTheme">Artistic theme</label>
+    <select id="explorerTheme">
       <option value="elemental">Elemental Collaborativism</option>
       <option value="hidden">Hidden Layers</option>
       <option value="paranoid">Paranoid Cosmology</option>
@@ -1889,10 +1885,10 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
       <option value="spirit">Spirit Photography</option>
       <option value="celestial">Celestial &amp; Atomic</option>
     </select>
-    <details class="explorer-disclosure" data-intent="create"><summary>Name or word (optional)</summary><div class="explorer-disclosure-content"><div class="explorer-name-row"><input id="explorerName" type="text" maxlength="80" placeholder="Enter a name or word" autocomplete="off" /><button id="clearExplorerName" type="button">Clear</button></div></div></details>
+    <details class="explorer-disclosure"><summary>Name or word (optional)</summary><div class="explorer-disclosure-content"><div class="explorer-name-row"><input id="explorerName" type="text" maxlength="80" placeholder="Enter a name or word" autocomplete="off" /><button id="clearExplorerName" type="button">Clear</button></div></div></details>
     <div class="core-create-row"><button id="acolyteQuickFavorite" class="quick-favorite requires-sigil" type="button" aria-label="Favorite current design">☆ Favorite</button><button id="explorerGenerate" type="button">Generate Sigil</button></div>
     <div class="core-transport"><button id="explorerPause" type="button"><span id="explorerPauseLabel">Pause</span></button><button id="explorerUndo" type="button" disabled>Undo</button><button id="explorerClearDesign" class="core-clear" type="button" disabled>Clear</button></div>
-    <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button">Favorites <span data-favorite-total>0/24</span></button></div>
+    <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button">View Favorites (<span data-favorite-total>0/24</span>)</button></div>
     <div id="companionActions" class="loom-actions" aria-label="Aetheric Loom transfers">
       <button id="sendFourToLoomBtn" class="companion-send" type="button" title="Preview four variations for Aetheric Loom" aria-label="Preview four variations for Aetheric Loom">Preview 4 Variations</button>
       <button id="sendToLoomBtn" class="companion-send" type="button" title="Send current design to Aetheric Loom" aria-label="Send current design to Aetheric Loom">Send to Aetheric Loom</button>
@@ -1902,7 +1898,6 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
     <details id="composition-shelf">
       <summary><span>Favorites &amp; history</span><span id="shelf-count" style="margin-left:auto;color:#b9bfbc;font-size:12px"></span></summary>
       <div class="shelf-body">
-        <button id="favorite-current" class="favorite-current" type="button">☆ Favorite Current Design</button>
         <div class="shelf-tabs" role="group" aria-label="Composition collection"><button id="shelf-recent" type="button" aria-pressed="false">Recent</button><button id="shelf-favorites" type="button" aria-pressed="true">Favorites</button></div>
         <div id="shelf-backup-tools" class="shelf-backup-tools" hidden><details class="motion-disclosure shelf-manage"><summary>Manage favorites</summary><div class="toolbar-group">
           <div class="shelf-backup-actions"><button id="shelf-export-all" data-favorites-export type="button" disabled>Export All Favorites</button><button id="shelf-import-all" type="button">Import Favorites</button></div>
@@ -2043,7 +2038,7 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
     </div>
     <details id="generationOptions" class="motion-disclosure"><summary>Generation settings</summary><div id="generationSettingsBody" class="toolbar-group"><button id="randomizeBtn" class="accent" title="Recast only the sigil geometry, retaining its surrounding composition">Recast Sigil Core</button></div></details>
     <details id="extraTransport" class="motion-disclosure"><summary>More controls</summary><div class="toolbar-group"><button id="redoRandomBtn" type="button" disabled>Redo</button><button id="collapseMenusBtn" type="button" title="Collapse menus" aria-label="Collapse menus">Collapse menus</button></div></details>
-      <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button">Favorites <span data-favorite-total>0/24</span></button></div>
+      <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button">View Favorites (<span data-favorite-total>0/24</span>)</button></div>
     <!-- SINGLE-ROW 4-TAB BAR -->
     <nav class="tab-bar" role="tablist" aria-label="Inspector Tabs">
       <button class="tab-btn active" data-tab="tab-source" role="tab" aria-selected="true" type="button">Sources</button>
@@ -10079,7 +10074,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     }
     document.body.classList.toggle('explorer-mode',enabled);
     if(enabled){
-      $id('explorerGenerate').after($id('companionActions'));
+      const favorites=$id('explorerPanel').querySelector('[data-favorite-shortcut]');favorites.after($id('companionActions'));
       $id('companionActions').after($id('variationControl'));
       $id('variationControl').after($id('composition-tools'));
       $id('composition-shelf').open=false;syncAcolyteTasks();setAcolyteTask($id('acolyteTask').value);
@@ -10937,7 +10932,6 @@ function makeCompositionShelf(opts){
       finally{setArchiveBusy(false);}},true);
   });
   const refreshSafe=()=>refresh().catch(()=>{el('shelf-count').textContent='Storage unavailable';});
-  el('favorite-current').addEventListener('click',()=>capture(true));
   for(const id of ['adeptQuickFavorite','acolyteQuickFavorite'])el(id).addEventListener('click',()=>capture(true));
   el('composition-shelf').addEventListener('toggle',refreshSafe);
   el('shelf-recent').addEventListener('click',()=>{showFavorites=false;refreshSafe();});
@@ -10950,6 +10944,7 @@ function makeCompositionShelf(opts){
     return items;
   }
   function openFavorites(){
+    if(isRecordingVideo){showToast("Stop recording before switching tasks.");return;}
     if(document.body.classList.contains('explorer-mode'))setAcolyteTask('history');else setAdeptTask('history');
     showFavorites=true;el('composition-shelf').open=true;refreshSafe();
   }
