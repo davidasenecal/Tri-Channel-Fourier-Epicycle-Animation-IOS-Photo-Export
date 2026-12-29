@@ -1062,6 +1062,13 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
 [data-loom-task="color"] .quick-bg-blend-bar,[data-loom-task="color"] .quick-swatch-strip{padding-inline:0}
 [data-loom-task="record"] #btn-rec,[data-loom-task="save"] #btn-png{width:100%;min-height:44px}
 @media(max-width:380px){.loom-intent-control{font-size:13px;gap:5px}#loomTask{font-size:12px;padding-left:5px}.loom-quick-actions #favorite-current{font-size:12px}}
+
+/* Favorites archive shortcuts in primary Export tasks. */
+button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;background:#293d3a;color:#a5cec7;border-color:#557d75}
+#explorerPanel .favorites-export-shortcut{grid-column:1/-1}
+.favorites-export-status{margin:3px 0;padding:0 3px;font:12px/1.4 system-ui,sans-serif;color:#e4bd85}
+.favorites-export-status[hidden]{display:none!important}
+
 </style>
 </head>
 <body class="pinned-stage creator-expanded">
@@ -1091,7 +1098,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
     <div id="direct-handoff-status" role="status" aria-live="polite"><div id="direct-handoff-message"></div><button id="direct-handoff-retry" type="button" hidden>Retry transfer</button><button id="direct-handoff-dismiss" type="button" hidden>Dismiss</button></div>
     <dialog id="direct-handoff-choice" aria-labelledby="direct-handoff-title"><h2 id="direct-handoff-title">Choose a source</h2><p id="direct-handoff-instruction" class="ui-guidance"></p><div class="handoff-options" id="direct-handoff-options"></div></dialog>
     <nav class="companion-nav" aria-label="Companion instrument and artist website">
-      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=30" target="_self">Open Sigil Engine</a>
+      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=32" target="_self">Open Sigil Engine</a>
       <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
     </nav>
 
@@ -1174,7 +1181,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
       <div class="shelf-body">
         <div class="shelf-tabs" role="group" aria-label="Composition collection"><button id="shelf-recent" type="button" aria-pressed="true">Recent</button><button id="shelf-favorites" type="button" aria-pressed="false">Favorites</button></div>
         <div id="shelf-backup-tools" class="shelf-backup-tools" hidden>
-          <div class="shelf-backup-actions"><button id="shelf-export-all" type="button">Export All Favorites</button><button id="shelf-import-all" type="button">Import Favorites</button></div>
+          <div class="shelf-backup-actions"><button id="shelf-export-all" data-favorites-export type="button" disabled>Export All Favorites</button><button id="shelf-import-all" type="button">Import Favorites</button></div>
           <button id="shelf-purge-all" class="shelf-purge" type="button">Purge Favorites…</button>
           <input id="shelf-backup-file" type="file" accept=".json,application/json" hidden>
           <p id="shelf-backup-status" role="status" aria-live="polite" hidden></p>
@@ -1376,6 +1383,8 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
           <div class="glass-group" data-loom-task="export">
             <div class="card-header"><span class="card-title">Export preset library</span></div>
             <button id="btn-export-json" class="btn-export" type="button">Export JSON</button>
+            <button id="loomExportFavorites" class="btn-export favorites-export-shortcut" data-favorites-export type="button" disabled>Export All Favorites</button>
+            <p class="favorites-export-status" data-favorites-export-status role="status" aria-live="polite" hidden></p>
           </div>
           <div class="glass-group" data-loom-task="sources">
             <div class="card-header"><span class="card-title">Load presets</span></div>
@@ -2530,7 +2539,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
 
       // Receive a PNG snapshot directly from the companion Sigil Engine.
       const SIGIL_ORIGIN = location.origin;
-      const SIGIL_URL = new URL("./index44.html?v=30",location.href).href;
+      const SIGIL_URL = new URL("./index44.html?v=32",location.href).href;
       const LOOM_TAB_NAME = "AethericLoomCompanion";
       const sigilReturnLink = byId("return-to-sigil");
       sigilReturnLink.href = SIGIL_URL;
@@ -2764,7 +2773,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
         frame.style.cssText="position:fixed;left:-2000px;top:0;width:320px;height:480px;border:0;pointer-events:none";
         try{
           const loaded=new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(Error("Could not load the companion renderer."));});
-          frame.src="./index44.html?quadTile=1&variationEngine=3&v=30";document.body.append(frame);
+          frame.src="./index44.html?quadTile=1&variationEngine=3&v=32";document.body.append(frame);
           await handoffTimeout(loaded,15000,"The companion renderer took too long to load. Retry the transfer.");
           const api=frame.contentWindow.__quadTileEngine;
           if(!api||typeof api.capture!=="function")throw Error("The companion renderer is not ready. Retry the transfer.");
@@ -3326,9 +3335,9 @@ function makeCompositionShelf(opts){
     const token=++viewToken,all=await read('cards');if(token!==viewToken)return;
     const fav=all.filter(c=>c.favorite).length,rec=all.length-fav;
     el('shelf-count').textContent=rec+' recent · '+fav+' saved';
+    for(const button of document.querySelectorAll('[data-favorites-export]'))button.disabled=fav===0||archiveBusy;
     if(!el('composition-shelf').open)return;
     el('shelf-backup-tools').hidden=!showFavorites;
-    el('shelf-export-all').disabled=fav===0||archiveBusy;
     el('shelf-purge-all').disabled=fav===0||archiveBusy;
     el('shelf-import-all').disabled=archiveBusy;
     el('shelf-recent').setAttribute('aria-pressed',String(!showFavorites));el('shelf-favorites').setAttribute('aria-pressed',String(showFavorites));
@@ -3353,8 +3362,8 @@ function makeCompositionShelf(opts){
   const FAVORITE_LIMIT=24,ARCHIVE_FORMAT='aetheric-favorites-v1';
   let archiveBusy=false,archiveIntent='import';
   const loomArchive=opts.key==='aetheric-loom-v24';
-  const archiveStatus=(message)=>{const node=el('shelf-backup-status');node.textContent=message;node.hidden=!message;};
-  function setArchiveBusy(on){archiveBusy=on;for(const id of ['shelf-export-all','shelf-import-all','shelf-purge-all'])el(id).disabled=on; if(!on)refreshSafe();}
+  const archiveStatus=(message)=>{for(const node of [el('shelf-backup-status'),...document.querySelectorAll('[data-favorites-export-status]')]){node.textContent=message;node.hidden=!message;}};
+  function setArchiveBusy(on){archiveBusy=on;for(const button of document.querySelectorAll('[data-favorites-export]'))button.disabled=true;for(const id of ['shelf-import-all','shelf-purge-all'])el(id).disabled=on; if(!on)refreshSafe();}
   function blobData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('Could not read imported media'));r.readAsDataURL(file);});}
   async function encodePayload(p){
     if(!loomArchive)return p;
@@ -3466,7 +3475,7 @@ function makeCompositionShelf(opts){
     if(intent==='purge')archiveStatus('Choose the exported backup file to verify before purging.');
     input.click();
   }
-  el('shelf-export-all').addEventListener('click',()=>{
+  for(const button of document.querySelectorAll('[data-favorites-export]'))button.addEventListener('click',()=>{
     if(archiveBusy)return;
     setArchiveBusy(true);
     enqueue(async()=>{try{await exportFavorites();}catch(e){archiveStatus(e.message||'Export failed. Favorites preserved.');}finally{setArchiveBusy(false);}},true);
