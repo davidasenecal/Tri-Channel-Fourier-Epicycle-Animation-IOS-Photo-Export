@@ -1646,7 +1646,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
 #adeptWorkspace[data-task="record"] #tab-export #recordBtn{width:100%;min-height:44px}
 #deletePresetBtn{color:#b5acaa!important;background:transparent!important;font-size:12px!important}
 
-#adeptWorkspace .header-top>.quick-actions{grid-template-columns:minmax(0,1.05fr) minmax(0,1.16fr) minmax(0,.79fr)}
+#adeptWorkspace .header-top>.quick-actions{grid-template-columns:minmax(0,1.10fr) minmax(0,1.16fr) minmax(0,.74fr)}
 #adeptWorkspace .header-top>.quick-actions>button{font-size:clamp(10px,3.1vw,13px);padding-inline:4px}
 #adeptWorkspace .header-top>.quick-actions>#randomizeAllBtn{font-weight:750}
 #adeptWorkspace .header-top>.quick-actions>#randomizeBtn{background:var(--ctrl-bg);border-color:var(--border-subtle);color:var(--text-main);font-weight:550;white-space:nowrap}
@@ -1975,20 +1975,20 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
     <div class="favorites-send-panel" id="adeptFavoritesSend"><p class="ui-guidance">Send copies of your saved favorites. Choose up to 12 for remixing in Aetheric Loom.</p><button class="primary" type="button" data-send-all-favorites disabled>Send All Favorites to Aetheric Loom</button><p data-send-favorites-count role="status"></p></div>
     <div class="header-top">
       <div class="quick-actions">
-        <button id="randomizeAllBtn" title="Generate a new composition using unlocked settings">Generate Sigil</button>
         <button id="randomizeBtn" class="accent" title="Recast only the sigil geometry, retaining its surrounding composition">Recast Sigil Core</button>
+        <button id="randomizeAllBtn" title="Generate a new composition using unlocked settings">Generate Sigil</button>
         <button id="adeptQuickFavorite" class="quick-favorite" type="button" aria-label="Favorite current design">☆ Favorite</button>
       </div>
-      <div class="favorite-transfer-row" data-favorite-shortcut hidden><button class="favorite-gallery-link" data-open-favorites type="button">Favorites <span data-favorite-total></span></button><button class="favorite-send-all" data-send-all-favorites type="button" disabled>Send All to Aetheric Loom</button></div>
     </div>
 
-    <div class="persistent-controls">
+    <div class="persistent-controls" id="adeptTransport">
             <label class="frame-slider-row">
               <span class="frame-slider-label">Drag:</span>
               <select id="dragMode" style="flex: 1 1 auto; width: 100%; min-width: 0;"><option value="bend">Bend Lines</option><option value="moveSigil">Move Sigil</option><option value="moveBound">Move Primary Boundary</option><option value="moveSecondary">Move Secondary Boundary</option><option value="moveMaterial">Move Material</option><option value="moveElements">Move Elements</option><option value="movePlate">Move Schematic Plate</option><option value="moveNebula">Move Nebula</option></select>
             </label>
       <div class="quick-actions"><button id="pauseBtn" class="primary">Pause</button><button id="pinPreviewBtn" type="button" aria-pressed="false" title="Pin or unpin artwork preview" aria-label="Pin preview">Pin</button><button id="collapseMenusBtn" type="button" title="Collapse menus" aria-label="Collapse menus">Collapse</button><button id="undoRandomBtn" type="button" disabled>Undo</button><button id="redoRandomBtn" type="button" disabled>Redo</button></div>
     </div>
+      <div class="favorite-transfer-row" data-favorite-shortcut hidden><button class="favorite-gallery-link" data-open-favorites type="button">Favorites <span data-favorite-total></span></button><button class="favorite-send-all" data-send-all-favorites type="button" disabled>Send All to Aetheric Loom</button></div>
     <!-- SINGLE-ROW 4-TAB BAR -->
     <nav class="tab-bar" role="tablist" aria-label="Inspector Tabs">
       <button class="tab-btn active" data-tab="tab-source" role="tab" aria-selected="true" type="button">Sources</button>
@@ -9983,8 +9983,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       $id('variationControl').after($id('composition-tools'));
       $id('composition-shelf').open=false;syncAcolyteTasks();setAcolyteTask($id('acolyteTask').value);
     }else{
-      const row=document.querySelector('header .header-top > .quick-actions');
-      row.after($id('variationControl'));$id('variationControl').after($id('adeptRandomLocks'));
+      const transport=$id('adeptTransport');
+      transport.after($id('variationControl'));$id('variationControl').after($id('adeptRandomLocks'));
       $id('adeptRandomLocks').after($id('companionActions'));$id('companionActions').after($id('composition-tools'));
       setAdeptTask($id('adeptTask').value);
     }
@@ -10414,7 +10414,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   const LOOM_TAB_NAME = 'AethericLoomCompanion';
   let loomWindow = null;
   var pendingLoomTransfer = null;
-  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=44';
+  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=46';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -10426,7 +10426,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const tab=window.open('',LOOM_TAB_NAME);
     if(!tab)return null;
     loomWindow=tab;
-    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=44');}catch(_){}
+    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=46');}catch(_){}
     return tab;
   }
 
@@ -10550,7 +10550,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=44');
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=46');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
@@ -10873,7 +10873,7 @@ function makeCompositionShelf(opts){
       const id=newLoomId(),packet={version:1,id,kind:'favorites',collection,favorites,main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Please retry.');
       rememberSigilComposition();
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=44');url.searchParams.set('packet',id);
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=46');url.searchParams.set('packet',id);
       statuses.forEach(n=>n.textContent='Opening Aetheric Loom…');location.assign(url.href);
     }catch(e){showToast(e.message||'Favorites could not be sent.');statuses.forEach(n=>n.textContent=e.message||'Transfer failed.');}
     finally{favoritesSending=false;sigilShelf.refresh();}
@@ -10887,7 +10887,7 @@ function makeCompositionShelf(opts){
       const id=newLoomId(),packet={version:1,id,count:1,entries:[favorite.entry],galleryItems:[favorite],main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Please retry.');
       rememberSigilComposition();
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=44');url.searchParams.set('packet',id);
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=46');url.searchParams.set('packet',id);
       showToast('Opening Aetheric Loom…');location.assign(url.href);
     }catch(e){showToast(e.message||'Could not send this favorite.');}
     finally{favoritesSending=false;sigilShelf.refresh();}
@@ -10903,7 +10903,7 @@ function makeCompositionShelf(opts){
       const video=new File([recordedVideoBlob],filename,{type:recordedVideoMime});
       const packet={version:1,id,count:1,kind:'video',video,main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Download the clip or retry.');
-      rememberSigilComposition();const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=44');url.searchParams.set('packet',id);location.assign(url.href);
+      rememberSigilComposition();const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=46');url.searchParams.set('packet',id);location.assign(url.href);
     }catch(e){showToast(e.message||'Clip transfer failed. Your video remains available for download.');}
     finally{btn.disabled=false;favoritesSending=false;}
   });
