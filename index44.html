@@ -1771,6 +1771,25 @@ body:not(.mode-chooser) > .engine-brand .mode-categories > .mode-category{
   body:not(.mode-chooser):not(.exhibition-mode):not(.quad-tile-mode) > .sigil-hero{grid-row:3;min-height:calc(100dvh - 202px)}
   body:not(.mode-chooser):not(.exhibition-mode):not(.quad-tile-mode) .sigil-hero canvas#canvas{max-height:calc(100dvh - 232px)}
 }
+
+/* Core actions stay close together; secondary settings disclose on demand. */
+.core-create-row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6px;width:100%}
+.core-create-row>button{width:100%;min-width:0;white-space:nowrap;padding:6px;font-size:clamp(12px,3.5vw,15px)}
+body:not(.sigil-ready) .core-create-row{grid-template-columns:1fr}
+#explorerPanel #explorerGenerate,#adeptWorkspace #randomizeAllBtn{min-height:44px;background:var(--studio-gold);color:#211d16;font-weight:750}
+.core-transport{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
+.core-transport>button{min-height:36px;white-space:nowrap;padding:5px;font-size:12px}
+.core-clear{color:#e4b3ab!important;border-color:#72544e!important;background:transparent!important}
+#adeptWorkspace[data-task] .header-top{display:block!important}
+#adeptWorkspace[data-task] .header-top>.quick-actions{display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{grid-template-columns:1fr}
+#adeptWorkspace[data-task="record"] .header-top,#explorerPanel[data-task="record"]>.core-create-row{display:none!important}
+#adeptWorkspace[data-task] .persistent-controls .quick-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+#adeptWorkspace:not([data-task="create"]):not([data-task="transfer"]) #generationOptions,#adeptWorkspace[data-task="transfer"] #generationOptions #randomizeBtn{display:none!important}
+#adeptWorkspace #generationOptions #variationControl{width:100%}
+#adeptWorkspace #extraTransport{width:100%}
+#adeptWorkspace .favorite-transfer-row,#explorerPanel .favorite-transfer-row{display:grid!important;grid-template-columns:1fr}
+.favorite-transfer-row .favorite-gallery-link{min-height:39px;font-size:13px}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -1852,11 +1871,10 @@ body:not(.mode-chooser) > .engine-brand .mode-categories > .mode-category{
       <option value="spirit">Spirit Photography</option>
       <option value="celestial">Celestial &amp; Atomic</option>
     </select>
-    <label for="explorerName" data-intent="create">Name or word (optional)</label>
-    <div class="explorer-name-row" data-intent="create"><input id="explorerName" type="text" maxlength="80" placeholder="Enter a name or word" autocomplete="off" /><button id="clearExplorerName" type="button">Clear</button></div>
-    <button id="explorerGenerate" data-intent="create" type="button">Generate Sigil</button>
-    <button id="acolyteQuickFavorite" class="quick-favorite requires-sigil" data-intent="create" type="button" aria-label="Favorite current design">☆ Favorite</button>
-    <div class="favorite-transfer-row" data-intent="create" data-favorite-shortcut hidden><button class="favorite-gallery-link" data-open-favorites type="button">Favorites <span data-favorite-total></span></button><button class="favorite-send-all" data-send-all-favorites type="button" disabled>Send All to Aetheric Loom</button></div>
+    <details class="explorer-disclosure" data-intent="create"><summary>Name or word (optional)</summary><div class="explorer-disclosure-content"><div class="explorer-name-row"><input id="explorerName" type="text" maxlength="80" placeholder="Enter a name or word" autocomplete="off" /><button id="clearExplorerName" type="button">Clear</button></div></div></details>
+    <div class="core-create-row"><button id="acolyteQuickFavorite" class="quick-favorite requires-sigil" type="button" aria-label="Favorite current design">☆ Favorite</button><button id="explorerGenerate" type="button">Generate Sigil</button></div>
+    <div class="core-transport"><button id="explorerPause" type="button"><span id="explorerPauseLabel">Pause</span></button><button id="explorerUndo" type="button" disabled>Undo</button><button id="explorerClearDesign" class="core-clear" type="button" disabled>Clear</button></div>
+    <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button">Favorites <span data-favorite-total>0/24</span></button></div>
     <div id="companionActions" class="loom-actions" aria-label="Aetheric Loom transfers">
       <button id="sendFourToLoomBtn" class="companion-send" type="button" title="Preview four variations for Aetheric Loom" aria-label="Preview four variations for Aetheric Loom">Preview 4 Variations</button>
       <button id="sendToLoomBtn" class="companion-send" type="button" title="Send current design to Aetheric Loom" aria-label="Send current design to Aetheric Loom">Send to Aetheric Loom</button>
@@ -1870,20 +1888,17 @@ body:not(.mode-chooser) > .engine-brand .mode-categories > .mode-category{
         <div class="shelf-tabs" role="group" aria-label="Composition collection"><button id="shelf-recent" type="button" aria-pressed="false">Recent</button><button id="shelf-favorites" type="button" aria-pressed="true">Favorites</button></div>
         <button id="shelf-send-collection" class="favorite-send-all" type="button" disabled>Send All Recent to Aetheric Loom</button>
         <p id="shelf-transfer-status" class="ui-guidance" role="status" hidden></p>
-        <div id="shelf-backup-tools" class="shelf-backup-tools" hidden>
+        <div id="shelf-backup-tools" class="shelf-backup-tools" hidden><details class="motion-disclosure shelf-manage"><summary>Manage favorites</summary><div class="toolbar-group">
           <div class="shelf-backup-actions"><button id="shelf-export-all" data-favorites-export type="button" disabled>Export All Favorites</button><button id="shelf-import-all" type="button">Import Favorites</button></div>
           <button id="shelf-purge-all" class="shelf-purge" type="button">Purge Favorites…</button>
           <input id="shelf-backup-file" type="file" accept=".json,application/json" hidden>
-          <p id="shelf-backup-status" role="status" aria-live="polite" hidden></p>
+          <p id="shelf-backup-status" role="status" aria-live="polite" hidden></p></div></details>
         </div>
         <div id="shelf-grid" class="shelf-grid" aria-live="polite"></div>
       </div>
     </details>
   </div>
-    <div class="explorer-actions explorer-essentials" data-intent="motion">
-      <button id="explorerPause" type="button"><span id="explorerPauseLabel">Pause Motion</span></button>
-      
-    </div>
+
     <details class="explorer-disclosure" data-intent="create">
       <summary>Explore designs</summary>
       <div class="explorer-disclosure-content">
@@ -1892,7 +1907,7 @@ body:not(.mode-chooser) > .engine-brand .mode-categories > .mode-category{
       <button id="explorerDaily" type="button" aria-label="Daily Sigil">Daily Sigil<small>Today's shared design</small></button>
       <button id="explorerFour" type="button" hidden aria-haspopup="dialog" aria-label="Choose from Four">Choose from Four<small>Pick your favorite variation</small></button>
       <button id="explorerMatch" type="button" aria-haspopup="dialog" aria-label="Sigil Match">Sigil Match<small>Compare two words or names</small></button>
-      <button id="explorerUndo" type="button" disabled>Undo</button><button id="explorerRedo" type="button" disabled>Redo</button>
+      <button id="explorerRedo" type="button" disabled>Redo</button>
     </div>
       </div>
     </details>
@@ -1997,9 +2012,8 @@ body:not(.mode-chooser) > .engine-brand .mode-categories > .mode-category{
     <div class="favorites-send-panel" id="adeptFavoritesSend"><p class="ui-guidance">Send copies of your saved favorites. Choose up to 12 for remixing in Aetheric Loom.</p><button class="primary" type="button" data-send-all-favorites disabled>Send All Favorites to Aetheric Loom</button><p data-send-favorites-count role="status"></p></div>
     <div class="header-top">
       <div class="quick-actions">
-        <button id="randomizeBtn" class="accent" title="Recast only the sigil geometry, retaining its surrounding composition">Recast Sigil Core</button>
-        <button id="randomizeAllBtn" title="Generate a new composition using unlocked settings">Generate Sigil</button>
         <button id="adeptQuickFavorite" class="quick-favorite" type="button" aria-label="Favorite current design">☆ Favorite</button>
+        <button id="randomizeAllBtn" title="Generate a new composition using unlocked settings">Generate Sigil</button>
       </div>
     </div>
 
@@ -2008,9 +2022,11 @@ body:not(.mode-chooser) > .engine-brand .mode-categories > .mode-category{
               <span class="frame-slider-label">Drag:</span>
               <select id="dragMode" style="flex: 1 1 auto; width: 100%; min-width: 0;"><option value="bend">Bend Lines</option><option value="moveSigil">Move Sigil</option><option value="moveBound">Move Primary Boundary</option><option value="moveSecondary">Move Secondary Boundary</option><option value="moveMaterial">Move Material</option><option value="moveElements">Move Elements</option><option value="movePlate">Move Schematic Plate</option><option value="moveNebula">Move Nebula</option></select>
             </label>
-      <div class="quick-actions"><button id="pauseBtn" class="primary">Pause</button><button id="pinPreviewBtn" type="button" aria-pressed="false" title="Pin or unpin artwork preview" aria-label="Pin preview">Pin</button><button id="collapseMenusBtn" type="button" title="Collapse menus" aria-label="Collapse menus">Collapse</button><button id="undoRandomBtn" type="button" disabled>Undo</button><button id="redoRandomBtn" type="button" disabled>Redo</button></div>
+      <div class="quick-actions"><button id="pauseBtn" class="primary">Pause</button><button id="pinPreviewBtn" type="button" aria-pressed="false" title="Pin or unpin artwork preview" aria-label="Pin preview">Pin</button><button id="undoRandomBtn" type="button" disabled>Undo</button><button id="adeptClearDesign" class="core-clear" type="button" disabled>Clear</button></div>
     </div>
-      <div class="favorite-transfer-row" data-favorite-shortcut hidden><button class="favorite-gallery-link" data-open-favorites type="button">Favorites <span data-favorite-total></span></button><button class="favorite-send-all" data-send-all-favorites type="button" disabled>Send All to Aetheric Loom</button></div>
+    <details id="generationOptions" class="motion-disclosure"><summary>Generation settings</summary><div id="generationSettingsBody" class="toolbar-group"><button id="randomizeBtn" class="accent" title="Recast only the sigil geometry, retaining its surrounding composition">Recast Sigil Core</button></div></details>
+    <details id="extraTransport" class="motion-disclosure"><summary>More controls</summary><div class="toolbar-group"><button id="redoRandomBtn" type="button" disabled>Redo</button><button id="collapseMenusBtn" type="button" title="Collapse menus" aria-label="Collapse menus">Collapse menus</button></div></details>
+      <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button">Favorites <span data-favorite-total>0/24</span></button></div>
     <!-- SINGLE-ROW 4-TAB BAR -->
     <nav class="tab-bar" role="tablist" aria-label="Inspector Tabs">
       <button class="tab-btn active" data-tab="tab-source" role="tab" aria-selected="true" type="button">Sources</button>
@@ -9103,6 +9119,10 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   // 21. MAIN ANIMATION & RENDER LOOP
   // =========================================================================
   function render(now, snapshotOnly=false) {
+    if(document.body.classList.contains('sigil-cleared')&&!quadTileMode){
+      ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#151a1b';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();
+      if(!snapshotOnly){lastFrameTime=now;requestAnimationFrame(render);}return;
+    }
     const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
     if(!snapshotOnly&&!quadTileMode&&quadModalOpen){lastFrameTime=now;requestAnimationFrame(render);return;}
     if(!snapshotOnly&&quadTileMode&&now-lastFrameTime<40){requestAnimationFrame(render);return;}
@@ -9438,9 +9458,9 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   // non-randomized initial plate or every imported SVG faithfully.
   const undoStack=[],redoStack=[],HISTORY_LIMIT=30;
   let historyBaseline=null,historyRestoring=false,controlEdit=null,historyRefreshTimer=0;
-  function setSigilReady(ready=true){document.body.classList.toggle('sigil-ready',Boolean(ready));syncAcolyteTasks();}
+  function setSigilReady(ready=true){document.body.classList.toggle('sigil-ready',Boolean(ready));if(ready)document.body.classList.remove('sigil-cleared');for(const id of ['explorerClearDesign','adeptClearDesign'])$id(id).disabled=!ready;syncAcolyteTasks();}
   function historySnapshot(){
-    return {sigilReady:document.body.classList.contains('sigil-ready'),state:JSON.parse(JSON.stringify(studioSnapshot())),segments:sigilSegments,centroid:{...sigilCentroid},anchors:anchorNodes,
+    return {sigilReady:document.body.classList.contains('sigil-ready'),cleared:document.body.classList.contains('sigil-cleared'),state:JSON.parse(JSON.stringify(studioSnapshot())),segments:sigilSegments,centroid:{...sigilCentroid},anchors:anchorNodes,
       custom:customVectorSigilOverride,style:currentSigilStyle,translation:currentTranslation,seed:activeSigilSeed,
       phase:rotationPhase,cycles:rotationCycles,reveal:drawReveal,fit:fitBlend,scale:sigilUserScale,
       prev:[...prevBandIntensities],theme:$id('explorerTheme').value};
@@ -9477,6 +9497,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     $id('explorerPoem').textContent='“'+entry.translation+'”';
     $id('explorerStatus').textContent=EXPLORER_THEMES[entry.theme].name+' · '+currentPulsar.bName+' · catalog period '+currentPulsar.p0+' s';
     saveStoredCustomSquare();
+    document.body.classList.toggle('sigil-cleared',entry.cleared===true);
     render(performance.now(),true);
   }
   function travelHistory(from,to,label){
@@ -9497,6 +9518,14 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   $id('redoRandomBtn').addEventListener('click',()=>travelHistory(redoStack,undoStack,'Redone'));
   $id('explorerUndo').addEventListener('click',()=>travelHistory(undoStack,redoStack,'Undone'));
   $id('explorerRedo').addEventListener('click',()=>travelHistory(redoStack,undoStack,'Redone'));
+  function clearWorkingSigil(){
+    if(isRecordingVideo){showToast('Stop recording before clearing.');return;}
+    if(!document.body.classList.contains('sigil-ready'))return;
+    controlEdit=null;undoStack.push(historySnapshot());if(undoStack.length>HISTORY_LIMIT)undoStack.shift();redoStack.length=0;
+    document.body.classList.add('sigil-cleared');setSigilReady(false);stopExplorerAudio();historyUI();refreshHistoryBaseline();
+    render(performance.now(),true);showToast('Design cleared · Undo to restore');
+  }
+  for(const id of ['explorerClearDesign','adeptClearDesign'])$id(id).addEventListener('click',clearWorkingSigil);
   // Capture before a native iOS select, color picker, keyboard edit or slider
   // changes its value. All input events during a drag form a single edit.
   const historyControlIds=new Set([
@@ -9917,7 +9946,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const playing=!explorerAudioPlayer.paused&&!explorerAudioPlayer.ended;
     $id('explorerAudioLabel').textContent=playing?'Mute Star':'Hear Your Star';
     $id('explorerAudio').setAttribute('aria-pressed',String(playing));
-    $id('explorerPauseLabel').textContent=isPaused?'Resume Motion':'Pause Motion';
+    $id('explorerPauseLabel').textContent=isPaused?'Resume':'Pause';
     $id('explorerRecordLabel').textContent=isRecordingVideo?recordBtn.textContent:'Record Clip';
     $id('explorerDrag').value=dragModeSelect.value;
     $id('explorerSigilRotation').value=sigilAutoRotDir;
@@ -10012,7 +10041,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       $id('composition-shelf').open=false;syncAcolyteTasks();setAcolyteTask($id('acolyteTask').value);
     }else{
       const transport=$id('adeptTransport');
-      transport.after($id('variationControl'));$id('variationControl').after($id('adeptRandomLocks'));
+      const favorites=$id('adeptWorkspace').querySelector('[data-favorite-shortcut]');transport.after(favorites);favorites.after($id('generationOptions'));$id('generationSettingsBody').append($id('variationControl'));$id('generationOptions').after($id('adeptRandomLocks'));
       $id('adeptRandomLocks').after($id('companionActions'));$id('companionActions').after($id('composition-tools'));
       setAdeptTask($id('adeptTask').value);
     }
@@ -10663,7 +10692,7 @@ function makeCompositionShelf(opts){
     const fav=all.filter(c=>c.favorite).length,rec=all.length-fav;
     el('shelf-count').textContent=rec+' recent · '+fav+' saved';
     for(const b of document.querySelectorAll('[data-send-all-favorites]'))b.disabled=fav===0||archiveBusy||favoritesSending;
-    for(const row of document.querySelectorAll('[data-favorite-shortcut]'))row.hidden=fav===0;
+    for(const row of document.querySelectorAll('[data-favorite-shortcut]'))row.hidden=false;
     for(const count of document.querySelectorAll('[data-favorite-total]'))count.textContent=fav+'/'+FAVORITE_LIMIT;
     for(const button of document.querySelectorAll('[data-open-favorites]'))button.setAttribute('aria-label','Open Favorites, '+fav+' of '+FAVORITE_LIMIT+' saved');
     for(const n of document.querySelectorAll('[data-send-favorites-count]'))if(!favoritesSending)n.textContent=fav+' favorites available';
