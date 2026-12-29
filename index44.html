@@ -1784,7 +1784,11 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
 #adeptWorkspace #generationOptions #variationControl{width:100%}
 #adeptWorkspace #extraTransport{width:100%}
 #adeptWorkspace .favorite-transfer-row,#explorerPanel .favorite-transfer-row{display:grid!important;grid-template-columns:1fr}
-.favorite-transfer-row .favorite-gallery-link{min-height:39px;font-size:13px}
+.favorite-transfer-row .favorite-gallery-link{min-height:39px;font-size:clamp(11px,3.4vw,13px)}
+#adeptWorkspace .favorite-transfer-row,#explorerPanel .favorite-transfer-row{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
+.favorite-transfer-row .quick-share{min-height:39px; color:var(--studio-teal);border:1px solid #608e85;background:#263b39;font-size:13px}
+.favorite-transfer-row .favorite-gallery-link[aria-expanded="true"]{background:#293d3a;border-color:var(--mode-section-ink)}
+#videoModal.quick-share #sendVideoToLoomBtn{display:none}
 .core-create-row>button,#adeptWorkspace .header-top>.quick-actions>button{min-height:44px;height:44px;align-self:stretch}
 
 /* Bulk transfer belongs to the displayed collection, not a separate task. */
@@ -1888,7 +1892,7 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
     <details class="explorer-disclosure"><summary>Name or word (optional)</summary><div class="explorer-disclosure-content"><div class="explorer-name-row"><input id="explorerName" type="text" maxlength="80" placeholder="Enter a name or word" autocomplete="off" /><button id="clearExplorerName" type="button">Clear</button></div></div></details>
     <div class="core-create-row"><button id="acolyteQuickFavorite" class="quick-favorite requires-sigil" type="button" aria-label="Favorite current design">☆ Favorite</button><button id="explorerGenerate" type="button">Generate Sigil</button></div>
     <div class="core-transport"><button id="explorerPause" type="button"><span id="explorerPauseLabel">Pause</span></button><button id="explorerUndo" type="button" disabled>Undo</button><button id="explorerClearDesign" class="core-clear" type="button" disabled>Clear</button></div>
-    <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button">View Favorites (<span data-favorite-total>0/24</span>)</button></div>
+    <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button" aria-controls="composition-shelf" aria-expanded="false"><span data-favorite-verb>View Favorites</span> (<span data-favorite-total>0/24</span>)</button><button class="quick-share" data-quick-share type="button" disabled>Share 5s</button></div>
     <div id="companionActions" class="loom-actions" aria-label="Aetheric Loom transfers">
       <button id="sendFourToLoomBtn" class="companion-send" type="button" title="Preview four variations for Aetheric Loom" aria-label="Preview four variations for Aetheric Loom">Preview 4 Variations</button>
       <button id="sendToLoomBtn" class="companion-send" type="button" title="Send current design to Aetheric Loom" aria-label="Send current design to Aetheric Loom">Send to Aetheric Loom</button>
@@ -2038,7 +2042,7 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
     </div>
     <details id="generationOptions" class="motion-disclosure"><summary>Generation settings</summary><div id="generationSettingsBody" class="toolbar-group"><button id="randomizeBtn" class="accent" title="Recast only the sigil geometry, retaining its surrounding composition">Recast Sigil Core</button></div></details>
     <details id="extraTransport" class="motion-disclosure"><summary>More controls</summary><div class="toolbar-group"><button id="redoRandomBtn" type="button" disabled>Redo</button><button id="collapseMenusBtn" type="button" title="Collapse menus" aria-label="Collapse menus">Collapse menus</button></div></details>
-      <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button">View Favorites (<span data-favorite-total>0/24</span>)</button></div>
+      <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button" aria-controls="composition-shelf" aria-expanded="false"><span data-favorite-verb>View Favorites</span> (<span data-favorite-total>0/24</span>)</button><button class="quick-share" data-quick-share type="button" disabled>Share 5s</button></div>
     <!-- SINGLE-ROW 4-TAB BAR -->
     <nav class="tab-bar" role="tablist" aria-label="Inspector Tabs">
       <button class="tab-btn active" data-tab="tab-source" role="tab" aria-selected="true" type="button">Sources</button>
@@ -2792,10 +2796,10 @@ R O T A S"></textarea>
   <div id="videoModal" class="modal-overlay">
     <video id="videoPreview" playsinline loop controls muted></video>
     <div id="videoModalHint" class="modal-hint">
-      Composite archival video stamped with the Latin Magick Square, Macro–Micro telemetry &amp; Pulsar Audio. Tap <strong>Share to Photos</strong> or <strong>Download Video</strong>.
+      Composite archival video stamped with the Latin Magick Square, Macro–Micro telemetry &amp; Pulsar Audio. Tap <strong>Share Video</strong> or <strong>Download Video</strong>.
     </div>
     <div class="modal-actions">
-      <button id="shareVideoBtn" class="primary">Share to Photos</button>
+      <button id="shareVideoBtn" class="primary">Share Video</button>
       <button id="downloadVideoBtn">Download Video</button>
       <button id="sendVideoToLoomBtn" class="primary">Send Clip to Aetheric Loom</button>
       <button id="closeVideoModalBtn">Close</button>
@@ -8989,11 +8993,21 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     showToast('Video capture is restricted here — exported high-res archival plate instead.');
   }
 
-  function startVideoRecording(forceVideoOnly, stamp = createArchivalStamp()) {
+  function setQuickShareBusy(busy){
+    for(const b of document.querySelectorAll('[data-quick-share]')){b.disabled=busy||!document.body.classList.contains('sigil-ready');b.textContent=busy?'Recording…':'Share 5s';}
+  }
+  function startVideoRecording(forceVideoOnly, stamp = createArchivalStamp(), quickShare = false) {
+    const restorePause=quickShare&&isPaused;
+    if(quickShare)setQuickShareBusy(true);
+    videoModal.classList.toggle('quick-share',quickShare);
+    const fallback=()=>{
+      if(quickShare){setQuickShareBusy(false);if(restorePause&&!isPaused)pauseBtn.click();showToast('Video capture unavailable in this browser. Try Safari or Chrome.');}
+      else exportFallbackSnapshotInsteadOfVideo(stamp);
+    };
     quadVideoFilename='';document.getElementById('videoModalHint').innerHTML=normalVideoHint;
     const fmt = getSupportedVideoFormat();
     if (!fmt || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
-      exportFallbackSnapshotInsteadOfVideo(stamp);
+      fallback();
       return;
     }
 
@@ -9012,7 +9026,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       videoCaptureStream = videoRecordCanvas.captureStream(30);
     } catch (err) {
       cleanupVideoRecordCanvas();
-      exportFallbackSnapshotInsteadOfVideo(stamp);
+      fallback();
       return;
     }
 
@@ -9053,7 +9067,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           return;
         }
         cleanupVideoRecordCanvas();
-        exportFallbackSnapshotInsteadOfVideo(stamp);
+        fallback();
         return;
       }
     }
@@ -9064,19 +9078,22 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       }
     };
 
+    let quickRecordFailed=false;
+    if(quickShare)mediaRecorder.onerror=()=>{quickRecordFailed=true;if(mediaRecorder.state==="recording")stopVideoRecording();};
     mediaRecorder.onstop = () => {
       isRecordingVideo = false;
       recordBtn.classList.remove('recording-active');
       recordBtn.textContent = 'Record Clip';
       cleanupVideoRecordCanvas();
+      if(quickShare){setQuickShareBusy(false);if(restorePause&&!isPaused)pauseBtn.click();}
 
-      if (recordedChunks.length === 0) {
+      if (quickRecordFailed||recordedChunks.length === 0) {
         if (hasAttachedAudio && !forceVideoOnly) {
           showToast('Audio track yielded empty clip — retrying video-only...');
           startVideoRecording(true, stamp);
           return;
         }
-        exportFallbackSnapshotInsteadOfVideo(stamp);
+        fallback();
         return;
       }
 
@@ -9091,13 +9108,14 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           startVideoRecording(true, stamp);
           return;
         }
-        exportFallbackSnapshotInsteadOfVideo(stamp);
+        fallback();
         return;
       }
 
       revokeRecordedVideoObjectUrl();
       recordedVideoObjectUrl = URL.createObjectURL(recordedVideoBlob);
       videoPreview.src = recordedVideoObjectUrl;
+      if(quickShare)$id('videoModalHint').textContent='5-second video ready. Tap Share Video, then choose Messages, or download it to attach manually.';
       videoPreview.muted = false;
       videoModal.classList.add('open');
       videoPreview.play().catch(() => {
@@ -9106,7 +9124,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       });
     };
 
-    recordMaxSec = parseInt(videoDurationSelect.value, 10);
+    recordMaxSec = quickShare ? 5 : parseInt(videoDurationSelect.value, 10);
     recordStartTime = performance.now();
     isRecordingVideo = true;
     recordBtn.classList.add('recording-active');
@@ -9124,12 +9142,12 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
         return;
       }
       cleanupVideoRecordCanvas();
-      exportFallbackSnapshotInsteadOfVideo(stamp);
+      fallback();
       return;
     }
 
     const audioNote = hasAttachedAudio ? ' with Pulsar Audio' : (forceVideoOnly ? ' (video-only fallback)' : '');
-    showToast(`Recording composite video${audioNote}...`);
+    showToast(quickShare?'Recording 5-second video…':`Recording composite video${audioNote}...`);
   }
 
   function stopVideoRecording() {
@@ -9496,7 +9514,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   // non-randomized initial plate or every imported SVG faithfully.
   const undoStack=[],redoStack=[],HISTORY_LIMIT=30;
   let historyBaseline=null,historyRestoring=false,controlEdit=null,historyRefreshTimer=0;
-  function setSigilReady(ready=true){document.body.classList.toggle('sigil-ready',Boolean(ready));if(ready)document.body.classList.remove('sigil-cleared');for(const id of ['explorerClearDesign','adeptClearDesign'])$id(id).disabled=!ready;syncAcolyteTasks();}
+  function setSigilReady(ready=true){document.body.classList.toggle('sigil-ready',Boolean(ready));if(ready)document.body.classList.remove('sigil-cleared');for(const id of ['explorerClearDesign','adeptClearDesign'])$id(id).disabled=!ready;for(const b of document.querySelectorAll('[data-quick-share]'))b.disabled=!ready||isRecordingVideo;syncAcolyteTasks();}
   function historySnapshot(){
     return {sigilReady:document.body.classList.contains('sigil-ready'),cleared:document.body.classList.contains('sigil-cleared'),state:JSON.parse(JSON.stringify(studioSnapshot())),segments:sigilSegments,centroid:{...sigilCentroid},anchors:anchorNodes,
       custom:customVectorSigilOverride,style:currentSigilStyle,translation:currentTranslation,seed:activeSigilSeed,
@@ -9882,17 +9900,22 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   const videoPreview = document.getElementById('videoPreview');
   let quadVideoFilename='';const normalVideoHint=$id('videoModalHint').innerHTML;
 
+  for(const b of document.querySelectorAll('[data-quick-share]'))b.addEventListener('click',()=>{
+    if(isRecordingVideo||mediaRecorder&&mediaRecorder.state!=='inactive'||quadRecording){showToast('Finish the current recording first.');return;}
+    if(!document.body.classList.contains('sigil-ready'))return;
+    startVideoRecording(true,createArchivalStamp(),true);
+  });
   document.getElementById('shareVideoBtn').addEventListener('click', async () => {
     if (!recordedVideoBlob) return;
     const filename = quadVideoFilename||`${getActivePlate().id}-${currentPulsar.id}.${recordedVideoExt}`;
     const file = new File([recordedVideoBlob], filename, { type: recordedVideoMime });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
         await navigator.share({
           files: [file],
           title: `${getActivePlate().title} × ${currentPulsar.bName} (Video)`
         });
-      } catch (err) {}
+      } catch (err) {if(err.name!=='AbortError')showToast('Sharing unavailable. Download the video and attach it in Messages.');}
     } else {
       showToast('Tap "Download Video" to save the clip to your Files or Photos library.');
     }
@@ -9918,7 +9941,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       }, 1500);
       showToast(`Exported ${filename}`);
     } catch (err) {
-      showToast('Tap "Share to Photos" to save the video clip.');
+      showToast('Tap "Share Video" to save the video clip.');
     }
   });
 
@@ -10422,6 +10445,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     quadVideoFilename=(q.all?'four-live-sigils':'sigil-design-'+(q.selected+1))+'.'+recordedVideoExt;
     revokeRecordedVideoObjectUrl();recordedVideoObjectUrl=URL.createObjectURL(recordedVideoBlob);
     videoPreview.src=recordedVideoObjectUrl;videoPreview.muted=true;
+    videoModal.classList.remove('quick-share');
     $id('videoModalHint').textContent=q.all?'Four-panel live video with individual archival stamps. This preview recording is video-only.':'Selected live sigil with its archival stamp. This preview recording is video-only.';
     videoModal.classList.add('open');videoPreview.play().catch(()=>{});
     quadStatus.textContent='Video ready. Close the export preview to keep comparing these designs.';
@@ -10754,7 +10778,7 @@ function makeCompositionShelf(opts){
     for(const b of document.querySelectorAll('[data-send-all-favorites]'))b.disabled=fav===0||archiveBusy||favoritesSending;
     for(const row of document.querySelectorAll('[data-favorite-shortcut]'))row.hidden=false;
     for(const count of document.querySelectorAll('[data-favorite-total]'))count.textContent=fav+'/'+FAVORITE_LIMIT;
-    for(const button of document.querySelectorAll('[data-open-favorites]'))button.setAttribute('aria-label','Open Favorites, '+fav+' of '+FAVORITE_LIMIT+' saved');
+    syncFavoritesToggle();
     for(const n of document.querySelectorAll('[data-send-favorites-count]'))if(!favoritesSending)n.textContent=fav+' favorites available';
     for(const button of document.querySelectorAll('[data-favorites-export]'))button.disabled=fav===0||archiveBusy;
     if(!el('composition-shelf').open)return;
@@ -10943,11 +10967,25 @@ function makeCompositionShelf(opts){
     for(const card of cards){const payload=await read('payloads',card.id);if(!payload)throw Error('A favorite is missing its saved design. No favorites were changed.');items.push({id:card.id,label:card.label,thumb:card.thumb,created:card.created,collection:card.favorite?'favorites':'recent',entry:payload});}
     return items;
   }
+  const previousFavoritesTask={acolyte:'create',adept:'create'};
+  function syncFavoritesToggle(){
+    for(const button of document.querySelectorAll('[data-open-favorites]')){
+      const panel=button.closest('#explorerPanel,#adeptWorkspace');
+      const expanded=panel.dataset.task==='history'&&el('composition-shelf').open&&panel.contains(el('composition-shelf'));
+      button.setAttribute('aria-expanded',String(expanded));
+      button.querySelector('[data-favorite-verb]').textContent=expanded?'Hide Favorites':'View Favorites';
+    }
+  }
   function openFavorites(){
     if(isRecordingVideo){showToast("Stop recording before switching tasks.");return;}
-    if(document.body.classList.contains('explorer-mode'))setAcolyteTask('history');else setAdeptTask('history');
-    showFavorites=true;el('composition-shelf').open=true;refreshSafe();
+    const explorer=document.body.classList.contains('explorer-mode'),panel=el(explorer?'explorerPanel':'adeptWorkspace'),mode=explorer?'acolyte':'adept',setTask=explorer?setAcolyteTask:setAdeptTask,shelf=el('composition-shelf');
+    if(panel.dataset.task==='history'&&shelf.open){shelf.open=false;setTask(previousFavoritesTask[mode]);syncFavoritesToggle();return;}
+    if(panel.dataset.task!=='history')previousFavoritesTask[mode]=panel.dataset.task;
+    setTask('history');showFavorites=true;shelf.open=true;syncFavoritesToggle();refreshSafe();
   }
+  el('composition-shelf').addEventListener('toggle',syncFavoritesToggle);
+  const favoritesObserver=new MutationObserver(syncFavoritesToggle);
+  for(const id of ['explorerPanel','adeptWorkspace'])favoritesObserver.observe(el(id),{attributes:true,attributeFilter:['data-task']});
   for(const button of document.querySelectorAll('[data-open-favorites]'))button.addEventListener('click',openFavorites);
   el('shelf-send-collection').addEventListener('click',()=>sendCollectionToLoom(showFavorites?'favorites':'recent'));
   refreshSafe();return {capture,level:()=>Number(level.value)||2,refresh:refreshSafe,listSaved};
