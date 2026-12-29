@@ -1150,7 +1150,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
     <div id="direct-handoff-status" role="status" aria-live="polite"><div id="direct-handoff-message"></div><button id="direct-handoff-retry" type="button" hidden>Retry transfer</button><button id="direct-handoff-dismiss" type="button" hidden>Dismiss</button></div>
     <dialog id="direct-handoff-choice" aria-labelledby="direct-handoff-title"><h2 id="direct-handoff-title">Choose a source</h2><p id="direct-handoff-instruction" class="ui-guidance"></p><div class="handoff-options" id="direct-handoff-options"></div></dialog>
     <nav class="companion-nav" aria-label="Companion instrument and artist website">
-      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=38" target="_self">Open Sigil Engine</a>
+      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=39" target="_self">Open Sigil Engine</a>
       <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
     </nav>
 
@@ -2607,9 +2607,26 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       on("btn-audio-top", "click", toggleAudio);
       on("btn-audio-card", "click", toggleAudio);
 
-      // Normal imports always fill the next available source in A–D order.
+      // All automatic imports fill vacant slots in A–L order first.
       function firstAvailableSlot() {
         return state.slots.find(s => !s.hasVideo);
+      }
+      // A disabled but loaded slot is occupied, never considered vacant.
+      function planSourceLoad(count) {
+        const vacant=state.slots.filter(s=>!s.hasVideo);
+        const occupied=state.slots.filter(s=>s.hasVideo);
+        const empty=vacant.slice(0,count),replace=occupied.slice(0,Math.max(0,count-empty.length));
+        return {empty,replace,targets:[...empty,...replace],revisions:state.slots.map(s=>s.mediaRevision||0)};
+      }
+      function sourcePlanUnchanged(plan) {
+        return state.slots.every((s,i)=>(s.mediaRevision||0)===plan.revisions[i]);
+      }
+      function slotNames(slots){return slots.map(s=>s.label).join(", ");}
+      async function approveSourceLoad(plan) {
+        if(!plan.replace.length)return true;
+        const fills=plan.empty.length?"Fill vacant "+slotNames(plan.empty)+". ":"All 12 sources are occupied. ";
+        return confirmDestructive("Replace "+plan.replace.length+" occupied "+(plan.replace.length===1?"source?":"sources?"),
+          fills+"Replace only "+slotNames(plan.replace)+". Other sources and saved designs are preserved.","Replace & Load");
       }
       function importIntoAvailableSlots(files) {
         let imported = 0;
@@ -2745,7 +2762,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 
       // Receive a PNG snapshot directly from the companion Sigil Engine.
       const SIGIL_ORIGIN = location.origin;
-      const SIGIL_URL = new URL("./index44.html?v=38",location.href).href;
+      const SIGIL_URL = new URL("./index44.html?v=39",location.href).href;
       const LOOM_TAB_NAME = "AethericLoomCompanion";
       const sigilReturnLink = byId("return-to-sigil");
       sigilReturnLink.href = SIGIL_URL;
@@ -2815,7 +2832,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         // Empty slots fill A–D. Replacement requires an explicit slot and matching
         // media revision returned by this session; never silently overwrite artwork.
         let slot = firstAvailableSlot();
-        const replacement = !batch && typeof msg.replaceSlot === "string";
+        const replacement = !batch && !slot && typeof msg.replaceSlot === "string";
         if (replacement) {
           slot = state.slots.find(s => s.label === msg.replaceSlot && (s.mediaRevision || 0) === msg.replaceRevision);
         }
@@ -2833,19 +2850,20 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         };
         receivedSigils.set(msg.id, null);
         if (batch) {
-          // Decode all four before changing any existing source. A–D are committed together.
+          // Decode all four before changing any existing source. Fill vacant slots first.
           const prepared = [];
           let committed = false;
           try {
-            await preparePngs(msg.pngs,prepared,i=>"Sigil-"+Date.now()+"-"+(i+1)+".png");
-            if (state.slots.slice(0,4).some(s => s.hasVideo) &&
-                !window.confirm("Replace the existing Aetheric Loom sources A–D with four Sigil designs?")) {
+            const plan=planSourceLoad(4);
+            if (!await approveSourceLoad(plan)) {
               finish({ ok: false, reason: "cancelled" });
               toast("Four-design import cancelled");
               return;
             }
+            await preparePngs(msg.pngs,prepared,i=>"Sigil-"+Date.now()+"-"+(i+1)+".png");
+            if(!sourcePlanUnchanged(plan))throw Error("Sources changed. Please retry.");
             prepared.forEach((entry, i) => {
-              const target = state.slots[i];
+              const target = plan.targets[i];
               revokeSlotMedia(target);
               Object.assign(target, { hasVideo: true, enabled: true, name: entry.file.name,
                 ext: "PNG", mediaType: "image", mediaFile: entry.file, blobUrl: entry.url, imageEl: entry.image, virtualTime: 0 });
@@ -2854,7 +2872,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
             renderSlots();
             const persisted = await saveLoomSession(msg.id);
             finish({ ok: true, count: 4, persisted });
-            toast("Four Sigil designs received · Sources A–D");
+            toast("Four Sigil designs received · "+slotNames(plan.targets));
           } catch (_) {
             finish({ ok: false, reason: "decode" });
             toast("Four-design import failed");
@@ -2875,7 +2893,9 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           const file = new File([msg.png], "Sigil-" + Date.now() + ".png", { type: "image/png" });
           preparedSingle=await prepareImage(file);
           const image=preparedSingle.image;
-          if (replacement && (slot.mediaRevision || 0) !== expectedRevision) {
+          const available=firstAvailableSlot();
+          if(available)slot=available;
+          else if (replacement && (slot.mediaRevision || 0) !== expectedRevision) {
             finish({ ok: false, reason: "full", slots: occupied() });
             return;
           }
@@ -2890,7 +2910,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           committed = true;
           renderSlots();
           const persisted = await saveLoomSession(msg.id);
-          finish({ ok: true, slot: slot.label, replaced: replacement, persisted });
+          finish({ ok: true, slot: slot.label, replaced: replacement && !available, persisted });
           setLoomTask("sources");toast("Sigil received · Source " + slot.label);
         } catch (_) {
           finish({ ok: false, reason: "decode" });
@@ -2969,7 +2989,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         frame.style.cssText="position:fixed;left:-2000px;top:0;width:320px;height:480px;border:0;pointer-events:none";
         try{
           const loaded=new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(Error("Could not load the companion renderer."));});
-          frame.src="./index44.html?quadTile=1&handoffRender=1&variationEngine=3&v=38";document.body.append(frame);
+          frame.src="./index44.html?quadTile=1&handoffRender=1&variationEngine=3&v=39";document.body.append(frame);
           await handoffTimeout(loaded,15000,"The companion renderer took too long to load. Retry the transfer.");
           const api=frame.contentWindow.__quadTileEngine;
           if(!api||typeof api.capture!=="function")throw Error("The companion renderer is not ready. Retry the transfer.");
@@ -3071,7 +3091,8 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         byId("get-sigil-recent").disabled=busy||recovering;
         byId("transferred-selection-tools").hidden=!transferredFavorites.length;
         byId("load-transferred").hidden=!transferredFavorites.length;
-        byId("transferred-help").textContent=transferredFavorites.length?"Select up to 12 designs. Load Selected replaces current remix sources, not saved designs.":"Get saved designs from Sigil Engine, then select up to 12 to remix.";
+        const free=state.slots.filter(s=>!s.hasVideo).length;
+        byId("transferred-help").textContent=transferredFavorites.length?free+" of 12 slots available. Empty slots fill first; replacement requires confirmation.":"Get saved designs from Sigil Engine, then select up to 12 to remix.";
         byId("load-transferred").disabled=busy||!selectedFavorites.size;
         byId("select-all-transferred").disabled=busy||!transferredFavorites.length;
         byId("clear-transferred-selection").disabled=busy||!selectedFavorites.size;
@@ -3107,22 +3128,22 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         loadingFavorites=true;startupFlag(true);renderTransferredFavorites();
         const prepared=[];let committed=false;
         try{
-          if(state.slots.some(s=>s.hasVideo)&&!await confirmDestructive("Replace current sources?","Load "+chosen.length+" selected "+(chosen.length===1?"favorite into A":"favorites into A–"+SLOT_LABELS[chosen.length-1])+". The current remix sources will be replaced. Saved favorites and transferred designs are preserved.","Load Selected"))return;
-          const revisions=state.slots.map(s=>s.mediaRevision||0);
+          const plan=planSourceLoad(chosen.length);
+          if(!await approveSourceLoad(plan))return;
+          if(!sourcePlanUnchanged(plan))throw Error("Sources changed. Please retry.");
           const pngs=await renderHandoffEntries(chosen.map(item=>item.entry),favoritesStatus);
           favoritesStatus("Preparing "+chosen.length+" remix sources…");
-          // Decode all sources before replacing the current composition.
+          // Decode all sources before touching any target slots.
           await preparePngs(pngs,prepared,i=>"Sigil-Favorite-"+chosen[i].id+".png",(i,n)=>favoritesStatus("Preparing source "+i+" of "+n+"…"));
-          if(state.slots.some((slot,i)=>(slot.mediaRevision||0)!==revisions[i]))throw Error("Sources changed during loading. Please retry.");
-          state.slots.forEach((slot,i)=>{
+          if(!sourcePlanUnchanged(plan))throw Error("Sources changed during loading. Please retry.");
+          plan.targets.forEach((slot,i)=>{
             revokeSlotMedia(slot);const item=prepared[i];
-            if(item)Object.assign(slot,{hasVideo:true,enabled:true,name:item.file.name,ext:"PNG",mediaType:"image",mediaFile:item.file,blobUrl:item.url,imageEl:item.image,virtualTime:0});
-            else Object.assign(slot,{hasVideo:false,enabled:true,name:"",mediaType:null,ext:"",virtualTime:0});
+            Object.assign(slot,{hasVideo:true,enabled:true,name:item.file.name,ext:"PNG",mediaType:"image",mediaFile:item.file,blobUrl:item.url,imageEl:item.image,virtualTime:0});
           });
           committed=true;state.showDemos=false;setText("btn-demos","Demos: OFF");byId("btn-demos").classList.remove("active-emerald");
           renderSlots();setLoomTask("sources");renderComposite();
           const saved=await saveLoomSession();favoritesStatus(chosen.length+" favorites loaded. "+(saved?"":"Local session could not be saved."));
-          toast(chosen.length+" favorites loaded · "+(chosen.length===1?"Source A":"Sources A–"+SLOT_LABELS[chosen.length-1]));
+          toast(chosen.length+" favorites loaded · "+slotNames(plan.targets));
         }catch(e){favoritesStatus(e.message||"Could not load selected favorites. Existing sources preserved.");toast(e.message||"Could not load favorites");}
         finally{if(!committed)prepared.forEach(releasePrepared);loadingFavorites=false;startupFlag(false);renderTransferredFavorites();}
       });
@@ -3151,15 +3172,15 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           }
           // Confirm replacement on the visible destination, not in a hidden tab.
           let slot=firstAvailableSlot(),revision=null;
-          if(packet.count===4&&state.slots.slice(0,4).some(x=>x.hasVideo)){
-            const choice=await chooseHandoff("Replace all four sources?","Aetheric Loom already has artwork. Replace sources A–D with the four new designs?",[{value:true,label:"Replace A–D"}]);
-            if(!choice){await finishURL();toast("Transfer cancelled · sources preserved");return;}
+          const plan=packet.count===4?planSourceLoad(4):null;
+          if(plan){
+            if(!await approveSourceLoad(plan)){await finishURL();toast("Transfer cancelled · sources preserved");return;}
+            if(!sourcePlanUnchanged(plan))throw Error("Sources changed. Please retry.");
           }else if(packet.count===1&&!slot){
             slot=await chooseHandoff("Choose a source to replace","All 12 sources are occupied. Choose one artwork to replace.",state.slots.map(s=>({value:s,label:"Replace "+s.label+" · "+String(s.name||"Source").slice(0,36)})));
             if(!slot){await finishURL();toast("Transfer cancelled · sources preserved");return;}
           }
           if(slot)revision=slot.mediaRevision||0;
-          const revisions=state.slots.map(s=>s.mediaRevision||0);
           if(packet.kind==="video"){
             const video=packet.video;
             if(packet.count!==1||!(video instanceof Blob)||!/^video\/(mp4|webm)(;|$)/i.test(video.type)||!video.size||video.size>64*1024*1024)throw Error("Invalid or oversized video clip.");
@@ -3170,7 +3191,9 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
               probe.preload="metadata";probe.muted=true;probe.playsInline=true;
               await handoffTimeout(new Promise((resolve,reject)=>{probe.onloadedmetadata=()=>probe.videoWidth?resolve():reject(Error("Empty video clip"));probe.onerror=()=>reject(Error("This video format is not supported on this device."));probe.src=url;probe.load();}),15000,"Video metadata took too long to load.");
             }finally{probe.onloadedmetadata=probe.onerror=null;probe.removeAttribute("src");probe.load();URL.revokeObjectURL(url);}
-            if(!slot||(slot.mediaRevision||0)!==revision)throw Error("Source changed during transfer. Please retry.");
+            const vacant=firstAvailableSlot();
+            if(vacant)slot=vacant;
+            else if(!slot||(slot.mediaRevision||0)!==revision)throw Error("Source changed during transfer. Please retry.");
             loadFileIntoSlot(file,slot.id);committed=true;setLoomTask("sources");
             const saved=await handoffTimeout(saveLoomSession(packet.id),15000,"Local save timed out. Your video clip is open.");
             await finishURL();toast("Video clip received · Source "+slot.label);
@@ -3185,10 +3208,14 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           if(!Array.isArray(pngs)||pngs.length!==packet.count||!pngs.every(validSigilPng))throw Error("The incoming image set could not be read.");
           handoffStatus("Loading "+packet.count+" design"+(packet.count===1?"":"s")+"…");
           await preparePngs(pngs,prepared,i=>"Sigil-"+Date.now()+"-"+(i+1)+".png",(i,n)=>handoffStatus("Preparing source "+i+" of "+n+"…"));
-          if(packet.count===4&&state.slots.some((x,i)=>(x.mediaRevision||0)!==revisions[i]))throw Error("Sources changed during transfer. Retry to choose again.");
-          if(packet.count===1&&(slot.mediaRevision||0)!==revision)throw Error("That source changed during transfer. Retry to choose again.");
+          if(plan&&!sourcePlanUnchanged(plan))throw Error("Sources changed during transfer. Retry to choose again.");
+          if(packet.count===1){
+            const vacant=firstAvailableSlot();
+            if(vacant)slot=vacant;
+            else if((slot.mediaRevision||0)!==revision)throw Error("That source changed during transfer. Retry to choose again.");
+          }
           prepared.forEach((entry,i)=>{
-            const target=packet.count===4?state.slots[i]:slot;
+            const target=plan?plan.targets[i]:slot;
             revokeSlotMedia(target);Object.assign(target,{hasVideo:true,enabled:true,name:entry.file.name,ext:"PNG",mediaType:"image",mediaFile:entry.file,blobUrl:entry.url,imageEl:entry.image,virtualTime:0});
           });
           committed=true;renderSlots();setLoomTask("sources");
@@ -3197,7 +3224,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           }
           const saved=await handoffTimeout(saveLoomSession(packet.id),12000,"Local save timed out. Your imported designs are open.");
           await finishURL();
-          toast(packet.count===4?"Four designs received · Sources A–D":"Sigil received · Source "+slot.label);
+          toast(plan?"Four designs received · "+slotNames(plan.targets):"Sigil received · Source "+slot.label);
           if(!saved)handoffStatus("Designs loaded. Local storage is unavailable; export your artwork before leaving.",true);
         }catch(e){
           handoffStatus(e&&e.message?e.message:"Transfer failed. Please retry.",true);
@@ -3206,7 +3233,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           if(finished)sigilReturnLink.textContent="Return to Sigil Engine";
         }
       }
-      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","38");location.assign(url.href);}else location.reload();});
+      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","39");location.assign(url.href);}else location.reload();});
       on("direct-handoff-dismiss","click",()=>byId("direct-handoff-status").classList.remove("show"));
 
       // If launched by Sigil Engine, identify this tab once its listener is ready.
