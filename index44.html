@@ -1587,13 +1587,12 @@ body:not(.mode-chooser):not(.quad-tile-mode) #quadModal .quad-card:not(.selected
 #adeptWorkspace[data-task]:not([data-task="create"]):not([data-task="transfer"]) #adeptRandomLocks,
 #adeptWorkspace[data-task]:not([data-task="transfer"]):not([data-task="send"]) #companionActions,
 #adeptWorkspace[data-task]:not([data-task="history"]) #composition-tools,
-#adeptWorkspace[data-task]:not([data-task="refine"]):not([data-task="export"]):not([data-task="save"]):not([data-task="load"]):not([data-task="record"]) .tab-panels,
-#adeptWorkspace[data-task]:not([data-task="refine"]) .tab-bar,
-#adeptWorkspace[data-task="refine"] .tab-bar>.tab-btn[data-tab="tab-export"],
+#adeptWorkspace[data-task]:not([data-task="export"]):not([data-task="save"]):not([data-task="load"]):not([data-task="record"]) .tab-panels,
+#adeptWorkspace[data-task]:not([data-task="refine"]) #editSigilObjects,
+#adeptWorkspace[data-task="record"] .secondary-inspector,
 #adeptWorkspace[data-task]:not([data-task="refine"]) .persistent-controls>label,
 #adeptWorkspace[data-task]:not([data-task="refine"]) #collapseMenusBtn,
 #adeptWorkspace[data-task]:not([data-task="studio"]) #studioOptions{display:none!important}
-#adeptWorkspace[data-task="refine"] .tab-bar{grid-template-columns:repeat(3,minmax(0,1fr))}
 #adeptWorkspace[data-task="transfer"] #companionActions{grid-template-columns:1fr;gap:6px}
 #adeptWorkspace[data-task="transfer"] #companionActions>button{font:650 13px/1.15 system-ui,sans-serif;min-height:40px;height:auto;white-space:nowrap}
 #adeptWorkspace .persistent-controls .quick-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
@@ -1783,6 +1782,11 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
 #adeptWorkspace:not([data-task="create"]):not([data-task="transfer"]) #generationOptions,#adeptWorkspace[data-task="transfer"] #generationOptions #randomizeBtn{display:none!important}
 #adeptWorkspace #generationOptions #variationControl{width:100%}
 #adeptWorkspace #extraTransport{width:100%}
+#editSigilObjects>summary{font-size:15px;font-weight:700}
+#editSigilObjects>summary::after{margin-left:auto}
+#editSigilObjects .inspector-disclosure-body,.secondary-inspector .inspector-disclosure-body{padding:7px;box-sizing:border-box;gap:5px}
+.secondary-inspector{display:grid;gap:7px;padding:0 8px 8px;min-width:0}
+.secondary-inspector>details>summary{font-size:13px;min-height:40px}
 #adeptWorkspace .favorite-transfer-row,#explorerPanel .favorite-transfer-row{display:grid!important;grid-template-columns:1fr}
 .favorite-transfer-row .favorite-gallery-link{min-height:39px;font-size:clamp(11px,3.4vw,13px)}
 #adeptWorkspace .favorite-transfer-row,#explorerPanel .favorite-transfer-row{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
@@ -2017,7 +2021,7 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
     <label class="intent-control" for="adeptTask"><span>I want to…</span>
       <select id="adeptTask" aria-label="I want to">
         <option value="create">Generate Sigil</option>
-        <option value="refine">Edit Sigil</option>
+        <option value="refine">Edit Sigil Objects</option>
         <option value="transfer" data-needs-design>Make 4 Variations</option>
         <option value="send" data-needs-design>Send to Aetheric Loom</option>
         <option value="history">View Favorites &amp; History</option>
@@ -2041,74 +2045,10 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
       <div class="quick-actions"><button id="pauseBtn" class="primary">Pause</button><button id="pinPreviewBtn" type="button" aria-pressed="false" title="Pin or unpin artwork preview" aria-label="Pin preview">Pin</button><button id="undoRandomBtn" type="button" disabled>Undo</button><button id="adeptClearDesign" class="core-clear" type="button" disabled>Clear</button></div>
     </div>
     <details id="generationOptions" class="motion-disclosure"><summary>Generation settings</summary><div id="generationSettingsBody" class="toolbar-group"><button id="randomizeBtn" class="accent" title="Recast only the sigil geometry, retaining its surrounding composition">Recast Sigil Core</button></div></details>
-    <details id="extraTransport" class="motion-disclosure"><summary>More controls</summary><div class="toolbar-group"><button id="redoRandomBtn" type="button" disabled>Redo</button><button id="collapseMenusBtn" type="button" title="Collapse menus" aria-label="Collapse menus">Collapse menus</button></div></details>
       <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button" aria-controls="composition-shelf" aria-expanded="false"><span data-favorite-verb>View Favorites</span> (<span data-favorite-total>0/24</span>)</button><button class="quick-share" data-quick-share type="button" disabled>Share 5s</button></div>
-    <!-- SINGLE-ROW 4-TAB BAR -->
-    <nav class="tab-bar" role="tablist" aria-label="Inspector Tabs">
-      <button class="tab-btn active" data-tab="tab-source" role="tab" aria-selected="true" type="button">Sources</button>
-      <button class="tab-btn" data-tab="tab-motion" role="tab" aria-selected="false" type="button">Objects</button>
-      <button class="tab-btn" data-tab="tab-matter" role="tab" aria-selected="false" type="button">Materials</button>
-      <button class="tab-btn" data-tab="tab-export" role="tab" aria-selected="false" type="button">Export</button>
-    </nav>
-
-    <!-- ROW 2: ACTIVE TAB PANELS -->
-    <div class="tab-panels">
-      <!-- TAB 1: SOURCE -->
-      <div class="tab-panel active" id="tab-source" role="tabpanel">
-        <details class="motion-disclosure" id="creatorSourceSection"><summary>Pulsar &amp; imports</summary><div class="toolbar-group source-stack">
-          <div class="source-select-row">
-            <select id="pulsarSelect" aria-label="Select Radio Pulsar"></select>
-          </div>
-          <button id="importBtn" class="active-toggle">Import Pulsar</button>
-          <button id="importVecBtn" class="active-toggle">Import SVG</button>
-          <button id="squareEditorBtn">Magick Square</button>
-          <small class="catalog-note">19 pulsars · <a href="https://www.jb.man.ac.uk/vlbi/inter/pulsars.html" target="_blank" rel="noopener">Jodrell Bank data</a> · synthetic pulse profiles</small>
-        </div></details>
-        <details id="adeptRandomLocks" class="motion-disclosure"><summary><span>Randomization locks</span><span id="sigilLockCount" class="disclosure-count">0 of 8 locked</span></summary><div class="toolbar-group">
-        <label class="frame-slider-row"><span class="frame-slider-label">Keep Sigil</span><input type="checkbox" id="lockSigil" title="Preserve the sigil geometry, size, orientation and line thickness" /></label>
-        <label class="frame-slider-row"><span class="frame-slider-label">Keep Plate</span><input type="checkbox" id="lockPlate" /></label>
-<label class="frame-slider-row"><span class="frame-slider-label">Keep Pulsar</span><input type="checkbox" id="lockPulsar" /></label>
-<label class="frame-slider-row"><span class="frame-slider-label">Keep Boundary</span><input type="checkbox" id="lockBoundary" /></label>
-<label class="frame-slider-row"><span class="frame-slider-label">Keep Colors</span><input type="checkbox" id="lockColors" /></label>
-<label class="frame-slider-row"><span class="frame-slider-label">Keep Motion</span><input type="checkbox" id="lockMotion" /></label>
-<label class="frame-slider-row"><span class="frame-slider-label">Keep Opacity</span><input type="checkbox" id="lockOpacity" /></label>
-<label class="frame-slider-row"><span class="frame-slider-label">Keep Matter</span><input type="checkbox" id="lockMatter" /></label>
-        </div></details>
-        <details class="motion-disclosure"><summary>Studio presets</summary><div class="toolbar-group source-stack">
-          <input id="presetName" type="text" maxlength="60" placeholder="Name your preset" aria-label="Preset name" />
-          <button id="savePresetBtn" type="button">Save Current Preset</button>
-          <select id="savedPresetSelect" aria-label="Saved studio presets"><option value="">Select saved preset</option></select>
-          <button id="loadPresetBtn" type="button">Apply Preset</button>
-          <button id="deletePresetBtn" type="button">Delete Selected Preset</button>
-          <small id="presetStatus" class="catalog-note" role="status" aria-live="polite">Presets are stored in this browser.</small>
-          <button id="exportPresetLibraryBtn" type="button">Export All Presets</button>
-          <button id="importPresetLibraryBtn" type="button">Import Presets</button>
-          <input id="presetLibraryFile" type="file" accept=".json,application/json" hidden style="display:none" />
-          <button id="recoverPresetLibraryBtn" type="button" disabled>Recover Previous Save</button>
-          <small class="catalog-note ui-guidance">Export all presets to a JSON file to back up or transfer your collection between browsers and devices. Import merges without replacing existing designs.</small>
-        </div></details>
-
-      </div>
-
-      <!-- TAB 2: MATTER -->
-      <div class="tab-panel" id="tab-matter" role="tabpanel">
-        <details class="motion-disclosure" id="matter-section-continuum">
-          <summary>SCALE CONTINUUM</summary>
-          <div class="toolbar-group">
-            <label title="0% Pure Macro Celestial <-> 50% Isomorphic Equilibrium <-> 100% Pure Micro Atomic">Scale:
-              <input id="scaleContinuumSlider" type="range" min="0" max="100" value="50" />
-              <span id="scaleContinuumVal" class="val-readout">50% EQ</span>
-            </label>
-          </div>
-        </details>
-
-
-
-
-      </div>
-
-      <!-- TAB 3: OBJECTS -->
-      <div class="tab-panel" id="tab-motion" role="tabpanel">
+    <details id="editSigilObjects" class="motion-disclosure">
+      <summary>Edit Sigil Objects</summary>
+      <div id="tab-motion" class="tab-panel active inspector-disclosure-body">
         <button id="centerAllBtn" style="width: 100%;">Center All</button>
         <details class="motion-disclosure" id="objectScopeSection">
           <summary>SCOPE</summary>
@@ -2574,9 +2514,66 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
           </div>
         </details>
       </div>
-
-      <!-- TAB 4: EXPORT & I/O -->
-      <div class="tab-panel" id="tab-export" role="tabpanel">
+    </details>
+    <details id="extraTransport" class="motion-disclosure">
+      <summary>More Controls</summary>
+      <div class="toolbar-group"><button id="redoRandomBtn" type="button" disabled>Redo</button><button id="collapseMenusBtn" type="button" title="Collapse menus" aria-label="Collapse menus">Collapse menus</button></div>
+      <div class="secondary-inspector">
+        <details id="advancedSources" class="motion-disclosure">
+          <summary>Sources</summary>
+          <div id="tab-source" class="tab-panel active inspector-disclosure-body">
+            <details class="motion-disclosure" id="creatorSourceSection"><summary>Pulsar &amp; imports</summary><div class="toolbar-group source-stack">
+          <div class="source-select-row">
+            <select id="pulsarSelect" aria-label="Select Radio Pulsar"></select>
+          </div>
+          <button id="importBtn" class="active-toggle">Import Pulsar</button>
+          <button id="importVecBtn" class="active-toggle">Import SVG</button>
+          <button id="squareEditorBtn">Magick Square</button>
+          <small class="catalog-note">19 pulsars · <a href="https://www.jb.man.ac.uk/vlbi/inter/pulsars.html" target="_blank" rel="noopener">Jodrell Bank data</a> · synthetic pulse profiles</small>
+        </div></details>
+        <details id="adeptRandomLocks" class="motion-disclosure"><summary><span>Randomization locks</span><span id="sigilLockCount" class="disclosure-count">0 of 8 locked</span></summary><div class="toolbar-group">
+        <label class="frame-slider-row"><span class="frame-slider-label">Keep Sigil</span><input type="checkbox" id="lockSigil" title="Preserve the sigil geometry, size, orientation and line thickness" /></label>
+        <label class="frame-slider-row"><span class="frame-slider-label">Keep Plate</span><input type="checkbox" id="lockPlate" /></label>
+<label class="frame-slider-row"><span class="frame-slider-label">Keep Pulsar</span><input type="checkbox" id="lockPulsar" /></label>
+<label class="frame-slider-row"><span class="frame-slider-label">Keep Boundary</span><input type="checkbox" id="lockBoundary" /></label>
+<label class="frame-slider-row"><span class="frame-slider-label">Keep Colors</span><input type="checkbox" id="lockColors" /></label>
+<label class="frame-slider-row"><span class="frame-slider-label">Keep Motion</span><input type="checkbox" id="lockMotion" /></label>
+<label class="frame-slider-row"><span class="frame-slider-label">Keep Opacity</span><input type="checkbox" id="lockOpacity" /></label>
+<label class="frame-slider-row"><span class="frame-slider-label">Keep Matter</span><input type="checkbox" id="lockMatter" /></label>
+        </div></details>
+        <details class="motion-disclosure"><summary>Studio presets</summary><div class="toolbar-group source-stack">
+          <input id="presetName" type="text" maxlength="60" placeholder="Name your preset" aria-label="Preset name" />
+          <button id="savePresetBtn" type="button">Save Current Preset</button>
+          <select id="savedPresetSelect" aria-label="Saved studio presets"><option value="">Select saved preset</option></select>
+          <button id="loadPresetBtn" type="button">Apply Preset</button>
+          <button id="deletePresetBtn" type="button">Delete Selected Preset</button>
+          <small id="presetStatus" class="catalog-note" role="status" aria-live="polite">Presets are stored in this browser.</small>
+          <button id="exportPresetLibraryBtn" type="button">Export All Presets</button>
+          <button id="importPresetLibraryBtn" type="button">Import Presets</button>
+          <input id="presetLibraryFile" type="file" accept=".json,application/json" hidden style="display:none" />
+          <button id="recoverPresetLibraryBtn" type="button" disabled>Recover Previous Save</button>
+          <small class="catalog-note ui-guidance">Export all presets to a JSON file to back up or transfer your collection between browsers and devices. Import merges without replacing existing designs.</small>
+        </div></details>
+          </div>
+        </details>
+        <details id="advancedMaterials" class="motion-disclosure">
+          <summary>Materials</summary>
+          <div id="tab-matter" class="tab-panel active inspector-disclosure-body">
+            <details class="motion-disclosure" id="matter-section-continuum">
+          <summary>SCALE CONTINUUM</summary>
+          <div class="toolbar-group">
+            <label title="0% Pure Macro Celestial <-> 50% Isomorphic Equilibrium <-> 100% Pure Micro Atomic">Scale:
+              <input id="scaleContinuumSlider" type="range" min="0" max="100" value="50" />
+              <span id="scaleContinuumVal" class="val-readout">50% EQ</span>
+            </label>
+          </div>
+        </details>
+          </div>
+        </details>
+      </div>
+    </details>
+    <div class="tab-panels">
+      <div class="tab-panel active" id="tab-export">
         <div class="toolbar-group export-stack">
           <span class="group-label" id="outputHeading">EXPORT &amp; SHARE</span>
           <div class="controls-row export-stack-row" data-output="record">
@@ -2840,23 +2837,6 @@ R O T A S"></textarea>
   if (skinSelect) {
     skinSelect.addEventListener('change', () => applyUiSkin(skinSelect.value));
   }
-
-  // Single-row 4-tab bar switcher
-  const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
-  const tabPanels = Array.from(document.querySelectorAll('.tab-panel'));
-  tabButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const targetId = btn.getAttribute('data-tab');
-      tabButtons.forEach((b) => {
-        const isActive = b === btn;
-        b.classList.toggle('active', isActive);
-        b.setAttribute('aria-selected', isActive ? 'true' : 'false');
-      });
-      tabPanels.forEach((p) => {
-        p.classList.toggle('active', p.id === targetId);
-      });
-    });
-  });
 
   let activeSigilSeed = 0;
 
@@ -10072,16 +10052,13 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   }
   $id('acolyteTask').addEventListener('change',e=>setAcolyteTask(e.target.value));
   syncAcolyteTasks();
-  let adeptRefineTab='tab-source';
   function setAdeptTask(task){
     const workspace=$id('adeptWorkspace'),select=$id('adeptTask');
     if(!Array.from(select.options).some(o=>o.value===task&&!o.disabled))task='create';
     const old=workspace.dataset.task;
     if(isRecordingVideo&&old==='record'&&task!==old){select.value=old;showToast('Stop recording before switching tasks.');return;}
-    if(old==='refine'){const active=document.querySelector('header .tab-btn.active');if(active&&active.dataset.tab!=='tab-export')adeptRefineTab=active.dataset.tab;}
     workspace.dataset.task=task;select.value=task;$id("outputHeading").textContent=({record:"RECORD ANIMATION",save:"SAVE",load:"LOAD",export:"EXPORT & SHARE"}[task]||"EXPORT & SHARE");
-    if(['export','record','save','load'].includes(task))document.querySelector('header .tab-btn[data-tab="tab-export"]').click();
-    if(task==='refine')document.querySelector('header .tab-btn[data-tab="'+adeptRefineTab+'"]').click();
+    if(task==='refine'&&old!=='refine')$id('editSigilObjects').open=true;
     if(task==='history')$id('composition-shelf').open=true;
     if(task==='studio')$id('studioOptions').open=true;
   }
@@ -10526,7 +10503,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     setExplorerMode(false);
     setAdeptTask('refine');
     dragModeSelect.value='bend';updateCanvasCursor();
-    document.querySelector('.tab-btn[data-tab="tab-motion"]').click();
+    $id('editSigilObjects').open=true;
     closeQuadPreview();
     $id('sigilHero').scrollIntoView({block:'start',behavior:'instant'});
     showToast('Design '+selected+' applied · ready to edit');
