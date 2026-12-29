@@ -2723,6 +2723,7 @@ R O T A S"></textarea>
   // =========================================================================
   const CANONICAL_DEPLOY_URL = 'https://davidasenecal.github.io/Tri-Channel-Fourier-Epicycle-Animation-IOS-Photo-Export/index44.html';
   const quadTileMode=new URLSearchParams(location.search).get('quadTile')==='1';
+  const handoffRenderMode=quadTileMode&&new URLSearchParams(location.search).get('handoffRender')==='1';
   const STORAGE_KEY_PULSARS = 'celestial_sigil_custom_pulsars_v1';
   const STORAGE_KEY_SQUARE = 'celestial_sigil_custom_square_v5';
   const STORAGE_KEY_SKIN = 'celestial_sigil_skin_v26';
@@ -10347,7 +10348,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       stamp(quote){return {quote,rows:randomMagickSquareOnExport?nextExportSquare():getActiveSquareRows().slice()};},
       composite(stamp){if(!archivalCanvas)archivalCanvas=document.createElement('canvas');if(archivalCanvas.width!==canvas.width)archivalCanvas.width=canvas.width;if(archivalCanvas.height!==canvas.height+EXPORT_FOOTER_HEIGHT)archivalCanvas.height=canvas.height+EXPORT_FOOTER_HEIGHT;drawArchivalCompositeOnto(archivalCanvas.getContext('2d'),archivalCanvas.width,archivalCanvas.height,stamp);return archivalCanvas;},
       snapshot(){return historySnapshot();},
-      capture(entry){hideGuidesForExport=true;isPaused=true;restoreHistoryEntry(JSON.parse(JSON.stringify(entry)));render(performance.now(),true);return canvas;}
+      capture(entry){hideGuidesForExport=true;isPaused=true;restoreHistoryEntry(JSON.parse(JSON.stringify(entry)));render(performance.now(),true);return canvas;},
+      release(){if(handoffRenderMode){for(const c of [canvas,patinaCanvas,opacityLayerCanvas,archivalCanvas])if(c)c.width=c.height=1;}}
     };
   }
 
@@ -10360,7 +10362,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   const LOOM_TAB_NAME = 'AethericLoomCompanion';
   let loomWindow = null;
   var pendingLoomTransfer = null;
-  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=33';
+  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=34';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -10372,7 +10374,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const tab=window.open('',LOOM_TAB_NAME);
     if(!tab)return null;
     loomWindow=tab;
-    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=33');}catch(_){}
+    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=34');}catch(_){}
     return tab;
   }
 
@@ -10496,7 +10498,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=33');
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=34');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
@@ -10790,7 +10792,7 @@ function makeCompositionShelf(opts){
       const id=newLoomId(),packet={version:1,id,kind:'favorites',favorites,main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Please retry.');
       rememberSigilComposition();
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=33');url.searchParams.set('packet',id);
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=34');url.searchParams.set('packet',id);
       statuses.forEach(n=>n.textContent='Opening Aetheric Loom…');location.assign(url.href);
     }catch(e){showToast(e.message||'Favorites could not be sent.');statuses.forEach(n=>n.textContent=e.message||'Transfer failed.');}
     finally{favoritesSending=false;sigilShelf.refresh();}
@@ -10820,7 +10822,7 @@ function makeCompositionShelf(opts){
   window.addEventListener('pointerup',releaseButton,true);window.addEventListener('pointercancel',releaseButton,true);
   window.addEventListener('blur',()=>{for(const b of pressedButtons.values())b.classList.remove('is-pressing');pressedButtons.clear();});
   historyBaseline=historySnapshot();historyUI();
-  requestAnimationFrame(render);
+  if(!handoffRenderMode)requestAnimationFrame(render);
 })();
 </script>
 </body>
