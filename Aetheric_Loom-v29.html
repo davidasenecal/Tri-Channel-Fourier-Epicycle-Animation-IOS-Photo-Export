@@ -1055,7 +1055,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
 
 .loom-intent-control{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;padding:5px 8px;min-height:46px;border:1px solid #506e67;border-radius:8px;background:var(--bg-surface);color:var(--cyan);font:650 14px/1.2 var(--font-sans);white-space:nowrap}
 #loomTask{min-width:0;width:100%;height:34px;padding:4px 22px 4px 8px;color:var(--text);background:var(--bg-elevated);border:1px solid var(--border);border-radius:5px;font:600 13px/1.2 var(--font-sans);text-overflow:ellipsis}
-.tabs.loom-quick-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.tabs.loom-quick-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .loom-quick-actions #favorite-current{color:var(--gold);border:1px solid #725d40;background:#292722;font-size:13px}
 [data-loom-task][hidden]{display:none!important}
 .roll-quick-actions{display:block;padding:0}
@@ -1152,7 +1152,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
 @media(max-width:340px){.top-actions-bar,body.creator-expanded .top-actions-bar{gap:4px;padding-inline:6px}.top-actions-bar>.btn-act,body.creator-expanded .top-actions-bar>.btn-act{padding-inline:3px;font-size:10.5px}}
 
 #btn-roll-locks[hidden]{display:none!important}
-#btn-favorites-shortcut{color:var(--gold);white-space:nowrap}
+#btn-favorites-shortcut{grid-column:1/-1;color:#a5cec7;background:transparent;border:1px solid #608e85;min-height:38px;white-space:nowrap}
 .compact-disclosure .details-body{display:grid;gap:10px}
 .compact-disclosure #reset-grade{justify-self:end}
 .gallery-tools{margin:0}
@@ -1246,9 +1246,10 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         <!-- 5. Roll, Undo and Tab Navigation -->
         <div class="tabs loom-quick-actions" role="group" aria-label="Creative actions">
           <button id="favorite-current" class="tab-btn quick-favorite" type="button">☆ Favorite</button>
-          <button id="btn-favorites-shortcut" class="tab-btn" type="button">Favorites</button><button id="btn-roll-locks" class="tab-btn" type="button" aria-controls="roll-locks-panel" aria-expanded="false" hidden>Locks</button>
+          <button id="btn-roll-locks" class="tab-btn" type="button" aria-controls="roll-locks-panel" aria-expanded="false" hidden>Locks</button>
           <button id="btn-undo" class="tab-btn" type="button" disabled>Undo</button>
           <button id="btn-roll-nav" class="tab-btn roll-tab" type="button">Roll</button>
+          <button id="btn-favorites-shortcut" class="tab-btn" type="button">View Favorites (0/24)</button>
         </div>
       </div>
 
@@ -4293,6 +4294,7 @@ function makeCompositionShelf(opts){
     const token=++viewToken,all=await read('cards');if(token!==viewToken)return;
     const fav=all.filter(c=>c.favorite).length,rec=all.length-fav;
     el('shelf-count').textContent=rec+' recent · '+fav+' saved';
+    el('btn-favorites-shortcut').textContent='View Favorites ('+fav+'/'+FAVORITE_LIMIT+')';
     for(const button of document.querySelectorAll('[data-favorites-export]'))button.disabled=fav===0||archiveBusy;
     if(!el('composition-shelf').open)return;
     el('shelf-backup-tools').hidden=!showFavorites;
