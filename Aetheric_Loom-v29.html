@@ -1160,7 +1160,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
     <div id="direct-handoff-status" role="status" aria-live="polite"><div id="direct-handoff-message"></div><button id="direct-handoff-retry" type="button" hidden>Retry transfer</button><button id="direct-handoff-dismiss" type="button" hidden>Dismiss</button></div>
     <dialog id="direct-handoff-choice" aria-labelledby="direct-handoff-title"><h2 id="direct-handoff-title">Choose a source</h2><p id="direct-handoff-instruction" class="ui-guidance"></p><div class="handoff-options" id="direct-handoff-options"></div></dialog>
     <nav class="companion-nav" aria-label="Companion instrument and artist website">
-      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=41" target="_self">Open Sigil Engine</a>
+      <a id="return-to-sigil" class="companion-return" href="./index44.html?v=44" target="_self">Open Sigil Engine</a>
       <a href="https://davidasenecal.github.io/David-Website/" target="_blank" rel="noopener noreferrer">Artist website</a>
     </nav>
 
@@ -2944,7 +2944,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 
       // Receive a PNG snapshot directly from the companion Sigil Engine.
       const SIGIL_ORIGIN = location.origin;
-      const SIGIL_URL = new URL("./index44.html?v=41",location.href).href;
+      const SIGIL_URL = new URL("./index44.html?v=44",location.href).href;
       const LOOM_TAB_NAME = "AethericLoomCompanion";
       const sigilReturnLink = byId("return-to-sigil");
       sigilReturnLink.href = SIGIL_URL;
@@ -3171,7 +3171,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         frame.style.cssText="position:fixed;left:-2000px;top:0;width:320px;height:480px;border:0;pointer-events:none";
         try{
           const loaded=new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(Error("Could not load the companion renderer."));});
-          frame.src="./index44.html?quadTile=1&handoffRender=1&variationEngine=3&v=41";document.body.append(frame);
+          frame.src="./index44.html?quadTile=1&handoffRender=1&variationEngine=3&v=44";document.body.append(frame);
           await handoffTimeout(loaded,15000,"The companion renderer took too long to load. Retry the transfer.");
           const api=frame.contentWindow.__quadTileEngine;
           if(!api||typeof api.capture!=="function")throw Error("The companion renderer is not ready. Retry the transfer.");
@@ -3337,6 +3337,39 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
       }
       on("select-all-transferred","click",()=>{if(clearingGallery)return;selectedFavorites=new Set(transferredFavorites.slice(0,MAX_SLOTS).map(item=>item.id));favoritesStatus("");renderTransferredFavorites();});
       on("clear-transferred-selection","click",()=>{if(clearingGallery)return;selectedFavorites.clear();favoritesStatus("");renderTransferredFavorites();});
+      // Shared gallery loader: decode every image and recheck the slot revisions
+      // before making any changes. Automatic handoffs pass only vacant targets.
+      async function loadGalleryEntries(chosen,plan,prepared,progress){
+        if(!sourcePlanUnchanged(plan))throw Error("Imported content changed. Please retry.");
+        const pngs=await renderHandoffEntries(chosen.map(item=>item.entry),progress);
+        progress("Preparing "+chosen.length+" remix sources…");
+        await preparePngs(pngs,prepared,i=>"Sigil-Favorite-"+chosen[i].id+".png",(i,n)=>progress("Preparing source "+i+" of "+n+"…"));
+        if(!sourcePlanUnchanged(plan))throw Error("Imported content changed during loading. Please retry.");
+        plan.targets.forEach((slot,i)=>{
+          revokeSlotMedia(slot);const item=prepared[i];
+          Object.assign(slot,{hasVideo:true,enabled:true,name:item.file.name,ext:"PNG",mediaType:"image",mediaFile:item.file,blobUrl:item.url,imageEl:item.image,virtualTime:0});
+        });
+      }
+      function revealLoadedGallerySources(targets){
+        state.showDemos=false;setText("btn-demos","Demos: OFF");byId("btn-demos").classList.remove("active-emerald");
+        showOriginalSources(targets);renderSlots();
+      }
+      async function autoLoadGalleryTransfer(items,progress){
+        // Load as many incoming designs as will fit. The gallery retains every
+        // received entry; a full slot can only be replaced by an explicit choice.
+        const available=state.slots.filter(slot=>!slot.hasVideo).length;
+        const chosen=items.slice(0,Math.min(MAX_SLOTS,available));
+        const pending=items.slice(chosen.length);
+        if(!chosen.length)return {targets:[],pending};
+        const plan=planSourceLoad(chosen.length),prepared=[];
+        if(plan.replace.length)throw Error("No vacant slots remain.");
+        let committed=false;
+        try{
+          await loadGalleryEntries(chosen,plan,prepared,progress);
+          committed=true;revealLoadedGallerySources(plan.targets);
+          return {targets:plan.targets,pending};
+        }finally{if(!committed)prepared.forEach(releasePrepared);}
+      }
       on("load-transferred","click",async()=>{
         if(loadingFavorites||fetchingGallery||clearingGallery||!selectedFavorites.size||mr&&mr.state==="recording")return;
         const chosen=[...selectedFavorites].map(id=>transferredFavorites.find(item=>item.id===id)).filter(Boolean);
@@ -3346,18 +3379,8 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
         try{
           const plan=planSourceLoad(chosen.length);
           if(!await approveSourceLoad(plan))return;
-          if(!sourcePlanUnchanged(plan))throw Error("Sources changed. Please retry.");
-          const pngs=await renderHandoffEntries(chosen.map(item=>item.entry),favoritesStatus);
-          favoritesStatus("Preparing "+chosen.length+" remix sources…");
-          // Decode all sources before touching any target slots.
-          await preparePngs(pngs,prepared,i=>"Sigil-Favorite-"+chosen[i].id+".png",(i,n)=>favoritesStatus("Preparing source "+i+" of "+n+"…"));
-          if(!sourcePlanUnchanged(plan))throw Error("Sources changed during loading. Please retry.");
-          plan.targets.forEach((slot,i)=>{
-            revokeSlotMedia(slot);const item=prepared[i];
-            Object.assign(slot,{hasVideo:true,enabled:true,name:item.file.name,ext:"PNG",mediaType:"image",mediaFile:item.file,blobUrl:item.url,imageEl:item.image,virtualTime:0});
-          });
-          committed=true;state.showDemos=false;setText("btn-demos","Demos: OFF");byId("btn-demos").classList.remove("active-emerald");
-          showOriginalSources(plan.targets);renderSlots();setLoomTask("sources");
+          await loadGalleryEntries(chosen,plan,prepared,favoritesStatus);
+          committed=true;revealLoadedGallerySources(plan.targets);setLoomTask("sources");
           const saved=await saveLoomSession();favoritesStatus(chosen.length+" favorites loaded. "+(saved?"":"Local session could not be saved."));
           selectedFavorites.clear();
           toast(chosen.length+" designs added · "+slotNames(plan.targets));
@@ -3382,10 +3405,33 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           if(!packet||packet.version!==1||typeof packet.id!=="string"||(packet.kind!=="favorites"&&![1,4].includes(packet.count)))throw Error("The incoming transfer is incomplete. Please send again.");
           if(packet.main&&validHandoffEntry(packet.main.entry)){try{sessionStorage.setItem("sigil-engine-roundtrip-v43",JSON.stringify(packet.main));}catch(_){}}
           if(packet.kind==="favorites"){
-            await mergeTransferredFavorites(packet.favorites);
-            const collection=packet.collection==="recent"?"recent designs":"favorites";
-            setLoomTask("sigilFavorites");favoritesStatus(packet.favorites.length+" "+collection+" received. Choose up to "+MAX_SLOTS+".");
-            await finishURL();toast(packet.favorites.length+" "+collection+" received");return;
+            loadingFavorites=true;
+            try{
+              await mergeTransferredFavorites(packet.favorites);
+              setLoomTask("sigilFavorites");
+              favoritesStatus("Received "+packet.favorites.length+" designs. Loading vacant slots…");
+              let result;
+              try{result=await autoLoadGalleryTransfer(packet.favorites,handoffStatus);}
+              catch(e){
+                // The complete incoming collection is already safely in the gallery.
+                selectedFavorites=new Set(packet.favorites.slice(0,MAX_SLOTS).map(item=>item.id));
+                favoritesStatus("Designs received. Automatic preview could not load: "+(e.message||"try Load Selected")+".");
+                await finishURL();toast("Gallery saved · Tap Load Selected to retry");return;
+              }
+              selectedFavorites=new Set(result.pending.slice(0,MAX_SLOTS).map(item=>item.id));
+              const n=result.targets.length,remaining=result.pending.length;
+              if(n&&remaining===0)setLoomTask("sources");
+              else setLoomTask("sigilFavorites");
+              const message=n?n+" designs opened"+(remaining?" · "+remaining+" more in gallery":""):"All 12 slots are occupied. Sent designs are selected in the gallery; load them deliberately to replace content.";
+              favoritesStatus(message);
+              let saved=true;
+              if(n){
+                try{saved=await handoffTimeout(saveLoomSession(packet.id),15000,"Local save timed out.");}catch(_){saved=false;}
+              }
+              await finishURL();toast(n?message:"Gallery received · Imported content preserved");
+              if(!saved)handoffStatus("Designs opened, but local session could not be saved. Export before leaving.",true);
+              return;
+            }finally{loadingFavorites=false;renderTransferredFavorites();}
           }
           // Confirm replacement on the visible destination, not in a hidden tab.
           let slot=firstAvailableSlot(),revision=null;
@@ -3450,7 +3496,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
           if(finished)sigilReturnLink.textContent="Return to Sigil Engine";
         }
       }
-      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","41");location.assign(url.href);}else location.reload();});
+      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","44");location.assign(url.href);}else location.reload();});
       on("direct-handoff-dismiss","click",()=>byId("direct-handoff-status").classList.remove("show"));
 
       // If launched by Sigil Engine, identify this tab once its listener is ready.
