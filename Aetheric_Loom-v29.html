@@ -1122,7 +1122,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 #source-empty{color:var(--muted);margin:0;font-size:13px;line-height:1.4}
 #active-source-actions{display:flex;gap:8px}
 #active-source-actions button{flex:1;min-height:40px}
-#btn-clear-slots{color:#e4b3ab;background:transparent;border-color:#72544e}
+#btn-clear-slots{color:#e4b3ab;background:transparent;border-color:#72544e;min-height:36px;padding-inline:10px}
 #btn-add-sources{color:#c7e5dc;border-color:#68958b;background:#2d4742}
 @media(max-width:350px){#active-sources-panel .slot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.transferred-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1216,6 +1216,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         <div class="diag-bar">
           <span id="diag-summary" class="diag-summary">C2D · source-over · off · 1.00×</span>
           <button id="view-remix" class="preview-remix-action" type="button" hidden>View Remix</button>
+          <button id="btn-clear-slots" class="preview-remix-action" type="button" aria-label="Clear imported content" hidden>Clear…</button>
           <span id="diag-fps" class="diag-fps">60 FPS</span>
         </div>
 
@@ -1285,7 +1286,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
             <p id="source-empty">No media loaded. Add sigils from the gallery or import your own media.</p>
             <p id="source-guidance" class="ui-guidance" hidden>These are the loaded clips. Tap a thumbnail to include or exclude it from the remix.</p>
             <div id="slot-grid" class="slot-grid" aria-label="Loaded remix sources"></div>
-            <div id="active-source-actions"><button id="btn-add-sources" class="pill-btn" type="button">Add Media</button><button id="btn-clear-slots" class="pill-btn" type="button" hidden>Clear All</button></div>
+            <div id="active-source-actions"><button id="btn-add-sources" class="pill-btn" type="button">Add Media</button></div>
             <button id="btn-open-gallery" class="pill-btn" type="button">Add Sigils from Gallery</button>
           </div>
           <button id="btn-roll" class="pill-btn active" hidden type="button">Roll</button>
@@ -1366,7 +1367,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
             </div>
             <div class="pad-hint">Hold to engage · double-tap to latch</div>
             <div class="dj-grid">
-              <button class="dj-pad" type="button" data-pad="spin"><span>⚡ Spin Burst</span><small>4x Rot</small></button>
+              <button class="dj-pad" type="button" data-pad="aurora"><span>Aurora Borealis</span><small>Live Shimmer</small></button>
               <button class="dj-pad" type="button" data-pad="mirror"><span>❖ Snap Mirror</span><small>4-Way</small></button>
               <button class="dj-pad" type="button" data-pad="uvjolt"><span>💥 UV Jolt</span><small>Scramble</small></button>
               <button class="dj-pad" type="button" data-pad="slotwhip"><span>🔄 Slot Whip</span><small>A→L Fast</small></button>
@@ -1594,10 +1595,9 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         zoomAperture: false,
         sliceSeed: 1337,
         cutLines: [],
-        pads: { spin: false, mirror: false, uvjolt: false, slotwhip: false, chromatic: false, reverse: false },
-        padLatched: { spin: false, mirror: false, uvjolt: false, slotwhip: false, chromatic: false, reverse: false },
+        pads: { aurora: false, mirror: false, uvjolt: false, slotwhip: false, chromatic: false, reverse: false },
+        padLatched: { aurora: false, mirror: false, uvjolt: false, slotwhip: false, chromatic: false, reverse: false },
         latchMode: false,
-        spinMul: 1.0,
         rollHistory: [],
         rollLocks: loadRollLocks(),
         swapTarget: null,
@@ -2423,6 +2423,46 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
           mainCtx.drawImage(chromaCanvas,-c,-c);mainCtx.restore();
         }
       }
+      // A gentle moving optical wash over the completed artwork, not over individual slots.
+      // Canvas-only gradients avoid per-pixel processing and are captured in exports.
+      function applyAuroraShimmer(s,t){
+        const ctx=mainCtx;
+        ctx.save();ctx.setTransform(1,0,0,1,0,0);
+        ctx.globalCompositeOperation="screen";ctx.globalAlpha=1;
+        const sweep=ctx.createLinearGradient(0,s*.1,s,s*.9);
+        const drift=.5+.5*Math.sin(t*.29);
+        sweep.addColorStop(0,"rgba(15,67,104,.05)");
+        sweep.addColorStop(.2+drift*.15,"rgba(30,176,133,.20)");
+        sweep.addColorStop(.48+drift*.12,"rgba(66,104,232,.17)");
+        sweep.addColorStop(.85,"rgba(138,49,173,.13)");
+        sweep.addColorStop(1,"rgba(14,32,68,.03)");
+        ctx.fillStyle=sweep;ctx.fillRect(0,0,s,s);
+        const colors=["54,236,165","54,173,249","183,91,237"];
+        for(let i=0;i<3;i++){
+          const phase=t*(.42+i*.09)+i*2.1;
+          const mid=s*(.24+i*.25+.14*Math.sin(phase*.67));
+          const amp=s*(.10+i*.018),width=s*(.13+i*.025);
+          const y=x=>mid+amp*Math.sin(x/s*6.2+phase)+s*.045*Math.sin(x/s*12.9-phase*.7);
+          // Layer low-opacity strokes from broad haze to the fine bright crest.
+          ctx.beginPath();
+          for(let k=0;k<=36;k++){
+            const x=k*s/36,yy=y(x);
+            if(k===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);
+          }
+          ctx.lineCap="round";ctx.lineJoin="round";
+          const shimmer=.75+.25*Math.sin(phase*1.7);
+          for(let j=0;j<7;j++){
+            ctx.strokeStyle="rgba("+colors[i]+","+(shimmer*(.018+j*.009))+")";
+            ctx.lineWidth=width*(1.35-j*.195);
+            ctx.stroke();
+          }
+          const hx=s*(.25+.5*(.5+.5*Math.sin(phase*.8)));
+          const haze=ctx.createRadialGradient(hx,mid,0,hx,mid,s*.9);
+          haze.addColorStop(0,"rgba("+colors[i]+",.10)");haze.addColorStop(1,"rgba("+colors[i]+",0)");
+          ctx.fillStyle=haze;ctx.fillRect(0,0,s,s);
+        }
+        ctx.restore();
+      }
       function renderComposite() {
         const s = renderSize, cx = s / 2, cy = s / 2;
         const originals=originalPreviewSlots(),previewButton=byId("view-remix");
@@ -2495,8 +2535,9 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         }
 
         mainCtx.restore();
+        if(state.pads.aurora&&remixSlots().length)applyAuroraShimmer(s,state.globalTime);
         applyRemixGrade(s);
-        const revTag = state.pads.reverse ? " · REV -3×" : "";
+        const revTag = (state.pads.aurora ? " · Aurora" : "") + (state.pads.reverse ? " · REV -3×" : "");
         setText("diag-summary", `C2D · ${state.globalBlend} · ${state.sliceMode} · ${state.tempo.toFixed(2)}×${revTag}`);
       }
 
@@ -2557,7 +2598,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         const nowT = synth.ctx.currentTime;
         synth.gain.gain.setTargetAtTime(state.playing ? state.audioVolume * 0.18 : 0.0001, nowT, 0.06);
         synth.fb.gain.setTargetAtTime((state.audioSpace / 100) * 0.65, nowT, 0.08);
-        const cutoff = clamp(900 + Math.sin(state.globalTime * 0.9) * (state.audioBreath * 8) + (state.pads.spin ? 1200 : 0), 260, 4200);
+        const cutoff = clamp(900 + Math.sin(state.globalTime * 0.9) * (state.audioBreath * 8), 260, 4200);
         synth.filter.frequency.setTargetAtTime(cutoff, nowT, 0.08);
         synth.oscs[0].frequency.setTargetAtTime(f, nowT, 0.1);
         synth.oscs[1].frequency.setTargetAtTime(f * 1.5, nowT, 0.1);
@@ -2594,7 +2635,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         byId("btn-view-active").setAttribute("aria-label","View Imported Content · "+loaded.length+" of "+MAX_SLOTS+" loaded");
         byId("source-empty").hidden=visible.length>0;
         byId("source-guidance").hidden=!visible.length;
-        byId("btn-clear-slots").hidden=!loaded.length;
+        byId("btn-clear-slots").hidden=!loaded.length&&!demosAvailable();
         byId("btn-add-sources").disabled=loaded.length>=MAX_SLOTS;
         const grid=byId("slot-grid");
         // Avoid preparing thumbnail canvases in unrelated tasks.
@@ -2959,6 +3000,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         input("synth-scale",state.synthScale);input("synth-timbre",state.synthTimbre);input("synth-arp",state.synthArp);
         byId("btn-undo").disabled=!state.rollHistory.length;
         setLoomTask(state.tab,true);
+        state.padLatched=Object.fromEntries(Object.keys(state.pads).map(k=>[k,Boolean(state.padLatched?.[k])]));
         state.pads={...state.padLatched}; syncPadUI(); applyTempoToVideos();
         rebuildCuts(state.sliceSeed);renderSlots();renderSwatches();renderSliceModes();resizeCanvas();
       }
@@ -3581,11 +3623,14 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
 
       on("btn-clear-slots","click",async()=>{
         const occupied=state.slots.filter(s=>s.hasVideo).map(s=>({s,rev:s.mediaRevision||0}));
-        if(!occupied.length||!await confirmDestructive("Clear all imported content?","This clears the working remix. Saved designs and favorites remain in their galleries.","Clear All"))return;
+        if(!occupied.length&&!demosAvailable())return;
+        if(occupied.length&&!await confirmDestructive("Clear all imported content?","This clears the working remix. Saved designs and favorites remain in their galleries.","Clear All"))return;
         if(state.slots.some(s=>s.hasVideo&&!occupied.some(o=>o.s===s&&(s.mediaRevision||0)===o.rev))){toast("Sources changed. Please confirm again.");return;}
         for(const {s} of occupied){revokeSlotMedia(s);Object.assign(s,{hasVideo:false,enabled:true,name:"",mediaType:null,ext:""});}
         state.sourcePreview=[];
-        renderSlots();scheduleLoomSessionSave();renderComposite();toast("Imported content cleared");
+        state.showDemos=false;
+        const demo=byId("btn-demos");demo.textContent="Demos: OFF";demo.setAttribute("aria-pressed","false");demo.classList.remove("active-emerald");
+        renderSlots();scheduleLoomSessionSave();renderComposite();toast(occupied.length?"Imported content cleared":"Demos cleared");
       });
 
       // Sample small, aspect-correct current frames only when Roll is pressed.
@@ -4103,9 +4148,8 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         if (state.playing) {
           const rev = state.pads.reverse ? -3.0 : 1.0;
           const tDt = dt * state.tempo;
-          state.spinMul += ((state.pads.spin ? 4.0 : 1.0) - state.spinMul) * (1 - Math.exp(-dt * 12));
           state.globalTime += tDt * rev;
-          state.rotation += (rev < 0 ? -2.4 : state.rotSpeed) * state.spinMul * tDt;
+          state.rotation += (rev < 0 ? -2.4 : state.rotSpeed) * tDt;
           state.slots.forEach((s) => {
             if (!s.enabled&&!isOriginalPreviewSlot(s)) return;
             if (!s.hasVideo && demosAvailable() && s.id<DEMO_SLOTS) {
