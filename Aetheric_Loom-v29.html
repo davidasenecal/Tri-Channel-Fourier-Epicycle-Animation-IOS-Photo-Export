@@ -1508,8 +1508,8 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
             <div id="slice-mode-grid" class="row-grid-2"></div>
             <details class="glass-group compact-disclosure"><summary>Slice adjustments</summary><div class="details-body"><div class="slider-grid">
               <div class="slider-box">
-                <div class="slider-top"><span>Count</span><span id="val-scount" class="mono">12</span></div>
-                <input id="slider-scount" type="range" min="3" max="32" value="12" />
+                <div class="slider-top"><span>Count</span><span id="val-scount" class="mono">24</span></div>
+                <input id="slider-scount" type="range" min="3" max="64" value="24" />
               </div>
               <div class="slider-box">
                 <div class="slider-top"><span>Gap / Gutter</span><span id="val-sgap" class="mono">0px</span></div>
@@ -1523,6 +1523,10 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
                 <div class="slider-top"><span>Angle Lock</span><span id="val-sangle" class="mono">0°</span></div>
                 <input id="slider-sangle" type="range" min="0" max="180" value="0" />
               </div>
+            </div>
+            <div class="slider-box">
+              <div class="slider-top"><label for="slider-line-thickness">Line Thickness</label><span id="val-line-thickness" class="mono">0.7px</span></div>
+              <input id="slider-line-thickness" type="range" min="0" max="4" step="0.1" value="0.7" aria-label="Slice line thickness" />
             </div>
             <div class="slider-box">
               <div class="slider-top"><span>Slip UV</span><span id="val-slip" class="mono">0%</span></div>
@@ -1617,7 +1621,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       const SEQ_KEY = "aetheric_loom_export_seq_v1";
 
       const ROLL_LOCK_KEY = "aetheric_loom_roll_locks_v1";
-      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceSeams","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo"] };
+      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo"] };
       function loadRollLocks() {
         let saved = {};
         try { saved = JSON.parse(localStorage.getItem(ROLL_LOCK_KEY) || "{}") || {}; } catch (_) {}
@@ -1644,13 +1648,14 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         globalLumaKey: false,
         globalLumaThreshold: 205,
         sliceMode: "off",
-        sliceCount: 12,
+        sliceCount: 24,
         sliceGap: 0,
         sliceScatter: 0,
         sliceAngle: 0,
         sourcePreview: [],
         sliceOrder: [],
         sliceSeams: false,
+        sliceLineWidth: 0.7,
         slipUv: 0,
         mirrorShards: false,
         zoomAperture: false,
@@ -2115,12 +2120,15 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           ctx.stroke();
           ctx.restore();
         }
-        ctx.save();
-        ctx.strokeStyle = state.sliceSeams ? getEffectiveBgHex() : SLOT_COLORS[i % 4];
-        if(state.sliceSeams)ctx.globalAlpha=0.28;
-        ctx.lineWidth = state.sliceSeams ? 0.7 : 1.3;
-        ctx.stroke();
-        ctx.restore();
+        const lineWidth=state.sliceLineWidth;
+        if(lineWidth>0){
+          ctx.save();
+          ctx.strokeStyle = state.sliceSeams ? getEffectiveBgHex() : SLOT_COLORS[i % 4];
+          if(state.sliceSeams)ctx.globalAlpha=0.28;
+          ctx.lineWidth = lineWidth;
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
       function drawSlices(w, h) {
@@ -2198,7 +2206,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         } else if (m === "quadtree-pulse") {
           let idx = 0;
           const q = (x, y, sz, d) => {
-            if (d < 2 && Math.sin(t + x * 0.01 + y * 0.01 + d) > 0.12) {
+            if ((count>32&&d<2)||(d < (count>32?3:2) && Math.sin(t + x * 0.01 + y * 0.01 + d) > 0.12)) {
               const hs = sz / 2; q(x, y, hs, d + 1); q(x + hs, y, hs, d + 1); q(x, y + hs, hs, d + 1); q(x + hs, y + hs, hs, d + 1);
             } else {
               ctx.save(); ctx.beginPath(); ctx.rect(x, y, sz, sz);
@@ -2302,7 +2310,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
             drawShard(ctx,pick(idx),w,h,idx,t,pulse,op,opts);ctx.restore();idx++;
           };
           if(m==="flowing-ribbons"||m==="stepped-terraces"){
-            const bands=Math.min(24,Math.max(3,count)),bh=h/bands,steps=m==="flowing-ribbons"?32:6;
+            const bands=Math.min(count>32?48:24,Math.max(3,count)),bh=h/bands,steps=m==="flowing-ribbons"?32:6;
             const edge=(i,x)=>i*bh+(m==="flowing-ribbons"?Math.sin(x/w*6.28+t*.45+i*.24)*bh*.62:(Math.floor(x/w*5)%3-1)*bh*.72);
             for(let i=-1;i<=bands;i++){
               const pts=[];
@@ -2318,7 +2326,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
               drawShard(ctx,pick(idx),w,h,idx++,t,pulse,op);ctx.restore();
             }
           }else if(m==="asymmetric-panels"){
-            const rng=mulberry32(state.sliceSeed),n=Math.max(3,Math.min(24,count));
+            const rng=mulberry32(state.sliceSeed),n=Math.max(3,Math.min(count>32?48:24,count));
             const cut=(x,y,ww,hh,k)=>{
               if(k<=1){poly([[x,y],[x+ww+.5,y],[x+ww+.5,y+hh+.5],[x,y+hh+.5]]);return;}
               const a=Math.ceil(k/2),ratio=.38+rng()*.24;
@@ -2326,7 +2334,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
               else{cut(x,y,ww,hh*ratio,a);cut(x,y+hh*ratio,ww,hh*(1-ratio),k-a);}
             };cut(0,0,w,h,n);
           }else{
-            const cols=Math.max(2,Math.min(6,Math.ceil(Math.sqrt(count)))),rows=Math.max(2,Math.ceil(count/cols)),cw=w/cols,ch=h/rows;
+            const cols=Math.max(2,Math.min(count>32?8:6,Math.ceil(Math.sqrt(count)))),rows=Math.max(2,Math.ceil(count/cols)),cw=w/cols,ch=h/rows;
             for(let row=0;row<rows;row++)for(let col=(m==="offset-masonry"?-1:0);col<cols;col++){
               const x=(col+(m==="offset-masonry"&&row%2?.5:0))*cw,y=row*ch;
               if(m==="triangular-mosaic"){
@@ -2821,8 +2829,9 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         const out={name:String(p.name||"Imported mix").slice(0,100),globalBlend:p.globalBlend,sliceMode:p.sliceMode,
           sliceSeams:p.sliceSeams===true,sliceOrder:Array.isArray(p.sliceOrder)?[...new Set(p.sliceOrder.filter(x=>SLOT_LABELS.includes(x)))].slice(0,MAX_SLOTS):[]};
         if(typeof p.canvasBase==="string"&&/^#[0-9a-f]{6}$/i.test(p.canvasBase))out.canvasBase=p.canvasBase;
-        const ranges={contrast:[25,200],colorIntensity:[0,250],bgShade:[-100,100],sliceCount:[2,100],sliceGap:[0,100],sliceScatter:[0,100],sliceAngle:[-360,360],kaleido:[1,32],rotSpeed:[-5,5],tempo:[0.1,4],pulse:[0,100],sliceSeed:[0,1e9],slipUv:[0,100]};
+        const ranges={contrast:[25,200],colorIntensity:[0,250],bgShade:[-100,100],sliceCount:[2,100],sliceGap:[0,100],sliceLineWidth:[0,4],sliceScatter:[0,100],sliceAngle:[-360,360],kaleido:[1,32],rotSpeed:[-5,5],tempo:[0.1,4],pulse:[0,100],sliceSeed:[0,1e9],slipUv:[0,100]};
         for(const [key,[lo,hi]] of Object.entries(ranges))if(Number.isFinite(p[key]))out[key]=clamp(p[key],lo,hi);
+        out.sliceLineWidth=Number.isFinite(out.sliceLineWidth)?out.sliceLineWidth:(out.sliceSeams?0.7:1.3);
         out.contrast=Number.isFinite(out.contrast)?out.contrast:100;
         out.colorIntensity=Number.isFinite(out.colorIntensity)?out.colorIntensity:100;
         for(const key of ["mirrorShards","zoomAperture"])if(typeof p[key]==="boolean")out[key]=p[key];
@@ -3113,6 +3122,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           ["slider-pulse","val-pulse",state.pulse,state.pulse+"%"],["fold-select","val-fold",state.kaleido,state.kaleido+"x"],
           ["slider-bg-shade","val-bg-shade",state.bgShade,(state.bgShade>0?"+":"")+state.bgShade+"%"],
           ["slider-scount","val-scount",state.sliceCount,state.sliceCount],["slider-sgap","val-sgap",state.sliceGap,state.sliceGap+"px"],
+          ["slider-line-thickness","val-line-thickness",state.sliceLineWidth,state.sliceLineWidth.toFixed(1)+"px"],
           ["slider-sscatter","val-sscatter",state.sliceScatter,state.sliceScatter+"%"],["slider-sangle","val-sangle",state.sliceAngle,state.sliceAngle+"°"],
           ["slider-slip","val-slip",state.slipUv,state.slipUv+"%"],["slider-vol","val-vol",state.audioVolume*100,Math.round(state.audioVolume*100)+"%"],
           ["slider-space","val-space",state.audioSpace,state.audioSpace+"%"],["slider-breath","val-breath",state.audioBreath,state.audioBreath+"%"],
@@ -3139,6 +3149,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           const settings=record.settings||{};
           state.sliceOrder=[];state.sliceSeams=false;state.sourcePreview=[];state.contrast=100;state.colorIntensity=100;
           Object.keys(settings).forEach(key=>{if(key in state && !["slots","audioEnabled","swapTarget","pads","rollLocks","creatorExpanded"].includes(key))state[key]=settings[key];});
+          state.sliceLineWidth=Number.isFinite(settings.sliceLineWidth)?clamp(settings.sliceLineWidth,0,4):(state.sliceSeams?0.7:1.3);
           if(!historyRecord)state.audioEnabled=false;
           for(let i=0;i<state.slots.length;i++){
             const slot=state.slots[i],saved=record.slots[i]||{};
@@ -3837,7 +3848,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           for(const rgb of samples){const out=rgb.map((s,i)=>channel(m,s,bg[i])),l=lum(out);sum+=l;sq+=l*l;error+=colorDistance(rgb,out)/441.7;if(l<8||l>247)clip++;}
           const n=samples.length,spread=Math.sqrt(Math.max(0,sq/n-(sum/n)**2));
           const deviation=error/n,contrastLoss=Math.max(0,profile.contrast-spread)/45;
-          return {m,score:Math.exp(-(intensity===3?1.3:7)*deviation-2*contrastLoss-(intensity===3?5:2)*clip/n),spread,clip:clip/n};
+          return {m,score:Math.exp(-(intensity===3?1.3:5)*deviation-2.8*contrastLoss-(intensity===3?5:3)*clip/n+Math.min(1.2,spread/65)),spread,clip:clip/n};
         });
         const viable=intensity===3?scores.filter(x=>x.clip<.82&&(x.spread>Math.min(9,profile.contrast*.35)||x.m==="source-over")):scores;
         const pool=viable.length?viable:scores;
@@ -3855,10 +3866,10 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         const last=recentSliceModes.at(-1)||state.sliceMode;
         const picked=weightedChoice(candidates,m=>{
           const family=sliceFamily(m);
-          let w=family==="flow"?1.25+2.4*profile.coherence:family==="grid"?1.3+2.7*profile.density:0.65;
+          let w=family==="flow"?1.2+2*profile.coherence:family==="grid"?4.2+3*profile.density:0.55;
           if(m==="spiral-blades"||m==="aperture-blades"||m==="wedges")w*=.35;
-          if(family===sliceFamily(last))w*=intensity===3?.13:.40;
-          if(intensity===3)w=Math.sqrt(w)*.75+(family!==sliceFamily(last)?1.3:0);
+          if(family===sliceFamily(last))w*=family==="grid"?.80:.45;
+          if(intensity===3)w*=family==="grid"?1.15:1.4;
           if(intensity===1&&family==="radial")w*=.5;
           return w;
         });
@@ -3938,9 +3949,11 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           if(intensity===1)state.bgShade=clamp(state.bgShade+(profile.mean<115?-6:6)*(Math.random()<.8?1:-1),-35,35);
           else{state.canvasBase=rollPalette(profile,intensity);state.bgShade=0;}
           if(intensity===3){
-            state.contrast=pickDifferent(profile.contrast<24?[95,115,135,155,180]:[45,65,85,115,140,170,195],state.contrast);
+            state.contrast=pickDifferent(profile.contrast<24?[120,145,165,185,200]:[105,125,145,165,185,195],state.contrast);
             state.colorIntensity=pickDifferent([0,35,65,100,145,185,225,250],state.colorIntensity);
-          }
+          }else if(intensity===2){
+            state.contrast=pickDifferent(profile.contrast<24?[135,150,165,180]:[120,135,150,165],state.contrast);
+          }else state.contrast=clamp(Math.max(110,state.contrast+5),110,190);
         }
         if (groups.includes("blend")) state.globalBlend=adaptiveBlend(profile,intensity);
         if (groups.includes("slice")) {
@@ -3951,9 +3964,14 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           }
           let seed = Math.floor(Math.random() * 1e9);
           if (seed === state.sliceSeed) seed = (seed + 1) % 1e9;
-          const detailed=profile.density>.20||profile.contrast>55;
-          const counts=intensity===3?[3,4,6,9,12,16,20,24,28,32]:(detailed?[4,6,8,10]:[6,8,10,12,16]);
+          const family=sliceFamily(state.sliceMode);
+          const doubleGrid=["triangular-mosaic","woven-lattice"].includes(state.sliceMode);
+          const counts=family==="grid"
+            ? (doubleGrid?[25,30,36,42]:mobileBudget?[25,32,36,42,49]:[32,36,42,49,56,64])
+            : family==="flow"?(intensity===3?[18,24,28,32,36,42]:[20,24,28,32]):[16,20,24,28,32];
           state.sliceCount=Math.max(sources.length,counts[Math.floor(Math.random()*counts.length)]);
+          const widths=intensity===3?[0,0.2,0.3,0.4,0.6,0.8,1.0]:[0.2,0.3,0.4,0.5,0.7];
+          state.sliceLineWidth=widths[Math.floor(Math.random()*widths.length)];
           state.sliceScatter=intensity===3?Math.floor(Math.random()*76):Math.floor(Math.random()*7);
           if(intensity===3){
             state.slipUv=pickDifferent([0,8,20,38,55,75],state.slipUv);
@@ -3992,7 +4010,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         }
         byId("fold-select").value=String(state.kaleido);setText("val-fold",state.kaleido+"x");
         byId("slider-bg-shade").value=String(state.bgShade);setText("val-bg-shade",(state.bgShade>0?"+":"")+state.bgShade+"%");
-        for(const [id,key,label,suffix] of [["slider-scount","sliceCount","val-scount",""],["slider-sgap","sliceGap","val-sgap","px"],["slider-sscatter","sliceScatter","val-sscatter","%"],["slider-sangle","sliceAngle","val-sangle","°"]]){
+        for(const [id,key,label,suffix] of [["slider-scount","sliceCount","val-scount",""],["slider-sgap","sliceGap","val-sgap","px"],["slider-line-thickness","sliceLineWidth","val-line-thickness","px"],["slider-sscatter","sliceScatter","val-sscatter","%"],["slider-sangle","sliceAngle","val-sangle","°"]]){
           byId(id).value=String(state[key]);setText(label,state[key]+suffix);
         }
         renderSwatches();renderSliceModes();
@@ -4043,6 +4061,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         const prev = state.rollHistory.pop(); if (!prev) return;
         if("sliceMode" in prev){state.sliceOrder=[];state.sliceSeams=false;}
         Object.assign(state, prev);
+        if("sliceMode" in prev&&!Number.isFinite(prev.sliceLineWidth))state.sliceLineWidth=state.sliceSeams?0.7:1.3;
         if (Number.isFinite(prev.sliceSeed)) rebuildCuts(prev.sliceSeed);
         byId("btn-undo").disabled = !state.rollHistory.length;
         byId("fold-select").value = String(state.kaleido);
@@ -4152,6 +4171,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       /* Slice Controls */
       on("slider-scount", "input", (e) => { state.sliceCount = Number(e.target.value); setText("val-scount", e.target.value); rebuildCuts(state.sliceSeed); });
       on("slider-sgap", "input", (e) => { state.sliceGap = Number(e.target.value); setText("val-sgap", `${e.target.value}px`); });
+      on("slider-line-thickness","input",e=>{state.sliceLineWidth=clamp(Number(e.target.value),0,4);setText("val-line-thickness",state.sliceLineWidth.toFixed(1)+"px");renderComposite();scheduleLoomSessionSave();});
       on("slider-sscatter", "input", (e) => { state.sliceScatter = Number(e.target.value); setText("val-sscatter", `${e.target.value}%`); });
       on("slider-sangle", "input", (e) => { state.sliceAngle = Number(e.target.value); setText("val-sangle", `${e.target.value}°`); });
       on("slider-slip", "input", (e) => { state.slipUv = Number(e.target.value); setText("val-slip", `${e.target.value}%`); });
@@ -4268,7 +4288,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       });
       on("btn-save-preset", "click", () => {
         const inp = byId("preset-name"), list = loadLib(), name = inp.value.trim() || `Mix #${list.length + 1}`;
-        list.unshift({ name, globalBlend: state.globalBlend, canvasBase: state.canvasBase, bgShade: state.bgShade, contrast:state.contrast,colorIntensity:state.colorIntensity,slipUv:state.slipUv,mirrorShards:state.mirrorShards,zoomAperture:state.zoomAperture,sliceSeed:state.sliceSeed, sliceMode: state.sliceMode, sliceCount: state.sliceCount, sliceGap: state.sliceGap, sliceScatter: state.sliceScatter, sliceAngle: state.sliceAngle, sliceOrder:state.sliceOrder, sliceSeams:state.sliceSeams, kaleido: state.kaleido, rotSpeed: state.rotSpeed, tempo: state.tempo, pulse: state.pulse });
+        list.unshift({ name, globalBlend: state.globalBlend, canvasBase: state.canvasBase, bgShade: state.bgShade, contrast:state.contrast,colorIntensity:state.colorIntensity,slipUv:state.slipUv,mirrorShards:state.mirrorShards,zoomAperture:state.zoomAperture,sliceSeed:state.sliceSeed, sliceMode: state.sliceMode, sliceCount: state.sliceCount, sliceGap: state.sliceGap, sliceScatter: state.sliceScatter, sliceAngle: state.sliceAngle, sliceOrder:state.sliceOrder, sliceSeams:state.sliceSeams, sliceLineWidth:state.sliceLineWidth, kaleido: state.kaleido, rotSpeed: state.rotSpeed, tempo: state.tempo, pulse: state.pulse });
         saveLib(list); inp.value = ""; renderLib(); toast(`Saved "${name}"`);
       });
 
@@ -4610,7 +4630,7 @@ function makeCompositionShelf(opts){
       let compositionCaptureTimer=0;
       function scheduleCompositionCapture(){clearTimeout(compositionCaptureTimer);compositionCaptureTimer=setTimeout(()=>compositionShelf.capture(),350);}
       // Direct visual edits resume the remix, but browsing, locks and playback do not.
-      const remixInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slider-scount,#slider-sgap,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity";
+      const remixInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity";
       for(const event of ["input","change"])document.addEventListener(event,e=>{if(e.target.matches(remixInputs))exitOriginalPreview(false);},true);
       document.addEventListener("click",e=>{if(e.target.closest("[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-regen-cuts,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong"))exitOriginalPreview(false);},true);
       document.addEventListener("pointerdown",e=>{if(e.target.closest("[data-pad]"))exitOriginalPreview(false);},true);
