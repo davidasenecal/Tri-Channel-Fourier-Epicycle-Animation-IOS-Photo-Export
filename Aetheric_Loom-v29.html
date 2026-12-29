@@ -1515,7 +1515,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
             <details class="glass-group compact-disclosure"><summary>Slice adjustments</summary><div class="details-body"><div class="slider-grid">
               <div class="slider-box">
                 <div class="slider-top"><span>Slice Density</span><span id="val-scount" class="mono">24</span></div>
-                <input id="slider-scount" type="range" min="3" max="144" value="24" aria-label="Slice density (higher values create smaller slices)" />
+                <input id="slider-scount" type="range" min="3" max="576" value="24" aria-label="Slice density (higher values create smaller slices)" />
               </div>
               <div class="slider-box">
                 <div class="slider-top"><span>Gap / Gutter</span><span id="val-sgap" class="mono">0px</span></div>
@@ -1538,6 +1538,9 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
               <div class="slider-top"><span>Slip UV</span><span id="val-slip" class="mono">0%</span></div>
               <input id="slider-slip" type="range" min="0" max="100" value="0" />
             </div>
+            <label class="variation-control" for="slice-map">Source Pattern
+              <select id="slice-map"><option value="cycle">Alternating</option><option value="mosaic">Mosaic</option><option value="clusters">Clusters</option><option value="wave">Waves</option></select>
+            </label>
             <div class="row-flex">
               <button id="btn-regen-cuts" class="pill-btn active" type="button" style="flex:1;">↻ Regenerate Cuts</button>
               <button id="btn-mirror-shards" class="pill-btn" type="button" style="flex:1;">Mirror Shards: OFF</button>
@@ -1627,7 +1630,8 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       const SEQ_KEY = "aetheric_loom_export_seq_v1";
 
       const ROLL_LOCK_KEY = "aetheric_loom_roll_locks_v1";
-      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo"] };
+      const SLICE_MAPS=["cycle","mosaic","clusters","wave"];
+      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo"] };
       function loadRollLocks() {
         let saved = {};
         try { saved = JSON.parse(localStorage.getItem(ROLL_LOCK_KEY) || "{}") || {}; } catch (_) {}
@@ -1660,6 +1664,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         sliceAngle: 0,
         sourcePreview: [],
         sliceOrder: [],
+        sliceMap: "cycle",
         sliceSeams: false,
         sliceLineWidth: 0.7,
         slipUv: 0,
@@ -2054,7 +2059,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       function rebuildCuts(seed) {
         state.sliceSeed = seed >>> 0;
         const rng = mulberry32(state.sliceSeed);
-        state.cutLines = Array.from({ length: state.sliceCount>64?6+Math.ceil((state.sliceCount-64)/5):6 }, (_, i) => {
+        state.cutLines = Array.from({ length: state.sliceCount>144?22+Math.ceil((state.sliceCount-144)/22):state.sliceCount>64?6+Math.ceil((state.sliceCount-64)/5):6 }, (_, i) => {
           const a = (i * 137.508 + rng() * 18) * (Math.PI / 180);
           return {
             x1: 0.5 - Math.cos(a) * 1.25 + (i>=6?Math.sin(a)*.40*Math.sin(i*2.4):0), y1: 0.5 - Math.sin(a) * 1.25 - (i>=6?Math.cos(a)*.40*Math.sin(i*2.4):0),
@@ -2137,6 +2142,18 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         }
       }
 
+      function sliceSourceIndex(i,n,seed,mode,whip=0){
+        if(n<=1)return 0;
+        const hash=j=>{let h=Math.imul((j|0)^(seed|0),0x45d9f3b);h=Math.imul(h^(h>>>16),0x45d9f3b);return (h^(h>>>16))>>>0;};
+        let x=i;
+        // Keep every source represented even with small patterns.
+        if(i<0||i>=n){
+          if(mode==="mosaic")x=hash(i)%n;
+          else if(mode==="clusters")x=hash(Math.floor(i/(3+seed%7)))%n;
+          else if(mode==="wave")x=Math.floor(i*.23+Math.sin(i*.17+(seed%63)*.1)*n);
+        }
+        return ((x+whip)%n+n)%n;
+      }
       function drawSlices(w, h) {
         const slots = remixSlots();
         const order=Array.isArray(state.sliceOrder)?state.sliceOrder:[];
@@ -2161,10 +2178,10 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         }
         // Cycle through larger source sets even when the pattern has fewer regions than sources.
         const whip = state.pads.slotwhip ? Math.floor(state.globalTime * 7) : act.length>4 ? Math.floor(state.globalTime*0.8) : 0;
-        const pick = (i) => act[((i + whip) % act.length + act.length) % act.length];
+        const pick = (i) => act[sliceSourceIndex(i,act.length,state.sliceSeed,state.sliceMap,whip)];
         const pulse = 1 + Math.sin(state.globalTime * 2.1) * ((state.pulse / 100) * 0.14);
         const t = state.globalTime * 0.8;
-        const count = Math.max(Math.round(clamp(state.sliceCount,2,144)), Math.min(act.length,MAX_SLOTS));
+        const count = Math.max(Math.round(clamp(state.sliceCount,2,576)), Math.min(act.length,MAX_SLOTS));
         const cx = w / 2, cy = h / 2, maxR = Math.hypot(w, h) * 0.56;
         const m = state.sliceMode, op = imported ? "source-over" : state.globalBlend;
 
@@ -2212,7 +2229,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         } else if (m === "quadtree-pulse") {
           let idx = 0;
           const q = (x, y, sz, d) => {
-            if (count>64 ? (d<3 || (d<4 && Math.sin(t+x*.01+y*.01+d)>1-(count-64)/100)) : ((count>32&&d<2)||(d < (count>32?3:2) && Math.sin(t + x * 0.01 + y * 0.01 + d) > 0.12))) {
+            if (count>144 ? (d<4 || (d<5 && Math.sin(t+x*.01+y*.01+d)>1-(count-256)/400)) : count>64 ? (d<3 || (d<4 && Math.sin(t+x*.01+y*.01+d)>1-(count-64)/100)) : ((count>32&&d<2)||(d < (count>32?3:2) && Math.sin(t + x * 0.01 + y * 0.01 + d) > 0.12))) {
               const hs = sz / 2; q(x, y, hs, d + 1); q(x + hs, y, hs, d + 1); q(x, y + hs, hs, d + 1); q(x + hs, y + hs, hs, d + 1);
             } else {
               ctx.save(); ctx.beginPath(); ctx.rect(x, y, sz, sz);
@@ -2221,7 +2238,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           };
           q(0, 0, w, 0);
         } else if (m === "star-burst") {
-          const rings = Math.max(3, Math.min(count>64?32:count>32?16:8, Math.round(count / 2)));
+          const rings = Math.max(3, Math.min(count>144?32+Math.round((count-144)/12):count>64?32:count>32?16:8, Math.round(count / 2)));
           for (let r = rings; r >= 1; r--) {
             const ro = (r / rings) * maxR, ri = ro * 0.6, pts = 6 + (r % 2) * 2, rot = t * 0.25 * (r % 2 ? -1 : 1);
             ctx.save(); ctx.beginPath();
@@ -2233,7 +2250,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
             ctx.closePath(); drawShard(ctx, pick(r), w, h, r, t, pulse, op, { rot }); ctx.restore();
           }
         } else if (m === "aperture-blades") {
-          const b = Math.max(5, Math.min(count>64?48:count>32?28:16, count));
+          const b = Math.max(5, Math.min(count>144?48+Math.round((count-144)/6):count>64?48:count>32?28:16, count));
           const open = 0.22 + (0.24 + Math.sin(t * 1.2) * 0.1) * (1 + state.pulse / 160);
           for (let i = 0; i < b; i++) {
             const a0 = t * 0.2 + (i * Math.PI * 2) / b, a1 = a0 + (Math.PI * 2) / b + 0.28*Math.min(1,16/b);
@@ -2244,7 +2261,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
             ctx.closePath(); drawShard(ctx, pick(i), w, h, i, t, pulse, op); ctx.restore();
           }
         } else if (m === "concentric-rings") {
-          const rings = Math.max(3, Math.min(count>64?48:count>32?26:14, Math.round(count / 1.6)));
+          const rings = Math.max(3, Math.min(count>144?48+Math.round((count-144)/6):count>64?48:count>32?26:14, Math.round(count / 1.6)));
           for (let i = rings; i >= 1; i--) {
             ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, (i / rings) * maxR, 0, Math.PI * 2);
             if (i > 1 && imported) {
@@ -2286,7 +2303,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
             ctx.closePath(); drawShard(ctx, pick(i * 2 + 1), w, h, i * 2 + 1, t, pulse, op); ctx.restore();
           }
         } else if (m === "astrolabe-rings") {
-          const rings = Math.max(3, Math.min(count>64?20:count>32?12:7, Math.round(count / 3))), segs = 6;
+          const rings = Math.max(3, Math.min(count>144?20+Math.round((count-144)/10):count>64?20:count>32?12:7, Math.round(count / 3))), segs = 6;
           let idx = 0;
           for (let ri = rings; ri >= 1; ri--) {
             const ro = (ri / rings) * maxR, rIn = ((ri - 1) / rings) * maxR, spin = (ri % 2 ? -1 : 1) * t * 0.2;
@@ -2297,7 +2314,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
             }
           }
         } else if (m === "harmonic-wave") {
-          const bands = Math.max(4, Math.min(count>64?96:count>32?40:20, count)), bh = h / bands, amp = bh * 0.45;
+          const bands = Math.max(4, Math.min(count>144?96+Math.round((count-144)/3):count>64?96:count>32?40:20, count)), bh = h / bands, amp = bh * 0.45;
           for (let i = 0; i < bands; i++) {
             ctx.save(); ctx.beginPath();
             for (let s = 0; s <= 16; s++) {
@@ -2326,14 +2343,14 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
               poly(pts);
             }
           }else if(m==="elliptic-contours"){
-            const n=Math.max(4,Math.min(count>64?48:count>32?28:16,count)),rx=w*1.05,ry=h*.82,ox=cx+w*.1*Math.sin(t*.2),oy=cy-h*.12;
+            const n=Math.max(4,Math.min(count>144?48+Math.round((count-144)/6):count>64?48:count>32?28:16,count)),rx=w*1.05,ry=h*.82,ox=cx+w*.1*Math.sin(t*.2),oy=cy-h*.12;
             for(let i=n;i>=1;i--){
               ctx.save();ctx.beginPath();ctx.ellipse(ox,oy,rx*i/n,ry*i/n,.22,0,Math.PI*2);
               if(i>1){ctx.moveTo(ox+Math.cos(.22)*rx*(i-1)/n,oy+Math.sin(.22)*rx*(i-1)/n);ctx.ellipse(ox,oy,rx*(i-1)/n,ry*(i-1)/n,.22,0,Math.PI*2,true);}
               drawShard(ctx,pick(idx),w,h,idx++,t,pulse,op);ctx.restore();
             }
           }else if(m==="asymmetric-panels"){
-            const rng=mulberry32(state.sliceSeed),n=Math.max(3,Math.min(count>64?144:count>32?48:24,count));
+            const rng=mulberry32(state.sliceSeed),n=Math.max(3,Math.min(count>64?576:count>32?48:24,count));
             const cut=(x,y,ww,hh,k)=>{
               if(k<=1){poly([[x,y],[x+ww+.5,y],[x+ww+.5,y+hh+.5],[x,y+hh+.5]]);return;}
               const a=Math.ceil(k/2),ratio=.38+rng()*.24;
@@ -2342,7 +2359,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
             };cut(0,0,w,h,n);
           }else{
             const cells=count>64&&m!=="offset-masonry"?64+Math.round((count-64)/2):count;
-            const cols=Math.max(2,Math.min(count>64?12:count>32?8:6,Math.ceil(Math.sqrt(cells)))),rows=Math.max(2,Math.ceil(cells/cols)),cw=w/cols,ch=h/rows;
+            const cols=Math.max(2,Math.min(count>144?24:count>64?12:count>32?8:6,Math.ceil(Math.sqrt(cells)))),rows=Math.max(2,Math.ceil(cells/cols)),cw=w/cols,ch=h/rows;
             for(let row=0;row<rows;row++)for(let col=(m==="offset-masonry"?-1:0);col<cols;col++){
               const x=(col+(m==="offset-masonry"&&row%2?.5:0))*cw,y=row*ch;
               if(m==="triangular-mosaic"){
@@ -2357,6 +2374,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         } else if (m === "line-slice") {
           let shards = [{ poly: [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }] }];
           state.cutLines.forEach((l) => {
+            if(count>144&&shards.length>=count)return;
             const wob = Math.sin(t * 0.6 + l.ph) * w * 0.03, next = [];
             shards.forEach((sh, index) => {
               const L = clipPoly(sh.poly, l.x1 * w + wob, l.y1 * h, l.x2 * w - wob, l.y2 * h, true);
@@ -2836,9 +2854,9 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       function sanitizeLoomPreset(p){
         if(!p||typeof p!=="object"||!SLICE_MODES.includes(p.sliceMode)||!BLENDS.includes(p.globalBlend))throw Error("This is not an Aetheric Loom remix preset.");
         const out={name:String(p.name||"Imported mix").slice(0,100),globalBlend:p.globalBlend,sliceMode:p.sliceMode,
-          sliceSeams:p.sliceSeams===true,sliceOrder:Array.isArray(p.sliceOrder)?[...new Set(p.sliceOrder.filter(x=>SLOT_LABELS.includes(x)))].slice(0,MAX_SLOTS):[]};
+          sliceMap:SLICE_MAPS.includes(p.sliceMap)?p.sliceMap:"cycle",sliceSeams:p.sliceSeams===true,sliceOrder:Array.isArray(p.sliceOrder)?[...new Set(p.sliceOrder.filter(x=>SLOT_LABELS.includes(x)))].slice(0,MAX_SLOTS):[]};
         if(typeof p.canvasBase==="string"&&/^#[0-9a-f]{6}$/i.test(p.canvasBase))out.canvasBase=p.canvasBase;
-        const ranges={contrast:[25,200],colorIntensity:[0,250],bgShade:[-100,100],sliceCount:[2,144],sliceGap:[0,100],sliceLineWidth:[0,4],sliceScatter:[0,100],sliceAngle:[-360,360],kaleido:[1,32],rotSpeed:[-5,5],tempo:[0.1,4],pulse:[0,100],sliceSeed:[0,1e9],slipUv:[0,100]};
+        const ranges={contrast:[25,200],colorIntensity:[0,250],bgShade:[-100,100],sliceCount:[2,576],sliceGap:[0,100],sliceLineWidth:[0,4],sliceScatter:[0,100],sliceAngle:[-360,360],kaleido:[1,32],rotSpeed:[-5,5],tempo:[0.1,4],pulse:[0,100],sliceSeed:[0,1e9],slipUv:[0,100]};
         for(const [key,[lo,hi]] of Object.entries(ranges))if(Number.isFinite(p[key]))out[key]=clamp(p[key],lo,hi);
         if(Number.isFinite(out.sliceCount))out.sliceCount=Math.round(out.sliceCount);
         out.sliceLineWidth=Number.isFinite(out.sliceLineWidth)?out.sliceLineWidth:(out.sliceSeams?0.7:1.3);
@@ -3139,7 +3157,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           ["slider-arp-rate","val-arp-rate",state.arpRate,Number(state.arpRate).toFixed(1)+"×"]];
         fields.forEach(([id,label,val,text])=>{input(id,val);setText(label,text);});
         setText("val-tempo-sum",Number(state.tempo).toFixed(2)+"×");
-        input("synth-scale",state.synthScale);input("synth-timbre",state.synthTimbre);input("synth-arp",state.synthArp);
+        input("slice-map",state.sliceMap);input("synth-scale",state.synthScale);input("synth-timbre",state.synthTimbre);input("synth-arp",state.synthArp);
         byId("btn-undo").disabled=!state.rollHistory.length;
         setLoomTask(state.tab,true);
         state.padLatched=Object.fromEntries(Object.keys(state.pads).map(k=>[k,Boolean(state.padLatched?.[k])]));
@@ -3157,9 +3175,10 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           if(onlyIfNew&&record.revision===sessionRevision)return true;
           if(!historyRecord){latestHandoffId=record.handoffId||null;sessionRevision=record.revision||null;}
           const settings=record.settings||{};
-          state.sliceOrder=[];state.sliceSeams=false;state.sourcePreview=[];state.contrast=100;state.colorIntensity=100;
+          state.sliceOrder=[];state.sliceMap="cycle";state.sliceSeams=false;state.sourcePreview=[];state.contrast=100;state.colorIntensity=100;
           Object.keys(settings).forEach(key=>{if(key in state && !["slots","audioEnabled","swapTarget","pads","rollLocks","creatorExpanded"].includes(key))state[key]=settings[key];});
-          state.sliceCount=Math.round(clamp(Number.isFinite(settings.sliceCount)?settings.sliceCount:24,2,144));
+          state.sliceCount=Math.round(clamp(Number.isFinite(settings.sliceCount)?settings.sliceCount:24,2,576));
+          state.sliceMap=SLICE_MAPS.includes(state.sliceMap)?state.sliceMap:"cycle";
           state.sliceLineWidth=Number.isFinite(settings.sliceLineWidth)?clamp(settings.sliceLineWidth,0,4):(state.sliceSeams?0.7:1.3);
           if(!historyRecord)state.audioEnabled=false;
           for(let i=0;i<state.slots.length;i++){
@@ -3865,7 +3884,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         const pool=viable.length?viable:scores;
         const good=pool.filter(x=>x.score>=Math.max(...pool.map(y=>y.score))*(intensity===3?.12:.32));
         const alternate=good.filter(x=>x.m!==state.globalBlend);
-        return weightedChoice(alternate.length?alternate:good,x=>x.score).m;
+        return weightedChoice(alternate.length?alternate:good,x=>intensity===3?Math.sqrt(x.score):x.score).m;
       }
       const recentSliceModes=[];
       const flowModes=["flowing-ribbons","harmonic-wave","horizontal-strips","vertical-strips","diagonal-ribbons","venetian-tilt","bsp-strips","stepped-terraces","chevron-loom"];
@@ -3880,7 +3899,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           let w=family==="flow"?1.2+2*profile.coherence:family==="grid"?4.2+3*profile.density:0.55;
           if(m==="spiral-blades"||m==="aperture-blades"||m==="wedges")w*=.35;
           if(family===sliceFamily(last))w*=family==="grid"?.80:.45;
-          if(intensity===3)w*=family==="grid"?1.15:1.4;
+          if(intensity===3){w=family==="grid"?3.5+profile.density*2:family==="flow"?2.2+profile.coherence:1.6;if(family===sliceFamily(last))w*=.38;if(["spiral-blades","aperture-blades","wedges"].includes(m))w*=.65;}
           if(intensity===1&&family==="radial")w*=.5;
           return w;
         });
@@ -3956,20 +3975,24 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         groups.forEach(key => ROLL_GROUPS[key].forEach(prop => snapshot[prop] = state[prop]));
         pushRollHistory(snapshot);
         const profile=analyzeRollSources(sources);
+        // Architectural rolls retain legible source linework, while the other Radical rolls explore freely.
+        const architectural=intensity===3?Math.random()<.30:intensity===2?Math.random()<.45:false;
         if (groups.includes("color")) {
           if(intensity===1)state.bgShade=clamp(state.bgShade+(profile.mean<115?-6:6)*(Math.random()<.8?1:-1),-35,35);
-          else{state.canvasBase=rollPalette(profile,intensity);state.bgShade=0;}
+          else{state.canvasBase=rollPalette(profile,architectural?2:intensity);state.bgShade=0;}
           if(intensity===3){
-            state.contrast=pickDifferent(profile.contrast<24?[120,145,165,185,200]:[105,125,145,165,185,195],state.contrast);
-            state.colorIntensity=pickDifferent([0,35,65,100,145,185,225,250],state.colorIntensity);
+            state.contrast=pickDifferent(profile.contrast<24?[125,145,165,185,195,200]:[100,120,140,160,180,195,200],state.contrast);
+            state.colorIntensity=pickDifferent(architectural?[85,100,115,140]:[0,20,50,85,100,150,180,210,235,250],state.colorIntensity);
+            if(architectural)state.contrast=pickDifferent([105,120,135,150,165],state.contrast);
           }else if(intensity===2){
             state.contrast=pickDifferent(profile.contrast<24?[135,150,165,180]:[120,135,150,165],state.contrast);
           }else state.contrast=clamp(Math.max(110,state.contrast+5),110,190);
         }
-        if (groups.includes("blend")) state.globalBlend=adaptiveBlend(profile,intensity);
+        if (groups.includes("blend")) state.globalBlend=architectural?(Math.random()<.55&&state.globalBlend!=="source-over"?"source-over":adaptiveBlend(profile,2)):adaptiveBlend(profile,intensity);
         if (groups.includes("slice")) {
           state.sliceMode=pickAdaptiveSlice(profile,intensity);
-          state.sliceOrder=flowSourceOrder(profile,sources);state.sliceSeams=true;
+          state.sliceOrder=flowSourceOrder(profile,sources);state.sliceSeams=architectural?Math.random()<.25:Math.random()<.8;
+          state.sliceMap=intensity===3?pickDifferent(SLICE_MAPS,state.sliceMap):intensity===2&&Math.random()<.25?"mosaic":"cycle";
           if(intensity===3&&Math.random()<.65){
             for(let i=state.sliceOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.sliceOrder[i],state.sliceOrder[j]]=[state.sliceOrder[j],state.sliceOrder[i]];}
           }
@@ -3977,16 +4000,17 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           if (seed === state.sliceSeed) seed = (seed + 1) % 1e9;
           const family=sliceFamily(state.sliceMode);
           const doubleGrid=["triangular-mosaic","woven-lattice"].includes(state.sliceMode);
-          const counts=family==="grid"
-            ? (doubleGrid?(mobileBudget?[36,42,49,64]:[42,49,64,81,100]):mobileBudget?[36,49,64,81,100]:[49,64,81,100,121,144])
-            : family==="flow"?(intensity===3?[24,32,40,48,56,64]:[24,32,40,48]):[24,32,40,48,56];
-          state.sliceCount=Math.max(sources.length,counts[Math.floor(Math.random()*counts.length)]);
+          const counts=intensity===3
+            ? family==="grid"?(doubleGrid?(mobileBudget?[49,81,121,196,256,324]:[49,100,196,324,441,576]):mobileBudget?[64,121,196,256,324,441,576]:[64,144,225,324,441,576])
+              :family==="flow"?[24,48,72,96,144,196,256,324]:[24,48,72,96,144,196,256,324]
+            :family==="grid"?(doubleGrid?[49,64,81,100,144]:[64,100,144,196,256]):family==="flow"?[32,48,64,80,96]:[32,48,64,80,96];
+          state.sliceCount=Math.max(sources.length,pickDifferent(architectural&&Math.random()<.42?[12,18,24,36,49,64,81,100,144]:counts,state.sliceCount));
           const widths=intensity===3?[0,0.1,0.2,0.3,0.4,0.6,0.8]:[0.1,0.2,0.3,0.4,0.5,0.7];
           state.sliceLineWidth=widths[Math.floor(Math.random()*widths.length)];
-          state.sliceScatter=intensity===3?Math.floor(Math.random()*76):Math.floor(Math.random()*7);
+          state.sliceScatter=intensity===3&&!architectural?pickDifferent([0,8,18,32,48,65,82,100],state.sliceScatter):Math.floor(Math.random()*7);
           if(intensity===3){
-            state.slipUv=pickDifferent([0,8,20,38,55,75],state.slipUv);
-            state.mirrorShards=Math.random()<.5;state.zoomAperture=Math.random()<.5;
+            state.slipUv=pickDifferent(architectural?[0,5,10,18]:[0,8,20,38,55,75,100],state.slipUv);
+            state.mirrorShards=Math.random()<(architectural?.2:.5);state.zoomAperture=Math.random()<(architectural?.15:.5);
           }
           state.sliceGap=0;
           const flow=profile.coherence>.15?profile.angle:0;
@@ -3995,7 +4019,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           rebuildCuts(seed);
         }
         if(groups.includes("symmetry")){
-          state.kaleido=pickDifferent(intensity===3?[1,2,4,6,8,12]:profile.density>.20?[1,2,4]:[1,2,4],state.kaleido);
+          state.kaleido=pickDifferent(intensity===3&&!architectural?[1,2,4,6,8,12]:[1,2,4],state.kaleido);
           if(intensity===3){state.pulse=pickDifferent([0,15,35,60,85,100],state.pulse);state.tempo=pickDifferent([.25,.4,.7,1,1.4,1.8,2.5],state.tempo);applyTempoToVideos();}
         }
         syncRollSettings();
@@ -4013,6 +4037,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       on("reset-grade","click",()=>{exitOriginalPreview(false);state.contrast=state.colorIntensity=100;syncGradeUI();renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();});
       function syncRollSettings(){
         syncGradeUI();
+        byId("slice-map").value=state.sliceMap;
         byId("slider-slip").value=String(state.slipUv);setText("val-slip",state.slipUv+"%");
         byId("slider-pulse").value=String(state.pulse);setText("val-pulse",state.pulse+"%");
         byId("slider-tempo").value=String(state.tempo);setText("val-tempo",state.tempo.toFixed(2)+"×");setText("val-tempo-sum",state.tempo.toFixed(2)+"×");
@@ -4073,7 +4098,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         globalBlend:"source-over",canvasBase:"#f2eadb",bgShade:0,contrast:100,colorIntensity:100,
         rotation:0,rotSpeed:0,tempo:1,kaleido:1,pulse:0,pingPong:false,
         globalLumaKey:false,globalLumaThreshold:205,sliceMode:"off",sliceCount:24,
-        sliceGap:0,sliceLineWidth:0.7,sliceScatter:0,sliceAngle:0,sliceOrder:[],
+        sliceGap:0,sliceLineWidth:0.7,sliceScatter:0,sliceAngle:0,sliceOrder:[],sliceMap:"cycle",
         sliceSeams:false,slipUv:0,mirrorShards:false,zoomAperture:false,sliceSeed:1337,latchMode:false
       };
       function syncResetEffectsUI(){
@@ -4107,7 +4132,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       on("btn-reset-sigil","click",resetSigil);
       on("btn-undo", "click", () => {
         const prev = state.rollHistory.pop(); if (!prev) return;
-        if("sliceMode" in prev){state.sliceOrder=[];state.sliceSeams=false;}
+        if("sliceMode" in prev){state.sliceOrder=[];state.sliceMap="cycle";state.sliceSeams=false;}
         Object.assign(state, prev);
         if("sliceMode" in prev&&!Number.isFinite(prev.sliceLineWidth))state.sliceLineWidth=state.sliceSeams?0.7:1.3;
         if (Number.isFinite(prev.sliceSeed)) rebuildCuts(prev.sliceSeed);
@@ -4220,6 +4245,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       });
 
       /* Slice Controls */
+      on("slice-map","change",e=>{state.sliceMap=SLICE_MAPS.includes(e.target.value)?e.target.value:"cycle";renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();});
       on("slider-scount", "input", (e) => { state.sliceCount = Number(e.target.value); setText("val-scount", e.target.value); rebuildCuts(state.sliceSeed); });
       on("slider-sgap", "input", (e) => { state.sliceGap = Number(e.target.value); setText("val-sgap", `${e.target.value}px`); });
       on("slider-line-thickness","input",e=>{state.sliceLineWidth=clamp(Number(e.target.value),0,4);setText("val-line-thickness",state.sliceLineWidth.toFixed(1)+"px");renderComposite();scheduleLoomSessionSave();});
@@ -4339,7 +4365,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       });
       on("btn-save-preset", "click", () => {
         const inp = byId("preset-name"), list = loadLib(), name = inp.value.trim() || `Mix #${list.length + 1}`;
-        list.unshift({ name, globalBlend: state.globalBlend, canvasBase: state.canvasBase, bgShade: state.bgShade, contrast:state.contrast,colorIntensity:state.colorIntensity,slipUv:state.slipUv,mirrorShards:state.mirrorShards,zoomAperture:state.zoomAperture,sliceSeed:state.sliceSeed, sliceMode: state.sliceMode, sliceCount: state.sliceCount, sliceGap: state.sliceGap, sliceScatter: state.sliceScatter, sliceAngle: state.sliceAngle, sliceOrder:state.sliceOrder, sliceSeams:state.sliceSeams, sliceLineWidth:state.sliceLineWidth, kaleido: state.kaleido, rotSpeed: state.rotSpeed, tempo: state.tempo, pulse: state.pulse });
+        list.unshift({ name, globalBlend: state.globalBlend, canvasBase: state.canvasBase, bgShade: state.bgShade, contrast:state.contrast,colorIntensity:state.colorIntensity,slipUv:state.slipUv,mirrorShards:state.mirrorShards,zoomAperture:state.zoomAperture,sliceSeed:state.sliceSeed, sliceMode: state.sliceMode, sliceCount: state.sliceCount, sliceGap: state.sliceGap, sliceScatter: state.sliceScatter, sliceAngle: state.sliceAngle, sliceOrder:state.sliceOrder, sliceMap:state.sliceMap, sliceSeams:state.sliceSeams, sliceLineWidth:state.sliceLineWidth, kaleido: state.kaleido, rotSpeed: state.rotSpeed, tempo: state.tempo, pulse: state.pulse });
         saveLib(list); inp.value = ""; renderLib(); toast(`Saved "${name}"`);
       });
 
@@ -4393,7 +4419,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         requestAnimationFrame(loop);
         const occupied=state.slots.reduce((n,s)=>n+(s.hasVideo&&s.enabled?1:0),0);
         const baseFps=mobileBudget?(occupied>8?20:occupied>4?24:30):60;
-        const maxFps=mobileBudget&&state.sliceMode!=="off"&&state.sliceCount>64?Math.min(baseFps,state.sliceCount>96?20:24):baseFps;
+        const maxFps=mobileBudget&&state.sliceMode!=="off"&&state.sliceCount>64?Math.min(baseFps,state.sliceCount>400?12:state.sliceCount>256?15:state.sliceCount>144?18:state.sliceCount>96?20:24):baseFps;
         const interval=1000/(state.playing||mr&&mr.state==="recording"?maxFps:12);
         if(document.hidden||busyRendering||loadingFavorites||sessionRestoring){lastTs=ts;return;}
         if(ts-lastTs<interval-2)return;
@@ -4682,7 +4708,7 @@ function makeCompositionShelf(opts){
       let compositionCaptureTimer=0;
       function scheduleCompositionCapture(){clearTimeout(compositionCaptureTimer);compositionCaptureTimer=setTimeout(()=>compositionShelf.capture(),350);}
       // Direct visual edits resume the remix, but browsing, locks and playback do not.
-      const remixInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity";
+      const remixInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity";
       for(const event of ["input","change"])document.addEventListener(event,e=>{if(e.target.matches(remixInputs))exitOriginalPreview(false);},true);
       document.addEventListener("click",e=>{if(e.target.closest("[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-regen-cuts,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong"))exitOriginalPreview(false);},true);
       document.addEventListener("pointerdown",e=>{if(e.target.closest("[data-pad]"))exitOriginalPreview(false);},true);
