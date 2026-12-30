@@ -1851,6 +1851,39 @@ body[data-skin]:not([data-skin="gallery"]) :is(.composition-tools button,.compos
 body[data-skin]:not([data-skin="gallery"]) .engine-brand #returnExplorerMode[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#18201c}
 body[data-skin]:not([data-skin="gallery"]) .engine-brand #enterArtistMode[aria-pressed="true"]{background:var(--skin-secondary);border-color:var(--skin-secondary);color:#18201c}
 body[data-skin]:not([data-skin="gallery"]) input[type="range"]{accent-color:var(--accent)}
+
+/* Shared creative workflow: brass creates; pale mint commits or advances.
+   Quiet outlines remain for navigation, switches, repeated card actions and alternatives. */
+body[data-skin]{--workflow-fill:#a4d4c9;--workflow-ink:#142e29}
+body[data-skin]:not([data-skin="gallery"]){--workflow-fill:var(--skin-secondary,#a4d4c9);--workflow-ink:#182522}
+body[data-skin] :is(
+  #acolyteQuickFavorite,#adeptQuickFavorite,#sendToLoomBtn,#shelf-send-collection,
+  #quadSendFour,#explorerSave,#saveBtn,#explorerLoadSettings,#loadSettingsBtn,
+  #shelf-export-all,#acolyteExportFavorites,#adeptExportFavorites,
+  #savePresetBtn,#importActivateBtn,#applySvgPasteBtn,#applyCustomSquareBtn,
+  #makeMatch,#sharePhotosBtn,#shareVideoBtn,#shareQrBtn2
+):not(:disabled),
+body[data-skin] #savedPresetSelect:has(option:checked:not([value=""])) ~ #loadPresetBtn:not(:disabled),
+body[data-skin] #recordBtn:not(:disabled):not(.recording-active),
+body[data-skin]:not(:has(#recordBtn.recording-active)) #explorerRecord:not(:disabled){
+  background:var(--workflow-fill)!important;border-color:var(--workflow-fill)!important;
+  color:var(--workflow-ink)!important;text-shadow:none;box-shadow:none;font-weight:700;
+}
+/* In the variation task, previewing four is the next step. In Send, send the current design. */
+body[data-skin] :is(#adeptWorkspace,#explorerPanel)[data-task="transfer"] #sendFourToLoomBtn:not(:disabled){
+  background:var(--workflow-fill)!important;border-color:var(--workflow-fill)!important;color:var(--workflow-ink)!important;font-weight:700;
+}
+body[data-skin] :is(#adeptWorkspace,#explorerPanel)[data-task="transfer"] #sendToLoomBtn:not(:disabled){
+  background:var(--ctrl-bg)!important;border-color:var(--workflow-fill)!important;color:var(--workflow-fill)!important;
+}
+body[data-skin]:has(#recordBtn.recording-active) #explorerRecord{
+  background:#701013!important;border-color:#ff6b6b!important;color:#fff!important;font-weight:700;
+}
+body[data-skin] :is(#acolyteQuickFavorite,#adeptQuickFavorite,#sendToLoomBtn,#shelf-send-collection,#quadSendFour,#explorerSave,#saveBtn,#explorerLoadSettings,#loadSettingsBtn,#shelf-export-all,#acolyteExportFavorites,#adeptExportFavorites,#savePresetBtn,#importActivateBtn,#applySvgPasteBtn,#applyCustomSquareBtn,#makeMatch,#sharePhotosBtn,#shareVideoBtn,#shareQrBtn2):not(:disabled):hover{
+  filter:brightness(1.06);
+}
+/* Long context-action labels may wrap instead of clipping on small screens. */
+body[data-skin] #shelf-gallery-frame #shelf-send-collection{white-space:normal;text-wrap:balance;min-height:44px}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
