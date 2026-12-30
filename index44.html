@@ -1996,6 +1996,18 @@ body[data-skin] .task-picker-option[data-cross-app="true"][aria-current="true"]:
 body[data-skin] .task-picker-option[data-cross-app="true"]:focus-visible{outline-color:var(--loom-send-fill)}
 body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task="send"] .active-task-heading[data-tone="share"]{--task-heading-color:var(--loom-send-fill)}
 body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task="send"] .task-picker-trigger{color:var(--loom-send-fill);border-color:var(--loom-send-fill)}
+
+#fitSizeWarning{display:none;color:#dfb678;margin:0;font-weight:650}
+body:has(#fitBtn.active-toggle) #fitSizeWarning{display:block}
+body:has(#fitBtn.active-toggle) #sigilScaleSlider{opacity:.55}
+#stopRecordingQuick{display:none;background:#701013;color:#fff;border-color:#ff6b6b;padding:5px 8px;min-height:36px;font-size:12px;white-space:nowrap}
+body:has(#recordBtn.recording-active) #stopRecordingQuick{display:inline-flex;align-items:center;justify-content:center}
+body:has(#recordBtn.recording-active) .preview-pin-row .preview-share{display:none}
+#scryingToggle[aria-pressed="true"]{background:var(--workflow-fill,#a4d4c9);color:var(--workflow-ink,#142e29);border-color:var(--workflow-fill,#a4d4c9)}
+#scryingGuide[hidden]{display:none!important}
+body.scrying-mode #canvas{cursor:crosshair!important;touch-action:none}
+body.scrying-mode #sigilHero{outline:2px solid #a9c9ed;outline-offset:-2px}
+body:has(#recordBtn.recording-active) #adeptWorkspace[data-task="refine"] .header-top{display:none!important}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -2026,7 +2038,7 @@ body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task="send"] .task-pick
   </div>
   <div id="sigilHero" class="sigil-hero">
     <canvas id="canvas" width="750" height="1035" aria-label="Interactive animated sigil artwork"></canvas>
-    <div class="preview-pin-row"><button class="quick-share preview-share" data-quick-share type="button" title="Share a 5-second video" disabled><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4"/><path d="M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg><span class="share5-label">Share 5s</span></button><button id="pinPreviewBtn" type="button" aria-pressed="false" title="Keep the preview visible while scrolling" aria-label="Pin preview">Pin preview</button></div>
+    <div class="preview-pin-row"><button id="stopRecordingQuick" type="button">Stop Recording</button><button class="quick-share preview-share" data-quick-share type="button" title="Share a 5-second video" disabled><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4"/><path d="M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg><span class="share5-label">Share 5s</span></button><button id="pinPreviewBtn" type="button" aria-pressed="false" title="Keep the preview visible while scrolling" aria-label="Pin preview">Pin preview</button></div>
   </div>
   <div class="engine-brand" aria-label="David A Senecal · Sigil Engine">
     <nav class="mode-categories" aria-label="Choose a creative mode">
@@ -2213,10 +2225,7 @@ body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task="send"] .task-pick
     </div>
 
     <div class="persistent-controls" id="adeptTransport">
-            <label class="frame-slider-row">
-              <span class="frame-slider-label">Drag:</span>
-              <select id="dragMode" style="flex: 1 1 auto; width: 100%; min-width: 0;"><option value="bend">Bend Lines</option><option value="moveSigil">Move Sigil</option><option value="moveBound">Move Primary Boundary</option><option value="moveSecondary">Move Secondary Boundary</option><option value="moveMaterial">Move Material</option><option value="moveElements">Move Elements</option><option value="movePlate">Move Schematic Plate</option><option value="moveNebula">Move Nebula</option></select>
-            </label>
+
       <div class="quick-actions"><button id="pauseBtn" class="primary">Pause</button><button id="undoRandomBtn" type="button" disabled>Undo</button><button id="adeptClearDesign" class="core-clear" type="button" disabled>Clear</button></div>
     </div>
     <details id="generationOptions" class="motion-disclosure"><summary>More generation options</summary><div id="generationSettingsBody" class="toolbar-group"><button id="randomizeBtn" class="accent" title="Recast only the sigil geometry, retaining its surrounding composition">Recast Sigil Core</button></div></details>
@@ -2225,6 +2234,10 @@ body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task="send"] .task-pick
     <details id="editSigilObjects" class="motion-disclosure">
       <summary>Edit Sigil Design &amp; Motion</summary>
       <div id="tab-motion" class="tab-panel active inspector-disclosure-body">
+            <label class="frame-slider-row">
+              <span class="frame-slider-label">Drag:</span>
+              <select id="dragMode" style="flex: 1 1 auto; width: 100%; min-width: 0;"><option value="bend">Bend Lines</option><option value="moveSigil">Move Sigil</option><option value="moveBound">Move Primary Boundary</option><option value="moveSecondary">Move Secondary Boundary</option><option value="moveMaterial">Move Material</option><option value="moveElements">Move Elements</option><option value="movePlate">Move Schematic Plate</option><option value="moveNebula">Move Nebula</option></select>
+            </label>
         <button id="centerAllBtn" style="width: 100%;">Center All</button>
         <details class="motion-disclosure" id="objectScopeSection">
           <summary>SCOPE</summary>
@@ -2319,7 +2332,7 @@ body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task="send"] .task-pick
             </label>
             <button id="moveSigilBtn" class="object-move-btn" type="button" aria-pressed="false">Move Sigil</button>
             <button id="centerSigilBtn" type="button">Center Sigil</button>
-            <button id="fitBtn">Fit</button>
+            <button id="fitBtn">Fit</button><p id="fitSizeWarning" class="ui-guidance" role="status">Fit is on. Turn off Fit to adjust the sigil size.</p>
             <button id="straightenBtn" style="width: 100%;">Straighten</button>
             <button id="resetColorsBtn">Reset Sigil Color</button>
           </div>
@@ -2692,7 +2705,15 @@ body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task="send"] .task-pick
       </div>
     </details>
     <details id="extraTransport" class="motion-disclosure">
-      <summary>Advanced Controls</summary>
+      <summary>Advanced Controls</summary><div class="toolbar-group"><label class="frame-slider-row"><span class="frame-slider-label">Artistic theme</span><select id="adeptTheme"><option value="free">Free Randomization</option>
+      <option value="elemental">Elemental Collaborativism</option>
+      <option value="hidden">Hidden Layers</option>
+      <option value="paranoid">Paranoid Cosmology</option>
+      <option value="hybrid">Hybrid Topography</option>
+      <option value="daguerreotype">Daguerreotype Park · New Artificial History</option>
+      <option value="spirit">Spirit Photography</option>
+      <option value="celestial">Celestial &amp; Atomic</option>
+    </select></label><button id="scryingToggle" type="button" aria-pressed="false">Scrying: Off</button><p id="scryingGuide" class="ui-guidance" hidden>Draw a line with your finger or mouse in the artwork. Release to transform it into a Sigil Core. Turn Scrying off to restore normal dragging.</p></div>
       <div class="toolbar-group"><button id="collapseMenusBtn" type="button" title="Collapse menus" aria-label="Collapse menus">Collapse menus</button></div>
       <div class="secondary-inspector">
         <details id="advancedSources" class="motion-disclosure">
@@ -6007,6 +6028,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   boundOpacitySlider.addEventListener('input', () => setBoundOpacity(boundOpacitySlider.value));
 
   sigilScaleSlider.addEventListener('input', () => {
+    if(isFitted){sigilScaleSlider.value=Math.round(sigilUserScale*100);sigilScaleVal.textContent=sigilScaleSlider.value+'%';showToast('Turn off Fit to adjust Size');return;}
     sigilUserScale = parseInt(sigilScaleSlider.value, 10) / 100;
     sigilScaleVal.textContent = `${sigilScaleSlider.value}%`;
   });
@@ -6224,6 +6246,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   fitBtn.addEventListener('click', () => {
     isFitted = !isFitted;
     if (isFitted) {
+      showToast("Fit is on · Turn it off to adjust Size");
       fitBtn.textContent = 'Fitted';
       fitBtn.classList.add('active-toggle');
     } else {
@@ -8298,7 +8321,26 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     updateCanvasCursor();
   }
 
+  let scrying=false,scryingPointer=null,scryingPoints=[];
+  function endScryingStroke(commit){
+    const raw=scryingPoints;scryingPoints=[];scryingPointer=null;if(!commit||raw.length<3)return;
+    const minX=Math.min(...raw.map(p=>p.x)),maxX=Math.max(...raw.map(p=>p.x)),minY=Math.min(...raw.map(p=>p.y)),maxY=Math.max(...raw.map(p=>p.y)),span=Math.max(maxX-minX,maxY-minY);
+    if(span<Math.min(canvas.width,canvas.height)*.018){showToast('Draw a slightly longer line');return;}
+    const distances=[0];for(let i=1;i<raw.length;i++)distances.push(distances[i-1]+Math.hypot(raw[i].x-raw[i-1].x,raw[i].y-raw[i-1].y));
+    const total=distances[distances.length-1],count=Math.max(8,Math.min(32,Math.round(total/span*12))),points=[];
+    let j=1;for(let i=0;i<count;i++){const target=total*i/(count-1);while(j<raw.length-1&&distances[j]<target)j++;const ratio=(target-distances[j-1])/Math.max(.0001,distances[j]-distances[j-1]);const a=raw[j-1],b=raw[j];points.push({x:120+240*((a.x+(b.x-a.x)*ratio)-(minX+maxX)/2)/span,y:120+240*((a.y+(b.y-a.y)*ratio)-(minY+maxY)/2)/span});}
+    const chains=[];for(let i=0;i<points.length-1;i+=4)chains.push({pts:points.slice(i,Math.min(i+5,points.length)),closed:false});
+    for(let i=0;i+5<points.length;i+=4)chains.push({pts:[points[i],points[i+5]],closed:false});
+    const previousPlate=displayPlateIdx??PLATES.indexOf(currentPlate);rememberRandomization();
+    const built=buildSigilFromNormalizedPolylines(chains,'Scrying Sigil Core','SCRY');applyCustomVectorSigil(built);
+    displayPlateIdx=previousPlate>=0?previousPlate:null;syncSchematicPlateSelect();importVecBtn.textContent='Scrying Core: Active';
+    isFitted=false;fitBlend=0;fitBtn.textContent='Fit';fitBtn.classList.remove('active-toggle');setGestureScale('moveSigil',1);sigilAngleDeg=0;sigilRotSlider.value=0;sigilRotVal.textContent='0°';currentSigilStyle='scrying';activeSigilSeed=randomExplorerSeed();setSigilReady();drawReveal=1;render(performance.now(),true);scheduleSigilShelf();showToast('Scrying line transformed into a Sigil Core');
+  }
+  function setScrying(on){scrying=Boolean(on);if(!scrying)endScryingStroke(false);const b=document.getElementById('scryingToggle');b.textContent='Scrying: '+(scrying?'On':'Off');b.setAttribute('aria-pressed',String(scrying));document.getElementById('scryingGuide').hidden=!scrying;canvas.style.cursor=scrying?'crosshair':'grab';document.body.classList.toggle('scrying-mode',scrying);}
+  document.getElementById('scryingToggle').addEventListener('click',()=>setScrying(!scrying));
+  function drawScryingPreview(){if(!scryingPoints.length)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.strokeStyle='#308bac';ctx.lineWidth=Math.max(2,canvas.width*.004);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();scryingPoints.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.restore();}
   canvas.addEventListener('pointerdown', (evt) => {
+    if(scrying){evt.preventDefault();if(scryingPointer!==null)return;scryingPointer=evt.pointerId;scryingPoints=[getCanvasCoordsFromClient(evt.clientX,evt.clientY)];try{canvas.setPointerCapture(evt.pointerId);}catch(_){}return;}
     if (evt.pointerType === 'touch') return;
     evt.preventDefault();
     try {
@@ -8308,12 +8350,14 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   });
 
   window.addEventListener('pointermove', (evt) => {
+    if(scrying){if(evt.pointerId===scryingPointer){evt.preventDefault();const p=getCanvasCoordsFromClient(evt.clientX,evt.clientY),last=scryingPoints[scryingPoints.length-1];if(last&&Math.hypot(p.x-last.x,p.y-last.y)>1&&scryingPoints.length<2048)scryingPoints.push(p);}return;}
     if (evt.pointerType === 'touch' || !activePointers.has(evt.pointerId)) return;
     evt.preventDefault();
     moveTrackedPointer(evt.pointerId, getCanvasCoordsFromClient(evt.clientX, evt.clientY));
   }, { passive: false });
 
   function clearPointer(evt) {
+    if(scrying){if(evt.pointerId===scryingPointer)endScryingStroke(evt.type!=="pointercancel");return;}
     if (!activePointers.has(evt.pointerId)) return;
     try {
       if (canvas.hasPointerCapture && canvas.hasPointerCapture(evt.pointerId)) {
@@ -8327,7 +8371,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   window.addEventListener('pointercancel', clearPointer);
 
   canvas.addEventListener('touchstart', (evt) => {
-    evt.preventDefault();
+    evt.preventDefault();if(scrying)return;
     for (let i = 0; i < evt.changedTouches.length; i++) {
       const touch = evt.changedTouches[i];
       beginTrackedPointer(`touch-${touch.identifier}`, getCanvasCoordsFromClient(touch.clientX, touch.clientY));
@@ -8368,7 +8412,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   window.addEventListener('touchcancel', clearTouch);
 
   canvas.addEventListener('mousedown', (evt) => {
-    if (activePointers.size > 0) return;
+    if(scrying||activePointers.size > 0)return;
     isMouseDraggingFallback = true;
     gestureHistoryRecorded=false;
     lastSinglePtr = getCanvasCoordsFromClient(evt.clientX, evt.clientY);
@@ -8376,7 +8420,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   });
 
   window.addEventListener('mousemove', (evt) => {
-    if (!isMouseDraggingFallback || activePointers.size > 0 || !lastSinglePtr) return;
+    if (scrying||!isMouseDraggingFallback || activePointers.size > 0 || !lastSinglePtr) return;
     const cur = getCanvasCoordsFromClient(evt.clientX, evt.clientY);
     if(Math.hypot(cur.x-lastSinglePtr.x,cur.y-lastSinglePtr.y)>.05)rememberCanvasGesture();
     applySingleDragDelta(cur, lastSinglePtr);
@@ -9322,6 +9366,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     recordBtn.textContent = 'Record Clip';
   }
 
+  document.getElementById('stopRecordingQuick').addEventListener('click',()=>stopVideoRecording());
   recordBtn.addEventListener('click', () => {
     if (isRecordingVideo) stopVideoRecording();
     else startVideoRecording();
@@ -9333,7 +9378,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   function render(now, snapshotOnly=false) {
     if(document.body.classList.contains('sigil-cleared')&&!quadTileMode){
       ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#151a1b';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();
-      if(!snapshotOnly){lastFrameTime=now;requestAnimationFrame(render);}return;
+      if(!snapshotOnly){if(scrying)drawScryingPreview();lastFrameTime=now;requestAnimationFrame(render);}return;
     }
     const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
     if(!snapshotOnly&&!quadTileMode&&quadModalOpen){lastFrameTime=now;requestAnimationFrame(render);return;}
@@ -9584,7 +9629,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     }
 
     applyDaguerreotypeSurface(ctx,canvas.width,canvas.height);
-    drawPulseOscilloscope(dispScale);
+    drawPulseOscilloscope(dispScale);if(!snapshotOnly&&scrying)drawScryingPreview();
 
     if (!snapshotOnly && isRecordingVideo && videoRecordCtx && videoRecordCanvas) {
       drawArchivalCompositeOnto(videoRecordCtx, videoRecordCanvas.width, videoRecordCanvas.height, videoRecordStamp);
@@ -9675,7 +9720,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     return {sigilReady:document.body.classList.contains('sigil-ready'),cleared:document.body.classList.contains('sigil-cleared'),state:JSON.parse(JSON.stringify(studioSnapshot())),segments:sigilSegments,centroid:{...sigilCentroid},anchors:anchorNodes,
       custom:customVectorSigilOverride,style:currentSigilStyle,translation:currentTranslation,seed:activeSigilSeed,
       phase:rotationPhase,cycles:rotationCycles,reveal:drawReveal,fit:fitBlend,scale:sigilUserScale,
-      prev:[...prevBandIntensities],theme:$id('explorerTheme').value};
+      prev:[...prevBandIntensities],theme:$id('explorerTheme').value,adeptTheme:$id('adeptTheme').value};
   }
   function historyUI(){
     $id('undoRandomBtn').disabled=$id('explorerUndo').disabled=!undoStack.length;
@@ -9704,7 +9749,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const p=getActivePlate();canvas.width=p.width;canvas.height=p.height;
     $id('sigilHero').style.setProperty('--hero-aspect',String(p.width/p.height));
     importVecBtn.textContent=entry.custom?'Custom SVG: Active':'Import SVG';
-    $id('explorerTheme').value=entry.theme;stopExplorerAudio();updateExplorerNote();updateExplorerControls();
+    $id('explorerTheme').value=entry.theme;if(entry.adeptTheme!==undefined)$id('adeptTheme').value=entry.adeptTheme;stopExplorerAudio();updateExplorerNote();updateExplorerControls();
     $id('explorerPoem').textContent='“'+entry.translation+'”';
     $id('explorerStatus').textContent=EXPLORER_THEMES[entry.theme].name+' · '+currentPulsar.bName+' · catalog period '+currentPulsar.p0+' s';
     saveStoredCustomSquare();
@@ -9727,10 +9772,12 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   }
   $id('undoRandomBtn').addEventListener('click',undoHistory);
   $id('explorerUndo').addEventListener('click',undoHistory);
+  let resetAdeptPalette=false;
   function clearWorkingSigil(){
     if(isRecordingVideo){showToast('Stop recording before clearing.');return;}
     if(!document.body.classList.contains('sigil-ready'))return;
     controlEdit=null;undoStack.push(historySnapshot());if(undoStack.length>HISTORY_LIMIT)undoStack.shift();
+    if(!document.body.classList.contains('explorer-mode')){$id('adeptTheme').value='free';$id('variation-level').value='2';resetAdeptPalette=true;}
     document.body.classList.add('sigil-cleared');setSigilReady(false);stopExplorerAudio();historyUI();refreshHistoryBaseline();
     render(performance.now(),true);showToast('Design cleared · Undo to restore');
   }
@@ -9974,6 +10021,9 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       randomized.boundOpacity=45+Math.floor(Math.random()*56);randomized.sigilThickness=60+Math.floor(Math.random()*140);
       if($id('lockColors').checked){randomized.baseColor=prior.baseColor;randomized.backgroundGradient=prior.backgroundGradient;}
     }
+    const selectedTheme=$id("adeptTheme").value;
+    if(selectedTheme!=="free"&&EXPLORER_THEMES[selectedTheme])Object.assign(randomized,explorerProfile(selectedTheme,randomized.seed));
+    if(resetAdeptPalette&&selectedTheme==="free"){randomized.baseColor=DEFAULT_BASE_COLOR;randomized.backgroundGradient={mode:"solid",end:DEFAULT_BASE_COLOR,x:50,y:50,radius:100,angle:0};randomized.surfaceMode="plain";randomized.sigilInk="dispersion";resetAdeptPalette=false;}
     for(const [group,keys] of Object.entries(lockGroups))if($id('lock'+group).checked)for(const k of keys)randomized[k]=prior[k];
     if(keepSigil){
       // Restore the actual paths and SVG, not merely the original seed.
@@ -10218,7 +10268,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   function setAcolyteTask(task){
     if(task==='save')task='export';
     const panel=$id('explorerPanel'),select=$id('acolyteTask');
-    if(isRecordingVideo&&panel.dataset.task==='record'&&task!=='record'){select.value='record';showToast('Stop recording before switching tasks.');return;}
+    if(isRecordingVideo&&!['record','motion'].includes(task)){select.value=panel.dataset.task;showToast('While recording, choose Change Motion & Sound or Record a Video.');return;}
     if(!Array.from(select.options).some(o=>o.value===task&&!o.disabled))task='create';
     panel.dataset.task=task;select.value=task;const heading=document.getElementById('acolyteTaskHeading'),option=select.selectedOptions[0];if(heading&&option){heading.textContent=option.textContent.trim()+' Below';heading.dataset.tone=option.parentElement.dataset.tone||'neutral';}
     if(task==='history')$id('composition-shelf').open=true;
@@ -10231,7 +10281,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const workspace=$id('adeptWorkspace'),select=$id('adeptTask');
     if(!Array.from(select.options).some(o=>o.value===task&&!o.disabled))task='create';
     const old=workspace.dataset.task;
-    if(isRecordingVideo&&old==='record'&&task!==old){select.value=old;showToast('Stop recording before switching tasks.');return;}
+    if(isRecordingVideo&&!['record','refine'].includes(task)){select.value=old;showToast('While recording, choose Edit Sigil Design & Motion or Record a Video.');return;}
     workspace.dataset.task=task;select.value=task;const heading=document.getElementById('adeptTaskHeading'),option=select.selectedOptions[0];if(heading&&option){heading.textContent=option.textContent.trim()+' Below';heading.dataset.tone=option.parentElement.dataset.tone||'neutral';}$id("outputHeading").textContent=({record:"RECORD ANIMATION",save:"SAVE",load:"LOAD",export:"SAVE & SHARE"}[task]||"EXPORT & SHARE");
     if(task==='refine'&&old!=='refine')$id('editSigilObjects').open=true;
     if(task==='history')$id('composition-shelf').open=true;
@@ -10247,7 +10297,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       document.body.classList.remove('mode-chooser');
       if(selector.contains(focused))focused.focus({preventScroll:true});
     }
-    document.body.classList.toggle('explorer-mode',enabled);
+    document.body.classList.toggle('explorer-mode',enabled);if(enabled&&scrying)setScrying(false);
     if(enabled){
       $id('acolyteTaskHeading').after($id('companionActions'));
       $id('companionActions').after($id('variationControl'));
@@ -10273,7 +10323,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     customVectorSigilOverride=null;importVecBtn.textContent='Import SVG';
     applyStateObject(explorerProfile(theme,seed));
     rotationPhase=0;rotationCycles=0;drawReveal=1;prevBandIntensities=[0,0,0];
-    explorerTheme.value=theme;updateExplorerNote();
+    explorerTheme.value=theme;$id("adeptTheme").value=theme;updateExplorerNote();
     $id('explorerPoem').textContent='“'+getActiveTranslation()+'”';
     $id('explorerStatus').textContent=EXPLORER_THEMES[theme].name+' · '+currentPulsar.bName+' · catalog period '+currentPulsar.p0+' s';
     explorerChoices.hidden=true;
@@ -10285,6 +10335,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   }
   $id('explorerGenerate').addEventListener('click',()=>generateExplorerFromInput(true));
   explorerTheme.addEventListener('change',()=>generateExplorerFromInput(false));
+  $id('adeptTheme').addEventListener('change',()=>{const theme=$id('adeptTheme').value;if(theme!=='free')applyExplorerDesign(theme,randomExplorerSeed());});
   $id('explorerMystery').addEventListener('click',()=>{
     const keys=Object.keys(EXPLORER_THEMES),seed=randomExplorerSeed(),k=keys[seed%keys.length];
     applyExplorerDesign(k,seed);
