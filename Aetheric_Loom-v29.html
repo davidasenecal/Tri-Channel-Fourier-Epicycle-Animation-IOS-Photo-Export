@@ -5711,17 +5711,23 @@ function makeCompositionShelf(opts){
   const artwork="#canvas-frame", resetSelector=".task-picker-trigger,.task-picker-native,dialog,[role=dialog]";
   const persistentUI=".brand-header,.active-task-heading";
   const regions=()=>Array.from(document.querySelectorAll(zones));
-  function clearFocus(){for(const el of regions()){el.classList.add('ux-focus-region');el.classList.remove('ux-focus-dim');}}
+  let scrollQueued=false,lastScrollRegions=null,scrollContainer=null;
+  function clearFocus(){lastScrollRegions=null;for(const el of regions()){el.classList.add('ux-focus-region');el.classList.remove('ux-focus-dim');}}
   function updateFocus(e){
+    lastScrollRegions=null;
     const target=e.target instanceof Element?e.target:null;
     if(!target||target.closest(resetSelector)){clearFocus();return;}
     const art=!!target.closest(artwork), active=art?null:target.closest(zones);
     if(!art&&!active){clearFocus();return;}
+    applyFocus(active);
+  }
+  function applyFocus(active){
+    const focused=Array.isArray(active)?active:active?[active]:[];
     const marked=new Set();
     for(const el of regions()){
       el.classList.add('ux-focus-region');
       // Only the outermost unrelated region fades; never compound nested opacity.
-      const related=active&&(el===active||el.contains(active)||active.contains(el));
+      const related=focused.some(region=>el===region||el.contains(region)||region.contains(el));
       let parent=el.parentElement, inherited=false;
       while(parent){if(marked.has(parent)){inherited=true;break;}parent=parent.parentElement;}
       const dim=!related&&!inherited&&!el.matches(persistentUI)&&!el.querySelector(persistentUI)&&!(el.matches('.preview-pin-row')&&el.querySelector('#stopRecordingQuick')?.getClientRects().length);
@@ -5730,6 +5736,45 @@ function makeCompositionShelf(opts){
     }
   }
   clearFocus();
+  // Scrolling shifts the focus to controls entering the central viewing area.
+  // Visible sibling sections can brighten together, without fading their artwork or identity.
+  function focusVisibleRegions(){
+    scrollQueued=false;
+    if(document.querySelector('dialog[open]')||document.body.classList.contains('mode-chooser')||document.body.classList.contains('exhibition-mode'))return;
+    const v=window.visualViewport;
+    let top=v?.offsetTop||0,bottom=top+(v?.height||window.innerHeight);
+    let left=v?.offsetLeft||0,right=left+(v?.width||window.innerWidth);
+    const scope=scrollContainer;
+    if(scope&&scope!==document.documentElement&&scope!==document.body){
+      const b=scope.getBoundingClientRect();
+      top=Math.max(top,b.top);bottom=Math.min(bottom,b.bottom);
+      left=Math.max(left,b.left);right=Math.min(right,b.right);
+    }
+    const height=bottom-top;
+    if(height<20||right<=left)return;
+    const bandTop=top+height*.12,bandBottom=bottom-height*.12;
+    const visible=regions().filter(el=>{
+      if(scope&&scope!==document.documentElement&&scope!==document.body&&!scope.contains(el)&&!el.contains(scope))return false;
+      if(el.matches(persistentUI))return false;
+      const r=el.getBoundingClientRect();
+      if(r.width<=0||r.height<=0||r.right<=left||r.left>=right)return false;
+      const overlap=Math.min(r.bottom,bandBottom)-Math.max(r.top,bandTop);
+      return overlap>=Math.min(r.height*.40,72);
+    });
+    // Prefer specific visible sections to broad containers, avoiding accidental
+    // illumination of offscreen siblings within a large workspace.
+    const active=visible.filter(el=>!visible.some(other=>other!==el&&el.contains(other)));
+    if(lastScrollRegions&&active.length===lastScrollRegions.length&&active.every((el,i)=>el===lastScrollRegions[i]))return;
+    lastScrollRegions=active;
+    applyFocus(active);
+  }
+  function onFocusScroll(e){
+    const target=e.target instanceof Element?e.target:null;
+    if(target?.closest('dialog,[role=dialog]'))return;
+    scrollContainer=target;
+    if(!scrollQueued){scrollQueued=true;requestAnimationFrame(focusVisibleRegions);}
+  }
+  document.addEventListener('scroll',onFocusScroll,{capture:true,passive:true});
   document.addEventListener('pointerdown',updateFocus,true);
   document.addEventListener('focusin',updateFocus,true);
   const observer=new MutationObserver(clearFocus);
