@@ -1243,9 +1243,19 @@ body.no-remix-media .roll-quick-actions,body.no-remix-media #gradeDetails,body.n
 /* Keep the two navigation actions aligned on a single row. */
 .companion-nav.top-actions-bar>.companion-return{height:40px;min-height:40px;min-width:0;white-space:nowrap;padding:4px 6px;font-size:clamp(11px,3.1vw,13px);font-weight:600}
 @media(max-width:340px){.companion-nav.top-actions-bar>.companion-return{font-size:10.5px;padding-inline:3px}}
+
+/* Same native sticky preview and directly accessible toggle as Sigil Engine. */
+.preview-pin-row{display:flex;justify-content:flex-end;width:100%;padding:5px 2px 0}
+.preview-pin-row #btn-pin{min-height:36px;padding:5px 14px;border:1px solid var(--border);background:var(--bg-input);color:var(--text);font:650 12px system-ui;white-space:nowrap;border-radius:7px}
+.preview-pin-row #btn-pin[aria-pressed="true"]{background:#304944;border-color:#6ea99a;color:#c3eee2}
+body.pinned-stage .top-actions-bar{position:relative;top:auto}
+body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column{top:var(--safe-top);box-shadow:0 5px 12px #0006}
+@media(max-width:899px){
+ body.pinned-stage .canvas-frame,body.creator-expanded.pinned-stage .canvas-frame{width:min(calc(100vw - 24px),36dvh,300px);height:min(calc(100vw - 24px),36dvh,300px)}
+}
 </style>
 </head>
-<body class="pinned-stage creator-expanded">
+<body class="creator-expanded">
   <div class="app-shell">
     <!-- 1. Top Branded Header Banner -->
     <header class="brand-header">
@@ -1279,7 +1289,7 @@ body.no-remix-media .roll-quick-actions,body.no-remix-media #gradeDetails,body.n
       <div id="view-settings-panel" class="view-settings-panel" role="group" aria-label="View and settings" hidden>
         <button id="btn-play" class="btn-act transport-action" type="button">❚❚ Pause</button>
         <button id="btn-creator" class="btn-act active-gold" type="button" aria-pressed="false" title="Enlarge the artwork preview">Enlarge view</button>
-        <button id="btn-pin" class="btn-act active-emerald" type="button" aria-pressed="true" title="Keep the canvas visible while scrolling">Pin: ON</button>
+        
         <button id="btn-audio-top" class="btn-act" type="button" aria-pressed="false">Audio: OFF</button>
         <button id="btn-demos" class="btn-act" title="Demo sources are used only when no media is imported" type="button" aria-pressed="false">Demos: OFF</button>
       </div>
@@ -1306,6 +1316,7 @@ body.no-remix-media .roll-quick-actions,body.no-remix-media #gradeDetails,body.n
               <span id="rec-timer">REC 00:00</span>
             </div>
           </div>
+        <div class="preview-pin-row"><button id="btn-pin" class="btn-act" type="button" aria-pressed="false" title="Keep the canvas visible while scrolling">Pin preview</button></div>
         </main>
 
         <!-- 4. Compact Diagnostics Bar -->
@@ -1681,7 +1692,7 @@ body.no-remix-media .roll-quick-actions,body.no-remix-media #gradeDetails,body.n
       const state = {
         playing: true,
         showDemos: false,
-        pinned: true,
+        pinned: false,
         creatorExpanded: (()=>{try{return localStorage.getItem("loom_view_v24")!=="large";}catch(_){return true;}})(),
         tab: "sigilFavorites",
         globalTime: 0,
@@ -3160,8 +3171,8 @@ body.no-remix-media .roll-quick-actions,body.no-remix-media #gradeDetails,body.n
         document.body.classList.toggle("pinned-stage", state.pinned);
         e.currentTarget.classList.toggle("active-emerald", state.pinned);
         e.currentTarget.setAttribute("aria-pressed", String(state.pinned));
-        e.currentTarget.textContent = state.pinned ? "Pin: ON" : "Pin: OFF";
-        toast(state.pinned ? "Canvas pinned" : "Canvas unpinned");
+        e.currentTarget.textContent = state.pinned ? "Unpin preview" : "Pin preview";
+        toast(state.pinned ? "Preview pinned" : "Preview unpinned");
         setTimeout(resizeCanvas, 60);
       });
       function setLoomPlayback(playing) {
@@ -3314,7 +3325,7 @@ body.no-remix-media .roll-quick-actions,body.no-remix-media #gradeDetails,body.n
         byId("btn-demos").setAttribute("aria-pressed",String(state.showDemos));
         toggle("btn-audio-top","Audio: "+(state.audioEnabled?"ON":"OFF"),state.audioEnabled,"active-emerald");
         byId("btn-audio-top").setAttribute("aria-pressed",String(state.audioEnabled));
-        toggle("btn-pin","Pin: "+(state.pinned?"ON":"OFF"),state.pinned,"active-emerald");
+        toggle("btn-pin",state.pinned?"Unpin preview":"Pin preview",state.pinned,"active-emerald");
         byId("btn-pin").setAttribute("aria-pressed",String(state.pinned));
         toggle("btn-play",state.playing?"❚❚ Pause":"▶ Play",!state.playing,"active-gold");
 
