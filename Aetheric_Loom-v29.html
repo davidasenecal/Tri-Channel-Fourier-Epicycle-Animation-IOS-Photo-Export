@@ -1074,7 +1074,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
 .roll-quick-actions{display:block;padding:0}
 .roll-quick-actions .variation-control{padding:5px 8px;background:var(--bg-surface)}
 .roll-quick-actions #variation-level{min-height:32px}
-[data-loom-task="color"] .quick-bg-blend-bar,[data-loom-task="color"] .quick-swatch-strip{padding-inline:0}
+#blendDetails .quick-bg-blend-bar,#blendDetails .quick-swatch-strip{padding-inline:0}
 [data-loom-task="record"] #btn-rec,[data-loom-task="save"] #btn-png{width:100%;min-height:44px}
 @media(max-width:380px){.loom-intent-control{font-size:13px;gap:5px}#loomTask{font-size:12px;padding-left:5px}.loom-quick-actions #favorite-current{font-size:12px}}
 
@@ -1168,11 +1168,19 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
 #btn-favorites-shortcut{grid-column:span 2;color:#a5cec7;background:transparent;border:1px solid #608e85;min-height:38px;white-space:nowrap}
 .compact-disclosure .details-body{display:grid;gap:10px}
 .compact-disclosure #reset-grade{justify-self:end}
+#sliceAdjustDetails .slider-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#sliceAdjustDetails .slider-box{min-width:0}
+#sliceAdjustDetails .slider-top{gap:5px}
+#sliceAdjustDetails #btn-regen-cuts{min-height:38px}
+#sliceAdjustDetails .secondary-slice-options{margin:0}
+#sliceAdjustDetails .secondary-slice-options .row-flex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#sliceAdjustDetails .secondary-slice-options .row-flex button{white-space:normal;min-height:40px}
+
 .gallery-tools{margin:0}
 .gallery-tools .gallery-management{display:grid;grid-template-columns:1fr 1fr}
 
 #empty-remix-actions[hidden],.gallery-loaded-badge[hidden],#btn-unlock[hidden],#btn-png[hidden]{display:none!important}
-body.no-remix-media .roll-quick-actions,body.no-remix-media #gradeDetails,body.no-remix-media #roll-locks-panel{display:none!important}
+body.no-remix-media .roll-quick-actions,body.no-remix-media #gradeDetails,body.no-remix-media #sliceAdjustDetails,body.no-remix-media #blendDetails,body.no-remix-media #roll-locks-panel{display:none!important}
 body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
 #empty-remix-actions p{margin:0}
 .transferred-card .gallery-loaded-badge{display:block;color:#a4d4c9;background:#29483e;border-radius:4px;padding:3px 5px;font-size:10px;white-space:nowrap}
@@ -1334,6 +1342,73 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           </select>
         </label>
         <div id="empty-remix-actions" class="glass-group" hidden><button id="empty-add-gallery" class="pill-btn active" type="button">Add Sigils from Gallery</button><p class="ui-guidance">Import media or choose designs to begin remixing.</p></div>
+        <!-- Dedicated slice pattern chooser -->
+        <section class="tab-panel" id="panel-slice">
+          <details class="glass-group compact-disclosure" id="slicePatternsDetails" open>
+            <summary><span>Slice patterns</span><span id="slice-active-label" class="card-meta mono">OFF</span></summary>
+            <div class="details-body"><div id="slice-mode-grid" class="row-grid-2"></div></div>
+          </details>
+        </section>
+        <details class="glass-group remix-grade compact-disclosure" data-loom-task="roll color" id="gradeDetails"><summary><span>Overall appearance</span></summary><div class="details-body"><button id="reset-grade" class="pill-btn" type="button">Reset</button>
+          <div class="slider-grid">
+            <div class="slider-box"><div class="slider-top"><label for="slider-contrast">Contrast</label><span id="val-contrast" class="mono">100%</span></div><input id="slider-contrast" type="range" min="25" max="200" step="1" value="100"></div>
+            <div class="slider-box"><div class="slider-top"><label for="slider-color-intensity">Color intensity</label><span id="val-color-intensity" class="mono">100%</span></div><input id="slider-color-intensity" type="range" min="0" max="250" step="1" value="100"></div>
+            <div class="slider-box" style="grid-column:1/-1"><div class="slider-top"><label for="slider-hue-shift">Hue Shift</label><span id="val-hue-shift" class="mono">0°</span></div><input id="slider-hue-shift" type="range" min="-180" max="180" step="1" value="0"></div>
+          </div>
+        </div></details>
+            <details class="glass-group compact-disclosure" data-loom-task="roll color slice" id="sliceAdjustDetails"><summary><span>Slice adjustments</span></summary><div class="details-body"><div class="slider-grid">
+              <div class="slider-box">
+                <div class="slider-top"><span>Slice Density</span><span id="val-scount" class="mono">24</span></div>
+                <input id="slider-scount" type="range" min="3" max="576" value="24" aria-label="Slice density (higher values create smaller slices)" />
+              </div>
+            <div class="slider-box">
+              <div class="slider-top"><label for="slider-line-thickness">Line Thickness</label><span id="val-line-thickness" class="mono">0.7px</span></div>
+              <input id="slider-line-thickness" type="range" min="0" max="4" step="0.1" value="0.7" aria-label="Slice line thickness" />
+            </div>
+              <div class="slider-box">
+                <div class="slider-top"><span>Gap / Gutter</span><span id="val-sgap" class="mono">0px</span></div>
+                <input id="slider-sgap" type="range" min="0" max="16" value="0" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-top"><span>Scatter</span><span id="val-sscatter" class="mono">0%</span></div>
+                <input id="slider-sscatter" type="range" min="0" max="100" value="0" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-top"><span>Angle Lock</span><span id="val-sangle" class="mono">0°</span></div>
+                <input id="slider-sangle" type="range" min="0" max="180" value="0" />
+              </div>
+            </div>
+              <div class="gutter-color-row">
+                <label for="gutter-color-picker">Gutter Color</label>
+                <input id="gutter-color-picker" type="color" value="#f2eadb" aria-label="Gap and gutter color" title="Choose an independent gutter color" />
+                <button id="gutter-match-bg" class="pill-btn" type="button" aria-pressed="true">Match Background</button>
+              </div>
+            <button id="btn-regen-cuts" class="pill-btn active" type="button">↻ Regenerate Cuts</button>
+            <details class="glass-group compact-disclosure secondary-slice-options"><summary><span>More slice options</span></summary><div class="details-body">
+            <div class="slider-box">
+              <div class="slider-top"><span>Slip UV</span><span id="val-slip" class="mono">0%</span></div>
+              <input id="slider-slip" type="range" min="0" max="100" value="0" />
+            </div>
+            <label class="variation-control" for="slice-map">Source Pattern
+              <select id="slice-map"><option value="cycle">Alternating</option><option value="mosaic">Mosaic</option><option value="clusters">Clusters</option><option value="wave">Waves</option></select>
+            </label>
+            <div class="row-flex">
+              <button id="btn-mirror-shards" class="pill-btn" type="button" style="flex:1;">Mirror Shards: OFF</button>
+              <button id="btn-zoom-step" class="pill-btn" type="button" style="flex:1;">Zoom Aperture: OFF</button>
+            </div></div></details></div></details>
+          <details class="glass-group compact-disclosure" data-loom-task="roll color" id="blendDetails"><summary><span>Color &amp; blend</span></summary><div class="details-body">
+        <div class="quick-bg-blend-bar" aria-label="Background color and blend mode">
+          <button id="quick-bg-chip" class="quick-bg-chip" type="button" title="Cycle background swatch" style="background:#f2eadb;"></button>
+          <input id="bg-picker" class="bg-color-input" type="color" value="#f2eadb" aria-label="Background Color Picker" title="Pick custom background color" />
+          <button id="btn-match-bg-top" class="quick-match-btn" type="button">Match BG</button>
+          <select id="blend-select-top" class="quick-blend-select" aria-label="Global Blend Mode"></select>
+        </div>
+        <div id="quick-swatch-strip" class="quick-swatch-strip" aria-label="Background color presets"></div>
+            <div class="slider-box">
+              <div class="slider-top"><span>BG Brightness / Darkness</span><span id="val-bg-shade" class="mono">0%</span></div>
+              <input id="slider-bg-shade" type="range" min="-85" max="85" step="1" value="0" />
+            </div>
+          </div></details>
         <details id="roll-locks-panel" class="glass-group roll-lock-panel" data-loom-task="roll">
           <summary><span>Roll locks</span><span id="roll-lock-count" class="card-meta" aria-live="polite">0 of 4 locked</span></summary>
           <div class="details-body roll-lock-body">
@@ -1346,13 +1421,6 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
             <div class="roll-lock-footer"><span class="ui-guidance">Balanced follows source palette and flow. Radical explores bold transformations. Favorite-Inspired learns from your saved remixes while exploring new designs. Locks preserve settings.</span><button class="roll-lock-clear" id="btn-clear-roll-locks" type="button" hidden>Clear locks</button></div>
           </div>
         </details>
-        <details class="glass-group remix-grade compact-disclosure" data-loom-task="grade" id="gradeDetails"><summary><span>Overall appearance</span></summary><div class="details-body"><button id="reset-grade" class="pill-btn" type="button">Reset</button>
-          <div class="slider-grid">
-            <div class="slider-box"><div class="slider-top"><label for="slider-contrast">Contrast</label><span id="val-contrast" class="mono">100%</span></div><input id="slider-contrast" type="range" min="25" max="200" step="1" value="100"></div>
-            <div class="slider-box"><div class="slider-top"><label for="slider-color-intensity">Color intensity</label><span id="val-color-intensity" class="mono">100%</span></div><input id="slider-color-intensity" type="range" min="0" max="250" step="1" value="100"></div>
-            <div class="slider-box" style="grid-column:1/-1"><div class="slider-top"><label for="slider-hue-shift">Hue Shift</label><span id="val-hue-shift" class="mono">0°</span></div><input id="slider-hue-shift" type="range" min="-180" max="180" step="1" value="0"></div>
-          </div>
-        </div></details>
 <section id="transferred-favorites" class="glass-group transferred-favorites" data-loom-task="sigilFavorites" hidden aria-label="Transferred Sigil Designs">
           <div class="card-header"><span class="card-title">Sigil Gallery</span><span id="transferred-count" class="card-meta" role="status">0 / 12 selected</span></div>
           <p class="ui-guidance" id="transferred-help">Choose saved designs to add to your remix. Your gallery stays intact.</p>
@@ -1424,19 +1492,6 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
 
           </div></details>
 
-          <details class="glass-group compact-disclosure" data-loom-task="color" id="blendDetails"><summary><span>Color &amp; blend</span></summary><div class="details-body">
-        <div class="quick-bg-blend-bar" aria-label="Background color and blend mode">
-          <button id="quick-bg-chip" class="quick-bg-chip" type="button" title="Cycle background swatch" style="background:#f2eadb;"></button>
-          <input id="bg-picker" class="bg-color-input" type="color" value="#f2eadb" aria-label="Background Color Picker" title="Pick custom background color" />
-          <button id="btn-match-bg-top" class="quick-match-btn" type="button">Match BG</button>
-          <select id="blend-select-top" class="quick-blend-select" aria-label="Global Blend Mode"></select>
-        </div>
-        <div id="quick-swatch-strip" class="quick-swatch-strip" aria-label="Background color presets"></div>
-            <div class="slider-box">
-              <div class="slider-top"><span>BG Brightness / Darkness</span><span id="val-bg-shade" class="mono">0%</span></div>
-              <input id="slider-bg-shade" type="range" min="-85" max="85" step="1" value="0" />
-            </div>
-          </div></details>
           <details class="glass-group compact-disclosure" data-loom-task="effects" id="mediaEffectsDetails"><summary><span>Media effects</span></summary><div class="details-body">
             <button id="btn-luma" class="pill-btn" type="button">Luma-Key: OFF</button>
           </div></details>
@@ -1519,56 +1574,6 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
             </div>
           </details>
 
-        </section>
-
-        <!-- TAB 2: Slice -->
-        <section class="tab-panel" id="panel-slice">
-          <div class="glass-group">
-            <div class="card-header">
-              <span class="card-title">Slice patterns</span>
-              <span id="slice-active-label" class="card-meta mono">OFF</span>
-            </div>
-            <div id="slice-mode-grid" class="row-grid-2"></div>
-            <details class="glass-group compact-disclosure"><summary>Slice adjustments</summary><div class="details-body"><div class="slider-grid">
-              <div class="slider-box">
-                <div class="slider-top"><span>Slice Density</span><span id="val-scount" class="mono">24</span></div>
-                <input id="slider-scount" type="range" min="3" max="576" value="24" aria-label="Slice density (higher values create smaller slices)" />
-              </div>
-              <div class="slider-box">
-                <div class="slider-top"><span>Gap / Gutter</span><span id="val-sgap" class="mono">0px</span></div>
-                <input id="slider-sgap" type="range" min="0" max="16" value="0" />
-              </div>
-              <div class="gutter-color-row">
-                <label for="gutter-color-picker">Gutter Color</label>
-                <input id="gutter-color-picker" type="color" value="#f2eadb" aria-label="Gap and gutter color" title="Choose an independent gutter color" />
-                <button id="gutter-match-bg" class="pill-btn" type="button" aria-pressed="true">Match Background</button>
-              </div>
-              <div class="slider-box">
-                <div class="slider-top"><span>Scatter</span><span id="val-sscatter" class="mono">0%</span></div>
-                <input id="slider-sscatter" type="range" min="0" max="100" value="0" />
-              </div>
-              <div class="slider-box">
-                <div class="slider-top"><span>Angle Lock</span><span id="val-sangle" class="mono">0°</span></div>
-                <input id="slider-sangle" type="range" min="0" max="180" value="0" />
-              </div>
-            </div>
-            <div class="slider-box">
-              <div class="slider-top"><label for="slider-line-thickness">Line Thickness</label><span id="val-line-thickness" class="mono">0.7px</span></div>
-              <input id="slider-line-thickness" type="range" min="0" max="4" step="0.1" value="0.7" aria-label="Slice line thickness" />
-            </div>
-            <div class="slider-box">
-              <div class="slider-top"><span>Slip UV</span><span id="val-slip" class="mono">0%</span></div>
-              <input id="slider-slip" type="range" min="0" max="100" value="0" />
-            </div>
-            <label class="variation-control" for="slice-map">Source Pattern
-              <select id="slice-map"><option value="cycle">Alternating</option><option value="mosaic">Mosaic</option><option value="clusters">Clusters</option><option value="wave">Waves</option></select>
-            </label>
-            <div class="row-flex">
-              <button id="btn-regen-cuts" class="pill-btn active" type="button" style="flex:1;">↻ Regenerate Cuts</button>
-              <button id="btn-mirror-shards" class="pill-btn" type="button" style="flex:1;">Mirror Shards: OFF</button>
-              <button id="btn-zoom-step" class="pill-btn" type="button" style="flex:1;">Zoom Aperture: OFF</button>
-            </div></div></details>
-          </div>
         </section>
 
         <!-- TAB 3: EXPORT -->
@@ -3068,9 +3073,9 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         }
         const previous=state.tab;
         state.tab=task;select.value=task;document.body.dataset.loomTask=task;
-        const panels=["color","motion","effects","sound"].includes(task)?["fx"]:task==="slice"?["slice"]:["record","save","presets","export"].includes(task)?["export"]:[];
+        const panels=["motion","effects","sound"].includes(task)?["fx"]:task==="slice"?["slice"]:["record","save","presets","export"].includes(task)?["export"]:[];
         document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",panels.includes(p.id.slice(6))));
-        document.querySelectorAll("[data-loom-task]").forEach(el=>{el.hidden=el.dataset.loomTask!==task&&!(el.dataset.loomTask==="grade"&&["roll","color"].includes(task));});
+        document.querySelectorAll("[data-loom-task]").forEach(el=>{el.hidden=!el.dataset.loomTask.split(" ").includes(task);});
         const sources=byId("active-sources-panel");
         byId("btn-open-gallery").hidden=task==="sigilFavorites";
         if(task==="sources")sources.open=true;
@@ -3083,7 +3088,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           if(task==="color")byId("gradeDetails").open=true;
           if(task==="motion")byId("motionDetails").open=true;
           if(task==="effects")byId("padsDetails").open=true;
-          if(task==="roll")byId("gradeDetails").open=false;
+          if(task==="slice"&&previous!=="slice"&&!byId("slicePatternsDetails").open&&!byId("sliceAdjustDetails").open)byId("sliceAdjustDetails").open=true;
         }
       }
       on("loomTask","change",e=>setLoomTask(e.target.value));
