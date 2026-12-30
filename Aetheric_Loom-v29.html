@@ -1075,7 +1075,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
 .roll-quick-actions .variation-control{padding:5px 8px;background:var(--bg-surface)}
 .roll-quick-actions #variation-level{min-height:32px}
 #blendDetails .quick-bg-blend-bar,#blendDetails .quick-swatch-strip{padding-inline:0}
-[data-loom-task="record"] #btn-rec,[data-loom-task="save"] #btn-png{width:100%;min-height:44px}
+[data-loom-task="record"] #btn-rec,[data-loom-task="export"] #btn-png{width:100%;min-height:44px}
 @media(max-width:380px){.loom-intent-control{font-size:13px;gap:5px}#loomTask{font-size:12px;padding-left:5px}.loom-quick-actions #favorite-current{font-size:12px}}
 
 /* Favorites archive shortcuts in primary Export tasks. */
@@ -1338,16 +1338,16 @@ body.no-remix-media .roll-quick-actions,body.no-remix-media #gradeDetails,body.n
             <option value="sigilFavorites" selected>Add Content</option>
             <option value="roll">Remix &amp; Adjust</option>
             <option value="sources">View Imported Content</option>
-            <option value="motion">Edit Sigil Video</option>
+            <option value="motion">Change Motion</option>
             <option value="color">Adjust Color &amp; Contrast</option>
             <option value="slice">Change Slice Pattern</option>
             <option value="effects">Apply Live Effects</option>
             <option value="sound">Adjust Sound</option>
             <option value="history">View Favorites &amp; History</option>
-            <option value="record">Record</option>
-            <option value="save">Save</option>
-            <option value="presets">Load Presets</option>
-            <option value="export">Export</option>
+            <option value="record">Record a Video</option>
+            
+            <option value="presets">Load Saved Settings</option>
+            <option value="export">Save &amp; Back Up</option>
           </select>
         </label>
         <!-- Dedicated slice pattern chooser -->
@@ -1596,17 +1596,16 @@ body.no-remix-media .roll-quick-actions,body.no-remix-media #gradeDetails,body.n
             <label class="variation-control" for="loom-rec-duration">Clip duration <select id="loom-rec-duration"><option value="0">Manual stop</option><option value="5">5s</option><option value="10">10s</option><option value="15">15s</option><option value="30">30s</option></select></label><button id="btn-rec" class="btn-export primary" type="button">Record video</button>
             <a id="dl-video" class="download-link" href="#" download="aetheric-loom-david-a-senecal.mp4">↓ Download Video</a>
           </div>
-          <div class="glass-group" data-loom-task="save">
+          <div class="glass-group" data-loom-task="export">
             <div class="card-header"><span class="card-title">Save artwork</span></div>
-            <button id="btn-png" class="btn-export emerald" type="button">Save PNG</button>
+            <button id="btn-png" class="btn-export emerald" type="button">Save Image (PNG)</button>
             <details class="glass-group compact-disclosure"><summary>Save preset</summary><div class="details-body"><div class="preset-name-row row-flex"><input id="preset-name" class="text-input" type="text" placeholder="Preset name…" /><button id="btn-save-preset" class="btn-export primary" type="button">Save</button></div></div></details>
           </div>
-          <div class="glass-group" data-loom-task="export">
-            <div class="card-header"><span class="card-title">Export preset library</span></div>
-            <button id="btn-export-json" class="btn-export" type="button">Export JSON</button>
+          <details class="glass-group compact-disclosure" data-loom-task="export"><summary>Back up settings &amp; favorites</summary><div class="details-body">
+            <button id="btn-export-json" class="btn-export" type="button">Export Preset Library</button>
             <button id="loomExportFavorites" class="btn-export favorites-export-shortcut" data-favorites-export type="button" disabled>Export All Favorites</button>
             <p class="favorites-export-status" data-favorites-export-status role="status" aria-live="polite" hidden></p>
-          </div>
+          </div></details>
           <div class="glass-group" data-loom-task="presets">
             <div class="card-header"><span class="card-title">Load presets</span></div>
             <button id="btn-import-json" class="btn-export" type="button">Import JSON</button>
@@ -3078,6 +3077,7 @@ body.no-remix-media .roll-quick-actions,body.no-remix-media #gradeDetails,body.n
       function setLoomTask(task,force=false){
         const select=byId("loomTask");
         if(task==="fx")task="sources";
+        if(task==="save")task="export";
         if(!LOOM_TASKS.includes(task))task="roll";
         if(!mediaAvailable()&&["roll","motion","color","slice","effects","record"].includes(task)&&!byId("btn-rec").classList.contains("recording"))task="sigilFavorites";
         if(!force&&byId("btn-rec").classList.contains("recording")&&task!=="record"){
