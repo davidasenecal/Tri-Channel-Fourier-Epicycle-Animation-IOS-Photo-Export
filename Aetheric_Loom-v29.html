@@ -4468,7 +4468,66 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       on("slider-sscatter", "input", (e) => { state.sliceScatter = Number(e.target.value); setText("val-sscatter", `${e.target.value}%`); });
       on("slider-sangle", "input", (e) => { state.sliceAngle = Number(e.target.value); setText("val-sangle", `${e.target.value}°`); });
       on("slider-slip", "input", (e) => { state.slipUv = Number(e.target.value); setText("val-slip", `${e.target.value}%`); });
-      on("btn-regen-cuts", "click", () => { if (state.sliceMode === "off") state.sliceMode = "line-slice"; rebuildCuts(Math.floor(Math.random() * 1e9)); renderSliceModes(); });
+      // The seed drives irregular cuts, but many geometric modes derive their
+      // geometry from density alone. Compare their effective subdivision count,
+      // not just the slider value (several modes round or cap the count).
+      function cutGeometrySignature(mode,count){
+        const capped=(a,b)=>Math.max(a,Math.min(b,count));
+        if(mode==="hex-tess"||mode==="grid-checker")return Math.max(2,Math.round(Math.sqrt(count)));
+        if(mode==="chevron-loom")return Math.max(4,count>64?64+Math.round((count-64)*.4):count);
+        if(mode==="quadtree-pulse")return count>144?"deep:"+count:count>64?"medium:"+count:count>32?"three":"two";
+        if(mode==="star-burst")return Math.max(3,Math.min(count>144?32+Math.round((count-144)/12):count>64?32:count>32?16:8,Math.round(count/2)));
+        if(mode==="aperture-blades")return capped(5,count>144?48+Math.round((count-144)/6):count>64?48:count>32?28:16);
+        if(mode==="concentric-rings")return Math.max(3,Math.min(count>144?48+Math.round((count-144)/6):count>64?48:count>32?26:14,Math.round(count/1.6)));
+        if(mode==="astrolabe-rings")return Math.max(3,Math.min(count>144?20+Math.round((count-144)/10):count>64?20:count>32?12:7,Math.round(count/3)));
+        if(mode==="harmonic-wave")return capped(4,count>144?96+Math.round((count-144)/3):count>64?96:count>32?40:20);
+        if(mode==="elliptic-contours")return capped(4,count>144?48+Math.round((count-144)/6):count>64?48:count>32?28:16);
+        if(mode==="flowing-ribbons"||mode==="stepped-terraces")return Math.min(count>64?48+Math.ceil((count-64)*.6):count>32?48:24,Math.max(3,count));
+        if(["offset-masonry","triangular-mosaic","woven-lattice"].includes(mode)){
+          const cells=count>64&&mode!=="offset-masonry"?64+Math.round((count-64)/2):count;
+          const cols=Math.max(2,Math.min(count>144?24:count>64?12:count>32?8:6,Math.ceil(Math.sqrt(cells))));
+          return cols+"x"+Math.max(2,Math.ceil(cells/cols));
+        }
+        return count;
+      }
+      function regenerateCutDensity(mode,current,sourceCount){
+        const minimum=Math.max(3,sourceCount),actual=Math.max(minimum,Math.round(clamp(current,3,576)));
+        const signature=cutGeometrySignature(mode,actual),viable=[];
+        for(let n=minimum;n<=576;n++)if(cutGeometrySignature(mode,n)!==signature)viable.push(n);
+        // Aim for a visible 15–35% density change. If a mode caps its number
+        // of divisions, select the nearest value that really changes geometry.
+        const low=Math.max(2,Math.round(actual*.15)),high=Math.max(low,Math.round(actual*.35));
+        const nearby=viable.filter(n=>Math.abs(n-actual)>=low&&Math.abs(n-actual)<=high);
+        if(nearby.length)return nearby[Math.floor(Math.random()*nearby.length)];
+        viable.sort((a,b)=>Math.abs(a-actual)-Math.abs(b-actual));
+        return viable[0]??actual;
+      }
+      function regenerateCuts(){
+        if(sessionRestoring||loadingFavorites||busyRendering||storageMaintenance){toast("Please wait for media to finish loading.");return;}
+        const sources=remixSlots().filter(slot=>getSlotDrawable(slot));
+        if(!sources.length){toast("Load or enable a source before regenerating cuts.");return;}
+        compositionShelf.capture();
+        const snapshot={sourcePreview:[...(state.sourcePreview||[])]};
+        for(const key of ROLL_GROUPS.slice)snapshot[key]=Array.isArray(state[key])?[...state[key]]:state[key];
+        pushRollHistory(snapshot);
+        exitOriginalPreview(false);
+        if(state.sliceMode==="off")state.sliceMode="line-slice";
+        // Preserve the current pattern, its orientation, blend and styling.
+        // Only modes with seeded boundaries can regenerate at the same density.
+        if(!["line-slice","asymmetric-panels"].includes(state.sliceMode))state.sliceCount=regenerateCutDensity(state.sliceMode,state.sliceCount,sources.length);
+        const labels=sources.map(slot=>slot.label),order=[...(state.sliceOrder||[]).filter(label=>labels.includes(label))];
+        for(const label of labels)if(!order.includes(label))order.push(label);
+        if(order.length>1){const shift=1+Math.floor(Math.random()*(order.length-1));state.sliceOrder=[...order.slice(shift),...order.slice(0,shift)];}
+        else state.sliceOrder=order;
+        let seed=Math.floor(Math.random()*1e9);if(seed===state.sliceSeed)seed=(seed+1)%1e9;
+        rebuildCuts(seed);
+        // In a one-source seamless mix, a perfectly aligned still image can
+        // conceal its cuts completely. Add only a tiny drift to expose them.
+        if(sources.length===1&&state.sliceLineWidth===0&&state.sliceGap===0&&state.sliceScatter===0&&state.slipUv===0)state.slipUv=5;
+        syncRollSettings();renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();
+        toast("Cuts regenerated · "+state.sliceMode.replaceAll("-"," ")+" · density "+state.sliceCount);
+      }
+      on("btn-regen-cuts","click",regenerateCuts);
       on("btn-mirror-shards", "click", (e) => { state.mirrorShards = !state.mirrorShards; e.currentTarget.textContent = `Mirror Shards: ${state.mirrorShards ? "ON" : "OFF"}`; e.currentTarget.classList.toggle("on", state.mirrorShards); });
       on("btn-zoom-step", "click", (e) => { state.zoomAperture = !state.zoomAperture; e.currentTarget.textContent = `Zoom Aperture: ${state.zoomAperture ? "ON" : "OFF"}`; e.currentTarget.classList.toggle("on", state.zoomAperture); });
 
@@ -5098,10 +5157,10 @@ function makeCompositionShelf(opts){
       // Direct visual edits resume the remix, but browsing, locks and playback do not.
       const remixInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift";
       for(const event of ["input","change"])document.addEventListener(event,e=>{if(e.target.matches(remixInputs))exitOriginalPreview(false);},true);
-      document.addEventListener("click",e=>{if(e.target.closest("[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-regen-cuts,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong"))exitOriginalPreview(false);},true);
+      document.addEventListener("click",e=>{if(e.target.closest("[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong"))exitOriginalPreview(false);},true);
       document.addEventListener("pointerdown",e=>{if(e.target.closest("[data-pad]"))exitOriginalPreview(false);},true);
       document.addEventListener("change",e=>{if(e.target.matches(remixInputs))scheduleCompositionCapture();});
-      document.addEventListener("click",e=>{if(e.target.closest("[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-regen-cuts,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong,#btn-undo"))scheduleCompositionCapture();});
+      document.addEventListener("click",e=>{if(e.target.closest("[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong,#btn-undo"))scheduleCompositionCapture();});
       document.body.classList.toggle("creator-expanded",state.creatorExpanded);syncViewButton();
       window.addEventListener("resize", resizeCanvas);
       resizeCanvas();
