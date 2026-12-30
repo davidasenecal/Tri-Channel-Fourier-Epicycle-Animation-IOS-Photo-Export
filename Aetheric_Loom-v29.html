@@ -1405,7 +1405,7 @@ body[data-ui-skin]:not([data-ui-skin="gallery"]) #btn-roll-nav:not(:disabled){ba
 
 /* Shared contextual focus: fade inactive UI only, never the artwork. */
 .ux-focus-region{transition:opacity 320ms cubic-bezier(.22,.61,.36,1)}
-.ux-focus-region.ux-focus-dim{opacity:.30}
+.ux-focus-region.ux-focus-dim{opacity:.40}
 /* Identity, mode selection and section title banners remain fully visible. */
 .brand-header,.active-task-heading{opacity:1!important}
 @media(prefers-reduced-motion:reduce){.ux-focus-region{transition:none!important}}
@@ -1692,6 +1692,16 @@ body[data-ui-skin]:not([data-ui-skin="gallery"]) #btn-roll-nav:not(:disabled){ba
               <button class="dj-pad" type="button" data-pad="lens"><span>Liquid Glass</span><small>Moving lenses</small></button>
               <button class="dj-pad" type="button" data-pad="silk"><span>Silk Current</span><small>Flowing bands</small></button><button class="dj-pad" type="button" data-pad="halo"><span>Prismatic Halo</span><small>Orbiting reflections</small></button>
             </div>
+            <details class="glass-group compact-disclosure" id="experimentalEffects"><summary><span>More Live Effects</span></summary>
+              <div class="details-body"><div class="dj-grid">
+                <button class="dj-pad" type="button" data-pad="tunnel"><span>Astral Tunnel</span><small>Rotating depth</small></button>
+                <button class="dj-pad" type="button" data-pad="crystal"><span>Crystal Drift</span><small>Shifting mosaic</small></button>
+                <button class="dj-pad" type="button" data-pad="moire"><span>Moiré Veil</span><small>Interference waves</small></button>
+                <button class="dj-pad" type="button" data-pad="solar"><span>Solar Bloom</span><small>Soft moving light</small></button>
+                <button class="dj-pad" type="button" data-pad="chiral"><span>Chiral Bloom</span><small>Mirrored petals</small></button>
+                <button class="dj-pad" type="button" data-pad="inkwash"><span>Spectral Ink</span><small>Flowing pigment</small></button>
+              </div></div>
+            </details>
             <div class="row-flex">
               <button id="btn-latch" class="pill-btn" type="button" style="flex:1;">Latch Mode: OFF</button>
               <button id="btn-unlock" class="pill-btn" type="button" hidden style="flex:1;">Unlock All</button>
@@ -1836,7 +1846,7 @@ body[data-ui-skin]:not([data-ui-skin="gallery"]) #btn-roll-nav:not(:disabled){ba
         try { saved = JSON.parse(localStorage.getItem(ROLL_LOCK_KEY) || "{}") || {}; } catch (_) {}
         return Object.fromEntries(Object.keys(ROLL_GROUPS).map(key => [key, saved[key] === true]));
       }
-      const PAD_KEYS=["aurora","mirror","uvjolt","slotwhip","chromatic","reverse","prism","negative","ripple","echo","orbit","lens","silk","halo"];
+      const PAD_KEYS=["aurora","mirror","uvjolt","slotwhip","chromatic","reverse","prism","negative","ripple","echo","orbit","lens","silk","halo","tunnel","crystal","moire","solar","chiral","inkwash"];
       const normalizePads=(p={})=>Object.fromEntries(PAD_KEYS.map(k=>[k,Boolean(p?.[k])]));
       const state = {
         playing: true,
@@ -2877,6 +2887,68 @@ body[data-ui-skin]:not([data-ui-skin="gallery"]) #btn-roll-nav:not(:disabled){ba
         for(let i=0;i<3;i++){c.save();c.translate(r,r);c.rotate(Math.sin(t*.6+i*2.094)*.22);const z=1.035+i*.045;c.globalAlpha=.18;c.drawImage(chromaCanvas,-r*z,-r*z,s*z,s*z);c.restore();}
         c.restore();
       }
+      function applyAstralTunnel(s,t){
+        copyEffectFrame(s);const c=mainCtx,r=s/2;
+        c.save();c.globalCompositeOperation="source-over";
+        for(let i=1;i<=4;i++){
+          const scale=Math.pow(.68,i),a=.15*i*Math.sin(t*.72)+.12*i;
+          c.save();c.translate(r,r);c.rotate(a);c.globalAlpha=.72;
+          c.drawImage(chromaCanvas,-r*scale,-r*scale,s*scale,s*scale);c.restore();
+        }c.restore();
+      }
+      function applyCrystalDrift(s,t){
+        copyEffectFrame(s);const c=mainCtx,n=4,w=s/n;
+        c.save();c.globalCompositeOperation="source-over";
+        for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+          const px=x*w,py=y*w,phase=x*1.37+y*2.1+t*.9,dx=Math.sin(phase)*w*.19,dy=Math.cos(phase*.8)*w*.19;
+          c.save();c.beginPath();c.rect(px,py,w+.4,w+.4);c.clip();
+          c.drawImage(chromaCanvas,px,py,w,w,px+dx-w*.12,py+dy-w*.12,w*1.24,w*1.24);c.restore();
+        }c.restore();
+      }
+      function applyMoireVeil(s,t){
+        const c=mainCtx,r=s*.5;
+        c.save();c.globalCompositeOperation="soft-light";c.lineWidth=Math.max(1,s*.0018);
+        for(let i=0;i<2;i++){
+          const phase=t*.43+i*Math.PI*.87,x=r+Math.cos(phase)*s*.23,y=r+Math.sin(phase)*s*.23;
+          c.strokeStyle=i?"rgba(247,210,121,.52)":"rgba(102,200,240,.54)";
+          for(let k=1;k<=23;k++){
+            const d=k*s*.049;
+            c.beginPath();c.ellipse(x,y,d,d*(.83+.12*Math.sin(phase)),phase*.55,0,Math.PI*2);c.stroke();
+          }
+        }c.restore();
+      }
+      function applySolarBloom(s,t){
+        const c=mainCtx;const hues=[32,200,310];
+        c.save();c.globalCompositeOperation="screen";
+        for(let i=0;i<3;i++){
+          const a=t*.39+i*2.094,x=s*(.5+.31*Math.cos(a)),y=s*(.5+.31*Math.sin(a)),r=s*.48;
+          const g=c.createRadialGradient(x,y,0,x,y,r);
+          g.addColorStop(0,`hsla(${hues[i]},95%,64%,.31)`);g.addColorStop(.34,`hsla(${hues[i]},91%,56%,.15)`);g.addColorStop(1,`hsla(${hues[i]},91%,56%,0)`);
+          c.fillStyle=g;c.fillRect(0,0,s,s);
+        }c.restore();
+      }
+      function applyChiralBloom(s,t){
+        copyEffectFrame(s);const c=mainCtx,r=s*.5;
+        c.save();c.globalCompositeOperation="source-over";
+        for(let i=0;i<6;i++){
+          const a=i*Math.PI/3+t*.14;
+          c.save();c.translate(r,r);c.rotate(a);
+          c.beginPath();c.ellipse(s*.23,0,s*.24,s*.105,0,0,Math.PI*2);c.clip();
+          if(i%2)c.scale(1,-1);
+          c.globalAlpha=.86;c.rotate(.22*Math.sin(t*.64+i));
+          c.drawImage(chromaCanvas,-s*.20,-s*.39,s*.8,s*.8);c.restore();
+        }c.restore();
+      }
+      function applySpectralInk(s,t){
+        const c=mainCtx,phase=t*.29,x=s*(.5+.28*Math.cos(phase)),y=s*(.5+.28*Math.sin(phase));
+        c.save();c.globalCompositeOperation="multiply";c.globalAlpha=.50;
+        const g=c.createLinearGradient(0,y,s,s-y);
+        g.addColorStop(0,"#385b8c");g.addColorStop(.43,"#e7bba0");g.addColorStop(1,"#7c559a");
+        c.fillStyle=g;c.fillRect(0,0,s,s);
+        c.globalCompositeOperation="screen";c.globalAlpha=.29;
+        const glow=c.createRadialGradient(x,y,0,x,y,s*.7);glow.addColorStop(0,"rgba(121,231,203,.95)");glow.addColorStop(1,"rgba(121,231,203,0)");
+        c.fillStyle=glow;c.fillRect(0,0,s,s);c.restore();
+      }
       function applyLiveEffects(s,t,activeSources){
         if(!activeSources)return;
         if(state.pads.uvjolt&&state.sliceMode==="off")applyGravityRipple(s,t,true);
@@ -2889,6 +2961,12 @@ body[data-ui-skin]:not([data-ui-skin="gallery"]) #btn-roll-nav:not(:disabled){ba
         if(state.pads.negative)applyNegativeDream(s,t);
         if(state.pads.prism)applyColorCycle(s,t);
         if(state.pads.aurora)applyAuroraShimmer(s,t);if(state.pads.silk)applySilkCurrent(s,t);if(state.pads.halo)applyPrismaticHalo(s,t);
+        if(state.pads.tunnel)applyAstralTunnel(s,t);
+        if(state.pads.crystal)applyCrystalDrift(s,t);
+        if(state.pads.moire)applyMoireVeil(s,t);
+        if(state.pads.solar)applySolarBloom(s,t);
+        if(state.pads.chiral)applyChiralBloom(s,t);
+        if(state.pads.inkwash)applySpectralInk(s,t);
       }
       function renderComposite() {
         const s = renderSize, cx = s / 2, cy = s / 2;
