@@ -4593,25 +4593,127 @@ function makeCompositionShelf(opts){
   const level=el('variation-level');
   level.value=String(getLevel());
   level.addEventListener('change',()=>{try{localStorage.setItem(levelKey,level.value);}catch(_){} if(opts.onLevel)opts.onLevel(Number(level.value));});
+  const mediaPrefix='media:';
+  const mediaKeys=new WeakMap();
   function open(){if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
     const r=indexedDB.open(opts.key+'-compositions',1);
     r.onupgradeneeded=()=>{r.result.createObjectStore('cards',{keyPath:'id'});r.result.createObjectStore('payloads');};
-    r.onsuccess=()=>resolve(r.result);r.onerror=r.onblocked=()=>reject(r.error||Error('Storage unavailable'));
-  });return dbPromise;}
-  async function read(store,key){const db=await open();return new Promise((resolve,reject)=>{const st=db.transaction(store,'readonly').objectStore(store),r=key===undefined?st.getAll():st.get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
-  async function write(card,payload,remove=[]){const db=await open();return new Promise((resolve,reject)=>{const tx=db.transaction(['cards','payloads'],'readwrite'),cs=tx.objectStore('cards'),ps=tx.objectStore('payloads');
-    if(card){cs.put(card);if(payload!==undefined)ps.put(payload,card.id);}for(const id of remove){cs.delete(id);ps.delete(id);}
-    tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||Error('Storage full'));});}
-  function enqueue(task,explicit=false){const p=queue.then(task);queue=p.catch(e=>{if(explicit||!failed){opts.notify('Could not save or restore the local composition. Browser storage may be full.');failed=true;}});return p.catch(()=>false);}
+    r.onsuccess=()=>{const db=r.result;db.onversionchange=()=>{db.close();dbPromise=null;};resolve(db);};r.onerror=r.onblocked=()=>reject(r.error||Error('Storage unavailable'));
+  }).catch(e=>{dbPromise=null;throw e;});return dbPromise;}
+  async function rawRead(store,key){const db=await open();return new Promise((resolve,reject)=>{const st=db.transaction(store,'readonly').objectStore(store),r=key===undefined?st.getAll():st.get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+  async function read(store,key){
+    const value=await rawRead(store,key);
+    if(store!=='payloads'||!value||!Array.isArray(value.slots))return value;
+    const slots=await Promise.all(value.slots.map(async slot=>{
+      if(!slot.mediaRef)return slot;
+      const file=await rawRead('payloads',slot.mediaRef);
+      if(!(file instanceof Blob))throw Error('Saved source media is missing');
+      mediaKeys.set(file,Promise.resolve(slot.mediaRef));
+      const {mediaRef,...rest}=slot;
+      return {...rest,file};
+    }));
+    return {...value,slots};
+  }
+  // Content-address source files. Hash bounded chunks so even large video clips do
+  // not need to be allocated in memory all at once. Include file metadata.
+  function sourceKey(file){
+    if(!mediaKeys.has(file))mediaKeys.set(file,(async()=>{
+      const hashes=[];
+      for(let offset=0;offset<file.size;offset+=1048576){
+        const hash=await crypto.subtle.digest('SHA-256',await file.slice(offset,offset+1048576).arrayBuffer());
+        hashes.push(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join(''));
+      }
+      const meta=JSON.stringify([file.name||'',file.type,file.size,file.lastModified||0,hashes]);
+      const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(meta));
+      return mediaPrefix+Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+    })().catch(e=>{mediaKeys.delete(file);throw e;}));
+    return mediaKeys.get(file);
+  }
+  async function pack(payload,media){
+    if(!payload||!Array.isArray(payload.slots)||!globalThis.crypto?.subtle)return payload;
+    const slots=await Promise.all(payload.slots.map(async slot=>{
+      if(!(slot.file instanceof Blob))return slot;
+      const mediaRef=await sourceKey(slot.file);media.set(mediaRef,slot.file);
+      return {...slot,file:null,mediaRef};
+    }));
+    return {...payload,slots};
+  }
+  // All card changes and their shared media references commit atomically. Old
+  // payloads containing embedded files remain readable without any migration.
+  async function writeRecords(items,remove=[],recentOnly=false,preserveCard=false){
+    const media=new Map(),packed=[];
+    for(const item of items)packed.push({card:item.card,payload:item.payload===undefined?undefined:await pack(item.payload,media)});
+    const db=await open();return new Promise((resolve,reject)=>{
+      const tx=db.transaction(['cards','payloads'],'readwrite'),cs=tx.objectStore('cards'),ps=tx.objectStore('payloads');
+      let failure=null;
+      tx.oncomplete=resolve;tx.onabort=()=>reject(failure||tx.error||Error('Storage transaction aborted'));tx.onerror=e=>{failure=e.target.error||failure;};
+      const cardsReq=cs.getAll(),keysReq=ps.getAllKeys();
+      let cards,keys;
+      const apply=()=>{if(!cards||!keys)return;
+        try{
+          const live=new Map(cards.map(c=>[c.id,c])),existing=new Set(keys);
+          for(const id of remove)if(!recentOnly||live.get(id)?.favorite===false){cs.delete(id);ps.delete(id);}
+          for(const item of packed){
+            if(preserveCard&&!live.has(item.card.id))continue;
+            if(!preserveCard)cs.put(item.card);
+            if(item.payload!==undefined)ps.put(item.payload,item.card.id);
+          }
+          for(const [key,file] of media)if(!existing.has(key))ps.put(file,key);
+          // Reclaim only media with no remaining card reference, including after
+          // removal, archive import, or conversion of an old embedded payload.
+          const all=ps.getAll(),allKeys=ps.getAllKeys();
+          let values,ids;
+          const sweep=()=>{if(!values||!ids)return;
+            const used=new Set();
+            for(let i=0;i<ids.length;i++)if(!String(ids[i]).startsWith(mediaPrefix)){
+              for(const slot of values[i]?.slots||[])if(slot.mediaRef)used.add(slot.mediaRef);
+            }
+            for(const id of ids)if(String(id).startsWith(mediaPrefix)&&!used.has(id))ps.delete(id);
+          };
+          all.onsuccess=()=>{values=all.result;sweep();};allKeys.onsuccess=()=>{ids=allKeys.result;sweep();};
+        }catch(e){failure=e;tx.abort();}
+      };
+      cardsReq.onsuccess=()=>{cards=cardsReq.result;apply();};keysReq.onsuccess=()=>{keys=keysReq.result;apply();};
+    });
+  }
+  function write(card,payload,remove=[]){return writeRecords(card?[{card,payload}]:[],remove,true);}
+  let compacted=false;
+  async function compactEmbedded(cards){
+    if(compacted||!globalThis.crypto?.subtle)return;
+    compacted=true;
+    // Convert one card at a time, with rollback on failure. Never delete favorites.
+    for(const card of cards){
+      try{const p=await rawRead('payloads',card.id);
+        if(p?.slots?.some(slot=>slot.file instanceof Blob))await writeRecords([{card,payload:p}],[],false,true);
+      }catch(_){compacted=false;break;}
+    }
+  }
+  const quotaError=e=>e?.name==='QuotaExceededError'||/quota|storage full|disk full|not enough space/i.test(e?.message||'');
+  function enqueue(task,explicit=false){const p=queue.then(task);queue=p.catch(e=>{if(explicit||!failed){opts.notify(quotaError(e)?'Browser storage is full. Existing favorites are safe. Export a backup or free device storage, then try again.':'Could not save or restore the composition. Existing favorites were not removed. Try again.');failed=true;}});return p.catch(()=>false);}
   function thumbnail(canvas){const out=document.createElement('canvas');const scale=Math.min(1,200/Math.max(canvas.width,canvas.height));out.width=Math.max(1,Math.round(canvas.width*scale));out.height=Math.max(1,Math.round(canvas.height*scale));out.getContext('2d').drawImage(canvas,0,0,out.width,out.height);return out.toDataURL('image/jpeg',.83);}
   function capture(favorite=false){
     if(restoreBusy||!opts.ready())return Promise.resolve(false);
     let item;try{item=opts.capture();if(!item)return Promise.resolve(false);const key=item.key;if(!favorite&&key===lastKey)return Promise.resolve(false);lastKey=key;item.thumb=thumbnail(item.canvas);}catch(e){if(favorite)opts.notify('Could not capture composition.');return Promise.resolve(false);}
     return enqueue(async()=>{
       const all=await read('cards');if(favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Export All Favorites, then purge or remove some favorites.');return false;}
+      if(favorite)await compactEmbedded(all);
       const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),card={id,thumb:item.thumb,label:item.label,created:Date.now(),favorite};
       const drop=all.filter(c=>!c.favorite).sort((a,b)=>b.created-a.created).slice(favorite?12:11).map(c=>c.id);
-      await write(card,item.payload,drop);
+      try{await write(card,item.payload,drop);}
+      catch(e){
+        if(!favorite||!quotaError(e))throw e;
+        // Only discard oldest expendable Recent entries on a genuine quota
+        // failure, never a protected favorite. Retry after each committed deletion.
+        const recent=all.filter(c=>!c.favorite).sort((a,b)=>a.created-b.created);
+        let saved=false;
+        for(const old of recent){
+          await write(null,undefined,[old.id]);
+          try{await write(card,item.payload,drop);saved=true;break;}
+          catch(err){if(!quotaError(err))throw err;}
+        }
+        if(!saved){await refresh();throw e;}
+      }
+      failed=false;
       if(favorite){opts.notify('Saved to Favorites');showFavorites=true;}
       await refresh();return true;
     },favorite);
@@ -4705,14 +4807,7 @@ function makeCompositionShelf(opts){
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
     archiveStatus(cards.length+' favorites exported. Save the file before purging.');opts.notify('Favorites backup ready');
   }
-  async function writeArchive(items,remove=[]){
-    const db=await open();return new Promise((resolve,reject)=>{
-      const tx=db.transaction(['cards','payloads'],'readwrite'),cs=tx.objectStore('cards'),ps=tx.objectStore('payloads');
-      for(const id of remove){cs.delete(id);ps.delete(id);}
-      for(const item of items){cs.put(item.card);ps.put(item.payload,item.card.id);}
-      tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||Error('Browser storage full; no changes saved'));
-    });
-  }
+  async function writeArchive(items,remove=[]){return writeRecords(items,remove);}
   async function importFavorites(items){
     const cards=await read('cards'),byId=new Map(cards.map(c=>[c.id,c]));
     const add=items.filter(x=>!byId.get(x.card.id)?.favorite);
@@ -4779,7 +4874,7 @@ function makeCompositionShelf(opts){
     if(!await confirmDestructive('Clear all '+cards.length+' favorites?','This permanently removes every saved favorite in this app. Recent history and your current artwork are preserved. Cancel and export a backup first if you want to restore them later.','Clear All Favorites')){
       archiveStatus('Clear cancelled. Favorites preserved.');return;
     }
-    await clearConfirmedFavorites(cards);showFavorites=true;
+    await clearConfirmedFavorites(cards);await writeRecords([],[]).catch(()=>{});showFavorites=true;
     archiveStatus('All '+cards.length+' favorites cleared. Recent history preserved.');
     opts.notify('Favorites cleared · Recent preserved');
   }
