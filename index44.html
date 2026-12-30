@@ -1875,9 +1875,7 @@ body[data-skin]:not(:has(#recordBtn.recording-active)) #explorerRecord:not(:disa
 body[data-skin] :is(#adeptWorkspace,#explorerPanel)[data-task="transfer"] #sendFourToLoomBtn:not(:disabled){
   background:var(--workflow-fill)!important;border-color:var(--workflow-fill)!important;color:var(--workflow-ink)!important;font-weight:700;
 }
-body[data-skin] :is(#adeptWorkspace,#explorerPanel)[data-task="transfer"] #sendToLoomBtn:not(:disabled){
-  background:var(--ctrl-bg)!important;border-color:var(--workflow-fill)!important;color:var(--workflow-fill)!important;
-}
+
 body[data-skin]:has(#recordBtn.recording-active) #explorerRecord{
   background:#701013!important;border-color:#ff6b6b!important;color:#fff!important;font-weight:700;
 }
@@ -1929,6 +1927,26 @@ dialog.task-picker-dialog::backdrop{background:#0008}
 .preview-pin-row .preview-share:disabled{opacity:.55;cursor:default}
 .preview-pin-row .preview-share:not(:disabled):hover{filter:brightness(1.1)}
 .preview-pin-row .preview-share:focus-visible{outline:2px solid var(--workflow-fill,#a4d4c9);outline-offset:2px}
+
+/* Aetheric Loom transfer actions share one fixed light-blue identity in every skin. */
+body[data-skin] {
+  --loom-send-fill:#a4d4c9;
+  --loom-send-ink:#142e29;
+}
+body[data-skin] :is(#sendToLoomBtn,#shelf-gallery-frame #shelf-send-collection,#shelf-grid .favorite-single-send,#quadSendOne,#quadSendFour,#videoModal #sendVideoToLoomBtn,.favorite-send-all,[data-send-all-favorites]){
+  background:var(--loom-send-fill)!important;
+  border-color:var(--loom-send-fill)!important;
+  color:var(--loom-send-ink)!important;
+  font-weight:700;
+  text-shadow:none;
+  box-shadow:none;
+}
+body[data-skin] :is(#sendToLoomBtn,#shelf-gallery-frame #shelf-send-collection,#shelf-grid .favorite-single-send,#quadSendOne,#quadSendFour,#videoModal #sendVideoToLoomBtn,.favorite-send-all,[data-send-all-favorites]):not(:disabled):hover{
+  filter:brightness(1.06);
+}
+body[data-skin] :is(#sendToLoomBtn,#shelf-gallery-frame #shelf-send-collection,#shelf-grid .favorite-single-send,#quadSendOne,#quadSendFour,#videoModal #sendVideoToLoomBtn,.favorite-send-all,[data-send-all-favorites]):focus-visible{
+  outline:2px solid var(--loom-send-fill);outline-offset:2px;
+}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
