@@ -1330,6 +1330,27 @@ dialog.task-picker-dialog::backdrop{background:#0008}
 .preview-pin-row .preview-share:disabled{opacity:.55;cursor:default}
 .preview-pin-row .preview-share:not(:disabled):hover{filter:brightness(1.1)}
 .preview-pin-row .preview-share:focus-visible{outline:2px solid var(--workflow-fill,#a4d4c9);outline-offset:2px}
+
+/* Clear task location: a compact banner above the currently selected controls. */
+body[data-skin] #explorerPanel .active-task-heading,
+body[data-skin] #adeptWorkspace .active-task-heading,
+body .panels-column .active-task-heading {
+  --task-heading-color:var(--mode-section-ink,var(--cyan,#a4d4c9));
+  box-sizing:border-box;display:block;width:100%;min-width:0;
+  margin:4px 0 2px;padding:9px 10px 10px;
+  font:750 clamp(16px,4.5vw,20px)/1.25 system-ui,sans-serif;
+  letter-spacing:0;text-transform:none;white-space:normal;overflow-wrap:anywhere;
+  color:var(--task-heading-color);
+  background:color-mix(in srgb,var(--task-heading-color) 10%,var(--panel-bg,var(--bg-surface,#202426)));
+  border:1px solid color-mix(in srgb,var(--task-heading-color) 32%,var(--border-subtle,var(--border,#424849)));
+  border-bottom:2px solid var(--task-heading-color);border-radius:7px;
+}
+body[data-skin] #explorerPanel .active-task-heading[data-tone="create"],
+body[data-skin] #adeptWorkspace .active-task-heading[data-tone="create"],
+body .panels-column .active-task-heading[data-tone="create"]{--task-heading-color:var(--studio-gold,var(--gold,#dfb678))}
+body[data-skin] #explorerPanel .active-task-heading[data-tone="share"],
+body[data-skin] #adeptWorkspace .active-task-heading[data-tone="share"],
+body .panels-column .active-task-heading[data-tone="share"]{--task-heading-color:var(--workflow-fill,#a4d4c9)}
 </style>
 </head>
 <body class="creator-expanded">
@@ -1426,6 +1447,7 @@ dialog.task-picker-dialog::backdrop{background:#0008}
 <optgroup label="Revisit" data-tone="neutral"><option value="history">View Favorites &amp; History</option><option value="presets">Load Saved Settings</option><option value="sources">View Imported Content</option></optgroup>
 <optgroup label="Share &amp; Export" data-tone="share"><option value="record">Record a Video</option><option value="export">Save &amp; Back Up</option></optgroup>
 </select></div>
+        <h2 id="loomTaskHeading" class="active-task-heading" data-tone="create" aria-live="polite" aria-atomic="true">Add Content Below</h2>
         <!-- Dedicated slice pattern chooser -->
         <section class="tab-panel" id="panel-slice">
           <details class="glass-group compact-disclosure" id="slicePatternsDetails" open>
@@ -3160,7 +3182,7 @@ dialog.task-picker-dialog::backdrop{background:#0008}
           select.value="record";toast("Stop recording before switching tasks.");return;
         }
         const previous=state.tab;
-        state.tab=task;select.value=task;document.body.dataset.loomTask=task;
+        state.tab=task;select.value=task;document.body.dataset.loomTask=task;const heading=document.getElementById('loomTaskHeading'),option=select.selectedOptions[0];if(heading&&option){heading.textContent=option.textContent.trim()+' Below';heading.dataset.tone=option.parentElement.dataset.tone||'neutral';}
         const panels=["motion","effects","sound"].includes(task)?["fx"]:task==="slice"?["slice"]:["record","save","presets","export"].includes(task)?["export"]:[];
         document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",panels.includes(p.id.slice(6))));
         document.querySelectorAll("[data-loom-task]").forEach(el=>{el.hidden=!el.dataset.loomTask.split(" ").includes(task);});
