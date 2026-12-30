@@ -1253,6 +1253,30 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
 @media(max-width:899px){
  body.pinned-stage .canvas-frame,body.creator-expanded.pinned-stage .canvas-frame{width:min(calc(100vw - 24px),36dvh,300px);height:min(calc(100vw - 24px),36dvh,300px)}
 }
+
+/* Same workflow accent as Sigil Engine: mint advances, brass creates. */
+body{--workflow-fill:#a4d4c9;--workflow-ink:#142e29}
+body :is(#favorite-current,#load-transferred,#btn-open-gallery,#btn-png,#btn-save-preset,#shelf-export-all,#loomExportFavorites,#btn-import-json,#share-ready,#direct-handoff-retry):not(:disabled),
+body #btn-rec:not(:disabled):not(.recording),
+body.no-remix-media .add-content-panel .btn-act.import,
+body #transferred-favorites:not(:has(#load-transferred:not([hidden]))) #get-sigil-recent:not(:disabled){
+  background:var(--workflow-fill)!important;border-color:var(--workflow-fill)!important;
+  color:var(--workflow-ink)!important;text-shadow:none;box-shadow:none;font-weight:700;
+}
+/* As soon as designs are present, the next action is Add Selected to Remix. */
+body #transferred-favorites:has(#load-transferred:not([hidden])) #get-sigil-recent:not(:disabled){
+  background:var(--bg-input);border-color:var(--border);color:var(--text);font-weight:650;
+}
+body .loom-quick-actions #favorite-current:not(:disabled){min-height:40px}
+body .loom-quick-actions #btn-roll-nav:not(:disabled){min-height:40px}
+body #load-transferred{white-space:normal;text-wrap:balance;min-height:44px}
+body :is(#favorite-current,#load-transferred,#btn-open-gallery,#btn-png,#btn-save-preset,#shelf-export-all,#loomExportFavorites,#btn-import-json,#share-ready,#direct-handoff-retry):not(:disabled):hover{filter:brightness(1.06)}
+body .add-content-panel .btn-act.import:focus-visible{outline:2px solid var(--workflow-fill);outline-offset:3px}
+body.no-remix-media .loom-quick-actions :is(#favorite-current,#btn-roll-nav):disabled{
+  background:var(--bg-input);border:1px solid var(--border);color:var(--muted);opacity:.55;
+}
+/* Reset is destructive to the current effects, never styled as a forward action. */
+body .loom-quick-actions #btn-reset-sigil{background:transparent;border-color:#805d55;color:#e4b3ab}
 </style>
 </head>
 <body class="creator-expanded">
@@ -1450,7 +1474,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
           <p class="ui-guidance" id="transferred-help">Choose saved designs to add to your remix. Your gallery stays intact.</p>
           <div class="transferred-actions transferred-import"><button id="get-sigil-recent" class="pill-btn" type="button">Get Recent</button><button id="get-sigil-favorites" class="pill-btn" type="button">Get Favorites</button></div>
           <div class="transferred-actions" id="transferred-selection-tools" hidden><button id="select-all-transferred" class="pill-btn" type="button">Select All (up to 12)</button><button id="clear-transferred-selection" class="pill-btn" type="button">Clear Selection</button></div>
-          <button id="load-transferred" class="btn-export primary" type="button" disabled hidden>Load Selected</button>
+          <button id="load-transferred" class="btn-export primary" type="button" disabled hidden>Add Selected to Remix</button>
           <details class="glass-group compact-disclosure gallery-tools"><summary>Manage gallery</summary><div class="details-body gallery-management"><button id="btn-view-active" class="pill-btn" type="button">View Imported Content</button><button id="clear-sigil-gallery" class="pill-btn" type="button" disabled>Clear Gallery…</button></div></details>
           <p id="transferred-status" role="status" aria-live="polite" hidden></p>
           <div id="transferred-gallery" class="transferred-gallery" aria-label="Transferred Sigil thumbnails"></div>
@@ -1610,7 +1634,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
           <div class="glass-group" data-loom-task="export">
             <div class="card-header"><span class="card-title">Save artwork</span></div>
             <button id="btn-png" class="btn-export emerald" type="button">Save Image (PNG)</button>
-            <details class="glass-group compact-disclosure"><summary>Save preset</summary><div class="details-body"><div class="preset-name-row row-flex"><input id="preset-name" class="text-input" type="text" placeholder="Preset name…" /><button id="btn-save-preset" class="btn-export primary" type="button">Save</button></div></div></details>
+            <details class="glass-group compact-disclosure"><summary>Save preset</summary><div class="details-body"><div class="preset-name-row row-flex"><input id="preset-name" class="text-input" type="text" placeholder="Preset name…" /><button id="btn-save-preset" class="btn-export primary" type="button">Save Preset</button></div></div></details>
           </div>
           <details class="glass-group compact-disclosure" data-loom-task="export"><summary>Back up settings &amp; favorites</summary><div class="details-body">
             <button id="btn-export-json" class="btn-export" type="button">Export Preset Library</button>
@@ -1619,7 +1643,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
           </div></details>
           <div class="glass-group" data-loom-task="presets">
             <div class="card-header"><span class="card-title">Load presets</span></div>
-            <button id="btn-import-json" class="btn-export" type="button">Import JSON</button>
+            <button id="btn-import-json" class="btn-export" type="button">Import Presets</button>
             <input id="loom-preset-input" type="file" accept=".json,application/json" class="sr-file-input" />
             <div id="lib-list" class="lib-list"></div>
           </div>
@@ -3043,7 +3067,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
           `<div class="lib-item">
             <span><strong>${escapePresetText(p.name)}</strong> · ${escapePresetText(p.sliceMode)} · ${escapePresetText(p.tempo)}×</span>
             <div class="lib-item-actions">
-              <button class="pill-btn" type="button" data-load="${i}" style="min-height:26px;padding:0 8px;">Load</button>
+              <button class="pill-btn" type="button" data-load="${i}" style="min-height:32px;padding:0 8px;">Apply</button>
               <button class="pill-btn" type="button" data-dlj="${i}" style="min-height:26px;padding:0 7px;">↓</button>
               <button class="pill-btn" type="button" data-rm="${i}" style="min-height:26px;padding:0 7px;">×</button>
             </div>
@@ -3758,7 +3782,7 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
         const grid=byId("transferred-gallery");if(!grid||state.tab!=="sigilFavorites"||!byId("transferred-favorites").open)return;
         selectedFavorites=new Set([...selectedFavorites].filter(id=>transferredFavorites.some(item=>item.id===id)));
         setText("transferred-count",selectedFavorites.size+" / "+MAX_SLOTS+" selected");
-        setText("load-transferred",selectedFavorites.size?"Load "+selectedFavorites.size+" Selected":"Load Selected");
+        setText("load-transferred",selectedFavorites.size?"Add "+selectedFavorites.size+" Selected to Remix":"Add Selected to Remix");
         const busy=loadingFavorites||fetchingGallery||clearingGallery;
         byId("get-sigil-favorites").disabled=busy||recovering;
         byId("get-sigil-recent").disabled=busy||recovering;
