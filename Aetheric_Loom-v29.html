@@ -1230,6 +1230,17 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
 #quick-share-dialog #share-ready{background:#a4d4c9;color:#142e29}
 #quick-share-dialog #share-close{grid-column:1/-1;background:transparent;color:#b9bfbc;border-color:#424849}
 #quick-share-dialog button[hidden]{display:none!important}
+/* Only creative actions occupy the primary row; transport is in View & Settings. */
+.loom-quick-actions #favorite-current{grid-column:span 4}
+.loom-quick-actions #btn-undo{grid-column:span 3}
+.loom-quick-actions #btn-roll-nav{grid-column:span 5}
+.view-settings-panel #btn-play.active-gold{background:#493130;color:#f2d9d6}
+/* Keep the two navigation actions aligned on a single row. */
+.companion-nav.top-actions-bar>.companion-return{height:40px;min-height:40px;min-width:0;white-space:nowrap;padding:4px 6px;font-size:clamp(11px,3.1vw,13px);font-weight:600}
+.preview-import-actions{display:flex;align-items:center;margin:0 12px 6px;min-width:0}
+.preview-import-actions>.btn-act.import,body.creator-expanded .preview-import-actions>.btn-act.import{height:36px;min-height:36px;font-size:clamp(11px,3.1vw,13px);border-radius:6px;font-weight:650}
+@media(max-width:899px){body.creator-expanded .preview-import-actions{margin:0 10px 4px}body.creator-expanded .preview-import-actions>.btn-act.import{height:32px;min-height:32px}}
+@media(max-width:340px){.companion-nav.top-actions-bar>.companion-return{font-size:10.5px;padding-inline:3px}}
 </style>
 </head>
 <body class="pinned-stage creator-expanded">
@@ -1259,17 +1270,12 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
     </header>
     <div id="direct-handoff-status" role="status" aria-live="polite"><div id="direct-handoff-message"></div><button id="direct-handoff-retry" type="button" hidden>Retry transfer</button><button id="direct-handoff-dismiss" type="button" hidden>Dismiss</button></div>
     <dialog id="direct-handoff-choice" aria-labelledby="direct-handoff-title"><h2 id="direct-handoff-title">Choose a source</h2><p id="direct-handoff-instruction" class="ui-guidance"></p><div class="handoff-options" id="direct-handoff-options"></div></dialog>
-    <nav class="companion-nav" aria-label="Companion instrument">
+    <!-- Compact navigation and view controls share one sticky row. -->
+    <nav class="companion-nav top-actions-bar" aria-label="Companion instrument and view settings">
       <a id="return-to-sigil" class="companion-return" href="./index44.html?v=46" target="_self">Open Sigil Engine</a>
-    </nav>
-
-    <!-- 2. Compact primary action bar -->
-    <nav class="top-actions-bar" aria-label="Primary actions">
-      <label class="btn-act import" for="multi-file-input" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('multi-file-input').click();}">Import media</label>
-      <input id="multi-file-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" multiple />
-      <input id="single-slot-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" />
       <button id="btn-view-settings" class="btn-act" type="button" aria-expanded="false" aria-controls="view-settings-panel">View &amp; Settings</button>
       <div id="view-settings-panel" class="view-settings-panel" role="group" aria-label="View and settings" hidden>
+        <button id="btn-play" class="btn-act transport-action" type="button">❚❚ Pause</button>
         <button id="btn-creator" class="btn-act active-gold" type="button" aria-pressed="false" title="Enlarge the artwork preview">Enlarge view</button>
         <button id="btn-pin" class="btn-act active-emerald" type="button" aria-pressed="true" title="Keep the canvas visible while scrolling">Pin: ON</button>
         <button id="btn-audio-top" class="btn-act" type="button" aria-pressed="false">Audio: OFF</button>
@@ -1308,10 +1314,16 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           <span id="diag-fps" class="diag-fps">60 FPS</span>
         </div>
 
+        <!-- Import remains immediately below the preview and diagnostics. -->
+        <div class="preview-import-actions">
+      <label class="btn-act import" for="multi-file-input" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('multi-file-input').click();}">Import media</label>
+      <input id="multi-file-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" multiple />
+      <input id="single-slot-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" />
+        </div>
+
         <!-- 5. Roll, Undo and Tab Navigation -->
         <div class="tabs loom-quick-actions" role="group" aria-label="Creative actions">
           <button id="favorite-current" class="tab-btn quick-favorite" type="button">☆ Favorite</button>
-          <button id="btn-play" class="tab-btn transport-action" type="button">❚❚ Pause</button>
           <button id="btn-undo" class="tab-btn" type="button" disabled>Undo</button>
           <button id="btn-roll-nav" class="tab-btn roll-tab" type="button">Roll</button>
           <label class="variation-control roll-mode-control" for="variation-level">Roll mode <select id="variation-level" aria-label="Roll variation mode"><option value="1">Subtle</option><option value="2" selected>Balanced</option><option value="3">Radical</option><option value="4">Favorite-Inspired</option></select></label>
@@ -4715,10 +4727,10 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           clearInterval(recTimer);byId("loom-rec-duration").disabled=false;badge.classList.remove("active");btn.classList.remove("recording");btn.textContent="Record video";
           quickRecording=false;share.textContent="Share 5s";share.disabled=!mediaAvailable();
           if(stream)stream.getTracks().forEach(track=>track.stop());recCanvas.remove();recCanvas.width=recCanvas.height=1;
-          if(restorePause&&state.playing)byId("btn-play").click();
+          if(restorePause&&state.playing)setLoomPlayback(false);
         }
         try{
-          if(quick){showQuickDialog();if(restorePause)byId("btn-play").click();quickRecording=true;share.textContent="Recording…";}
+          if(quick){showQuickDialog();if(restorePause)setLoomPlayback(true);quickRecording=true;share.textContent="Recording…";}
           const ratio=quick?Math.min(1,720/Math.max(mainCanvas.width,mainCanvas.height)):1;
           recCanvas.width=quick?Math.max(2,Math.floor(mainCanvas.width*ratio/2)*2):mainCanvas.width;recCanvas.height=quick?Math.max(2,Math.floor(mainCanvas.height*ratio/2)*2):mainCanvas.height;
           if(quick){recCanvas.style.cssText="position:fixed;left:-10000px;top:0;pointer-events:none";document.body.append(recCanvas);}
