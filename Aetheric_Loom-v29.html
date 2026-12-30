@@ -1391,11 +1391,6 @@ body .add-content-panel .btn-act.import{justify-content:center;text-align:center
 body #shelf-import-all:not(:disabled){background:var(--workflow-fill);border-color:var(--workflow-fill);color:var(--workflow-ink);font-weight:700}
 #import-favorites-status[hidden]{display:none!important}
 .transferred-card[data-loaded="true"]{opacity:.64;cursor:default}
-body[data-focus-area="panels"] :is(.loom-quick-actions,.diag-bar,.preview-pin-row,.top-actions-bar){opacity:.72}
-body[data-focus-area="stage"] .panels-column{opacity:.72}
-.loom-quick-actions,.diag-bar,.preview-pin-row,.top-actions-bar,.panels-column{transition:opacity .2s ease}
-body[data-focus-area] :is(.loom-quick-actions,.diag-bar,.preview-pin-row,.top-actions-bar,.panels-column):focus-within{opacity:1}
-@media(prefers-reduced-motion:reduce){.loom-quick-actions,.diag-bar,.preview-pin-row,.top-actions-bar,.panels-column{transition:none}}
 
 .loom-skin-control{display:grid;gap:5px;padding:8px 11px;color:var(--text);font:550 13px var(--font-sans)}
 .loom-skin-control select{width:100%;min-height:36px;background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 7px}
@@ -1407,6 +1402,11 @@ body[data-ui-skin]:not([data-ui-skin="gallery"]){background:var(--bg-root);--wor
 body[data-ui-skin]:not([data-ui-skin="gallery"]) .loom-intent-control{background:var(--bg-surface);border-color:var(--cyan);color:var(--cyan)}
 body[data-ui-skin]:not([data-ui-skin="gallery"]) .task-picker-trigger{background:var(--bg-elevated);border-color:var(--cyan)}
 body[data-ui-skin]:not([data-ui-skin="gallery"]) #btn-roll-nav:not(:disabled){background:var(--gold);border-color:var(--gold);color:#211d16}
+
+/* Shared contextual focus: fade inactive UI only, never the artwork. */
+.ux-focus-region{transition:opacity 320ms cubic-bezier(.22,.61,.36,1)}
+.ux-focus-region.ux-focus-dim{opacity:.62}
+@media(prefers-reduced-motion:reduce){.ux-focus-region{transition:none!important}}
 </style>
 </head>
 <body class="creator-expanded">
@@ -5622,7 +5622,38 @@ function makeCompositionShelf(opts){
 })();
 </script>
 <script>
-(function(){function focusArea(e){if(e.target.closest('.panels-column'))document.body.dataset.focusArea='panels';else if(e.target.closest('.stage-column,.top-actions-bar'))document.body.dataset.focusArea='stage';}document.addEventListener('pointerdown',focusArea,true);document.addEventListener('focusin',focusArea,true);})();
+
+</script>
+
+<script>
+(function(){
+  const zones=".brand-header,.top-actions-bar,.preview-pin-row,.diag-bar,.loom-quick-actions,.panels-column,.loom-intent-control,.panels-column > .tab-panel,.panels-column .glass-group,.panels-column .add-content-panel,#composition-tools,#composition-tools details";
+  const artwork="#canvas-frame", resetSelector=".task-picker-trigger,.task-picker-native,dialog,[role=dialog]";
+  const regions=()=>Array.from(document.querySelectorAll(zones));
+  function clearFocus(){for(const el of regions()){el.classList.add('ux-focus-region');el.classList.remove('ux-focus-dim');}}
+  function updateFocus(e){
+    const target=e.target instanceof Element?e.target:null;
+    if(!target||target.closest(resetSelector)){clearFocus();return;}
+    const art=!!target.closest(artwork), active=art?null:target.closest(zones);
+    if(!art&&!active){clearFocus();return;}
+    const marked=new Set();
+    for(const el of regions()){
+      el.classList.add('ux-focus-region');
+      // Only the outermost unrelated region fades; never compound nested opacity.
+      const related=active&&(el===active||el.contains(active)||active.contains(el));
+      let parent=el.parentElement, inherited=false;
+      while(parent){if(marked.has(parent)){inherited=true;break;}parent=parent.parentElement;}
+      const dim=!related&&!inherited&&!el.matches('.active-task-heading')&&!(el.matches('.preview-pin-row')&&el.querySelector('#stopRecordingQuick')?.getClientRects().length);
+      el.classList.toggle('ux-focus-dim',dim);
+      if(dim)marked.add(el);
+    }
+  }
+  clearFocus();
+  document.addEventListener('pointerdown',updateFocus,true);
+  document.addEventListener('focusin',updateFocus,true);
+  const observer=new MutationObserver(clearFocus);
+  document.querySelectorAll("body").forEach(el=>observer.observe(el,{attributes:true,attributeFilter:["data-loom-task"]}));
+})();
 </script>
 </body>
 </html>
