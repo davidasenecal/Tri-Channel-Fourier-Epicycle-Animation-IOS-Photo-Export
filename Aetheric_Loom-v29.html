@@ -3763,7 +3763,7 @@ body .loom-quick-actions #btn-reset-sigil{background:transparent;border-color:#8
           const items=await handoffTimeout(readSigilCollection(collection),15000,"Sigil gallery is slow to open. Try again.");
           if(!items.length){favoritesStatus("No "+name+" saved in this browser. Open Sigil Engine and save or generate a design first.");return;}
           await mergeTransferredFavorites(items,true);
-          favoritesStatus(items.length+" "+name+" available. Tap thumbnails, then Load Selected.");
+          favoritesStatus(items.length+" "+name+" available. Tap thumbnails, then Add Selected to Remix.");
         }catch(e){favoritesStatus(e.message||"Could not read Sigil Engine gallery. Use Send All in Sigil Engine instead.");}
         finally{fetchingGallery=false;renderTransferredFavorites();}
       }
@@ -3782,7 +3782,7 @@ body .loom-quick-actions #btn-reset-sigil{background:transparent;border-color:#8
         const grid=byId("transferred-gallery");if(!grid||state.tab!=="sigilFavorites"||!byId("transferred-favorites").open)return;
         selectedFavorites=new Set([...selectedFavorites].filter(id=>transferredFavorites.some(item=>item.id===id)));
         setText("transferred-count",selectedFavorites.size+" / "+MAX_SLOTS+" selected");
-        setText("load-transferred",selectedFavorites.size?"Add "+selectedFavorites.size+" Selected to Remix":"Add Selected to Remix");
+        setText("load-transferred",selectedFavorites.size?"Add "+selectedFavorites.size+" Sigil"+(selectedFavorites.size===1?"":"s")+" to Remix":"Add Selected to Remix");
         const busy=loadingFavorites||fetchingGallery||clearingGallery;
         byId("get-sigil-favorites").disabled=busy||recovering;
         byId("get-sigil-recent").disabled=busy||recovering;
@@ -3898,8 +3898,8 @@ body .loom-quick-actions #btn-reset-sigil{background:transparent;border-color:#8
               catch(e){
                 // The complete incoming collection is already safely in the gallery.
                 selectedFavorites=new Set(packet.favorites.slice(0,MAX_SLOTS).map(item=>item.id));
-                favoritesStatus("Designs received. Automatic preview could not load: "+(e.message||"try Load Selected")+".");
-                await finishURL();toast("Gallery saved · Tap Load Selected to retry");return;
+                favoritesStatus("Designs received. Automatic preview could not load: "+(e.message||"try Add Selected to Remix")+".");
+                await finishURL();toast("Gallery saved · Tap Add Selected to Remix to retry");return;
               }
               selectedFavorites=new Set(result.pending.slice(0,MAX_SLOTS).map(item=>item.id));
               const n=result.targets.length,remaining=result.pending.length;
