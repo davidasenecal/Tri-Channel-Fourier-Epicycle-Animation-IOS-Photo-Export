@@ -1378,6 +1378,35 @@ body #transferred-favorites:not(:has(#load-transferred:not([hidden]))) .transfer
   border-color:var(--cross-app-fill)!important;font-weight:750;
 }
 body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil-favorites):focus-visible{outline:2px solid var(--cross-app-fill);outline-offset:2px}
+
+/* One clear import area and quiet focus hierarchy. */
+body .add-content-panel .btn-act.import{justify-content:center;text-align:center}
+#transferred-favorites>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:center;position:relative;gap:4px}
+#transferred-favorites>summary span:first-child{grid-column:1/-1;grid-row:1;text-align:center;padding-inline:22px}
+#transferred-favorites>summary #transferred-count{grid-column:1/-1;grid-row:2;justify-self:center;margin:0;font-size:11px}
+#transferred-favorites>summary::after{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+#transferred-favorites:not([open])>summary #transferred-count{display:none}
+#shelf-backup-tools .shelf-backup-actions{grid-template-columns:1fr}
+#import-settings-panel .btn-export{width:100%;min-height:42px}
+body #shelf-import-all:not(:disabled){background:var(--workflow-fill);border-color:var(--workflow-fill);color:var(--workflow-ink);font-weight:700}
+#import-favorites-status[hidden]{display:none!important}
+.transferred-card[data-loaded="true"]{opacity:.64;cursor:default}
+body[data-focus-area="panels"] :is(.loom-quick-actions,.diag-bar,.preview-pin-row,.top-actions-bar){opacity:.72}
+body[data-focus-area="stage"] .panels-column{opacity:.72}
+.loom-quick-actions,.diag-bar,.preview-pin-row,.top-actions-bar,.panels-column{transition:opacity .2s ease}
+body[data-focus-area] :is(.loom-quick-actions,.diag-bar,.preview-pin-row,.top-actions-bar,.panels-column):focus-within{opacity:1}
+@media(prefers-reduced-motion:reduce){.loom-quick-actions,.diag-bar,.preview-pin-row,.top-actions-bar,.panels-column{transition:none}}
+
+.loom-skin-control{display:grid;gap:5px;padding:8px 11px;color:var(--text);font:550 13px var(--font-sans)}
+.loom-skin-control select{width:100%;min-height:36px;background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 7px}
+body[data-ui-skin="teal"]{--bg-root:#142321;--bg-surface:#1a2e2b;--bg-panel:#233a35;--bg-elevated:#2b433e;--bg-input:#172825;--border:#456b61;--cyan:#9bd3ca;--gold:#d5bf91;--workflow-fill:#9bd3ca}
+body[data-ui-skin="oxblood"]{--bg-root:#25191b;--bg-surface:#322226;--bg-panel:#3b282c;--bg-elevated:#493338;--bg-input:#291d20;--border:#765157;--cyan:#e5b5a7;--gold:#e4b986;--workflow-fill:#e5b5a7}
+body[data-ui-skin="indigo"]{--bg-root:#1a1d30;--bg-surface:#22283d;--bg-panel:#2c324a;--bg-elevated:#343c57;--bg-input:#1b2235;--border:#505c85;--cyan:#b4c9ff;--gold:#d1b9ef;--workflow-fill:#b4c9ff}
+body[data-ui-skin="sage"]{--bg-root:#1b251d;--bg-surface:#263228;--bg-panel:#303e31;--bg-elevated:#394838;--bg-input:#222b22;--border:#58745b;--cyan:#9ed1af;--gold:#d5c68f;--workflow-fill:#9ed1af}
+body[data-ui-skin]:not([data-ui-skin="gallery"]){background:var(--bg-root);--workflow-ink:#182522}
+body[data-ui-skin]:not([data-ui-skin="gallery"]) .loom-intent-control{background:var(--bg-surface);border-color:var(--cyan);color:var(--cyan)}
+body[data-ui-skin]:not([data-ui-skin="gallery"]) .task-picker-trigger{background:var(--bg-elevated);border-color:var(--cyan)}
+body[data-ui-skin]:not([data-ui-skin="gallery"]) #btn-roll-nav:not(:disabled){background:var(--gold);border-color:var(--gold);color:#211d16}
 </style>
 </head>
 <body class="creator-expanded">
@@ -1416,7 +1445,7 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
         <button id="btn-creator" class="btn-act active-gold" type="button" aria-pressed="false" title="Enlarge the artwork preview">Enlarge view</button>
         
         <button id="btn-audio-top" class="btn-act" type="button" aria-pressed="false">Audio: OFF</button>
-        <button id="btn-demos" class="btn-act" title="Demo sources are used only when no media is imported" type="button" aria-pressed="false">Demos: OFF</button>
+        <button id="btn-demos" class="btn-act" title="Demo sources are used only when no media is imported" type="button" aria-pressed="false">Demos: OFF</button><label class="loom-skin-control">Interface color<select id="loom-skin" aria-label="Interface color"><option value="gallery">Gallery</option><option value="teal">Teal</option><option value="oxblood">Oxblood</option><option value="indigo">Indigo</option><option value="sage">Sage</option></select></label>
       </div>
     </nav>
 
@@ -1460,7 +1489,7 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
           <label class="variation-control roll-mode-control" for="variation-level">Roll mode <select id="variation-level" aria-label="Roll variation mode"><option value="1">Subtle</option><option value="2" selected>Balanced</option><option value="3">Radical</option><option value="4">Favorite-Inspired</option></select></label>
           <button id="btn-favorites-shortcut" class="tab-btn" type="button" aria-controls="composition-shelf" aria-expanded="false" data-count="0/24">View Favorites (0/24)</button>
           <button id="btn-reset-sigil" class="tab-btn" type="button" title="Reset all visual and motion effects without removing imported media" disabled>Reset Sigil</button>
-          <button id="btn-roll-locks" class="tab-btn" type="button" aria-controls="roll-locks-panel" aria-expanded="false" hidden>View Roll Locks</button>
+          <button id="btn-roll-locks" class="tab-btn" type="button" aria-pressed="false" hidden>Remove Locks</button>
         </div>
       </div>
 
@@ -1470,8 +1499,8 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
       <input id="single-slot-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" />
         <div class="loom-intent-control"><span>I want to…</span>
           <select id="loomTask" data-grouped-task aria-label="I want to">
-<optgroup label="Create &amp; Refine" data-tone="create"><option value="sigilFavorites" selected>Add Content</option><option value="roll">Remix &amp; Adjust</option><option value="color">Adjust Color &amp; Contrast</option><option value="motion">Change Motion</option><option value="slice">Change Slice Pattern</option><option value="effects">Apply Live Effects</option><option value="sound">Adjust Sound</option></optgroup>
-<optgroup label="Revisit" data-tone="neutral"><option value="history">View Favorites &amp; History</option><option value="presets">Load Saved Settings</option><option value="sources">View Imported Content</option></optgroup>
+<optgroup label="Create &amp; Refine" data-tone="create"><option value="sigilFavorites" selected>Add &amp; Import Content</option><option value="roll">Remix &amp; Adjust</option><option value="color">Adjust Color &amp; Contrast</option><option value="motion">Change Motion</option><option value="slice">Change Slice Pattern</option><option value="effects">Apply Live Effects</option><option value="sound">Adjust Sound</option></optgroup>
+<optgroup label="Revisit" data-tone="neutral"><option value="history">View Favorites &amp; History</option><option value="sources">View Imported Content</option></optgroup>
 <optgroup label="Share &amp; Export" data-tone="share"><option value="record">Record a Video</option><option value="export">Save &amp; Back Up</option></optgroup>
 </select></div>
         <h2 id="loomTaskHeading" class="active-task-heading" data-tone="create" aria-live="polite" aria-atomic="true">Add Content Below</h2>
@@ -1555,7 +1584,7 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
           </div>
         </details>
         <div class="add-content-panel" data-loom-task="sigilFavorites" hidden>
-          <p class="ui-guidance">Add content using one of the methods below. Then tap Roll to make something new!</p>
+          
       <label class="btn-act import" for="multi-file-input" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('multi-file-input').click();}">Import Photos or Videos</label>
         </div>
         <details id="transferred-favorites" class="glass-group compact-disclosure transferred-favorites" data-loom-task="sigilFavorites" hidden>
@@ -1570,6 +1599,15 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
           <div id="transferred-gallery" class="transferred-gallery" aria-label="Transferred Sigil thumbnails"></div>
           </div>
         </details>
+        <details id="import-settings-panel" class="glass-group compact-disclosure" data-loom-task="sigilFavorites" hidden>
+          <summary>Import Settings &amp; Favorites</summary><div class="details-body">
+            <button id="btn-import-json" class="btn-export" type="button">Import Presets</button>
+            <input id="loom-preset-input" type="file" accept=".json,application/json" class="sr-file-input" />
+            <button id="shelf-import-all" class="btn-export" type="button">Import Favorites Backup</button>
+            <input id="shelf-backup-file" type="file" hidden>
+            <p id="import-favorites-status" role="status" aria-live="polite" hidden></p>
+            <details class="glass-group compact-disclosure"><summary>Apply Saved Preset</summary><div class="details-body"><div id="lib-list" class="lib-list"></div></div></details>
+          </div></details>
         <details id="active-sources-panel" class="glass-group" data-loom-task="sources" hidden>
           <summary><span>Imported Content</span><span id="sources-count" class="card-meta" aria-live="polite">0/12</span></summary>
           <div class="details-body">
@@ -1582,14 +1620,13 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
         </details>
         <div id="composition-tools" class="composition-tools" data-loom-task="history">
     <details id="composition-shelf">
-      <summary><span>Composition history</span><span id="shelf-count" style="margin-left:auto;color:#b9bfbc;font-size:12px"></span></summary>
+      <summary><span>Favorites &amp; History</span><span id="shelf-count" style="margin-left:auto;color:#b9bfbc;font-size:12px"></span></summary>
       <div class="shelf-body">
         <div class="shelf-tabs" role="group" aria-label="Composition collection"><button id="shelf-recent" type="button" aria-pressed="false">Recent</button><button id="shelf-favorites" type="button" aria-pressed="true">Favorites</button></div>
         <div class="shelf-clear-actions" role="group" aria-label="Clear composition collections"><button id="shelf-clear-recent" type="button" disabled>Clear Recent</button><button id="shelf-clear-all" type="button" disabled>Clear Favorites</button></div>
         <div id="shelf-backup-tools" class="shelf-backup-tools" hidden><details class="glass-group compact-disclosure"><summary>Manage favorites</summary><div class="details-body">
-          <div class="shelf-backup-actions"><button id="shelf-export-all" data-favorites-export type="button" disabled>Export All Favorites</button><button id="shelf-import-all" type="button">Import Favorites</button></div>
+          <div class="shelf-backup-actions"><button id="shelf-export-all" data-favorites-export type="button" disabled>Export All Favorites</button></div>
           <button id="shelf-purge-all" class="shelf-purge" type="button">Purge Favorites…</button>
-          <input id="shelf-backup-file" type="file" hidden>
           <p id="shelf-backup-status" role="status" aria-live="polite" hidden></p></div></details>
         </div>
         <div id="shelf-grid" class="shelf-grid" aria-live="polite"></div>
@@ -1651,6 +1688,7 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
               <button class="dj-pad" type="button" data-pad="echo"><span>Ghost Echo</span><small>Drifting doubles</small></button>
               <button class="dj-pad" type="button" data-pad="orbit"><span>Orbit Fold</span><small>Spinning symmetry</small></button>
               <button class="dj-pad" type="button" data-pad="lens"><span>Liquid Glass</span><small>Moving lenses</small></button>
+              <button class="dj-pad" type="button" data-pad="silk"><span>Silk Current</span><small>Flowing bands</small></button><button class="dj-pad" type="button" data-pad="halo"><span>Prismatic Halo</span><small>Orbiting reflections</small></button>
             </div>
             <div class="row-flex">
               <button id="btn-latch" class="pill-btn" type="button" style="flex:1;">Latch Mode: OFF</button>
@@ -1731,12 +1769,7 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
             <button id="loomExportFavorites" class="btn-export favorites-export-shortcut" data-favorites-export type="button" disabled>Export All Favorites</button>
             <p class="favorites-export-status" data-favorites-export-status role="status" aria-live="polite" hidden></p>
           </div></details>
-          <div class="glass-group" data-loom-task="presets">
-            <div class="card-header"><span class="card-title">Load presets</span></div>
-            <button id="btn-import-json" class="btn-export" type="button">Import Presets</button>
-            <input id="loom-preset-input" type="file" accept=".json,application/json" class="sr-file-input" />
-            <div id="lib-list" class="lib-list"></div>
-          </div>
+
         </section>
       </div>
     </div>
@@ -1801,7 +1834,7 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
         try { saved = JSON.parse(localStorage.getItem(ROLL_LOCK_KEY) || "{}") || {}; } catch (_) {}
         return Object.fromEntries(Object.keys(ROLL_GROUPS).map(key => [key, saved[key] === true]));
       }
-      const PAD_KEYS=["aurora","mirror","uvjolt","slotwhip","chromatic","reverse","prism","negative","ripple","echo","orbit","lens"];
+      const PAD_KEYS=["aurora","mirror","uvjolt","slotwhip","chromatic","reverse","prism","negative","ripple","echo","orbit","lens","silk","halo"];
       const normalizePads=(p={})=>Object.fromEntries(PAD_KEYS.map(k=>[k,Boolean(p?.[k])]));
       const state = {
         playing: true,
@@ -2830,6 +2863,18 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
         }
         c.restore();
       }
+      function applySilkCurrent(s,t){
+        copyEffectFrame(s);const c=mainCtx,n=18,h=s/n;
+        c.save();c.globalCompositeOperation="source-over";
+        for(let i=0;i<n;i++){const y=i*h,shift=Math.sin(i*.7+t*1.2)*s*.035;c.drawImage(chromaCanvas,0,y,s,h,shift,y,s,h+.5);}
+        c.restore();
+      }
+      function applyPrismaticHalo(s,t){
+        copyEffectFrame(s);const c=mainCtx,r=s*.5;
+        c.save();c.globalCompositeOperation="screen";
+        for(let i=0;i<3;i++){c.save();c.translate(r,r);c.rotate(Math.sin(t*.6+i*2.094)*.22);const z=1.035+i*.045;c.globalAlpha=.18;c.drawImage(chromaCanvas,-r*z,-r*z,s*z,s*z);c.restore();}
+        c.restore();
+      }
       function applyLiveEffects(s,t,activeSources){
         if(!activeSources)return;
         if(state.pads.uvjolt&&state.sliceMode==="off")applyGravityRipple(s,t,true);
@@ -2841,7 +2886,7 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
         if(state.pads.chromatic)applyRGBSplit(s,t);
         if(state.pads.negative)applyNegativeDream(s,t);
         if(state.pads.prism)applyColorCycle(s,t);
-        if(state.pads.aurora)applyAuroraShimmer(s,t);
+        if(state.pads.aurora)applyAuroraShimmer(s,t);if(state.pads.silk)applySilkCurrent(s,t);if(state.pads.halo)applyPrismaticHalo(s,t);
       }
       function renderComposite() {
         const s = renderSize, cx = s / 2, cy = s / 2;
@@ -3202,7 +3247,7 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
       function setLoomTask(task,force=false){
         const select=byId("loomTask");
         if(task==="fx")task="sources";
-        if(task==="save")task="export";
+        if(task==="save")task="export";if(task==="presets")task="sigilFavorites";
         if(!LOOM_TASKS.includes(task))task="roll";
         if(!mediaAvailable()&&["roll","motion","color","slice","effects","record"].includes(task)&&!byId("btn-rec").classList.contains("recording"))task="sigilFavorites";
         if(!force&&byId("btn-rec").classList.contains("recording")&&task!=="record"){
@@ -3255,6 +3300,10 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
         button.setAttribute("aria-expanded",String(open));panel.hidden=!open;
         if(restoreFocus)button.focus({preventScroll:true});
       }
+      const skinKey="celestial_sigil_skin_v26",skin=byId("loom-skin");
+      function applyLoomSkin(value){const v=["gallery","teal","oxblood","indigo","sage"].includes(value)?value:"gallery";document.body.dataset.uiSkin=v;skin.value=v;try{localStorage.setItem(skinKey,v);}catch(_){}}
+      try{applyLoomSkin(localStorage.getItem(skinKey));}catch(_){applyLoomSkin("gallery");}
+      skin.addEventListener("change",()=>applyLoomSkin(skin.value));
       on("btn-view-settings","click",()=>setViewSettingsOpen(byId("view-settings-panel").hidden));
       on("view-settings-panel","click",e=>{if(e.target.closest("button"))setViewSettingsOpen(false,true);});
       document.addEventListener("pointerdown",e=>{
@@ -3755,6 +3804,13 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
       function validTransferredFavorite(item){
         return item&&typeof item.id==="string"&&/^[a-z0-9-]{1,100}$/i.test(item.id)&&typeof item.label==="string"&&item.label.length<=300&&Number.isFinite(item.created)&&typeof item.thumb==="string"&&item.thumb.length<=1000000&&/^data:image[/](jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(item.thumb)&&validHandoffEntry(item.entry);
       }
+      function galleryDesignKey(item){const e=item.entry;return JSON.stringify([e.state,e.segments,e.anchors,e.centroid,e.theme]);}
+      function uniqueGalleryItems(items){
+        const ids=new Map(),keys=new Map(),out=[];
+        for(const item of items){const key=galleryDesignKey(item),prior=ids.get(item.id)||keys.get(key);if(prior){prior.aliases=[...new Set([...(prior.aliases||[]),item.id,...(item.aliases||[])])].filter(id=>id!==prior.id);ids.set(item.id,prior);continue;}const copy={...item};out.push(copy);ids.set(item.id,copy);keys.set(key,copy);}
+        return out;
+      }
+      function canonicalGalleryItem(item){return transferredFavorites.find(x=>x.id===item.id||(x.aliases||[]).includes(item.id))||item;}
       async function readTransferredFavorites(){
         const db=await openSessionDB();
         return await new Promise((resolve,reject)=>{
@@ -3774,10 +3830,10 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
         const merged=await new Promise((resolve,reject)=>{
           const tx=db.transaction("session","readwrite"),store=tx.objectStore("session"),req=store.get(TRANSFERRED_KEY);
           let result=[];
-          req.onsuccess=()=>{const previous=Array.isArray(req.result)?req.result.filter(validTransferredFavorite):[];const byId=new Map(previous.map(item=>[item.id,item]));items.forEach(item=>byId.set(item.id,item));result=[...byId.values()].sort((a,b)=>b.created-a.created);store.put(result,TRANSFERRED_KEY);};
+          req.onsuccess=()=>{const previous=Array.isArray(req.result)?req.result.filter(validTransferredFavorite):[];result=uniqueGalleryItems([...previous,...items]).sort((a,b)=>b.created-a.created);store.put(result,TRANSFERRED_KEY);};
           tx.oncomplete=()=>resolve(result);tx.onerror=tx.onabort=()=>reject(tx.error||Error("Could not save transferred favorites"));
         });
-        transferredFavorites=merged;galleryReady=true;if(!preserveSelection)selectedFavorites.clear();renderTransferredFavorites();
+        transferredFavorites=merged;galleryReady=true;if(!preserveSelection)selectedFavorites.clear();renderTransferredFavorites();return uniqueGalleryItems(items.map(canonicalGalleryItem));
       }
       // Clear only the transferred-gallery record, never the active session or
       // the separate Sigil Engine and Loom favorites stores.
@@ -3861,7 +3917,7 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
       on("get-sigil-recent","click",()=>fetchSigilCollection("recent"));
       function favoritesStatus(message){const el=byId("transferred-status");el.textContent=message;el.hidden=!message;}
       function galleryLoadedSlots(id){
-        return state.slots.filter(slot=>slot.hasVideo&&(slot.galleryId===id||slot.name==="Sigil-Favorite-"+id+".png"));
+        const item=transferredFavorites.find(x=>x.id===id||(x.aliases||[]).includes(id));const ids=new Set([id,item?.id,...(item?.aliases||[])]);return state.slots.filter(slot=>slot.hasVideo&&(ids.has(slot.galleryId)||[...ids].some(i=>i&&slot.name==="Sigil-Favorite-"+i+".png")));
       }
       function updateGalleryCardLoaded(card){
         const slots=galleryLoadedSlots(card.dataset.favoriteId),badge=card.querySelector(".gallery-loaded-badge");
@@ -3870,7 +3926,7 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
       }
       function renderTransferredFavorites(){
         const grid=byId("transferred-gallery");if(!grid||state.tab!=="sigilFavorites"||!byId("transferred-favorites").open)return;
-        selectedFavorites=new Set([...selectedFavorites].filter(id=>transferredFavorites.some(item=>item.id===id)));
+        selectedFavorites=new Set([...selectedFavorites].filter(id=>transferredFavorites.some(item=>item.id===id)&&!galleryLoadedSlots(id).length));
         setText("transferred-count",selectedFavorites.size+" / "+MAX_SLOTS+" selected");
         setText("load-transferred",selectedFavorites.size?"Add "+selectedFavorites.size+" Sigil"+(selectedFavorites.size===1?"":"s")+" to Remix":"Add Selected to Remix");
         const busy=loadingFavorites||fetchingGallery||clearingGallery;
@@ -3886,14 +3942,14 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
         byId("clear-transferred-selection").disabled=busy||!selectedFavorites.size;
         const cards=[...grid.querySelectorAll(".transferred-card")];
         if(galleryReady&&cards.length===transferredFavorites.length&&cards.length&&cards.every((card,i)=>card.dataset.favoriteId===transferredFavorites[i].id)){
-          cards.forEach(card=>{card.disabled=busy;card.setAttribute("aria-pressed",String(selectedFavorites.has(card.dataset.favoriteId)));updateGalleryCardLoaded(card);});
+          cards.forEach(card=>{card.disabled=busy||galleryLoadedSlots(card.dataset.favoriteId).length>0;card.setAttribute("aria-pressed",String(selectedFavorites.has(card.dataset.favoriteId)));updateGalleryCardLoaded(card);});
           return;
         }
         grid.replaceChildren();
         if(!galleryReady){const p=document.createElement("p");p.textContent=recovering?"Saved gallery preserved in recovery mode. Reopen normally to use it.":"Loading saved favorites…";grid.append(p);return;}
         if(!transferredFavorites.length){const p=document.createElement("p");p.textContent="No designs in this gallery. Tap Get Recent or Get Favorites above.";grid.append(p);return;}
         for(const item of transferredFavorites){
-          const button=document.createElement("button");button.className="transferred-card";button.type="button";button.disabled=busy;button.dataset.favoriteId=item.id;
+          const button=document.createElement("button");button.className="transferred-card";button.type="button";button.disabled=busy||galleryLoadedSlots(item.id).length>0;button.dataset.favoriteId=item.id;
           button.setAttribute("aria-pressed",String(selectedFavorites.has(item.id)));
           button.setAttribute("aria-label","Select "+item.label+" · "+new Date(item.created).toLocaleString());
           const image=document.createElement("img");image.src=item.thumb;image.alt="";image.loading="lazy";image.decoding="async";
@@ -3901,13 +3957,13 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
           button.addEventListener("click",()=>{
             if(loadingFavorites||fetchingGallery||clearingGallery)return;
             if(selectedFavorites.has(item.id))selectedFavorites.delete(item.id);
-            else if(selectedFavorites.size<MAX_SLOTS)selectedFavorites.add(item.id);
+            else if(selectedFavorites.size<MAX_SLOTS&&!galleryLoadedSlots(item.id).length)selectedFavorites.add(item.id);
             else{favoritesStatus("12 selected. Deselect one to choose another.");return;}
             favoritesStatus("");renderTransferredFavorites();
           });grid.append(button);
         }
       }
-      on("select-all-transferred","click",()=>{if(clearingGallery)return;selectedFavorites=new Set(transferredFavorites.slice(0,MAX_SLOTS).map(item=>item.id));favoritesStatus("");renderTransferredFavorites();});
+      on("select-all-transferred","click",()=>{if(clearingGallery)return;selectedFavorites=new Set(transferredFavorites.filter(item=>!galleryLoadedSlots(item.id).length).slice(0,MAX_SLOTS).map(item=>item.id));favoritesStatus("");renderTransferredFavorites();});
       on("clear-transferred-selection","click",()=>{if(clearingGallery)return;selectedFavorites.clear();favoritesStatus("");renderTransferredFavorites();});
       // Shared gallery loader: decode every image and recheck the slot revisions
       // before making any changes. Automatic handoffs pass only vacant targets.
@@ -3930,7 +3986,7 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
         // Load as many incoming designs as will fit. The gallery retains every
         // received entry; a full slot can only be replaced by an explicit choice.
         const available=state.slots.filter(slot=>!slot.hasVideo).length;
-        const chosen=items.slice(0,Math.min(MAX_SLOTS,available));
+        items=uniqueGalleryItems(items.map(canonicalGalleryItem)).filter(item=>!galleryLoadedSlots(item.id).length);const chosen=items.slice(0,Math.min(MAX_SLOTS,available));
         const pending=items.slice(chosen.length);
         if(!chosen.length)return {targets:[],pending};
         const plan=planSourceLoad(chosen.length),prepared=[];
@@ -3944,7 +4000,7 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
       }
       on("load-transferred","click",async()=>{
         if(loadingFavorites||fetchingGallery||clearingGallery||!selectedFavorites.size||mr&&mr.state==="recording")return;
-        const chosen=[...selectedFavorites].map(id=>transferredFavorites.find(item=>item.id===id)).filter(Boolean);
+        const chosen=[...selectedFavorites].map(id=>transferredFavorites.find(item=>item.id===id)).filter(item=>item&&!galleryLoadedSlots(item.id).length);
         if(!chosen.length||chosen.length>MAX_SLOTS)return;
         loadingFavorites=true;startupFlag(true);renderTransferredFavorites();
         const prepared=[];let committed=false;
@@ -3979,7 +4035,7 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
           if(packet.kind==="favorites"){
             loadingFavorites=true;
             try{
-              await mergeTransferredFavorites(packet.favorites);
+              packet.favorites=await mergeTransferredFavorites(packet.favorites);
               byId("transferred-favorites").open=true;
               setLoomTask("sigilFavorites");
               favoritesStatus("Received "+packet.favorites.length+" designs. Loading vacant slots…");
@@ -4006,6 +4062,7 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
               return;
             }finally{loadingFavorites=false;renderTransferredFavorites();}
           }
+          if(packet.count===1&&packet.galleryItems?.[0]&&validTransferredFavorite(packet.galleryItems[0])){await ensureGallery();const incoming=packet.galleryItems[0],existing=transferredFavorites.find(x=>x.id===incoming.id||galleryDesignKey(x)===galleryDesignKey(incoming));if(galleryLoadedSlots(existing?.id||incoming.id).length){await mergeTransferredFavorites([incoming],true);await finishURL();setLoomTask("sources");toast("This sigil is already loaded");return;}}
           // Confirm replacement on the visible destination, not in a hidden tab.
           let slot=firstAvailableSlot(),revision=null;
           const plan=packet.count===4?planSourceLoad(4):null;
@@ -4262,6 +4319,7 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
         byId("btn-undo").disabled = false;
       }
 
+      let suspendedRollLocks=null;try{suspendedRollLocks=JSON.parse(localStorage.getItem("aetheric_loom_suspended_locks_v1")||"null");}catch(_){}
       function renderRollLocks() {
         let n = 0;
         document.querySelectorAll("[data-roll-lock]").forEach(btn => {
@@ -4275,28 +4333,27 @@ body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil
         byId("btn-clear-roll-locks").hidden = n === 0;
         byId("btn-roll-nav").title = "Randomize unlocked settings (" + n + " locked)";
         const shortcut=byId("btn-roll-locks");
-        shortcut.hidden=n===0;shortcut.classList.toggle("has-locks",n>0);
-        shortcut.textContent=state.rollLocks.slice?"Slice pattern locked · View locks":n+" Roll "+(n===1?"lock":"locks")+" active · View locks";
-        shortcut.setAttribute("aria-label",shortcut.textContent+", "+n+" of 4 settings locked");
+        shortcut.hidden=n===0&&!suspendedRollLocks;shortcut.classList.toggle("has-locks",n>0);
+        shortcut.textContent=n?"Remove Locks ("+n+")":"Reapply Locks";shortcut.setAttribute("aria-pressed",String(n>0));shortcut.setAttribute("aria-label",shortcut.textContent);
       }
       on("btn-roll-locks","click",()=>{
-        if(byId("btn-rec").classList.contains("recording")){toast("Stop recording before switching tasks.");return;}
-        const panel=byId("roll-locks-panel"),wasRoll=state.tab==="roll";setLoomTask("roll");panel.open=wasRoll?!panel.open:true;
-        if(panel.open){const r=panel.getBoundingClientRect(),stage=document.querySelector(".stage-column").getBoundingClientRect();
-          if(r.bottom>window.innerHeight||r.top<stage.bottom)panel.scrollIntoView({block:"end",behavior:"smooth"});}
+        if(Object.values(state.rollLocks).some(Boolean)){suspendedRollLocks={...state.rollLocks};Object.keys(ROLL_GROUPS).forEach(key=>state.rollLocks[key]=false);}
+        else if(suspendedRollLocks){state.rollLocks={...suspendedRollLocks};suspendedRollLocks=null;}
+        try{localStorage.setItem("aetheric_loom_suspended_locks_v1",JSON.stringify(suspendedRollLocks));}catch(_){}
+        persistRollLocks();
       });
-      on("roll-locks-panel","toggle",()=>byId("btn-roll-locks").setAttribute("aria-expanded",String(byId("roll-locks-panel").open)));
+
       function persistRollLocks() {
         try { localStorage.setItem(ROLL_LOCK_KEY, JSON.stringify(state.rollLocks)); } catch (_) {}
         renderRollLocks();
       }
       document.querySelectorAll("[data-roll-lock]").forEach(btn => btn.addEventListener("click", () => {
         const key = btn.dataset.rollLock;
-        state.rollLocks[key] = !state.rollLocks[key];
+        state.rollLocks[key] = !state.rollLocks[key];suspendedRollLocks=null;try{localStorage.removeItem("aetheric_loom_suspended_locks_v1");}catch(_){}
         persistRollLocks();
       }));
       on("btn-clear-roll-locks", "click", () => {
-        Object.keys(ROLL_GROUPS).forEach(key => state.rollLocks[key] = false);
+        Object.keys(ROLL_GROUPS).forEach(key => state.rollLocks[key] = false);suspendedRollLocks=null;try{localStorage.removeItem("aetheric_loom_suspended_locks_v1");}catch(_){}
         persistRollLocks();
       });
       window.addEventListener("storage", e => {
@@ -5203,7 +5260,7 @@ function makeCompositionShelf(opts){
   const FAVORITE_LIMIT=24,ARCHIVE_FORMAT='aetheric-favorites-v1',BINARY_FORMAT='aetheric-favorites-v2',MAGIC='LOOMFAV2';
   let archiveBusy=false,archiveIntent='import';
   const loomArchive=opts.key==='aetheric-loom-v24';
-  const archiveStatus=(message)=>{for(const node of [el('shelf-backup-status'),...document.querySelectorAll('[data-favorites-export-status]')]){node.textContent=message;node.hidden=!message;}};
+  const archiveStatus=(message)=>{for(const node of [el('shelf-backup-status'),...document.querySelectorAll('[data-favorites-export-status]')]){node.textContent=message;node.hidden=!message;}const n=el('import-favorites-status');if(document.body.dataset.loomTask==='sigilFavorites'){n.textContent=message;n.hidden=!message;}};
   function setArchiveBusy(on){archiveBusy=on;opts.onArchiveBusy?.(on);for(const button of document.querySelectorAll('[data-favorites-export]'))button.disabled=true;for(const id of ['shelf-import-all','shelf-purge-all','shelf-clear-all','shelf-clear-recent'])el(id).disabled=true; if(!on)refreshSafe();}
   function blobData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('Could not read imported media'));r.readAsDataURL(file);});}
   async function encodePayload(p){
@@ -5563,6 +5620,9 @@ function makeCompositionShelf(opts){
     container.append(trigger);document.body.append(dialog);select.classList.add('task-picker-native');sync();
   }
 })();
+</script>
+<script>
+(function(){function focusArea(e){if(e.target.closest('.panels-column'))document.body.dataset.focusArea='panels';else if(e.target.closest('.stage-column,.top-actions-bar'))document.body.dataset.focusArea='stage';}document.addEventListener('pointerdown',focusArea,true);document.addEventListener('focusin',focusArea,true);})();
 </script>
 </body>
 </html>
