@@ -4007,7 +4007,8 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       const gridModes=["offset-masonry","triangular-mosaic","woven-lattice","asymmetric-panels","grid-checker","quadtree-pulse","hex-tess","line-slice","voronoi"];
       const ringModes=["elliptic-contours","concentric-rings","astrolabe-rings","wedges","spiral-blades","aperture-blades"];
       const sliceFamily=m=>flowModes.includes(m)?"flow":gridModes.includes(m)?"grid":"radial";
-      function pickAdaptiveSlice(profile,intensity){
+      const architecturalModes=new Set(["vertical-strips","horizontal-strips","diagonal-ribbons","chevron-loom","venetian-tilt","grid-checker","offset-masonry","asymmetric-panels","line-slice","triangular-mosaic","woven-lattice","bsp-strips","stepped-terraces","hex-tess"]);
+      function pickAdaptiveSlice(profile,intensity,architectural=false){
         // Concentric rings are still available manually, but only make an
         // occasional appearance on Roll after at least 32 other slice rolls.
         // No cooldown is consumed by an intentionally locked slice.
@@ -4037,6 +4038,9 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           if(family===sliceFamily(last))w*=family==="grid"?.80:.45;
           if(intensity===3){w=family==="grid"?3.5+profile.density*2:family==="flow"?2.2+profile.coherence:1.6;if(family===sliceFamily(last))w*=.38;if(["spiral-blades","aperture-blades","wedges"].includes(m))w*=.65;}
           if(intensity===1&&family==="radial")w*=.5;
+          // Keep the full shuffle bag, but match quiet rolls to coherent
+          // architectural subdivisions when they are available.
+          if(architectural)w*=architecturalModes.has(m)?(["vertical-strips","horizontal-strips","diagonal-ribbons","chevron-loom","venetian-tilt"].includes(m)?5:2):.32;
           return w;
         });
         usedSliceModes.add(picked);recentSliceModes.push(picked);if(recentSliceModes.length>6)recentSliceModes.shift();return picked;
@@ -4120,26 +4124,35 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         groups.forEach(key => ROLL_GROUPS[key].forEach(prop => snapshot[prop] = state[prop]));
         pushRollHistory(snapshot);
         const profile=analyzeRollSources(sources);
-        // Architectural rolls retain legible source linework, while the other Radical rolls explore freely.
-        const architectural=intensity===3?Math.random()<.30:intensity===2?Math.random()<.45:false;
+        // Quiet architectural results coexist with the high-density,
+        // chromatic experimental rolls rather than being replaced by them.
+        const architectural=Math.random()<(intensity===3?.36:intensity===2?.55:.65);
         if (groups.includes("color")) {
-          if(intensity===1)state.bgShade=clamp(state.bgShade+(profile.mean<115?-6:6)*(Math.random()<.8?1:-1),-35,35);
+          if(architectural){
+            state.canvasBase=rollPalette(profile,2);state.bgShade=0;
+            // Restore source colors/tonal hierarchy instead of inheriting a
+            // radical hue rotation, extreme saturation or crushed highlights.
+            state.contrast=pickDifferent([95,100,105,110,115],state.contrast);
+            state.colorIntensity=pickDifferent([90,100,105,115],state.colorIntensity);
+            state.hueShift=0;
+          }else if(intensity===1)state.bgShade=clamp(state.bgShade+(profile.mean<115?-6:6)*(Math.random()<.8?1:-1),-35,35);
           else{state.canvasBase=rollPalette(profile,architectural?2:intensity);state.bgShade=0;}
-          if(intensity===3){
-            state.contrast=pickDifferent(profile.contrast<24?[125,145,165,185,195,200]:[100,120,140,160,180,195,200],state.contrast);
-            state.colorIntensity=pickDifferent(architectural?[85,100,115,140]:[0,20,50,85,100,150,180,210,235,250],state.colorIntensity);
-            if(architectural)state.contrast=pickDifferent([105,120,135,150,165],state.contrast);
-            if(!architectural&&Math.random()<.4)state.hueShift=pickDifferent([-180,-120,-60,-30,0,30,60,120,180],state.hueShift);
-          }else if(intensity===2){
-            state.contrast=pickDifferent(profile.contrast<24?[135,150,165,180]:[120,135,150,165],state.contrast);
-          }else state.contrast=clamp(Math.max(110,state.contrast+5),110,190);
+          if(!architectural){
+            if(intensity===3){
+              state.contrast=pickDifferent(profile.contrast<24?[125,145,165,185,195,200]:[100,120,140,160,180,195,200],state.contrast);
+              state.colorIntensity=pickDifferent([0,20,50,85,100,150,180,210,235,250],state.colorIntensity);
+              if(Math.random()<.4)state.hueShift=pickDifferent([-180,-120,-60,-30,0,30,60,120,180],state.hueShift);
+            }else if(intensity===2){
+              state.contrast=pickDifferent(profile.contrast<24?[135,150,165,180]:[120,135,150,165],state.contrast);
+            }else state.contrast=clamp(Math.max(110,state.contrast+5),110,190);
+          }
         }
-        if (groups.includes("blend")) state.globalBlend=architectural?(Math.random()<.55&&state.globalBlend!=="source-over"?"source-over":adaptiveBlend(profile,2)):adaptiveBlend(profile,intensity);
+        if (groups.includes("blend")) state.globalBlend=architectural?(Math.random()<.88?"source-over":profile.mean>=128?"multiply":"screen"):adaptiveBlend(profile,intensity);
         if (groups.includes("slice")) {
-          state.sliceMode=pickAdaptiveSlice(profile,intensity);
-          state.sliceOrder=flowSourceOrder(profile,sources);state.sliceSeams=architectural?Math.random()<.25:Math.random()<.8;
-          state.sliceMap=intensity===3?pickDifferent(SLICE_MAPS,state.sliceMap):intensity===2&&Math.random()<.25?"mosaic":"cycle";
-          if(intensity===3&&Math.random()<.65){
+          state.sliceMode=pickAdaptiveSlice(profile,intensity,architectural);
+          state.sliceOrder=flowSourceOrder(profile,sources);state.sliceSeams=architectural?Math.random()<.12:Math.random()<.8;
+          state.sliceMap=architectural?"cycle":intensity===3?pickDifferent(SLICE_MAPS,state.sliceMap):intensity===2&&Math.random()<.25?"mosaic":"cycle";
+          if(!architectural&&intensity===3&&Math.random()<.65){
             for(let i=state.sliceOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.sliceOrder[i],state.sliceOrder[j]]=[state.sliceOrder[j],state.sliceOrder[i]];}
           }
           let seed = Math.floor(Math.random() * 1e9);
@@ -4150,23 +4163,40 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
             ? family==="grid"?(doubleGrid?(mobileBudget?[49,81,121,196,256,324]:[49,100,196,324,441,576]):mobileBudget?[64,121,196,256,324,441,576]:[64,144,225,324,441,576])
               :family==="flow"?[24,48,72,96,144,196,256,324]:[24,48,72,96,144,196,256,324]
             :family==="grid"?(doubleGrid?[49,64,81,100,144]:[64,100,144,196,256]):family==="flow"?[32,48,64,80,96]:[32,48,64,80,96];
-          state.sliceCount=Math.max(sources.length,pickDifferent(architectural&&Math.random()<.42?[12,18,24,36,49,64,81,100,144]:counts,state.sliceCount));
-          const widths=intensity===3?[0,0.1,0.2,0.3,0.4,0.6,0.8]:[0.1,0.2,0.3,0.4,0.5,0.7];
+          // Use enough slices to represent the sources, but keep substantial
+          // areas of the original drawing intact in the architectural register.
+          const detailCounts=family==="flow"?[8,10,12,14,16,20,24,32,48]:family==="grid"?(doubleGrid?[12,16,25,36,49]:[12,16,25,36,49,64,81]):[8,12,16,20,24,32,48];
+          state.sliceCount=Math.max(sources.length,pickDifferent(architectural?detailCounts:counts,state.sliceCount));
+          const widths=architectural?[0.35,0.5,0.6,0.7,0.8,1,1.2]:intensity===3?[0,0.1,0.2,0.3,0.4,0.6,0.8]:[0.1,0.2,0.3,0.4,0.5,0.7];
           state.sliceLineWidth=widths[Math.floor(Math.random()*widths.length)];
-          state.sliceScatter=intensity===3&&!architectural?pickDifferent([0,8,18,32,48,65,82,100],state.sliceScatter):Math.floor(Math.random()*7);
-          if(intensity===3){
-            state.slipUv=pickDifferent(architectural?[0,5,10,18]:[0,8,20,38,55,75,100],state.slipUv);
-            state.mirrorShards=Math.random()<(architectural?.2:.5);state.zoomAperture=Math.random()<(architectural?.15:.5);
+          state.sliceScatter=architectural?pickDifferent([0,1,2,4,6],state.sliceScatter):intensity===3?pickDifferent([0,8,18,32,48,65,82,100],state.sliceScatter):Math.floor(Math.random()*7);
+          if(architectural){
+            // The slice group owns these settings, so locked slices remain
+            // untouched. Clear inherited heavy displacement even in Balanced.
+            state.slipUv=pickDifferent([3,5,8,12],state.slipUv);
+            state.mirrorShards=state.sliceMode==="chevron-loom"?Math.random()<.65:Math.random()<.14;
+            state.zoomAperture=false;
+          }else if(intensity===3){
+            state.slipUv=pickDifferent([0,8,20,38,55,75,100],state.slipUv);
+            state.mirrorShards=Math.random()<.5;state.zoomAperture=Math.random()<.5;
           }
           state.sliceGap=0;
           const flow=profile.coherence>.15?profile.angle:0;
           const baseline=state.sliceMode==="vertical-strips"?90:state.sliceMode==="diagonal-ribbons"?-45:0;
-          state.sliceAngle=Math.round(((flow-baseline+(Math.random()-.5)*(intensity===3?180:18))%180+180)%180);
+          // Axis-aligned modes already have their own intrinsic orientation.
+          // Keep straight verticals/horizontals and native diagonals intact.
+          state.sliceAngle=architectural?(Math.random()<.88?0:pickDifferent([0,0,15,30,45,90],state.sliceAngle)):Math.round(((flow-baseline+(Math.random()-.5)*(intensity===3?180:18))%180+180)%180);
           rebuildCuts(seed);
         }
         if(groups.includes("symmetry")){
-          state.kaleido=pickDifferent(intensity===3&&!architectural?[1,2,4,6,8,12]:[1,2,4],state.kaleido);
-          if(intensity===3){state.pulse=pickDifferent([0,15,35,60,85,100],state.pulse);state.tempo=pickDifferent([.25,.4,.7,1,1.4,1.8,2.5],state.tempo);applyTempoToVideos();}
+          if(architectural){
+            state.kaleido=state.sliceMode==="chevron-loom"?weightedChoice([1,2,4],v=>v===4?5:v===2?2:1):weightedChoice([1,2,4],v=>v===1?7:v===2?2:1);
+            state.pulse=pickDifferent([0,8,15,25],state.pulse);
+            state.tempo=pickDifferent([.4,.7,1,1.4],state.tempo);applyTempoToVideos();
+          }else{
+            state.kaleido=pickDifferent(intensity===3?[1,2,4,6,8,12]:[1,2,4],state.kaleido);
+            if(intensity===3){state.pulse=pickDifferent([0,15,35,60,85,100],state.pulse);state.tempo=pickDifferent([.25,.4,.7,1,1.4,1.8,2.5],state.tempo);applyTempoToVideos();}
+          }
         }
         // A still-image mix with all three animated offsets at zero can look
         // frozen even while its clock advances. Give new, unlocked slices a
@@ -4174,7 +4204,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         if(groups.includes("slice")&&state.sliceMode!=="off"&&state.slipUv===0&&state.sliceScatter===0&&state.pulse===0)state.slipUv=5;
         renderComposite();syncRollSettings();
         const pattern=state.sliceMode.replaceAll("-"," ");
-        toast((intensity===3?"Radical":intensity===1?"Subtle":"Balanced")+" roll · "+(state.rollLocks.slice?"Slice locked: ":originalMode!==state.sliceMode?"New slice: ":"")+pattern);
+        toast((architectural?"Architectural":intensity===3?"Radical":intensity===1?"Subtle":"Balanced")+" roll · "+(state.rollLocks.slice?"Slice locked: ":originalMode!==state.sliceMode?"New slice: ":"")+pattern);
         scheduleLoomSessionSave();compositionShelf.capture();
       }
       function syncGradeUI(){
