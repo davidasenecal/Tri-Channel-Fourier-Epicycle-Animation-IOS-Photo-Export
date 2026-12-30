@@ -1360,6 +1360,24 @@ body .panels-column .active-task-heading[data-tone="share"]{--task-heading-color
   clip-path:polygon(0 45%,38% 45%,50% 0,62% 45%,100% 45%,100% 55%,62% 55%,50% 100%,38% 55%,0 55%);
   pointer-events:none;
 }
+
+/* Sky blue identifies actions that cross into or retrieve from Sigil Engine. */
+body{--cross-app-fill:#a9c9ed;--cross-app-ink:#182b40}
+body .companion-nav #return-to-sigil{
+  background:color-mix(in srgb,var(--cross-app-fill) 15%,var(--bg-input));
+  color:var(--cross-app-fill);border-color:var(--cross-app-fill);
+}
+body .companion-nav #return-to-sigil:hover{filter:brightness(1.12)}
+body .companion-nav #return-to-sigil:focus-visible{outline:2px solid var(--cross-app-fill);outline-offset:2px}
+body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil-favorites){
+  background:color-mix(in srgb,var(--cross-app-fill) 12%,var(--bg-input))!important;
+  color:var(--cross-app-fill)!important;border-color:var(--cross-app-fill)!important;
+}
+body #transferred-favorites:not(:has(#load-transferred:not([hidden]))) .transferred-import #get-sigil-recent:not(:disabled){
+  background:var(--cross-app-fill)!important;color:var(--cross-app-ink)!important;
+  border-color:var(--cross-app-fill)!important;font-weight:750;
+}
+body #transferred-favorites .transferred-import :is(#get-sigil-recent,#get-sigil-favorites):focus-visible{outline:2px solid var(--cross-app-fill);outline-offset:2px}
 </style>
 </head>
 <body class="creator-expanded">
