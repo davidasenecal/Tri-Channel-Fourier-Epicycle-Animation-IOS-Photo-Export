@@ -1582,15 +1582,15 @@ body:not(.mode-chooser):not(.quad-tile-mode) #quadModal .quad-card:not(.selected
 #explorerPanel #composition-shelf>summary{padding:7px 8px;gap:4px;white-space:nowrap;font-size:13px}
 #composition-tools .favorite-current{width:100%;min-height:38px;text-align:center}
 #explorerFour[hidden]{display:none!important}
-#adeptWorkspace[data-task]:not([data-task="create"]):not([data-task="transfer"]) #variationControl,
-#adeptWorkspace[data-task]:not([data-task="create"]):not([data-task="transfer"]) #adeptRandomLocks,
+#adeptWorkspace[data-task]:not([data-task="generation"]):not([data-task="transfer"]) #variationControl,
+#adeptWorkspace[data-task]:not([data-task="generation"]):not([data-task="transfer"]) #adeptRandomLocks,
 #adeptWorkspace[data-task]:not([data-task="transfer"]):not([data-task="send"]) #companionActions,
 #adeptWorkspace[data-task]:not([data-task="history"]) #composition-tools,
 #adeptWorkspace[data-task]:not([data-task="export"]):not([data-task="save"]):not([data-task="load"]):not([data-task="record"]) .tab-panels,
 #adeptWorkspace[data-task]:not([data-task="refine"]) #editSigilObjects,
 #adeptWorkspace[data-task="record"] #extraTransport,
 #adeptWorkspace[data-task]:not([data-task="refine"]) .persistent-controls>label,
-#adeptWorkspace[data-task]:not([data-task="refine"]) #extraTransport>.toolbar-group,
+#adeptWorkspace[data-task]:not([data-task="refine"]):not([data-task="generation"]) #extraTransport>.toolbar-group,
 #adeptWorkspace[data-task]:not([data-task="studio"]) #studioOptions{display:none!important}
 #adeptWorkspace[data-task="transfer"] #companionActions{grid-template-columns:1fr;gap:6px}
 #adeptWorkspace[data-task="transfer"] #companionActions>button{font:650 13px/1.15 system-ui,sans-serif;min-height:40px;height:auto;white-space:nowrap}
@@ -1783,7 +1783,7 @@ body:not(.sigil-ready) .core-create-row{grid-template-columns:1fr}
 body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{grid-template-columns:1fr}
 #adeptWorkspace[data-task="record"] .header-top,#explorerPanel[data-task="record"]>.core-create-row{display:none!important}
 #adeptWorkspace[data-task] .persistent-controls .quick-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
-#adeptWorkspace:not([data-task="create"]):not([data-task="transfer"]) #generationOptions,#adeptWorkspace[data-task="transfer"] #generationOptions #randomizeBtn{display:none!important}
+#adeptWorkspace:not([data-task="generation"]):not([data-task="transfer"]) #generationOptions,#adeptWorkspace[data-task="transfer"] #generationOptions #randomizeBtn{display:none!important}
 #adeptWorkspace #generationOptions #variationControl{width:100%}
 #adeptWorkspace #extraTransport{width:100%}
 #editSigilObjects>summary{font-size:15px;font-weight:700}
@@ -1980,7 +1980,10 @@ body .panels-column .active-task-heading[data-tone="share"]{--task-heading-color
 
 /* Acolyte starts with only the creative essentials. Extra tasks stay in the picker. */
 #explorerPanel[data-task="create"] > .favorite-transfer-row,
-#explorerPanel[data-task="create"] > #acolyteTaskHeading {display:none!important}
+#explorerPanel[data-task="create"] > #acolyteTaskHeading,
+#adeptWorkspace[data-task="create"] > .favorite-transfer-row,
+#adeptWorkspace[data-task="create"] > #adeptTaskHeading,
+#adeptWorkspace[data-task="create"] > #extraTransport {display:none!important}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -2185,7 +2188,7 @@ body .panels-column .active-task-heading[data-tone="share"]{--task-heading-color
   <header id="adeptWorkspace" data-task="create">
     <div class="intent-control"><span>I want to…</span>
       <select id="adeptTask" data-grouped-task aria-label="I want to">
-<optgroup label="Create &amp; Refine" data-tone="create"><option value="create">Generate Sigil</option><option value="transfer" data-needs-design>Make 4 Variations</option><option value="refine">Edit Sigil Design &amp; Motion</option></optgroup>
+<optgroup label="Create &amp; Refine" data-tone="create"><option value="create">Generate Sigil</option><option value="generation">Generation Options</option><option value="transfer" data-needs-design>Make 4 Variations</option><option value="refine">Edit Sigil Design &amp; Motion</option></optgroup>
 <optgroup label="Revisit" data-tone="neutral"><option value="history">View Favorites &amp; History</option><option value="load">Load Saved Settings</option></optgroup>
 <optgroup label="Share &amp; Export" data-tone="share"><option value="send" data-needs-design>Send to Aetheric Loom</option><option value="record">Record a Video</option><option value="export">Save &amp; Share</option></optgroup>
 <optgroup label="Configure" data-tone="neutral"><option value="studio">Studio Settings</option></optgroup>
