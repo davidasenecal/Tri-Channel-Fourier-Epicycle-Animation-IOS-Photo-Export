@@ -2011,7 +2011,7 @@ body:has(#recordBtn.recording-active) #adeptWorkspace[data-task="refine"] .heade
 
 /* Shared contextual focus: fade inactive UI only, never the artwork. */
 .ux-focus-region{transition:opacity 320ms cubic-bezier(.22,.61,.36,1)}
-.ux-focus-region.ux-focus-dim{opacity:.62}
+.ux-focus-region.ux-focus-dim{opacity:.50}
 @media(prefers-reduced-motion:reduce){.ux-focus-region{transition:none!important}}
 </style>
 </head>
@@ -11409,11 +11409,14 @@ function makeCompositionShelf(opts){
     if(!target||target.closest(resetSelector)){clearFocus();return;}
     const art=!!target.closest(artwork), active=art?null:target.closest(zones);
     if(!art&&!active){clearFocus();return;}
+    applyFocus(active);
+  }
+  function applyFocus(active, startup=false){
     const marked=new Set();
     for(const el of regions()){
       el.classList.add('ux-focus-region');
       // Only the outermost unrelated region fades; never compound nested opacity.
-      const related=active&&(el===active||el.contains(active)||active.contains(el));
+      const related=(active&&(el===active||el.contains(active)||active.contains(el)))||(startup&&el.matches('.intent-control'));
       let parent=el.parentElement, inherited=false;
       while(parent){if(marked.has(parent)){inherited=true;break;}parent=parent.parentElement;}
       const dim=!related&&!inherited&&!el.matches('.active-task-heading')&&!(el.matches('.preview-pin-row')&&el.querySelector('#stopRecordingQuick')?.getClientRects().length);
@@ -11421,10 +11424,19 @@ function makeCompositionShelf(opts){
       if(dim)marked.add(el);
     }
   }
-  clearFocus();
+  // On launch and entry into Generate Sigil, leave the primary action at full brightness.
+  function initialFocus(){
+    if(document.body.classList.contains('mode-chooser')){clearFocus();return;}
+    const explorer=document.body.classList.contains('explorer-mode');
+    const panel=document.getElementById(explorer?'explorerPanel':'adeptWorkspace');
+    const primary=document.getElementById(explorer?'explorerGenerate':'randomizeAllBtn');
+    if(panel?.dataset.task==='create'&&primary)applyFocus(primary.closest(zones),true);
+    else clearFocus();
+  }
+  initialFocus();
   document.addEventListener('pointerdown',updateFocus,true);
   document.addEventListener('focusin',updateFocus,true);
-  const observer=new MutationObserver(clearFocus);
+  const observer=new MutationObserver(initialFocus);
   document.querySelectorAll("#explorerPanel,#adeptWorkspace").forEach(el=>observer.observe(el,{attributes:true,attributeFilter:["data-task"]}));
 })();
 </script>
