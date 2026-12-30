@@ -2012,6 +2012,8 @@ body:has(#recordBtn.recording-active) #adeptWorkspace[data-task="refine"] .heade
 /* Shared contextual focus: fade inactive UI only, never the artwork. */
 .ux-focus-region{transition:opacity 320ms cubic-bezier(.22,.61,.36,1)}
 .ux-focus-region.ux-focus-dim{opacity:.30}
+/* Identity, mode selection and section title banners remain fully visible. */
+.sigil-brand-banner,.engine-brand,.mode-categories,.active-task-heading{opacity:1!important}
 @media(prefers-reduced-motion:reduce){.ux-focus-region{transition:none!important}}
 </style>
 </head>
@@ -11400,8 +11402,9 @@ function makeCompositionShelf(opts){
 
 <script>
 (function(){
-  const zones=".sigil-brand-banner,.engine-brand,.preview-pin-row,#explorerPanel,#adeptWorkspace,#explorerPanel > .intent-control,#adeptWorkspace > .intent-control,#explorerPanel > .core-create-row,#explorerPanel > .core-transport,#adeptWorkspace > .header-top,#adeptWorkspace > .persistent-controls,.favorite-transfer-row,#companionActions,#composition-tools,#explorerPanel > .explorer-actions,#explorerPanel > .acolyte-record,#adeptWorkspace > .tab-panels,#explorerPanel details,#adeptWorkspace details";
+  const zones=".preview-pin-row,#explorerPanel,#adeptWorkspace,#explorerPanel > .intent-control,#adeptWorkspace > .intent-control,#explorerPanel > .core-create-row,#explorerPanel > .core-transport,#adeptWorkspace > .header-top,#adeptWorkspace > .persistent-controls,.favorite-transfer-row,#companionActions,#composition-tools,#explorerPanel > .explorer-actions,#explorerPanel > .acolyte-record,#adeptWorkspace > .tab-panels,#explorerPanel details,#adeptWorkspace details";
   const artwork="#canvas", resetSelector=".task-picker-trigger,.task-picker-native,.mode-categories,dialog,[role=dialog]";
+  const persistentUI=".sigil-brand-banner,.engine-brand,.mode-categories,.active-task-heading";
   const regions=()=>Array.from(document.querySelectorAll(zones));
   function clearFocus(){for(const el of regions()){el.classList.add('ux-focus-region');el.classList.remove('ux-focus-dim');}}
   function updateFocus(e){
@@ -11419,7 +11422,7 @@ function makeCompositionShelf(opts){
       const related=(active&&(el===active||el.contains(active)||active.contains(el)))||(startup&&el.matches('.intent-control'));
       let parent=el.parentElement, inherited=false;
       while(parent){if(marked.has(parent)){inherited=true;break;}parent=parent.parentElement;}
-      const dim=!related&&!inherited&&!el.matches('.active-task-heading')&&!(el.matches('.preview-pin-row')&&el.querySelector('#stopRecordingQuick')?.getClientRects().length);
+      const dim=!related&&!inherited&&!el.matches(persistentUI)&&!el.querySelector(persistentUI)&&!(el.matches('.preview-pin-row')&&el.querySelector('#stopRecordingQuick')?.getClientRects().length);
       el.classList.toggle('ux-focus-dim',dim);
       if(dim)marked.add(el);
     }
