@@ -1374,7 +1374,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         <div id="shelf-backup-tools" class="shelf-backup-tools" hidden><details class="glass-group compact-disclosure"><summary>Manage favorites</summary><div class="details-body">
           <div class="shelf-backup-actions"><button id="shelf-export-all" data-favorites-export type="button" disabled>Export All Favorites</button><button id="shelf-import-all" type="button">Import Favorites</button><button id="shelf-clear-all" type="button" disabled>Clear All Favorites</button></div>
           <button id="shelf-purge-all" class="shelf-purge" type="button">Purge Favorites…</button>
-          <input id="shelf-backup-file" type="file" accept=".json,application/json" hidden>
+          <input id="shelf-backup-file" type="file" hidden>
           <p id="shelf-backup-status" role="status" aria-live="polite" hidden></p></div></details>
         </div>
         <div id="shelf-grid" class="shelf-grid" aria-live="polite"></div>
@@ -1603,7 +1603,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       const mobileBudget = innerWidth<=600 || matchMedia("(pointer: coarse)").matches || /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
       const SOURCE_LIMIT = mobileBudget ? 768 : 1080;
       const recoveryMode = new URLSearchParams(location.search).get("safe")==="1";
-      let busyRendering=0, imageQueue=Promise.resolve();
+      let busyRendering=0, imageQueue=Promise.resolve(), storageMaintenance=false;
       const startupKey="loom-startup-in-progress-v34";
       let interruptedStartup=false;
       try{interruptedStartup=sessionStorage.getItem(startupKey)==="1";}catch(_){}
@@ -3190,6 +3190,14 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       let sessionDBPromise = null, sessionSaveQueue = Promise.resolve(), sessionSaveTimer = 0;
       let sessionRestoring = false, sessionDirty = false, sessionReady = Promise.resolve();
       let latestHandoffId = null, sessionRevision = null;
+      const sessionMediaKeys=new WeakMap(),sessionMediaPrefix="source:";
+      function sessionMediaKey(file){
+        if(!sessionMediaKeys.has(file))sessionMediaKeys.set(file,sessionMediaPrefix+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2));
+        return sessionMediaKeys.get(file);
+      }
+      async function sessionMediaRead(key){
+        const db=await openSessionDB();return new Promise((resolve,reject)=>{const r=db.transaction("session","readonly").objectStore("session").get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+      }
       function openSessionDB() {
         if (!sessionDBPromise) sessionDBPromise = new Promise((resolve, reject) => {
           if (!window.indexedDB) { reject(new Error("Local session storage unavailable")); return; }
@@ -3215,7 +3223,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           })) };
       }
       function saveLoomSession(handoffId) {
-        if (sessionRestoring||recovering) return Promise.resolve(false);
+        if (sessionRestoring||recovering||storageMaintenance) return Promise.resolve(false);
         if (handoffId) latestHandoffId = handoffId;
         clearTimeout(sessionSaveTimer); sessionDirty = false;
         let snapshot;
@@ -3224,10 +3232,23 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           snapshot = sessionSnapshot();
         } catch (_) { return Promise.resolve(false); }
         sessionSaveQueue = sessionSaveQueue.catch(() => false).then(async () => {
+          if(storageMaintenance||recovering||sessionRestoring)return false;
           const db = await openSessionDB();
           return new Promise((resolve, reject) => {
-            const tx = db.transaction("session", "readwrite");
-            tx.objectStore("session").put(snapshot, "latest");
+            const tx = db.transaction("session", "readwrite"),store=tx.objectStore("session");
+            const sources=new Map();
+            const slots=snapshot.slots.map(slot=>{
+              if(!(slot.file instanceof Blob))return slot;
+              const sessionRef=sessionMediaKey(slot.file);sources.set(sessionRef,slot.file);return {...slot,file:null,sessionRef};
+            });
+            const keys=store.getAllKeys();
+            keys.onsuccess=()=>{
+              const previous=new Set(keys.result);
+              // Persist settings without rewriting all source data on every Roll.
+              for(const [key,file] of sources)if(!previous.has(key))store.put(file,key);
+              store.put({...snapshot,slots},"latest");
+              for(const key of previous)if(String(key).startsWith(sessionMediaPrefix)&&!sources.has(key))store.delete(key);
+            };
             tx.oncomplete = () => {sessionRevision=snapshot.revision;resolve(true);};
             tx.onerror = tx.onabort = () => reject(tx.error || new Error("Session save failed"));
           });
@@ -3235,7 +3256,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         return sessionSaveQueue;
       }
       function scheduleLoomSessionSave() {
-        if (sessionRestoring||recovering) return;
+        if (sessionRestoring||recovering||storageMaintenance) return;
         sessionDirty = true; clearTimeout(sessionSaveTimer);
         sessionSaveTimer = setTimeout(() => saveLoomSession(), 350);
       }
@@ -3298,15 +3319,18 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           if(!historyRecord)state.audioEnabled=false;
           for(let i=0;i<state.slots.length;i++){
             const slot=state.slots[i],saved=record.slots[i]||{};
-            if(saved.file instanceof Blob){
-              const file=saved.file instanceof File?saved.file:new File([saved.file],"Source-"+slot.label,{type:saved.file.type});
+            const blob=saved.sessionRef?await sessionMediaRead(saved.sessionRef):saved.file;
+            if(saved.sessionRef&&!(blob instanceof Blob))throw Error("Saved session source missing");
+            if(blob instanceof Blob){
+              const file=blob instanceof File?blob:new File([blob],"Source-"+slot.label,{type:blob.type});
+              if(saved.sessionRef)sessionMediaKeys.set(file,saved.sessionRef);
               await loadFileIntoSlot(file,i);
               if(slot.videoEl&&Number.isFinite(saved.virtualTime))slot.videoEl.addEventListener("loadedmetadata",()=>{try{slot.videoEl.currentTime=saved.virtualTime;}catch(_){}},{once:true});
             }else if(slot.hasVideo){revokeSlotMedia(slot);slot.hasVideo=false;slot.mediaType=null;slot.ext="";}
             slot.enabled=saved.enabled!==false;slot.mediaRevision=saved.revision||0;slot.galleryId=slot.hasVideo&&typeof saved.galleryId==="string"?saved.galleryId:null;
           }
           syncRestoredSessionUI();
-          if (record.slots.some(slot=>slot.file)) toast("Aetheric Loom session restored");
+          if (record.slots.some(slot=>slot.file||slot.sessionRef)) toast("Aetheric Loom session restored");
           return true;
         } catch (_) { toast("Could not restore the previous local session");return false; }
         finally {sessionRestoring=false;}
@@ -3874,7 +3898,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           if(finished)sigilReturnLink.textContent="Return to Sigil Engine";
         }
       }
-      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","46");location.assign(url.href);}else location.reload();});
+      on("direct-handoff-retry","click",()=>{if(recovering){startupFlag(false);const url=new URL(location.href);url.searchParams.delete("safe");url.searchParams.set("resume","1");url.searchParams.set("v","67");location.assign(url.href);}else location.reload();});
       on("direct-handoff-dismiss","click",()=>byId("direct-handoff-status").classList.remove("show"));
 
       // If launched by Sigil Engine, identify this tab once its listener is ready.
@@ -4613,7 +4637,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         const baseFps=mobileBudget?(occupied>8?20:occupied>4?24:30):60;
         const maxFps=mobileBudget&&state.sliceMode!=="off"&&state.sliceCount>64?Math.min(baseFps,state.sliceCount>400?12:state.sliceCount>256?15:state.sliceCount>144?18:state.sliceCount>96?20:24):baseFps;
         const interval=1000/(state.playing||mr&&mr.state==="recording"?maxFps:12);
-        if(document.hidden||busyRendering||loadingFavorites||sessionRestoring){lastTs=ts;return;}
+        if(document.hidden||busyRendering||loadingFavorites||sessionRestoring||storageMaintenance){lastTs=ts;return;}
         if(ts-lastTs<interval-2)return;
         const dt = Math.min(0.12, Math.max(0.001, (ts - lastTs) / 1000));
         lastTs = ts; frames++;
@@ -4675,14 +4699,14 @@ function makeCompositionShelf(opts){
   async function read(store,key){
     const value=await rawRead(store,key);
     if(store!=='payloads'||!value||!Array.isArray(value.slots))return value;
-    const slots=await Promise.all(value.slots.map(async slot=>{
-      if(!slot.mediaRef)return slot;
-      const file=await rawRead('payloads',slot.mediaRef);
-      if(!(file instanceof Blob))throw Error('Saved source media is missing');
+    const slots=[],cached=new Map();
+    for(const slot of value.slots){
+      if(!slot.mediaRef){slots.push(slot);continue;}
+      let file=cached.get(slot.mediaRef);
+      if(!file){file=await rawRead('payloads',slot.mediaRef);if(!(file instanceof Blob))throw Error('Saved source media is missing');cached.set(slot.mediaRef,file);}
       mediaKeys.set(file,Promise.resolve(slot.mediaRef));
-      const {mediaRef,...rest}=slot;
-      return {...rest,file};
-    }));
+      const {mediaRef,...rest}=slot;slots.push({...rest,file});
+    }
     return {...value,slots};
   }
   // Content-address source files. Hash bounded chunks so even large video clips do
@@ -4702,11 +4726,12 @@ function makeCompositionShelf(opts){
   }
   async function pack(payload,media){
     if(!payload||!Array.isArray(payload.slots)||!globalThis.crypto?.subtle)return payload;
-    const slots=await Promise.all(payload.slots.map(async slot=>{
-      if(!(slot.file instanceof Blob))return slot;
+    const slots=[];
+    for(const slot of payload.slots){
+      if(!(slot.file instanceof Blob)){slots.push(slot);continue;}
       const mediaRef=await sourceKey(slot.file);media.set(mediaRef,slot.file);
-      return {...slot,file:null,mediaRef};
-    }));
+      slots.push({...slot,file:null,mediaRef});
+    }
     return {...payload,slots};
   }
   // All card changes and their shared media references commit atomically. Old
@@ -4730,18 +4755,19 @@ function makeCompositionShelf(opts){
             if(item.payload!==undefined)ps.put(item.payload,item.card.id);
           }
           for(const [key,file] of media)if(!existing.has(key))ps.put(file,key);
-          // Reclaim only media with no remaining card reference, including after
-          // removal, archive import, or conversion of an old embedded payload.
-          const all=ps.getAll(),allKeys=ps.getAllKeys();
-          let values,ids;
-          const sweep=()=>{if(!values||!ids)return;
-            const used=new Set();
-            for(let i=0;i<ids.length;i++)if(!String(ids[i]).startsWith(mediaPrefix)){
-              for(const slot of values[i]?.slots||[])if(slot.mediaRef)used.add(slot.mediaRef);
-            }
-            for(const id of ids)if(String(id).startsWith(mediaPrefix)&&!used.has(id))ps.delete(id);
-          };
-          all.onsuccess=()=>{values=all.result;sweep();};allKeys.onsuccess=()=>{ids=allKeys.result;sweep();};
+          // Scan card payloads one at a time, never loading every native
+          // media blob into a JS array. Sweep only after actual removal or
+          // migration, and retain all references even if a card is damaged.
+          if(remove.length||preserveCard||!items.length){
+            const used=new Set(),cardIds=new Set(cards.map(c=>c.id));
+            for(const id of remove)if(!recentOnly||live.get(id)?.favorite===false)cardIds.delete(id);
+            for(const item of packed)if(!preserveCard||live.has(item.card.id))cardIds.add(item.card.id);
+            const ids=[...cardIds];let i=0,valid=true;
+            const next=()=>{
+              if(i>=ids.length){if(valid)for(const key of existing)if(String(key).startsWith(mediaPrefix)&&!used.has(key))ps.delete(key);return;}
+              const req=ps.get(ids[i++]);req.onsuccess=()=>{const p=req.result;if(!p||!Array.isArray(p.slots))valid=false;else for(const slot of p.slots)if(slot.mediaRef)used.add(slot.mediaRef);next();};
+            };next();
+          }
         }catch(e){failure=e;tx.abort();}
       };
       cardsReq.onsuccess=()=>{cards=cardsReq.result;apply();};keysReq.onsuccess=()=>{keys=keysReq.result;apply();};
@@ -4760,14 +4786,15 @@ function makeCompositionShelf(opts){
     }
   }
   const quotaError=e=>e?.name==='QuotaExceededError'||/quota|storage full|disk full|not enough space/i.test(e?.message||'');
-  function enqueue(task,explicit=false){const p=queue.then(task);queue=p.catch(e=>{if(explicit||!failed){opts.notify(quotaError(e)?'Browser storage is full. Existing favorites are safe. Export a backup or free device storage, then try again.':'Could not save or restore the composition. Existing favorites were not removed. Try again.');failed=true;}});return p.catch(()=>false);}
+  function enqueue(task,explicit=false){const p=queue.then(task);queue=p.catch(e=>{if(explicit||!failed){opts.notify(quotaError(e)?'Device/browser storage is full, not the 24-favorite limit. Existing favorites were not removed. Back them up before freeing storage.':'Could not save or restore the composition. Existing favorites were not removed. Try again.');failed=true;}});return p.catch(()=>false);}
   function thumbnail(canvas){const out=document.createElement('canvas');const scale=Math.min(1,200/Math.max(canvas.width,canvas.height));out.width=Math.max(1,Math.round(canvas.width*scale));out.height=Math.max(1,Math.round(canvas.height*scale));out.getContext('2d').drawImage(canvas,0,0,out.width,out.height);return out.toDataURL('image/jpeg',.83);}
+  let pendingRecent=false,pendingFavorite=false;
   function capture(favorite=false){
-    if(restoreBusy||!opts.ready())return Promise.resolve(false);
+    if(restoreBusy||archiveBusy||!opts.ready()||(!favorite&&pendingRecent)||(favorite&&pendingFavorite))return Promise.resolve(false);
     let item;try{item=opts.capture();if(!item)return Promise.resolve(false);const key=item.key;if(!favorite&&key===lastKey)return Promise.resolve(false);lastKey=key;item.thumb=thumbnail(item.canvas);}catch(e){if(favorite)opts.notify('Could not capture composition.');return Promise.resolve(false);}
+    if(favorite){pendingFavorite=true;opts.notify('Saving favorite…');}else pendingRecent=true;
     return enqueue(async()=>{
       const all=await read('cards');if(favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Export All Favorites, then purge or remove some favorites.');return false;}
-      if(favorite)await compactEmbedded(all);
       const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),card={id,thumb:item.thumb,label:item.label,created:Date.now(),favorite};
       const drop=all.filter(c=>!c.favorite).sort((a,b)=>b.created-a.created).slice(favorite?12:11).map(c=>c.id);
       try{await write(card,item.payload,drop);}
@@ -4777,17 +4804,39 @@ function makeCompositionShelf(opts){
         // failure, never a protected favorite. Retry after each committed deletion.
         const recent=all.filter(c=>!c.favorite).sort((a,b)=>a.created-b.created);
         let saved=false;
+        // A successful write is preferable to migrating many large old blobs.
+        // Reclaim dispensable recents first, then try one atomic conversion at
+        // a time only if needed. Never remove a favorite to make space.
         for(const old of recent){
           await write(null,undefined,[old.id]);
           try{await write(card,item.payload,drop);saved=true;break;}
           catch(err){if(!quotaError(err))throw err;}
         }
-        if(!saved){await refresh();throw e;}
+        if(!saved){
+          await compactEmbedded((await read('cards')).filter(c=>c.favorite));
+          try{await write(card,item.payload,drop);saved=true;}catch(err){
+            await refresh();
+            if(quotaError(err)){
+              // Preserve the unsaved design as a portable file even when
+              // Safari will not accept another IndexedDB write.
+              try{
+                setArchiveBusy(true);
+                const blob=await buildBinaryArchive([card],new Map([[card.id,item.payload]]));
+                presentBackup(blob,"unsaved-remix");
+                archiveStatus("This remix could not be stored. Save Backup File to preserve it, then import it later.");
+                showFavorites=true;opts.openFavorites?.();
+                opts.notify("Storage full · your unsaved remix backup is ready in Favorites");
+                return false;
+              }catch(_){throw err;}finally{setArchiveBusy(false);}
+            }
+            throw err;
+          }
+        }
       }
       failed=false;
       if(favorite){opts.notify('Saved to Favorites');showFavorites=true;}
       await refresh();return true;
-    },favorite);
+    },favorite).finally(()=>{if(favorite)pendingFavorite=false;else pendingRecent=false;});
   }
   async function refresh(){
     const token=++viewToken,all=await read('cards');if(token!==viewToken)return;
@@ -4819,11 +4868,11 @@ function makeCompositionShelf(opts){
   }
 
   // Portable, versioned full-library backup. Loom media is embedded in the file.
-  const FAVORITE_LIMIT=24,ARCHIVE_FORMAT='aetheric-favorites-v1';
+  const FAVORITE_LIMIT=24,ARCHIVE_FORMAT='aetheric-favorites-v1',BINARY_FORMAT='aetheric-favorites-v2',MAGIC='LOOMFAV2';
   let archiveBusy=false,archiveIntent='import';
   const loomArchive=opts.key==='aetheric-loom-v24';
   const archiveStatus=(message)=>{for(const node of [el('shelf-backup-status'),...document.querySelectorAll('[data-favorites-export-status]')]){node.textContent=message;node.hidden=!message;}};
-  function setArchiveBusy(on){archiveBusy=on;for(const button of document.querySelectorAll('[data-favorites-export]'))button.disabled=true;for(const id of ['shelf-import-all','shelf-purge-all','shelf-clear-all'])el(id).disabled=on; if(!on)refreshSafe();}
+  function setArchiveBusy(on){archiveBusy=on;opts.onArchiveBusy?.(on);for(const button of document.querySelectorAll('[data-favorites-export]'))button.disabled=true;for(const id of ['shelf-import-all','shelf-purge-all','shelf-clear-all'])el(id).disabled=on; if(!on)refreshSafe();}
   function blobData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('Could not read imported media'));r.readAsDataURL(file);});}
   async function encodePayload(p){
     if(!loomArchive)return p;
@@ -4852,8 +4901,32 @@ function makeCompositionShelf(opts){
     if(p.version!==1||!p.settings||!Array.isArray(p.slots)||![4,MAX_SLOTS].includes(p.slots.length))throw Error('Invalid Aetheric Loom favorite');
     return {...p,slots:p.slots.map(slot=>({...slot,file:decodeMedia(slot.file)}))};
   }
+  async function getBinaryArchive(file){
+    const header=new Uint8Array(await file.slice(0,12).arrayBuffer());
+    if(header.length!==12)throw Error('Incomplete backup');
+    const size=new DataView(header.buffer).getUint32(8,true);
+    if(size===0||size>40*1024*1024||12+size>file.size)throw Error('Invalid backup manifest');
+    let archive;try{archive=JSON.parse(await file.slice(12,12+size).text());}catch(_){throw Error('Invalid backup manifest');}
+    if(archive.format!==BINARY_FORMAT||archive.app!==opts.key||!Array.isArray(archive.favorites)||archive.favorites.length>FAVORITE_LIMIT||!Array.isArray(archive.media)||archive.media.length>FAVORITE_LIMIT*MAX_SLOTS)throw Error('Incompatible Loom backup');
+    let offset=12+size;const files=[];
+    for(const m of archive.media){
+      if(!m||typeof m.name!=='string'||m.name.length>1000||typeof m.type!=='string'||!Number.isSafeInteger(m.size)||m.size<=0||offset+m.size>file.size)throw Error('Incomplete source media');
+      const source=new File([file.slice(offset,offset+m.size)],m.name,{type:m.type,lastModified:Number(m.lastModified)||0});
+      files.push(source);offset+=m.size;
+    }
+    if(offset!==file.size)throw Error('Backup length does not match manifest');
+    const unique=new Set(),items=[];
+    for(const item of archive.favorites){
+      if(!validCard(item.card)||unique.has(item.card.id))throw Error('Invalid or duplicate favorite');unique.add(item.card.id);
+      const p=item.payload;if(!p||p.version!==1||!p.settings||!Array.isArray(p.slots)||![4,MAX_SLOTS].includes(p.slots.length))throw Error('Invalid Loom composition');
+      const slots=p.slots.map(slot=>{const {archiveMedia,...rest}=slot;if(archiveMedia===null)return {...rest,file:null};if(!Number.isInteger(archiveMedia)||archiveMedia<0||archiveMedia>=files.length)throw Error('Missing source in backup');return {...rest,file:files[archiveMedia]};});
+      items.push({card:item.card,payload:{...p,slots}});
+    }
+    return items;
+  }
   async function getArchive(file){
     if(!file)throw Error('Choose a favorites backup file');
+    if(loomArchive&&await file.slice(0,8).text()===MAGIC)return getBinaryArchive(file);
     let archive;try{archive=JSON.parse(await file.text());}catch(_){throw Error('Cannot read this JSON backup');}
     if(archive.format!==ARCHIVE_FORMAT||archive.app!==opts.key||!Array.isArray(archive.favorites)||archive.favorites.length>FAVORITE_LIMIT)throw Error('This is not a compatible favorites backup for this app');
     const unique=new Set(),items=[];
@@ -4863,20 +4936,47 @@ function makeCompositionShelf(opts){
     }
     return items;
   }
+  let backupURL=null;
+  function clearBackupLink(){if(backupURL){URL.revokeObjectURL(backupURL);backupURL=null;}document.querySelectorAll('[data-ready-backup]').forEach(n=>n.remove());}
+  async function buildBinaryArchive(cards,overrides=new Map()){
+    const manifest={format:BINARY_FORMAT,app:opts.key,exportedAt:new Date().toISOString(),favorites:[],media:[]},unique=new Map(),parts=[];
+    for(let i=0;i<cards.length;i++){
+      archiveStatus('Preparing '+(i+1)+' of '+cards.length+' favorites…');
+      const payload=overrides.has(cards[i].id)?overrides.get(cards[i].id):await read('payloads',cards[i].id);
+      if(!payload||!Array.isArray(payload.slots))throw Error('A favorite is missing its settings. Nothing was removed.');
+      const slots=[];
+      for(const slot of payload.slots){
+        const {file,...rest}=slot;let archiveMedia=null;
+        if(file instanceof Blob){
+          const key=globalThis.crypto?.subtle?await sourceKey(file):file;
+          if(!unique.has(key)){unique.set(key,parts.length);parts.push(file);manifest.media.push({name:file.name||'Source media',type:file.type,size:file.size,lastModified:file.lastModified||0});}
+          archiveMedia=unique.get(key);
+        }
+        slots.push({...rest,file:null,archiveMedia});
+      }
+      manifest.favorites.push({card:cards[i],payload:{...payload,slots}});
+    }
+    const json=new TextEncoder().encode(JSON.stringify(manifest)),header=new Uint8Array(12);
+    header.set(new TextEncoder().encode(MAGIC));new DataView(header.buffer).setUint32(8,json.length,true);
+    return new Blob([header,json,...parts],{type:'application/octet-stream'});
+  }
   async function exportFavorites(){
+    clearBackupLink();
     const cards=(await read('cards')).filter(c=>c.favorite).sort((a,b)=>b.created-a.created);
     if(!cards.length){archiveStatus('No favorites to export.');return;}
-    const parts=['{"format":'+JSON.stringify(ARCHIVE_FORMAT)+',"app":'+JSON.stringify(opts.key)+',"exportedAt":'+JSON.stringify(new Date().toISOString())+',"favorites":['];
-    for(let i=0;i<cards.length;i++){
-      archiveStatus('Backing up '+(i+1)+' of '+cards.length+' favorites…');
-      const payload=await read('payloads',cards[i].id);
-      if(payload===undefined)throw Error('A favorite is missing its settings. Nothing was removed.');
-      parts.push((i?',':'')+JSON.stringify({card:cards[i],payload:await encodePayload(payload)}));
+    const blob=await buildBinaryArchive(cards);
+    presentBackup(blob,'favorites');
+    archiveStatus(cards.length+' favorites ready. Tap Save Backup File to download to Files.');opts.notify('Backup ready · tap Save Backup File');
+  }
+  function presentBackup(blob,kind){
+    clearBackupLink();
+    backupURL=URL.createObjectURL(blob);
+    const filename='aetheric-loom-'+kind+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.loombackup';
+    // Give Safari a genuine user tap after asynchronously preparing the
+    // native Blob. Avoid navigating to a huge data URL or auto-clicking it.
+    for(const status of [el('shelf-backup-status'),...document.querySelectorAll('[data-favorites-export-status]')]){
+      const a=document.createElement('a');a.href=backupURL;a.download=filename;a.dataset.readyBackup='1';a.textContent='Save Backup File ('+Math.max(.1,blob.size/1048576).toFixed(1)+' MB)';a.style.cssText='display:block;text-align:center;padding:12px;margin:6px 0;border-radius:6px;background:#a3cfc6;color:#142826;font-weight:700;text-decoration:none';status.after(a);
     }
-    parts.push(']}');const blob=new Blob(parts,{type:'application/json'}),url=URL.createObjectURL(blob);
-    const a=document.createElement('a');a.href=url;a.download=(loomArchive?'aetheric-loom':'sigil-engine')+'-favorites-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
-    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    archiveStatus(cards.length+' favorites exported. Save the file before purging.');opts.notify('Favorites backup ready');
   }
   async function writeArchive(items,remove=[]){return writeRecords(items,remove);}
   async function importFavorites(items){
@@ -4897,7 +4997,8 @@ function makeCompositionShelf(opts){
       const current=await read('payloads',card.id);
       if(!current)return false;
       if(loomArchive){
-        if(JSON.stringify({...current,slots:current.slots.map(s=>({...s,file:null}))})!==JSON.stringify({...item.payload,slots:item.payload.slots.map(s=>({...s,file:null}))}))return false;
+        const canonical=v=>JSON.stringify(v,(_k,x)=>x&&typeof x==='object'&&!Array.isArray(x)&&!(x instanceof Blob)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
+        if(canonical({...current,slots:current.slots.map(s=>({...s,file:null}))})!==canonical({...item.payload,slots:item.payload.slots.map(s=>({...s,file:null}))}))return false;
         for(let i=0;i<current.slots.length;i++){
           const a=current.slots[i].file,b=item.payload.slots[i].file;
           if(Boolean(a)!==Boolean(b))return false;
@@ -4983,7 +5084,7 @@ function makeCompositionShelf(opts){
 }
 
       const compositionShelf=makeCompositionShelf({
-        key:"aetheric-loom-v24",notify:toast,ready:()=>!recovering&&!sessionRestoring&&(!mr||mr.state!=="recording"),
+        key:"aetheric-loom-v24",notify:toast,onArchiveBusy:on=>{storageMaintenance=on;},openFavorites:()=>setLoomTask("history"),ready:()=>!recovering&&!sessionRestoring&&(!mr||mr.state!=="recording"),
         capture:()=>{
           const record=sessionSnapshot();
           for(const k of ["rollHistory","tab","creatorExpanded","pinned","playing","cutLines"])delete record.settings[k];
@@ -5016,7 +5117,8 @@ function makeCompositionShelf(opts){
       if(recovering){
         state.playing=false;syncRestoredSessionUI();
         startupFlag(false);
-        handoffStatus("Recovery mode · Saved sources and favorites have not been changed. Use Resume saved session to try opening them.",true);
+        setLoomTask("history",true);
+        handoffStatus("Recovery mode · Export your favorites first. Saved sources have not been changed. Resume saved session only when ready.",true);
         setText("direct-handoff-retry","Resume saved session");
       }else{
         startupFlag(true);
