@@ -906,6 +906,12 @@ details.glass-group[open]>summary:after{content:'−'}
 .slider-top .mono{font-size:12px;white-space:nowrap;color:var(--gold)}
 .slider-grid{gap:10px 14px}
 .slider-box{gap:5px}
+.gutter-color-row{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:6px 0;min-width:0}
+.gutter-color-row label{color:var(--muted);font-size:13px;flex:1;min-width:0}
+#gutter-color-picker{width:44px;height:40px;flex:0 0 44px;padding:2px;border:1px solid var(--border);border-radius:6px;background:var(--bg-card);cursor:pointer}
+#gutter-match-bg{flex:0 0 auto;min-height:40px;padding:4px 8px;font-size:12px;white-space:nowrap}
+#gutter-match-bg[aria-pressed="true"]{color:#a5cec7;border-color:#608e85;background:#243331}
+@media(max-width:340px){.gutter-color-row{gap:5px}.gutter-color-row label{font-size:12px}#gutter-match-bg{font-size:11px;padding-inline:5px}}
 input[type="range"]{accent-color:var(--gold);min-height:23px}
 .pill-btn,.select-dark,.text-input,.btn-export{border-radius:6px;min-height:38px;background:var(--bg-input);border-color:var(--border);color:var(--text);font:600 12px/1.2 var(--font-sans);white-space:normal;overflow-wrap:anywhere}
 .pill-btn.on,.pill-btn.active{background:#304944;color:#d2eee4;border-color:#658e83}
@@ -1529,6 +1535,11 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
                 <div class="slider-top"><span>Gap / Gutter</span><span id="val-sgap" class="mono">0px</span></div>
                 <input id="slider-sgap" type="range" min="0" max="16" value="0" />
               </div>
+              <div class="gutter-color-row">
+                <label for="gutter-color-picker">Gutter Color</label>
+                <input id="gutter-color-picker" type="color" value="#f2eadb" aria-label="Gap and gutter color" title="Choose an independent gutter color" />
+                <button id="gutter-match-bg" class="pill-btn" type="button" aria-pressed="true">Match Background</button>
+              </div>
               <div class="slider-box">
                 <div class="slider-top"><span>Scatter</span><span id="val-sscatter" class="mono">0%</span></div>
                 <input id="slider-sscatter" type="range" min="0" max="100" value="0" />
@@ -1639,7 +1650,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
 
       const ROLL_LOCK_KEY = "aetheric_loom_roll_locks_v1";
       const SLICE_MAPS=["cycle","mosaic","clusters","wave"];
-      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity","hueShift"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo"] };
+      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity","hueShift"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","gutterColor","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo"] };
       function loadRollLocks() {
         let saved = {};
         try { saved = JSON.parse(localStorage.getItem(ROLL_LOCK_KEY) || "{}") || {}; } catch (_) {}
@@ -1671,6 +1682,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         sliceMode: "off",
         sliceCount: 24,
         sliceGap: 0,
+        gutterColor: null,
         sliceScatter: 0,
         sliceAngle: 0,
         sourcePreview: [],
@@ -2137,7 +2149,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
 
         if (state.sliceGap > 0) {
           ctx.save();
-          ctx.strokeStyle = getEffectiveBgHex();
+          ctx.strokeStyle = getGutterColor();
           ctx.lineWidth = state.sliceGap;
           ctx.stroke();
           ctx.restore();
@@ -2444,6 +2456,15 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         }
         const t = Math.abs(pct) / 100;
         return rgbToHex(r * (1 - t), g * (1 - t), b * (1 - t));
+      }
+
+      function normalizeGutterColor(value){return typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value)?value.toLowerCase():null;}
+      function getGutterColor(){return normalizeGutterColor(state.gutterColor)||getEffectiveBgHex();}
+      function syncGutterColorUI(){
+        const picker=byId("gutter-color-picker"),match=byId("gutter-match-bg");
+        picker.value=getGutterColor();
+        match.setAttribute("aria-pressed",String(state.gutterColor===null));
+        match.title=state.gutterColor===null?"Gutters currently follow the canvas background":"Restore gutter color to the canvas background";
       }
 
       // Original-source preview is a reversible viewing state, not a remix reset.
@@ -2901,6 +2922,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
 
       function syncQuickBlendUI() {
         const effBg = getEffectiveBgHex();
+        syncGutterColorUI();
         const chip = byId("quick-bg-chip"); if (chip) chip.style.background = effBg;
         const picker = byId("bg-picker"); if (picker) picker.value = state.canvasBase;
         const frame = byId("canvas-frame"); if (frame) frame.style.background = effBg;
@@ -2967,6 +2989,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         const out={name:String(p.name||"Imported mix").slice(0,100),globalBlend:p.globalBlend,sliceMode:p.sliceMode,
           sliceMap:SLICE_MAPS.includes(p.sliceMap)?p.sliceMap:"cycle",sliceSeams:p.sliceSeams===true,sliceOrder:Array.isArray(p.sliceOrder)?[...new Set(p.sliceOrder.filter(x=>SLOT_LABELS.includes(x)))].slice(0,MAX_SLOTS):[]};
         if(typeof p.canvasBase==="string"&&/^#[0-9a-f]{6}$/i.test(p.canvasBase))out.canvasBase=p.canvasBase;
+        out.gutterColor=normalizeGutterColor(p.gutterColor);
         const ranges={contrast:[25,200],colorIntensity:[0,250],hueShift:[-180,180],bgShade:[-100,100],sliceCount:[2,576],sliceGap:[0,100],sliceLineWidth:[0,4],sliceScatter:[0,100],sliceAngle:[-360,360],kaleido:[1,32],rotSpeed:[-5,5],tempo:[0.1,4],pulse:[0,100],sliceSeed:[0,1e9],slipUv:[0,100]};
         for(const [key,[lo,hi]] of Object.entries(ranges))if(Number.isFinite(p[key]))out[key]=clamp(p[key],lo,hi);
         if(Number.isFinite(out.sliceCount))out.sliceCount=Math.round(out.sliceCount);
@@ -3310,10 +3333,11 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           if(onlyIfNew&&record.revision===sessionRevision)return true;
           if(!historyRecord){latestHandoffId=record.handoffId||null;sessionRevision=record.revision||null;}
           const settings=record.settings||{};
-          state.sliceOrder=[];state.sliceMap="cycle";state.sliceSeams=false;state.sourcePreview=[];state.contrast=100;state.colorIntensity=100;state.hueShift=0;
+          state.sliceOrder=[];state.sliceMap="cycle";state.sliceSeams=false;state.gutterColor=null;state.sourcePreview=[];state.contrast=100;state.colorIntensity=100;state.hueShift=0;
           Object.keys(settings).forEach(key=>{if(key in state && !["slots","audioEnabled","swapTarget","pads","rollLocks","creatorExpanded"].includes(key)&&!(historyRecord&&key==="playing"))state[key]=settings[key];});
           state.sliceCount=Math.round(clamp(Number.isFinite(settings.sliceCount)?settings.sliceCount:24,2,576));
           state.sliceMap=SLICE_MAPS.includes(state.sliceMap)?state.sliceMap:"cycle";
+          state.gutterColor=normalizeGutterColor(state.gutterColor);
           state.hueShift=clamp(Number.isFinite(state.hueShift)?state.hueShift:0,-180,180);
           state.sliceLineWidth=Number.isFinite(settings.sliceLineWidth)?clamp(settings.sliceLineWidth,0,4):(state.sliceSeams?0.7:1.3);
           if(!historyRecord)state.audioEnabled=false;
@@ -4306,7 +4330,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         globalBlend:"source-over",canvasBase:"#f2eadb",bgShade:0,contrast:100,colorIntensity:100,hueShift:0,
         rotation:0,rotSpeed:0,tempo:1,kaleido:1,pulse:0,pingPong:false,
         globalLumaKey:false,globalLumaThreshold:205,sliceMode:"off",sliceCount:24,
-        sliceGap:0,sliceLineWidth:0.7,sliceScatter:0,sliceAngle:0,sliceOrder:[],sliceMap:"cycle",
+        sliceGap:0,gutterColor:null,sliceLineWidth:0.7,sliceScatter:0,sliceAngle:0,sliceOrder:[],sliceMap:"cycle",
         sliceSeams:false,slipUv:0,mirrorShards:false,zoomAperture:false,sliceSeed:1337,latchMode:false
       };
       function syncResetEffectsUI(){
@@ -4464,6 +4488,26 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       on("slice-map","change",e=>{state.sliceMap=SLICE_MAPS.includes(e.target.value)?e.target.value:"cycle";renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();});
       on("slider-scount", "input", (e) => { state.sliceCount = Number(e.target.value); setText("val-scount", e.target.value); rebuildCuts(state.sliceSeed); });
       on("slider-sgap", "input", (e) => { state.sliceGap = Number(e.target.value); setText("val-sgap", `${e.target.value}px`); });
+      let gutterEditStart;
+      function updateGutterColor(value){
+        const color=normalizeGutterColor(value);if(!color)return;
+        exitOriginalPreview(false);
+        if(gutterEditStart===undefined)gutterEditStart=state.gutterColor;
+        state.gutterColor=color;
+        syncGutterColorUI();renderComposite();
+      }
+      on("gutter-color-picker","input",e=>updateGutterColor(e.target.value));
+      on("gutter-color-picker","change",e=>{
+        updateGutterColor(e.target.value);
+        if(gutterEditStart!==undefined&&gutterEditStart!==state.gutterColor)pushRollHistory({gutterColor:gutterEditStart});
+        gutterEditStart=undefined;scheduleLoomSessionSave();scheduleCompositionCapture();
+      });
+      on("gutter-match-bg","click",()=>{
+        if(state.gutterColor===null)return;
+        exitOriginalPreview(false);pushRollHistory({gutterColor:state.gutterColor});
+        state.gutterColor=null;gutterEditStart=undefined;
+        syncGutterColorUI();renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();
+      });
       on("slider-line-thickness","input",e=>{state.sliceLineWidth=clamp(Number(e.target.value),0,4);setText("val-line-thickness",state.sliceLineWidth.toFixed(1)+"px");renderComposite();scheduleLoomSessionSave();});
       on("slider-sscatter", "input", (e) => { state.sliceScatter = Number(e.target.value); setText("val-sscatter", `${e.target.value}%`); });
       on("slider-sangle", "input", (e) => { state.sliceAngle = Number(e.target.value); setText("val-sangle", `${e.target.value}°`); });
@@ -4640,7 +4684,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       });
       on("btn-save-preset", "click", () => {
         const inp = byId("preset-name"), list = loadLib(), name = inp.value.trim() || `Mix #${list.length + 1}`;
-        list.unshift({ name, globalBlend: state.globalBlend, canvasBase: state.canvasBase, bgShade: state.bgShade, contrast:state.contrast,colorIntensity:state.colorIntensity,hueShift:state.hueShift,slipUv:state.slipUv,mirrorShards:state.mirrorShards,zoomAperture:state.zoomAperture,sliceSeed:state.sliceSeed, sliceMode: state.sliceMode, sliceCount: state.sliceCount, sliceGap: state.sliceGap, sliceScatter: state.sliceScatter, sliceAngle: state.sliceAngle, sliceOrder:state.sliceOrder, sliceMap:state.sliceMap, sliceSeams:state.sliceSeams, sliceLineWidth:state.sliceLineWidth, kaleido: state.kaleido, rotSpeed: state.rotSpeed, tempo: state.tempo, pulse: state.pulse });
+        list.unshift({ name, globalBlend: state.globalBlend, canvasBase: state.canvasBase, bgShade: state.bgShade, contrast:state.contrast,colorIntensity:state.colorIntensity,hueShift:state.hueShift,slipUv:state.slipUv,mirrorShards:state.mirrorShards,zoomAperture:state.zoomAperture,sliceSeed:state.sliceSeed, sliceMode: state.sliceMode, sliceCount: state.sliceCount, sliceGap: state.sliceGap, gutterColor:state.gutterColor, sliceScatter: state.sliceScatter, sliceAngle: state.sliceAngle, sliceOrder:state.sliceOrder, sliceMap:state.sliceMap, sliceSeams:state.sliceSeams, sliceLineWidth:state.sliceLineWidth, kaleido: state.kaleido, rotSpeed: state.rotSpeed, tempo: state.tempo, pulse: state.pulse });
         saveLib(list); inp.value = ""; renderLib(); toast(`Saved "${name}"`);
       });
 
