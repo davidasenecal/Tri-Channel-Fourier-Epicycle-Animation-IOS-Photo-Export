@@ -2024,7 +2024,7 @@ body:has(#recordBtn.recording-active) #adeptWorkspace[data-task="refine"] .heade
 #shelf-gallery-frame[data-selecting="true"] .shelf-restore[aria-pressed="true"]::after{content:"✓";display:grid;place-items:center;background:var(--loom-send-fill);color:var(--loom-send-ink);font-size:18px;font-weight:800}
 #shelf-gallery-frame[data-selecting="true"] .shelf-restore:focus-visible{outline:3px solid #e1bc81}
 /* Identity, mode selection and section title banners remain fully visible. */
-.sigil-brand-banner,.engine-brand,.mode-categories,.active-task-heading{opacity:1!important}
+.sigil-brand-banner,.engine-brand,.mode-categories,.active-task-heading,#explorerPanel>.core-create-row,#adeptWorkspace>.header-top{opacity:1!important}
 @media(prefers-reduced-motion:reduce){.ux-focus-region{transition:none!important}}
 </style>
 </head>
@@ -11449,7 +11449,7 @@ function makeCompositionShelf(opts){
 (function(){
   const zones=".preview-pin-row,#explorerPanel,#adeptWorkspace,#explorerPanel > .intent-control,#adeptWorkspace > .intent-control,#explorerPanel > .core-create-row,#explorerPanel > .core-transport,#adeptWorkspace > .header-top,#adeptWorkspace > .persistent-controls,.favorite-transfer-row,#companionActions,#composition-tools,#explorerPanel > .explorer-actions,#explorerPanel > .acolyte-record,#adeptWorkspace > .tab-panels,#explorerPanel details,#adeptWorkspace details";
   const artwork="#canvas", resetSelector=".task-picker-trigger,.task-picker-native,.mode-categories,dialog,[role=dialog]";
-  const persistentUI=".sigil-brand-banner,.engine-brand,.mode-categories,.active-task-heading";
+  const persistentUI=".sigil-brand-banner,.engine-brand,.mode-categories,.active-task-heading,#explorerGenerate,#randomizeAllBtn,#acolyteQuickFavorite,#adeptQuickFavorite";
   const regions=()=>Array.from(document.querySelectorAll(zones));
   function clearFocus(){for(const el of regions()){el.classList.add('ux-focus-region');el.classList.remove('ux-focus-dim');}}
   function updateFocus(e){
