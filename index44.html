@@ -857,10 +857,10 @@
     .catalog-note a,#nebulaSource {color:var(--accent)}
     #boundary3DControls:not([hidden]){display:flex;flex-direction:column;gap:5px;width:100%}
     #boundary3DControls[hidden],#nebulaSource[hidden]{display:none!important}
-    body.preview-pinned:not(.exhibition-mode){padding-top:calc(39vh + 16px + env(safe-area-inset-top))}
-    body.preview-pinned:not(.exhibition-mode) canvas#canvas{position:fixed;z-index:30;top:env(safe-area-inset-top);left:50%;transform:translateX(-50%);max-height:39vh;max-height:39dvh;max-width:96vw;margin:4px 0 0;box-shadow:0 6px 18px #061217}
-    body.preview-pinned:not(.exhibition-mode){padding-top:calc(39vh + 108px + env(safe-area-inset-top))}
-    body.preview-pinned:not(.exhibition-mode) .persistent-controls{position:fixed;z-index:31;top:calc(39vh + 8px + env(safe-area-inset-top));top:calc(39dvh + 8px + env(safe-area-inset-top));left:0;width:100%;padding:5px 10px;background:var(--panel-bg)}
+
+
+
+
     @media(max-width:480px){.persistent-controls button{min-height:36px}}
     /* Explorer is an alternate interface, not a separate rendering engine. */
     .explorer-only{display:none}
@@ -998,7 +998,7 @@
         width:min(100%,calc(var(--hero-aspect,.724638) * 82dvh));
       }
     }
-    body.preview-pinned:not(.exhibition-mode) .sigil-hero{display:contents}
+
     body.exhibition-mode .sigil-hero{background:transparent;min-height:94vh}
     body.exhibition-mode .sigil-hero canvas#canvas{max-height:94vh;max-width:96vw;width:auto;height:auto;margin:auto}
     .material-size-actions{display:flex;gap:5px;width:100%}.material-size-actions button{flex:1 1 0;min-width:0}
@@ -1309,8 +1309,8 @@ header .catalog-note{font-size:12px}
 #quadModal .quad-actions>*{min-height:40px;border-radius:7px}
 button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--studio-teal);outline-offset:2px}
 button:disabled{opacity:.45;cursor:not-allowed}
-body.preview-pinned:not(.exhibition-mode){padding-top:calc(39dvh + 112px + env(safe-area-inset-top))}
-body.preview-pinned:not(.exhibition-mode) .persistent-controls{max-width:800px;left:50%;transform:translateX(-50%);border-bottom:1px solid var(--border-subtle)}
+
+
 @media(max-width:380px){.engine-brand .loom-actions > button{font-size:12px}.persistent-controls .quick-actions > button{font-size:11px}.engine-brand .sigil-brand-kicker{font-size:9px}header .frame-slider-row .frame-slider-label{flex-basis:84px}}
 @media(min-width:1000px){
  body:not(.exhibition-mode):not(.quad-tile-mode){display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,460px);grid-template-rows:auto 1fr;align-items:start;align-content:start;gap:0 20px;max-width:1440px;margin:0 auto;padding:20px 22px 32px!important;min-height:100vh}
@@ -1320,8 +1320,7 @@ body.preview-pinned:not(.exhibition-mode) .persistent-controls{max-width:800px;l
  body:not(.exhibition-mode):not(.quad-tile-mode) > header,body:not(.exhibition-mode):not(.quad-tile-mode) > #explorerPanel{grid-column:2;grid-row:2;padding-inline:0;margin:0;width:100%}
  body:not(.exhibition-mode):not(.quad-tile-mode) > #explorerPanel{padding:14px}
 
- body.preview-pinned:not(.exhibition-mode):not(.quad-tile-mode) > .sigil-hero{display:flex;position:sticky;top:16px}
- body.preview-pinned:not(.exhibition-mode) .persistent-controls{position:static;transform:none;padding:0;background:transparent;border:0}
+
 }
 
 /* Keep the landing screen focused on choosing a creative mode. */
@@ -1383,10 +1382,10 @@ body.mode-chooser #companionActions{display:none!important}
 body.exhibition-mode > .sigil-brand-banner{display:none!important}
 @media(max-width:599px){body > .sigil-brand-banner{gap:7px;padding:8px 9px;min-height:72px}body > .sigil-brand-banner .sigil-brand-logo{width:29px;height:29px}body > .sigil-brand-banner .sigil-brand-content{gap:7px}body > .sigil-brand-banner .sigil-brand-kicker{font-size:8px;letter-spacing:.04em;line-height:1.25}body > .sigil-brand-banner .sigil-brand-title{font-size:20px}body > .sigil-brand-banner .sigil-brand-credit{font-size:10px} .masthead-return{font-size:10.5px;padding:6px;min-height:36px;white-space:nowrap;text-align:center;max-width:none;flex-shrink:0}}
 @media(max-width:999px){
- body.preview-pinned:not(.exhibition-mode){--masthead-h:82px;--pin-art-height:min(39dvh,max(110px,calc(100dvh - 365px)));padding-top:calc(var(--masthead-h) + var(--pin-art-height) + 112px + env(safe-area-inset-top))}
- body.preview-pinned:not(.exhibition-mode) > .sigil-brand-banner{position:fixed;top:env(safe-area-inset-top);z-index:32;left:50%;transform:translateX(-50%);margin:0;height:var(--masthead-h)}
- body.preview-pinned:not(.exhibition-mode) canvas#canvas{top:calc(var(--masthead-h) + env(safe-area-inset-top));max-height:var(--pin-art-height)}
- body.preview-pinned:not(.exhibition-mode) .persistent-controls{top:calc(var(--masthead-h) + var(--pin-art-height) + 8px + env(safe-area-inset-top))}
+
+
+
+
 }
 @media(min-width:1000px){
  body:not(.exhibition-mode):not(.quad-tile-mode){grid-template-rows:auto auto 1fr;row-gap:0}
@@ -1758,10 +1757,10 @@ body:not(.mode-chooser) > .engine-brand .mode-categories > .mode-category{
   display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;height:46px;gap:3px;padding:4px 6px;border-radius:6px;
 }
 @media(max-width:999px){
-  body.preview-pinned:not(.mode-chooser):not(.exhibition-mode){--mode-selector-h:62px;--pin-art-height:min(39dvh,max(110px,calc(100dvh - 427px)));padding-top:calc(var(--masthead-h) + var(--mode-selector-h) + var(--pin-art-height) + 112px + env(safe-area-inset-top))}
-  body.preview-pinned:not(.mode-chooser):not(.exhibition-mode) > .engine-brand{position:fixed;top:calc(var(--masthead-h) + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:32;height:var(--mode-selector-h);background:var(--panel-bg)}
-  body.preview-pinned:not(.mode-chooser):not(.exhibition-mode) canvas#canvas{top:calc(var(--masthead-h) + var(--mode-selector-h) + env(safe-area-inset-top))}
-  body.preview-pinned:not(.mode-chooser):not(.exhibition-mode) .persistent-controls{top:calc(var(--masthead-h) + var(--mode-selector-h) + var(--pin-art-height) + 8px + env(safe-area-inset-top))}
+
+
+
+
 }
 @media(min-width:1000px){
   body:not(.mode-chooser):not(.exhibition-mode):not(.quad-tile-mode) > .engine-brand{grid-column:1/-1;grid-row:2;width:100%;max-width:none;padding:0 0 8px}
@@ -1816,6 +1815,42 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
 .shelf-item-options>summary::after{content:'+'}
 .shelf-item-options[open]>summary::after{content:'−'}
 .shelf-item-options .shelf-card-actions{padding:4px;flex-wrap:wrap}
+
+/* Unified preview pin: native sticky layout, never a fixed overlay. */
+html,body{overflow-x:clip;overflow-y:visible}
+body:not(.mode-chooser):not(.exhibition-mode):not(.quad-tile-mode) #sigilHero{flex-direction:column;gap:5px}
+.preview-pin-row{display:flex;justify-content:flex-end;width:100%;max-width:776px;padding:2px 0}
+.preview-pin-row button{min-height:36px;padding:5px 14px;border:1px solid var(--border-subtle);background:var(--ctrl-bg);color:var(--text-main);font:650 12px system-ui;white-space:nowrap;border-radius:7px}
+body.mode-chooser .preview-pin-row,body.exhibition-mode .preview-pin-row,body.quad-tile-mode .preview-pin-row{display:none!important}
+body.preview-pinned:not(.exhibition-mode):not(.quad-tile-mode) #sigilHero{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--panel-bg);padding:6px 12px;min-height:0;box-shadow:0 5px 12px #0006;border-bottom:1px solid var(--border-subtle)}
+body.preview-pinned:not(.exhibition-mode):not(.quad-tile-mode) #sigilHero canvas#canvas{position:static;transform:none;width:auto;height:auto;max-width:100%;max-height:min(36dvh,300px);margin:0 auto;border-radius:4px;object-fit:contain}
+@media(min-width:1000px){body.preview-pinned:not(.exhibition-mode):not(.quad-tile-mode) #sigilHero{top:16px}body.preview-pinned:not(.exhibition-mode):not(.quad-tile-mode) #sigilHero canvas#canvas{max-height:calc(100dvh - 100px)}}
+#adeptWorkspace[data-task] .persistent-controls .quick-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+#adeptWorkspace[data-task] .header-top>.quick-actions,#explorerPanel .core-create-row{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px}
+#adeptWorkspace .header-top>.quick-actions>button,#explorerPanel .core-create-row>button{width:100%;min-width:0}
+#adeptWorkspace #randomizeAllBtn,#explorerPanel #explorerGenerate{min-height:46px}
+#adeptWorkspace .header-top>.quick-actions>.quick-favorite,#explorerPanel .core-create-row>.quick-favorite{min-height:38px}
+/* Skin-aware buttons: gallery keeps its brass/teal identity; other themes use their own accents. */
+body[data-skin]:not([data-skin="gallery"]){
+  --studio-gold:var(--accent);--studio-teal:var(--skin-secondary);--ui-guidance:var(--accent);
+  --skin-active-bg:color-mix(in srgb,var(--skin-secondary) 24%,var(--ctrl-bg));
+  --skin-warm-bg:color-mix(in srgb,var(--accent) 14%,var(--ctrl-bg));
+}
+body[data-skin="teal"]{--skin-secondary:#9bd3ca}
+body[data-skin="oxblood"]{--skin-secondary:#e5b5a7}
+body[data-skin="indigo"]{--skin-secondary:#b4c9ff}
+body[data-skin="sage"]{--skin-secondary:#9ed1af}
+body[data-skin]:not([data-skin="gallery"]):not(.mode-chooser):not(.quad-tile-mode){--mode-section-line:color-mix(in srgb,var(--skin-secondary) 46%,var(--ctrl-bg));--mode-section-ink:var(--skin-secondary);--mode-section-wash:var(--skin-active-bg)}
+body[data-skin]:not([data-skin="gallery"]).explorer-mode:not(.mode-chooser):not(.quad-tile-mode){--mode-section-line:color-mix(in srgb,var(--accent) 46%,var(--ctrl-bg));--mode-section-ink:var(--accent);--mode-section-wash:var(--skin-warm-bg)}
+body[data-skin]:not([data-skin="gallery"]) :is(#randomizeAllBtn,#explorerGenerate,#randomSquarePresetBtn,#quadGenerate){background:var(--accent)!important;border-color:var(--accent)!important;color:#18201c!important}
+body[data-skin]:not([data-skin="gallery"]) :is(#randomizeAllBtn,#explorerGenerate,#randomSquarePresetBtn,#quadGenerate):hover{filter:brightness(1.1)}
+body[data-skin]:not([data-skin="gallery"]) :is(.quick-favorite,#explorerMystery,#explorerDaily,#explorerMatch,#explorerFour,.shelf-record-clip){background:var(--skin-warm-bg)!important;border-color:var(--border-strong)!important;color:var(--accent)!important}
+body[data-skin]:not([data-skin="gallery"]) :is(.companion-send,.favorite-send-all,.favorite-single-send,.quick-share,.favorites-export-shortcut,#quadSendOne,#quadSendFour,#videoModal #sendVideoToLoomBtn){background:var(--skin-active-bg)!important;color:var(--skin-secondary)!important;border-color:var(--skin-secondary)!important}
+body[data-skin]:not([data-skin="gallery"]) :is(button[aria-pressed="true"]:not(.mode-category):not(.quad-select),#scopeToggleBtn.active-toggle,#audioToggleBtn.audio-active,.favorite-gallery-link[aria-expanded="true"]){background:var(--skin-active-bg)!important;color:var(--skin-secondary)!important;border-color:var(--skin-secondary)!important}
+body[data-skin]:not([data-skin="gallery"]) :is(.composition-tools button,.composition-tools select,.composition-tools summary,.variation-control select,#explorerPanel button:not(.requires-sigil):not(#explorerGenerate)):not([aria-pressed="true"]):not(.quick-favorite):not(.quick-share):not(.companion-send):not(.core-clear):not(.favorite-send-all):not(.favorites-export-shortcut){background:var(--ctrl-bg);color:var(--text-main);border-color:var(--border-subtle)}
+body[data-skin]:not([data-skin="gallery"]) .engine-brand #returnExplorerMode[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#18201c}
+body[data-skin]:not([data-skin="gallery"]) .engine-brand #enterArtistMode[aria-pressed="true"]{background:var(--skin-secondary);border-color:var(--skin-secondary);color:#18201c}
+body[data-skin]:not([data-skin="gallery"]) input[type="range"]{accent-color:var(--accent)}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -1846,6 +1881,7 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
   </div>
   <div id="sigilHero" class="sigil-hero">
     <canvas id="canvas" width="750" height="1035" aria-label="Interactive animated sigil artwork"></canvas>
+    <div class="preview-pin-row"><button id="pinPreviewBtn" type="button" aria-pressed="false" title="Keep the preview visible while scrolling" aria-label="Pin preview">Pin preview</button></div>
   </div>
   <div class="engine-brand" aria-label="David A Senecal · Sigil Engine">
     <nav class="mode-categories" aria-label="Choose a creative mode">
@@ -1884,7 +1920,7 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
       <option value="load">Load Saved Settings</option><option value="export">Save &amp; Share</option>
       <option value="about" data-needs-design>Learn About the Sigil</option>
     </select></label>
-    <div class="core-create-row"><button id="acolyteQuickFavorite" class="quick-favorite requires-sigil" type="button" aria-label="Favorite current design">☆ Favorite</button><button id="explorerGenerate" type="button">Generate Sigil</button></div>
+    <div class="core-create-row"><button id="explorerGenerate" type="button">Generate Sigil</button><button id="acolyteQuickFavorite" class="quick-favorite requires-sigil" type="button" aria-label="Favorite current design">☆ Favorite</button></div>
     <div class="core-transport"><button id="explorerPause" type="button"><span id="explorerPauseLabel">Pause</span></button><button id="explorerUndo" type="button" disabled>Undo</button><button id="explorerClearDesign" class="core-clear" type="button" disabled>Clear</button></div>
     <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button" aria-controls="composition-shelf" aria-expanded="false"><span data-favorite-verb>View Favorites</span> (<span data-favorite-total>0/24</span>)</button><button class="quick-share" data-quick-share type="button" disabled>Share 5s</button></div>
     <h2 data-intent="create">Create your sigil</h2>
@@ -2035,8 +2071,8 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
     </label>
     <div class="header-top">
       <div class="quick-actions">
-        <button id="adeptQuickFavorite" class="quick-favorite" type="button" aria-label="Favorite current design">☆ Favorite</button>
         <button id="randomizeAllBtn" title="Generate a new composition using unlocked settings">Generate Sigil</button>
+        <button id="adeptQuickFavorite" class="quick-favorite" type="button" aria-label="Favorite current design">☆ Favorite</button>
       </div>
     </div>
 
@@ -2045,7 +2081,7 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
               <span class="frame-slider-label">Drag:</span>
               <select id="dragMode" style="flex: 1 1 auto; width: 100%; min-width: 0;"><option value="bend">Bend Lines</option><option value="moveSigil">Move Sigil</option><option value="moveBound">Move Primary Boundary</option><option value="moveSecondary">Move Secondary Boundary</option><option value="moveMaterial">Move Material</option><option value="moveElements">Move Elements</option><option value="movePlate">Move Schematic Plate</option><option value="moveNebula">Move Nebula</option></select>
             </label>
-      <div class="quick-actions"><button id="pauseBtn" class="primary">Pause</button><button id="pinPreviewBtn" type="button" aria-pressed="false" title="Pin or unpin artwork preview" aria-label="Pin preview">Pin</button><button id="undoRandomBtn" type="button" disabled>Undo</button><button id="adeptClearDesign" class="core-clear" type="button" disabled>Clear</button></div>
+      <div class="quick-actions"><button id="pauseBtn" class="primary">Pause</button><button id="undoRandomBtn" type="button" disabled>Undo</button><button id="adeptClearDesign" class="core-clear" type="button" disabled>Clear</button></div>
     </div>
     <details id="generationOptions" class="motion-disclosure"><summary>More generation options</summary><div id="generationSettingsBody" class="toolbar-group"><button id="randomizeBtn" class="accent" title="Recast only the sigil geometry, retaining its surrounding composition">Recast Sigil Core</button></div></details>
       <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button" aria-controls="composition-shelf" aria-expanded="false"><span data-favorite-verb>View Favorites</span> (<span data-favorite-total>0/24</span>)</button><button class="quick-share" data-quick-share type="button" disabled>Share 5s</button></div>
@@ -2076,7 +2112,7 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
           </div>
         </details>
         <details class="motion-disclosure" id="motion-section-style">
-          <summary>SIGIL</summary>
+          <summary>Sigil Core</summary>
           <div class="toolbar-group">
             <label class="frame-slider-row">
               <span class="frame-slider-label">Color:</span>
@@ -9935,7 +9971,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
 
   document.getElementById('pinPreviewBtn').addEventListener('click',()=>{
     const on=document.body.classList.toggle('preview-pinned');
-    const btn=document.getElementById('pinPreviewBtn');btn.textContent=on?'Unpin':'Pin';btn.setAttribute('aria-label',on?'Unpin preview':'Pin preview');btn.setAttribute('aria-pressed',String(on));
+    const btn=document.getElementById('pinPreviewBtn');btn.textContent=on?'Unpin preview':'Pin preview';btn.setAttribute('aria-label',on?'Unpin preview':'Pin preview');btn.setAttribute('aria-pressed',String(on));
   });
   document.getElementById('collapseMenusBtn').addEventListener('click',()=>{
     document.querySelectorAll('header details[open]').forEach(d=>d.open=false);
@@ -10092,9 +10128,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     $id('returnExplorerMode').setAttribute('aria-pressed',String(enabled));
     $id('enterArtistMode').setAttribute('aria-pressed',String(!enabled));
     if(!enabled)stopExplorerAudio();
-    if(enabled && document.body.classList.contains('preview-pinned')){
-      document.body.classList.remove('preview-pinned');$id('pinPreviewBtn').textContent='Pin';$id('pinPreviewBtn').setAttribute('aria-label','Pin preview');$id('pinPreviewBtn').setAttribute('aria-pressed','false');
-    }
     updateExplorerNote();updateExplorerControls();
     if(enabled&&!$id('explorerPoem').textContent)$id('explorerPoem').textContent='“'+getActiveTranslation()+'”';
   }
