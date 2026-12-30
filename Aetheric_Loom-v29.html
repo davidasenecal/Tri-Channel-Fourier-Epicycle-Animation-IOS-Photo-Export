@@ -5797,7 +5797,7 @@ function makeCompositionShelf(opts){
     }
   }
   clearFocus();
-  // Scrolling shifts the focus to controls entering the central viewing area.
+  // Scrolling shifts the focus to controls entering the visible viewing area.
   // Visible sibling sections can brighten together, without fading their artwork or identity.
   function focusVisibleRegions(){
     scrollQueued=false;
@@ -5813,7 +5813,7 @@ function makeCompositionShelf(opts){
     }
     const height=bottom-top;
     if(height<20||right<=left)return;
-    const bandTop=top+height*.12,bandBottom=bottom-height*.12;
+    const bandTop=top,bandBottom=bottom;
     const visible=regions().filter(el=>{
       if(scope&&scope!==document.documentElement&&scope!==document.body&&!scope.contains(el)&&!el.contains(scope))return false;
       if(el.matches(persistentUI))return false;
