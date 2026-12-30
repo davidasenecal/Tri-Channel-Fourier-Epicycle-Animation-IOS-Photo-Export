@@ -2161,7 +2161,7 @@ body:has(#recordBtn.recording-active) #adeptWorkspace[data-task="refine"] .heade
       <button id="explorerCloseAudio" type="button">Close audio player</button>
     </div>
     <label for="explorerDrag">Touch mode — drag on the artwork</label>
-    <select id="explorerDrag"><option value="bend">Bend Lines</option><option value="moveSigil">Move Sigil</option><option value="moveBound">Move Primary Boundary</option><option value="moveSecondary">Move Secondary Boundary</option><option value="moveMaterial">Move Material</option><option value="moveElements">Move Elements</option><option value="movePlate">Move Schematic Plate</option><option value="moveNebula">Move Nebula</option></select>
+    <select id="explorerDrag"><option value="bend">Bend Lines</option><option value="moveSigil">Move Sigil Core</option><option value="moveBound">Move Primary Boundary</option><option value="moveSecondary">Move Secondary Boundary</option><option value="moveMaterial">Move Material</option><option value="moveElements">Move Elements</option><option value="movePlate">Move Schematic Plate</option><option value="moveNebula">Move Nebula</option></select>
     <details id="explorerRotation">
       <summary>Rotation</summary>
       <p class="ui-guidance">Spin the sigil and each visible boundary independently. Choose a direction and adjust the speed. Resume Motion if paused.</p>
@@ -2256,7 +2256,7 @@ body:has(#recordBtn.recording-active) #adeptWorkspace[data-task="refine"] .heade
       <div id="tab-motion" class="tab-panel active inspector-disclosure-body">
             <label class="frame-slider-row">
               <span class="frame-slider-label">Drag:</span>
-              <select id="dragMode" style="flex: 1 1 auto; width: 100%; min-width: 0;"><option value="bend">Bend Lines</option><option value="moveSigil">Move Sigil</option><option value="moveBound">Move Primary Boundary</option><option value="moveSecondary">Move Secondary Boundary</option><option value="moveMaterial">Move Material</option><option value="moveElements">Move Elements</option><option value="movePlate">Move Schematic Plate</option><option value="moveNebula">Move Nebula</option></select>
+              <select id="dragMode" style="flex: 1 1 auto; width: 100%; min-width: 0;"><option value="bend">Bend Lines</option><option value="moveSigil">Move Sigil Core</option><option value="moveBound">Move Primary Boundary</option><option value="moveSecondary">Move Secondary Boundary</option><option value="moveMaterial">Move Material</option><option value="moveElements">Move Elements</option><option value="movePlate">Move Schematic Plate</option><option value="moveNebula">Move Nebula</option></select>
             </label>
         <button id="centerAllBtn" style="width: 100%;">Center All</button>
         <details class="motion-disclosure" id="objectScopeSection">
@@ -2350,7 +2350,7 @@ body:has(#recordBtn.recording-active) #adeptWorkspace[data-task="refine"] .heade
               <input id="forceSlider" type="range" min="10" max="100" value="55" />
               <span id="forceVal" class="val-readout">55%</span>
             </label>
-            <button id="moveSigilBtn" class="object-move-btn" type="button" aria-pressed="false">Move Sigil</button>
+            <button id="moveSigilBtn" class="object-move-btn" type="button" aria-pressed="false">Move Sigil Core</button>
             <button id="centerSigilBtn" type="button">Center Sigil</button>
             <button id="fitBtn">Fit</button><p id="fitSizeWarning" class="ui-guidance" role="status">Fit is on. Turn off Fit to adjust the sigil size.</p>
             <button id="straightenBtn" style="width: 100%;">Straighten</button>
@@ -8178,13 +8178,15 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let lastPinchDist = null;
   let lastPinchAngle = null;
   let isMouseDraggingFallback = false;
+  let scrying=false,scryingPointer=null,scryingPoints=[];
 
   const moveButtonModes={moveSigilBtn:'moveSigil',moveBoundaryBtn:'moveBound',moveSecondaryBtn:'moveSecondary',moveMaterialBtn:'moveMaterial',moveElementsBtn:'moveElements',movePlateBtn:'movePlate',moveNebulaBtn:'moveNebula'};
   function updateCanvasCursor() {
     const mode = dragModeSelect.value;
+    if(mode==='moveSigil'&&scrying)setScrying(false);
     for(const [id,m] of Object.entries(moveButtonModes))document.getElementById(id).setAttribute('aria-pressed',String(mode===m));
     document.getElementById('explorerDrag').value=mode;
-    if (mode !== 'bend') {
+    if (mode !== 'bend'&&!scrying) {
       canvas.style.cursor = (activePointers.size > 0 || isMouseDraggingFallback) ? 'grabbing' : 'grab';
     } else {
       canvas.style.cursor = 'crosshair';
@@ -8341,7 +8343,6 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     updateCanvasCursor();
   }
 
-  let scrying=false,scryingPointer=null,scryingPoints=[];
   function endScryingStroke(commit){
     const raw=scryingPoints;scryingPoints=[];scryingPointer=null;if(!commit||raw.length<3)return;
     const minX=Math.min(...raw.map(p=>p.x)),maxX=Math.max(...raw.map(p=>p.x)),minY=Math.min(...raw.map(p=>p.y)),maxY=Math.max(...raw.map(p=>p.y)),span=Math.max(maxX-minX,maxY-minY);
@@ -8356,7 +8357,14 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     displayPlateIdx=previousPlate>=0?previousPlate:null;syncSchematicPlateSelect();importVecBtn.textContent='Scrying Core: Active';
     isFitted=false;fitBlend=0;fitBtn.textContent='Fit';fitBtn.classList.remove('active-toggle');setGestureScale('moveSigil',1);sigilAngleDeg=0;sigilRotSlider.value=0;sigilRotVal.textContent='0°';currentSigilStyle='scrying';activeSigilSeed=randomExplorerSeed();setSigilReady();drawReveal=1;render(performance.now(),true);scheduleSigilShelf();showToast('Scrying line transformed into a Sigil Core');
   }
-  function setScrying(on){scrying=Boolean(on);if(!scrying)endScryingStroke(false);const b=document.getElementById('scryingToggle');b.textContent='Scrying: '+(scrying?'On':'Off');b.setAttribute('aria-pressed',String(scrying));document.getElementById('scryingGuide').hidden=!scrying;canvas.style.cursor=scrying?'crosshair':'grab';document.body.classList.toggle('scrying-mode',scrying);}
+  function setScrying(on){
+    // Drawing and moving the Sigil Core are mutually exclusive interaction modes.
+    if(on&&dragModeSelect.value==='moveSigil')dragModeSelect.value='bend';
+    scrying=Boolean(on);if(!scrying)endScryingStroke(false);
+    const b=document.getElementById('scryingToggle');b.textContent='Scrying: '+(scrying?'On':'Off');b.setAttribute('aria-pressed',String(scrying));
+    document.getElementById('scryingGuide').hidden=!scrying;document.body.classList.toggle('scrying-mode',scrying);
+    updateCanvasCursor();
+  }
   document.getElementById('scryingToggle').addEventListener('click',()=>setScrying(!scrying));
   function drawScryingPreview(){if(!scryingPoints.length)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.strokeStyle='#308bac';ctx.lineWidth=Math.max(2,canvas.width*.004);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();scryingPoints.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.restore();}
   canvas.addEventListener('pointerdown', (evt) => {
