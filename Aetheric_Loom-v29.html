@@ -1044,6 +1044,8 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
 .safe-removal-dialog form button[value="cancel"]{border-color:#7ca69a;background:#314844;color:#e1f5ed}
 
  .roll-quick-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:4px 0;align-items:center}
+.loom-quick-actions .roll-mode-control{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:3px 6px;color:var(--gold);white-space:nowrap;border:1px solid var(--border);border-radius:6px;background:var(--bg-surface)}
+.loom-quick-actions .roll-mode-control select{min-height:34px;max-width:100%;width:auto;font-size:13px;padding:4px 8px}
 .roll-quick-actions .variation-control{background:var(--panel);border:1px solid #424849;padding:3px 8px;border-radius:6px}
 .roll-quick-actions .favorite-current{color:#edc285;background:#292722;border:1px solid #8e7958;border-radius:6px;font-size:12px;min-height:34px;white-space:nowrap;padding:4px 10px}
 #composition-tools{grid-template-columns:1fr}
@@ -1302,6 +1304,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           <button id="btn-play" class="tab-btn transport-action" type="button">❚❚ Pause</button>
           <button id="btn-undo" class="tab-btn" type="button" disabled>Undo</button>
           <button id="btn-roll-nav" class="tab-btn roll-tab" type="button">Roll</button>
+          <label class="variation-control roll-mode-control" for="variation-level">Roll mode <select id="variation-level" aria-label="Roll variation mode"><option value="1">Subtle</option><option value="2" selected>Balanced</option><option value="3">Radical</option><option value="4">Favorite-Inspired</option></select></label>
           <button id="btn-favorites-shortcut" class="tab-btn" type="button" aria-controls="composition-shelf" aria-expanded="false" data-count="0/24">View Favorites (0/24)</button>
           <button id="btn-quick-share" class="tab-btn" type="button" disabled>Share 5s</button>
           <button id="btn-reset-sigil" class="tab-btn" type="button" title="Reset all visual and motion effects without removing imported media" disabled>Reset Sigil</button>
@@ -1329,9 +1332,6 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           </select>
         </label>
         <div id="empty-remix-actions" class="glass-group" hidden><button id="empty-add-gallery" class="pill-btn active" type="button">Add Sigils from Gallery</button><p class="ui-guidance">Import media or choose designs to begin remixing.</p></div>
-        <div class="roll-quick-actions" data-loom-task="roll">
-          <label class="variation-control" for="variation-level">Variation strength <select id="variation-level"><option value="1">Subtle</option><option value="2" selected>Balanced</option><option value="3">Radical</option></select></label>
-        </div>
         <details id="roll-locks-panel" class="glass-group roll-lock-panel" data-loom-task="roll">
           <summary><span>Roll locks</span><span id="roll-lock-count" class="card-meta" aria-live="polite">0 of 4 locked</span></summary>
           <div class="details-body roll-lock-body">
@@ -1341,7 +1341,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
               <button class="roll-lock-btn" data-roll-lock="slice" type="button" aria-pressed="false"><span>Slice pattern</span><span class="lock-status">Unlocked</span></button>
               <button class="roll-lock-btn" data-roll-lock="symmetry" type="button" aria-pressed="false"><span>Symmetry &amp; motion</span><span class="lock-status">Unlocked</span></button>
             </div>
-            <div class="roll-lock-footer"><span class="ui-guidance">Balanced follows source palette and flow. Radical explores bold transformations. Locks preserve settings.</span><button class="roll-lock-clear" id="btn-clear-roll-locks" type="button" hidden>Clear locks</button></div>
+            <div class="roll-lock-footer"><span class="ui-guidance">Balanced follows source palette and flow. Radical explores bold transformations. Favorite-Inspired learns from your saved remixes while exploring new designs. Locks preserve settings.</span><button class="roll-lock-clear" id="btn-clear-roll-locks" type="button" hidden>Clear locks</button></div>
           </div>
         </details>
         <details class="glass-group remix-grade compact-disclosure" data-loom-task="grade" id="gradeDetails"><summary><span>Overall appearance</span></summary><div class="details-body"><button id="reset-grade" class="pill-btn" type="button">Reset</button>
@@ -4056,7 +4056,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       const ringModes=["elliptic-contours","concentric-rings","astrolabe-rings","wedges","spiral-blades","aperture-blades"];
       const sliceFamily=m=>flowModes.includes(m)?"flow":gridModes.includes(m)?"grid":"radial";
       const architecturalModes=new Set(["vertical-strips","horizontal-strips","diagonal-ribbons","chevron-loom","venetian-tilt","grid-checker","offset-masonry","asymmetric-panels","line-slice","triangular-mosaic","woven-lattice","bsp-strips","stepped-terraces","hex-tess"]);
-      function pickAdaptiveSlice(profile,intensity,architectural=false){
+      function pickAdaptiveSlice(profile,intensity,architectural=false,inspired=[]){
         // Concentric rings are still available manually, but only make an
         // occasional appearance on Roll after at least 32 other slice rolls.
         // No cooldown is consumed by an intentionally locked slice.
@@ -4089,6 +4089,13 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           // Keep the full shuffle bag, but match quiet rolls to coherent
           // architectural subdivisions when they are available.
           if(architectural)w*=architecturalModes.has(m)?(["vertical-strips","horizontal-strips","diagonal-ribbons","chevron-loom","venetian-tilt"].includes(m)?5:2):.32;
+          // Favor familiar families and shapes without dropping any members
+          // of the shuffle bag or overriding its anti-repeat rules.
+          if(inspired.length){
+            const exact=inspired.filter(f=>f.sliceMode===m).length/inspired.length;
+            const related=inspired.filter(f=>f.sliceMode!=="off"&&sliceFamily(f.sliceMode)===family).length/inspired.length;
+            w*=1+3*exact+1.4*related;
+          }
           return w;
         });
         usedSliceModes.add(picked);recentSliceModes.push(picked);if(recentSliceModes.length>6)recentSliceModes.shift();return picked;
@@ -4152,7 +4159,66 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         const choices = values.filter(v => v !== current);
         return choices.length ? choices[Math.floor(Math.random() * choices.length)] : current;
       }
-      function doRoll() {
+      // Blend independent favorite traits with fresh, source-aware rolls.
+      // Each trait has an escape chance; never copy a saved composition/seed.
+      function favoriteTrait(styles,key,valid=()=>true){
+        const choices=styles.filter(f=>f[key]!==undefined&&valid(f[key]));
+        return choices.length&&Math.random()<.72?choices[Math.floor(Math.random()*choices.length)][key]:undefined;
+      }
+      function inspiredNumber(styles,key,base,lo,hi,spread,step=1){
+        const preferred=favoriteTrait(styles,key,Number.isFinite);
+        if(preferred===undefined)return base;
+        const mixed=preferred*.76+base*.24+(Math.random()*2-1)*spread;
+        return Number(clamp(Math.round(mixed/step)*step,lo,hi).toFixed(2));
+      }
+      function applyInspiredTraits(styles,groups,profile,sources){
+        if(groups.includes("color")){
+          const bg=favoriteTrait(styles,"canvasBase",v=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v));
+          if(bg){
+            const favorite=hexToRgb(bg),fresh=hexToRgb(state.canvasBase),mix=.35+Math.random()*.35;
+            const rotation=Math.random()<.25?1+Math.floor(Math.random()*2):0;
+            state.canvasBase=rgbToHex(...favorite.map((_,i)=>favorite[(i+rotation)%3]*mix+fresh[i]*(1-mix)));
+          }
+          state.contrast=inspiredNumber(styles,"contrast",state.contrast,25,200,28);
+          state.colorIntensity=inspiredNumber(styles,"colorIntensity",state.colorIntensity,0,250,45);
+          const hue=favoriteTrait(styles,"hueShift",Number.isFinite);
+          if(hue!==undefined){
+            const shift=(Math.random()<.5?-1:1)*(20+Math.random()*100);
+            state.hueShift=Math.round(((hue+shift+180)%360+360)%360-180);
+          }
+        }
+        if(groups.includes("blend")){
+          const blend=favoriteTrait(styles,"globalBlend",v=>BLENDS.includes(v));
+          // Preserve source-aware blend viability: reserve more than half
+          // the rolls for the normal adaptive scoring.
+          if(blend!==undefined&&Math.random()<.55)state.globalBlend=blend;
+        }
+        if(groups.includes("slice")){
+          const related=styles.filter(f=>f.sliceMode!=="off"&&sliceFamily(f.sliceMode)===sliceFamily(state.sliceMode));
+          const pool=related.length&&Math.random()<.75?related:styles;
+          const denseLimit=mobileBudget&&["triangular-mosaic","woven-lattice"].includes(state.sliceMode)?324:576;
+          const count=favoriteTrait(pool,"sliceCount",Number.isFinite);
+          if(count!==undefined)state.sliceCount=clamp(Math.round(count*(.65+Math.random()*.7)*.8+state.sliceCount*.2),Math.max(3,sources.length),denseLimit);
+          state.sliceLineWidth=inspiredNumber(pool,"sliceLineWidth",state.sliceLineWidth,0,4,.35,.1);
+          state.sliceScatter=inspiredNumber(pool,"sliceScatter",state.sliceScatter,0,100,12);
+          state.slipUv=inspiredNumber(pool,"slipUv",state.slipUv,0,100,15);
+          state.sliceGap=inspiredNumber(pool,"sliceGap",state.sliceGap,0,16,3);
+          state.sliceAngle=inspiredNumber(pool,"sliceAngle",state.sliceAngle,0,180,35);
+          for(const [key,valid] of [["sliceMap",v=>SLICE_MAPS.includes(v)],["sliceSeams",v=>typeof v==="boolean"],["mirrorShards",v=>typeof v==="boolean"],["zoomAperture",v=>typeof v==="boolean"]]){
+            const v=favoriteTrait(pool,key,valid);if(v!==undefined)state[key]=v;
+          }
+          // Rebuild once more after changing density, retaining the fresh seed.
+          rebuildCuts(state.sliceSeed);
+        }
+        if(groups.includes("symmetry")){
+          const fold=favoriteTrait(styles,"kaleido",v=>[1,2,4,6,8,12].includes(v));
+          if(fold!==undefined&&Math.random()<.7)state.kaleido=fold;
+          state.pulse=inspiredNumber(styles,"pulse",state.pulse,0,100,16);
+          state.tempo=inspiredNumber(styles,"tempo",state.tempo,.25,2.5,.3,.05);
+          applyTempoToVideos();
+        }
+      }
+      function doRoll(inspired=[],requestedLevel=compositionShelf.level()) {
         if(sessionRestoring||loadingFavorites||busyRendering){toast("Please wait for the current media to finish loading.");return;}
         // Roll is a creative play action, not a transport toggle. Resume in the
         // actual click gesture so iOS can start muted inline video playback.
@@ -4161,7 +4227,9 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         if (!sources.length) { toast("Load or enable a source before rolling."); return; }
         let groups = Object.keys(ROLL_GROUPS).filter(key => !state.rollLocks[key]);
         if (!groups.length) { toast("All Roll settings locked · tap View locks to unlock."); return; }
-        const intensity=compositionShelf.level();
+        const guided=requestedLevel===4&&inspired.length>0;
+        // No saved design yet? Use Balanced rather than invent preferences.
+        const intensity=requestedLevel===4?(guided&&Math.random()<.52?3:2):requestedLevel;
         // Even a Subtle roll must visibly change the slice if it is unlocked.
         // Other unlocked groups remain eligible for Subtle when slices are locked.
         if(intensity===1)groups=[groups.includes("slice")?"slice":groups[Math.floor(Math.random()*groups.length)]];
@@ -4174,7 +4242,8 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         const profile=analyzeRollSources(sources);
         // Quiet architectural results coexist with the high-density,
         // chromatic experimental rolls rather than being replaced by them.
-        const architectural=Math.random()<(intensity===3?.36:intensity===2?.55:.65);
+        const quiet=guided?inspired.filter(f=>Number.isFinite(f.sliceScatter)&&f.sliceScatter<10&&f.sliceCount<100).length/inspired.length:0;
+        const architectural=Math.random()<(guided?.22+.56*quiet:intensity===3?.36:intensity===2?.55:.65);
         if (groups.includes("color")) {
           if(architectural){
             state.canvasBase=rollPalette(profile,2);state.bgShade=0;
@@ -4197,7 +4266,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         }
         if (groups.includes("blend")) state.globalBlend=architectural?(Math.random()<.88?"source-over":profile.mean>=128?"multiply":"screen"):adaptiveBlend(profile,intensity);
         if (groups.includes("slice")) {
-          state.sliceMode=pickAdaptiveSlice(profile,intensity,architectural);
+          state.sliceMode=pickAdaptiveSlice(profile,intensity,architectural,guided&&Math.random()<.8?inspired:[]);
           state.sliceOrder=flowSourceOrder(profile,sources);state.sliceSeams=architectural?Math.random()<.12:Math.random()<.8;
           state.sliceMap=architectural?"cycle":intensity===3?pickDifferent(SLICE_MAPS,state.sliceMap):intensity===2&&Math.random()<.25?"mosaic":"cycle";
           if(!architectural&&intensity===3&&Math.random()<.65){
@@ -4246,13 +4315,14 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
             if(intensity===3){state.pulse=pickDifferent([0,15,35,60,85,100],state.pulse);state.tempo=pickDifferent([.25,.4,.7,1,1.4,1.8,2.5],state.tempo);applyTempoToVideos();}
           }
         }
+        if(guided)applyInspiredTraits(inspired,groups,profile,sources);
         // A still-image mix with all three animated offsets at zero can look
         // frozen even while its clock advances. Give new, unlocked slices a
         // gentle source drift in that case without changing any locked property.
         if(groups.includes("slice")&&state.sliceMode!=="off"&&state.slipUv===0&&state.sliceScatter===0&&state.pulse===0)state.slipUv=5;
         renderComposite();syncRollSettings();
         const pattern=state.sliceMode.replaceAll("-"," ");
-        toast((architectural?"Architectural":intensity===3?"Radical":intensity===1?"Subtle":"Balanced")+" roll · "+(state.rollLocks.slice?"Slice locked: ":originalMode!==state.sliceMode?"New slice: ":"")+pattern);
+        toast((requestedLevel===4?(guided?"Favorite-Inspired ("+inspired.length+")":"Balanced · save a remix favorite to personalize"):architectural?"Architectural":intensity===3?"Radical":intensity===1?"Subtle":"Balanced")+" roll · "+(state.rollLocks.slice?"Slice locked: ":originalMode!==state.sliceMode?"New slice: ":"")+pattern);
         scheduleLoomSessionSave();compositionShelf.capture();
       }
       function syncGradeUI(){
@@ -4280,8 +4350,19 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         }
         renderSwatches();renderSliceModes();
       }
-      function requestRoll(){
-        try{doRoll();}catch(e){console.error("Roll failed",e);toast("Roll could not finish. Try again, or use Undo.");}
+      let guidedRollPending=false;
+      async function requestRoll(){
+        if(guidedRollPending)return;
+        try{
+          if(compositionShelf.level()!==4){doRoll();return;}
+          if(sessionRestoring||loadingFavorites||busyRendering||!mediaAvailable()){doRoll([],4);return;}
+          // Resume synchronously in the user's click before the storage read.
+          setLoomPlayback(true);
+          guidedRollPending=true;
+          const styles=await compositionShelf.favoriteStyles();
+          if(compositionShelf.level()===4)doRoll(styles,4);
+        }catch(e){console.error("Roll failed",e);toast("Roll could not finish. Try again, or use Undo.");}
+        finally{guidedRollPending=false;}
       }
       on("btn-roll", "click", requestRoll);
       on("btn-roll-nav", "click", requestRoll);
@@ -4787,7 +4868,7 @@ function makeCompositionShelf(opts){
   const el=id=>document.getElementById(id);
   let dbPromise,queue=Promise.resolve(),showFavorites=true, lastKey=null, restoreBusy=false, failed=false, viewToken=0;
   const levelKey=opts.key+'-variation';
-  const getLevel=()=>{try{return [1,2,3].includes(Number(localStorage.getItem(levelKey)))?Number(localStorage.getItem(levelKey)):2;}catch(_){return 2;}};
+  const getLevel=()=>{try{return [1,2,3,4].includes(Number(localStorage.getItem(levelKey)))?Number(localStorage.getItem(levelKey)):2;}catch(_){return 2;}};
   const level=el('variation-level');
   level.value=String(getLevel());
   level.addEventListener('change',()=>{try{localStorage.setItem(levelKey,level.value);}catch(_){} if(opts.onLevel)opts.onLevel(Number(level.value));});
@@ -5088,7 +5169,7 @@ function makeCompositionShelf(opts){
     const count=cards.filter(c=>c.favorite).length;
     if(!add.length){archiveStatus('All favorites from this backup are already saved.');return;}
     if(count+add.length>FAVORITE_LIMIT)throw Error('This backup would exceed 24 favorites. Back up and purge the current gallery first.');
-    await writeArchive(add);showFavorites=true;archiveStatus('Imported '+add.length+' favorites. Existing favorites preserved.');opts.notify('Favorites restored');
+    await writeArchive(add);styleCache.clear();showFavorites=true;archiveStatus('Imported '+add.length+' favorites. Existing favorites preserved.');opts.notify('Favorites restored');
   }
   // Verify backup content against the current favorites before enabling a deliberate purge.
   async function verifySnapshot(items,cards){
@@ -5183,11 +5264,41 @@ function makeCompositionShelf(opts){
   el('composition-shelf').addEventListener('toggle',refreshSafe);
   el('shelf-recent').addEventListener('click',()=>{showFavorites=false;refreshSafe();});
   el('shelf-favorites').addEventListener('click',()=>{showFavorites=true;refreshSafe();});
-  refreshSafe();return {capture,level:()=>Number(level.value)||2,refresh:refreshSafe};
+  // Read only saved favorite settings, not Recent designs or source media.
+  // Legacy records may embed Blob references: do not dereference or decode them.
+  // Cache small style records only, prune on each read, and never write to favorites.
+  const styleCache=new Map();
+  async function favoriteStyles(){
+    try{
+      await queue;
+      const cards=(await read('cards')).filter(c=>c.favorite===true).slice(0,24);
+      const ids=new Set(cards.map(c=>c.id));
+      for(const id of styleCache.keys())if(!ids.has(id))styleCache.delete(id);
+      const styles=[];
+      for(const card of cards){
+        let cached=styleCache.get(card.id);
+        if(!cached||cached.created!==card.created){
+          const payload=await rawRead('payloads',card.id).catch(()=>null),settings=payload?.settings;
+          let style=null;
+          if(settings&&opts.styleProfile)style=opts.styleProfile(settings);
+          cached={created:card.created,style};if(style)styleCache.set(card.id,cached);
+        }
+        if(cached.style)styles.push(cached.style);
+      }
+      return styles;
+    }catch(_){return [];}
+  }
+  refreshSafe();return {capture,level:()=>Number(level.value)||2,refresh:refreshSafe,favoriteStyles};
 }
 
       const compositionShelf=makeCompositionShelf({
-        key:"aetheric-loom-v24",notify:toast,onArchiveBusy:on=>{storageMaintenance=on;},openFavorites:()=>setLoomTask("history"),ready:()=>!recovering&&!sessionRestoring&&(!mr||mr.state!=="recording"),
+        key:"aetheric-loom-v24",notify:toast,styleProfile:settings=>{
+          if(!SLICE_MODES.includes(settings.sliceMode)||settings.sourcePreview?.length)return null;
+          const style={sliceMode:settings.sliceMode};
+          for(const key of ["contrast","colorIntensity","hueShift","sliceCount","sliceLineWidth","sliceScatter","slipUv","sliceGap","sliceAngle","kaleido","pulse","tempo"])if(Number.isFinite(settings[key]))style[key]=settings[key];
+          for(const key of ["canvasBase","globalBlend","sliceMap","sliceSeams","mirrorShards","zoomAperture"])if(typeof settings[key]==="string"||typeof settings[key]==="boolean")style[key]=settings[key];
+          return style;
+        },onArchiveBusy:on=>{storageMaintenance=on;},openFavorites:()=>setLoomTask("history"),ready:()=>!recovering&&!sessionRestoring&&(!mr||mr.state!=="recording"),
         capture:()=>{
           const record=sessionSnapshot();
           for(const k of ["rollHistory","tab","creatorExpanded","pinned","playing","cutLines"])delete record.settings[k];
