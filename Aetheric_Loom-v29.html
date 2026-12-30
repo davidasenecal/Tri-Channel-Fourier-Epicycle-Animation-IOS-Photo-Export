@@ -1277,6 +1277,16 @@ body.no-remix-media .loom-quick-actions :is(#favorite-current,#btn-roll-nav):dis
 }
 /* Reset is destructive to the current effects, never styled as a forward action. */
 body .loom-quick-actions #btn-reset-sigil{background:transparent;border-color:#805d55;color:#e4b3ab}
+
+/* Give Favorites priority without creating an extra row or shifting on open. */
+.tabs.loom-quick-actions{grid-template-columns:repeat(24,minmax(0,1fr))}
+.loom-quick-actions>.tab-btn{grid-column:span 6}
+.loom-quick-actions #favorite-current{grid-column:span 8}
+.loom-quick-actions #btn-undo{grid-column:span 6}
+.loom-quick-actions #btn-roll-nav{grid-column:span 10}
+.loom-quick-actions #btn-favorites-shortcut{grid-column:span 14}
+.loom-quick-actions #btn-quick-share,.loom-quick-actions #btn-reset-sigil{grid-column:span 5}
+.loom-quick-actions #btn-roll-locks{grid-column:1/-1}
 </style>
 </head>
 <body class="creator-expanded">
