@@ -1588,9 +1588,9 @@ body:not(.mode-chooser):not(.quad-tile-mode) #quadModal .quad-card:not(.selected
 #adeptWorkspace[data-task]:not([data-task="history"]) #composition-tools,
 #adeptWorkspace[data-task]:not([data-task="export"]):not([data-task="save"]):not([data-task="load"]):not([data-task="record"]) .tab-panels,
 #adeptWorkspace[data-task]:not([data-task="refine"]) #editSigilObjects,
-#adeptWorkspace[data-task="record"] .secondary-inspector,
+#adeptWorkspace[data-task="record"] #extraTransport,
 #adeptWorkspace[data-task]:not([data-task="refine"]) .persistent-controls>label,
-#adeptWorkspace[data-task]:not([data-task="refine"]) #collapseMenusBtn,
+#adeptWorkspace[data-task]:not([data-task="refine"]) #extraTransport>.toolbar-group,
 #adeptWorkspace[data-task]:not([data-task="studio"]) #studioOptions{display:none!important}
 #adeptWorkspace[data-task="transfer"] #companionActions{grid-template-columns:1fr;gap:6px}
 #adeptWorkspace[data-task="transfer"] #companionActions>button{font:650 13px/1.15 system-ui,sans-serif;min-height:40px;height:auto;white-space:nowrap}
@@ -2002,7 +2002,6 @@ body[data-skin] #shelf-gallery-frame #shelf-send-collection{white-space:normal;t
       <button id="explorerDaily" type="button" aria-label="Daily Sigil">Daily Sigil<small>Today's shared design</small></button>
       <button id="explorerFour" type="button" hidden aria-haspopup="dialog" aria-label="Choose from Four">Choose from Four<small>Pick your favorite variation</small></button>
       <button id="explorerMatch" type="button" aria-haspopup="dialog" aria-label="Sigil Match">Sigil Match<small>Compare two words or names</small></button>
-      <button id="explorerRedo" type="button" disabled>Redo</button>
     </div>
       </div>
     </details>
@@ -2588,8 +2587,8 @@ body[data-skin] #shelf-gallery-frame #shelf-send-collection{white-space:normal;t
       </div>
     </details>
     <details id="extraTransport" class="motion-disclosure">
-      <summary>More editing tools</summary>
-      <div class="toolbar-group"><button id="redoRandomBtn" type="button" disabled>Redo</button><button id="collapseMenusBtn" type="button" title="Collapse menus" aria-label="Collapse menus">Collapse menus</button></div>
+      <summary>Advanced Controls</summary>
+      <div class="toolbar-group"><button id="collapseMenusBtn" type="button" title="Collapse menus" aria-label="Collapse menus">Collapse menus</button></div>
       <div class="secondary-inspector">
         <details id="advancedSources" class="motion-disclosure">
           <summary>Sources</summary>
@@ -9564,7 +9563,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   // History is a user-action timeline, not a record of animation frames.
   // Keep the exact generated geometry: a seed alone cannot reconstruct the
   // non-randomized initial plate or every imported SVG faithfully.
-  const undoStack=[],redoStack=[],HISTORY_LIMIT=30;
+  const undoStack=[],HISTORY_LIMIT=30;
   let historyBaseline=null,historyRestoring=false,controlEdit=null,historyRefreshTimer=0;
   function setSigilReady(ready=true){document.body.classList.toggle('sigil-ready',Boolean(ready));if(ready)document.body.classList.remove('sigil-cleared');for(const id of ['explorerClearDesign','adeptClearDesign'])$id(id).disabled=!ready;for(const b of document.querySelectorAll('[data-quick-share]'))b.disabled=!ready||isRecordingVideo;syncAcolyteTasks();}
   function historySnapshot(){
@@ -9574,9 +9573,8 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       prev:[...prevBandIntensities],theme:$id('explorerTheme').value};
   }
   function historyUI(){
-    $id('undoRandomBtn').disabled=$id('explorerUndo').disabled=!undoStack.length;$id('redoRandomBtn').disabled=$id('explorerRedo').disabled=!redoStack.length;
+    $id('undoRandomBtn').disabled=$id('explorerUndo').disabled=!undoStack.length;
     $id('undoRandomBtn').title=undoStack.length?'Undo last edit':'Nothing to undo';
-    $id('redoRandomBtn').title=redoStack.length?'Redo last undone edit':'Nothing to redo';
   }
   function refreshHistoryBaseline(){
     clearTimeout(historyRefreshTimer);
@@ -9586,7 +9584,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     if(historyRestoring)return;
     undoStack.push(before||historySnapshot());
     if(undoStack.length>HISTORY_LIMIT)undoStack.shift();
-    redoStack.length=0;setSigilReady();historyUI();refreshHistoryBaseline();scheduleSigilShelf();
+    setSigilReady();historyUI();refreshHistoryBaseline();scheduleSigilShelf();
   }
   function rememberRandomization(){controlEdit=null;recordHistory(historySnapshot());}
   function restoreHistoryEntry(entry){
@@ -9608,28 +9606,26 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     document.body.classList.toggle('sigil-cleared',entry.cleared===true);
     render(performance.now(),true);
   }
-  function travelHistory(from,to,label){
-    if(historyRestoring||!from.length)return;
-    if(isRecordingVideo){showToast('Stop recording before undoing or redoing.');return;}
+  function undoHistory(){
+    if(historyRestoring||!undoStack.length)return;
+    if(isRecordingVideo){showToast('Stop recording before undoing.');return;}
     historyRestoring=true;controlEdit=null;clearTimeout(historyRefreshTimer);
-    const current=historySnapshot(),entry=from[from.length-1];
+    const current=historySnapshot(),entry=undoStack[undoStack.length-1];
     try{
-      restoreHistoryEntry(entry);setSigilReady(entry.sigilReady!==false);from.pop();to.push(current);if(to.length>HISTORY_LIMIT)to.shift();
-      historyBaseline=historySnapshot();showToast(label);
+      restoreHistoryEntry(entry);setSigilReady(entry.sigilReady!==false);undoStack.pop();
+      historyBaseline=historySnapshot();showToast('Undone');
     }catch(e){
       console.error('History restore failed',e);
       try{restoreHistoryEntry(current);setSigilReady(current.sigilReady!==false);}catch(restoreError){console.error(restoreError);}
       showToast('Could not restore that edit.');
     }finally{historyRestoring=false;historyUI();}
   }
-  $id('undoRandomBtn').addEventListener('click',()=>travelHistory(undoStack,redoStack,'Undone'));
-  $id('redoRandomBtn').addEventListener('click',()=>travelHistory(redoStack,undoStack,'Redone'));
-  $id('explorerUndo').addEventListener('click',()=>travelHistory(undoStack,redoStack,'Undone'));
-  $id('explorerRedo').addEventListener('click',()=>travelHistory(redoStack,undoStack,'Redone'));
+  $id('undoRandomBtn').addEventListener('click',undoHistory);
+  $id('explorerUndo').addEventListener('click',undoHistory);
   function clearWorkingSigil(){
     if(isRecordingVideo){showToast('Stop recording before clearing.');return;}
     if(!document.body.classList.contains('sigil-ready'))return;
-    controlEdit=null;undoStack.push(historySnapshot());if(undoStack.length>HISTORY_LIMIT)undoStack.shift();redoStack.length=0;
+    controlEdit=null;undoStack.push(historySnapshot());if(undoStack.length>HISTORY_LIMIT)undoStack.shift();
     document.body.classList.add('sigil-cleared');setSigilReady(false);stopExplorerAudio();historyUI();refreshHistoryBaseline();
     render(performance.now(),true);showToast('Design cleared · Undo to restore');
   }
