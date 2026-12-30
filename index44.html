@@ -1930,8 +1930,8 @@ dialog.task-picker-dialog::backdrop{background:#0008}
 
 /* Aetheric Loom transfer actions share one fixed light-blue identity in every skin. */
 body[data-skin] {
-  --loom-send-fill:#a4d4c9;
-  --loom-send-ink:#142e29;
+  --loom-send-fill:#a9c9ed;
+  --loom-send-ink:#182b40;
 }
 body[data-skin] :is(#sendToLoomBtn,#shelf-gallery-frame #shelf-send-collection,#shelf-grid .favorite-single-send,#quadSendOne,#quadSendFour,#videoModal #sendVideoToLoomBtn,.favorite-send-all,[data-send-all-favorites]){
   background:var(--loom-send-fill)!important;
@@ -1984,6 +1984,18 @@ body .panels-column .active-task-heading[data-tone="share"]{--task-heading-color
 #adeptWorkspace[data-task="create"] > .favorite-transfer-row,
 #adeptWorkspace[data-task="create"] > #adeptTaskHeading,
 #adeptWorkspace[data-task="create"] > #extraTransport {display:none!important}
+
+/* Cross-app transfer is a distinct sky-blue semantic color, not a save action. */
+body[data-skin] .task-picker-option[data-cross-app="true"]{
+  color:var(--loom-send-fill);font-weight:650;
+}
+body[data-skin] .task-picker-option[data-cross-app="true"][aria-current="true"]{
+  border-color:var(--loom-send-fill);font-weight:750;
+}
+body[data-skin] .task-picker-option[data-cross-app="true"][aria-current="true"]::after{color:var(--loom-send-fill)}
+body[data-skin] .task-picker-option[data-cross-app="true"]:focus-visible{outline-color:var(--loom-send-fill)}
+body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task="send"] .active-task-heading[data-tone="share"]{--task-heading-color:var(--loom-send-fill)}
+body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task="send"] .task-picker-trigger{color:var(--loom-send-fill);border-color:var(--loom-send-fill)}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -11296,7 +11308,7 @@ function makeCompositionShelf(opts){
         const section=document.createElement('div');section.className='task-picker-group';section.dataset.tone=group.dataset.tone||'neutral';section.setAttribute('role','group');
         const heading=document.createElement('h3');heading.textContent=group.label;heading.id=dialog.id+'-group-'+groups.children.length;section.setAttribute('aria-labelledby',heading.id);section.append(heading);
         for(const opt of options){
-          const b=document.createElement('button');b.type='button';b.className='task-picker-option';b.disabled=opt.disabled||group.disabled;
+          const b=document.createElement('button');b.type='button';b.className='task-picker-option';b.disabled=opt.disabled||group.disabled;if(opt.value==='send')b.dataset.crossApp='true';
           if(opt.selected)b.setAttribute('aria-current','true');
           const span=document.createElement('span');span.textContent=opt.textContent.trim();b.append(span);
           b.addEventListener('click',()=>{
