@@ -1284,8 +1284,8 @@ body .loom-quick-actions #btn-reset-sigil{background:transparent;border-color:#8
 .loom-quick-actions #favorite-current{grid-column:span 8}
 .loom-quick-actions #btn-undo{grid-column:span 6}
 .loom-quick-actions #btn-roll-nav{grid-column:span 10}
-.loom-quick-actions #btn-favorites-shortcut{grid-column:span 14}
-.loom-quick-actions #btn-quick-share,.loom-quick-actions #btn-reset-sigil{grid-column:span 5}
+.loom-quick-actions #btn-favorites-shortcut{grid-column:span 19}
+.loom-quick-actions #btn-reset-sigil{grid-column:span 5}
 .loom-quick-actions #btn-roll-locks{grid-column:1/-1}
 
 /* Grouped task picker. Native select remains a functional fallback. */
@@ -1322,6 +1322,14 @@ dialog.task-picker-dialog::backdrop{background:#0008}
 .task-picker-option:not(:disabled):hover{background:var(--ctrl-bg,var(--bg-elevated,#2c3234))}
 .task-picker-option:disabled{opacity:.4;cursor:default}
 .task-picker-trigger:focus-visible,.task-picker-option:focus-visible,.task-picker-close:focus-visible{outline:2px solid var(--workflow-fill,#a4d4c9);outline-offset:2px}
+
+/* Preview actions travel together, including when the artwork is pinned. */
+.preview-pin-row{gap:6px;align-items:center;flex-wrap:nowrap}
+.preview-pin-row .preview-share{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;height:auto;padding:5px 12px;white-space:nowrap;border:1px solid #608e85;background:#263b39;color:#c5e6df;border-radius:7px;font:650 12px/1.2 system-ui,sans-serif;min-width:0}
+.preview-pin-row .preview-share svg{width:17px;height:17px;flex:none}
+.preview-pin-row .preview-share:disabled{opacity:.55;cursor:default}
+.preview-pin-row .preview-share:not(:disabled):hover{filter:brightness(1.1)}
+.preview-pin-row .preview-share:focus-visible{outline:2px solid var(--workflow-fill,#a4d4c9);outline-offset:2px}
 </style>
 </head>
 <body class="creator-expanded">
@@ -1385,7 +1393,7 @@ dialog.task-picker-dialog::backdrop{background:#0008}
               <span id="rec-timer">REC 00:00</span>
             </div>
           </div>
-        <div class="preview-pin-row"><button id="btn-pin" class="btn-act" type="button" aria-pressed="false" title="Keep the canvas visible while scrolling">Pin preview</button></div>
+        <div class="preview-pin-row"><button id="btn-quick-share" class="preview-share" type="button" title="Share a 5-second video" disabled><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4"/><path d="M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg><span class="share5-label">Share 5s</span></button><button id="btn-pin" class="btn-act" type="button" aria-pressed="false" title="Keep the canvas visible while scrolling">Pin preview</button></div>
         </main>
 
         <!-- 4. Compact Diagnostics Bar -->
@@ -1403,7 +1411,6 @@ dialog.task-picker-dialog::backdrop{background:#0008}
           <button id="btn-roll-nav" class="tab-btn roll-tab" type="button">Roll</button>
           <label class="variation-control roll-mode-control" for="variation-level">Roll mode <select id="variation-level" aria-label="Roll variation mode"><option value="1">Subtle</option><option value="2" selected>Balanced</option><option value="3">Radical</option><option value="4">Favorite-Inspired</option></select></label>
           <button id="btn-favorites-shortcut" class="tab-btn" type="button" aria-controls="composition-shelf" aria-expanded="false" data-count="0/24">View Favorites (0/24)</button>
-          <button id="btn-quick-share" class="tab-btn" type="button" disabled>Share 5s</button>
           <button id="btn-reset-sigil" class="tab-btn" type="button" title="Reset all visual and motion effects without removing imported media" disabled>Reset Sigil</button>
           <button id="btn-roll-locks" class="tab-btn" type="button" aria-controls="roll-locks-panel" aria-expanded="false" hidden>View Roll Locks</button>
         </div>
@@ -4796,12 +4803,12 @@ dialog.task-picker-dialog::backdrop{background:#0008}
         let stream=null,failed=false;
         function reset(){
           clearInterval(recTimer);byId("loom-rec-duration").disabled=false;badge.classList.remove("active");btn.classList.remove("recording");btn.textContent="Record video";
-          quickRecording=false;share.textContent="Share 5s";share.disabled=!mediaAvailable();
+          quickRecording=false;share.querySelector(".share5-label").textContent="Share 5s";share.disabled=!mediaAvailable();
           if(stream)stream.getTracks().forEach(track=>track.stop());recCanvas.remove();recCanvas.width=recCanvas.height=1;
           if(restorePause&&state.playing)setLoomPlayback(false);
         }
         try{
-          if(quick){showQuickDialog();if(restorePause)setLoomPlayback(true);quickRecording=true;share.textContent="Recording…";}
+          if(quick){showQuickDialog();if(restorePause)setLoomPlayback(true);quickRecording=true;share.querySelector(".share5-label").textContent="Recording…";}
           const ratio=quick?Math.min(1,720/Math.max(mainCanvas.width,mainCanvas.height)):1;
           recCanvas.width=quick?Math.max(2,Math.floor(mainCanvas.width*ratio/2)*2):mainCanvas.width;recCanvas.height=quick?Math.max(2,Math.floor(mainCanvas.height*ratio/2)*2):mainCanvas.height;
           if(quick){recCanvas.style.cssText="position:fixed;left:-10000px;top:0;pointer-events:none";document.body.append(recCanvas);}
