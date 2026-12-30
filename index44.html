@@ -1878,16 +1878,19 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
       <option value="create">Generate Sigil</option>
       <option value="transfer" data-needs-design>Make 4 Variations</option>
       <option value="send" data-needs-design>Send to Aetheric Loom</option>
-      <option value="motion" data-needs-design>Edit Sigil Video</option>
+      <option value="motion" data-needs-design>Change Motion &amp; Sound</option>
       <option value="history">View Favorites &amp; History</option>
-      <option value="record" data-needs-design>Record</option>
-      <option value="save" data-needs-design>Save</option><option value="load">Load</option><option value="export">Export</option>
+      <option value="record" data-needs-design>Record a Video</option>
+      <option value="load">Load Saved Settings</option><option value="export">Save &amp; Share</option>
       <option value="about" data-needs-design>Learn About the Sigil</option>
     </select></label>
-    <h2>Create your sigil</h2>
-    <p class="ui-guidance">Choose a theme, enter a word if you like, then generate.</p>
-    <label for="explorerTheme">Artistic theme</label>
-    <select id="explorerTheme">
+    <div class="core-create-row"><button id="acolyteQuickFavorite" class="quick-favorite requires-sigil" type="button" aria-label="Favorite current design">☆ Favorite</button><button id="explorerGenerate" type="button">Generate Sigil</button></div>
+    <div class="core-transport"><button id="explorerPause" type="button"><span id="explorerPauseLabel">Pause</span></button><button id="explorerUndo" type="button" disabled>Undo</button><button id="explorerClearDesign" class="core-clear" type="button" disabled>Clear</button></div>
+    <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button" aria-controls="composition-shelf" aria-expanded="false"><span data-favorite-verb>View Favorites</span> (<span data-favorite-total>0/24</span>)</button><button class="quick-share" data-quick-share type="button" disabled>Share 5s</button></div>
+    <h2 data-intent="create">Create your sigil</h2>
+    <p data-intent="create" class="ui-guidance">Choose a theme, then tap Generate Sigil. Add a name or word if you like.</p>
+    <label data-intent="create" for="explorerTheme">Artistic theme</label>
+    <select id="explorerTheme" data-intent="create">
       <option value="elemental">Elemental Collaborativism</option>
       <option value="hidden">Hidden Layers</option>
       <option value="paranoid">Paranoid Cosmology</option>
@@ -1896,10 +1899,7 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
       <option value="spirit">Spirit Photography</option>
       <option value="celestial">Celestial &amp; Atomic</option>
     </select>
-    <details class="explorer-disclosure"><summary>Name or word (optional)</summary><div class="explorer-disclosure-content"><div class="explorer-name-row"><input id="explorerName" type="text" maxlength="80" placeholder="Enter a name or word" autocomplete="off" /><button id="clearExplorerName" type="button">Clear</button></div></div></details>
-    <div class="core-create-row"><button id="acolyteQuickFavorite" class="quick-favorite requires-sigil" type="button" aria-label="Favorite current design">☆ Favorite</button><button id="explorerGenerate" type="button">Generate Sigil</button></div>
-    <div class="core-transport"><button id="explorerPause" type="button"><span id="explorerPauseLabel">Pause</span></button><button id="explorerUndo" type="button" disabled>Undo</button><button id="explorerClearDesign" class="core-clear" type="button" disabled>Clear</button></div>
-    <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button" aria-controls="composition-shelf" aria-expanded="false"><span data-favorite-verb>View Favorites</span> (<span data-favorite-total>0/24</span>)</button><button class="quick-share" data-quick-share type="button" disabled>Share 5s</button></div>
+    <details class="explorer-disclosure" data-intent="create"><summary>Name or word (optional)</summary><div class="explorer-disclosure-content"><div class="explorer-name-row"><input id="explorerName" type="text" maxlength="80" placeholder="Enter a name or word" autocomplete="off" /><button id="clearExplorerName" type="button">Clear</button></div></div></details>
     <div id="companionActions" class="loom-actions" aria-label="Aetheric Loom transfers">
       <button id="sendFourToLoomBtn" class="companion-send" type="button" title="Preview four variations for Aetheric Loom" aria-label="Preview four variations for Aetheric Loom">Preview 4 Variations</button>
       <button id="sendToLoomBtn" class="companion-send" type="button" title="Send current design to Aetheric Loom" aria-label="Send current design to Aetheric Loom">Send to Aetheric Loom</button>
@@ -1973,19 +1973,19 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
       </div>
     </details>
     <details class="explorer-disclosure" data-intent="export">
-      <summary>Export &amp; share</summary>
+      <summary>Save &amp; share</summary>
       <div class="explorer-disclosure-content">
     <div class="explorer-actions">
 
       <button id="explorerSaveGrid" hidden style="display:none!important" class="primary" type="button" aria-label="Preview Four Designs">Preview Four Designs<small>Compare live sigils before exporting</small></button>
-      <button id="explorerShare" class="requires-sigil" type="button" aria-label="Share / QR">Share / QR<small>Share this design</small></button>
-      <button id="explorerExportSettings" class="requires-sigil" type="button">Export Sigil Settings</button>
+      <button id="explorerSave" class="primary requires-sigil" type="button" aria-label="Save Artwork">Save Image</button><button id="explorerShare" class="requires-sigil" type="button" aria-label="Share / QR">Share / QR<small>Share this design</small></button>
+      </div><details class="explorer-disclosure"><summary>Back up settings &amp; favorites</summary><div class="explorer-actions"><button id="explorerExportSettings" class="requires-sigil" type="button">Export Sigil Settings</button>
       <button id="acolyteExportFavorites" class="primary favorites-export-shortcut" data-favorites-export type="button" disabled>Export All Favorites</button>
     </div>
-    <p class="favorites-export-status" data-favorites-export-status role="status" aria-live="polite" hidden></p>
+    <p class="favorites-export-status" data-favorites-export-status role="status" aria-live="polite" hidden></p></details>
       </div>
     </details>
-    <div data-intent="save" class="explorer-actions"><button id="explorerSave" class="primary requires-sigil" type="button" aria-label="Save Artwork">Save Artwork</button></div>
+    
     <div data-intent="load" class="explorer-actions"><button id="explorerLoadSettings" type="button">Load Sigil Settings</button></div>
     <div data-intent="record" class="acolyte-record">
       <label for="acolyteDuration">Clip duration</label><select id="acolyteDuration" aria-label="Clip duration"><option value="5">5s</option><option value="10" selected>10s</option><option value="15">15s</option><option value="0">Manual stop</option></select>
@@ -2017,7 +2017,7 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
     </details>
     <details class="explorer-disclosure" data-intent="create">
       <summary>How to use Acolyte mode</summary>
-      <p class="ui-guidance">Start with a theme inspired by David’s artwork. Type a name or word to reproduce a signature, or leave the field blank for a new design. Choose from four variations, compare two words, change the motion, or listen to a synthesized star signal. Save or share your favorite result. Creator Mode opens the full creative studio.</p>
+      <p class="ui-guidance">Choose a theme and tap Generate Sigil. Tap Favorite to keep a design you love. The “I want to…” menu lets you explore, change motion, save or share your art. Choose Adept mode for more editing tools.</p>
     </details>
   </section>
   <header id="adeptWorkspace" data-task="create">
@@ -2028,9 +2028,9 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
         <option value="transfer" data-needs-design>Make 4 Variations</option>
         <option value="send" data-needs-design>Send to Aetheric Loom</option>
         <option value="history">View Favorites &amp; History</option>
-        <option value="record">Record</option>
-        <option value="save">Save</option><option value="load">Load</option><option value="export">Export</option>
-        <option value="studio">Adjust Studio Settings</option>
+        <option value="record">Record a Video</option>
+        <option value="load">Load Saved Settings</option><option value="export">Save &amp; Share</option>
+        <option value="studio">Studio Settings</option>
       </select>
     </label>
     <div class="header-top">
@@ -2047,7 +2047,7 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
             </label>
       <div class="quick-actions"><button id="pauseBtn" class="primary">Pause</button><button id="pinPreviewBtn" type="button" aria-pressed="false" title="Pin or unpin artwork preview" aria-label="Pin preview">Pin</button><button id="undoRandomBtn" type="button" disabled>Undo</button><button id="adeptClearDesign" class="core-clear" type="button" disabled>Clear</button></div>
     </div>
-    <details id="generationOptions" class="motion-disclosure"><summary>Generation settings</summary><div id="generationSettingsBody" class="toolbar-group"><button id="randomizeBtn" class="accent" title="Recast only the sigil geometry, retaining its surrounding composition">Recast Sigil Core</button></div></details>
+    <details id="generationOptions" class="motion-disclosure"><summary>More generation options</summary><div id="generationSettingsBody" class="toolbar-group"><button id="randomizeBtn" class="accent" title="Recast only the sigil geometry, retaining its surrounding composition">Recast Sigil Core</button></div></details>
       <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button" aria-controls="composition-shelf" aria-expanded="false"><span data-favorite-verb>View Favorites</span> (<span data-favorite-total>0/24</span>)</button><button class="quick-share" data-quick-share type="button" disabled>Share 5s</button></div>
     <details id="editSigilObjects" class="motion-disclosure">
       <summary>Edit Sigil Objects</summary>
@@ -2519,7 +2519,7 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
       </div>
     </details>
     <details id="extraTransport" class="motion-disclosure">
-      <summary>More Controls</summary>
+      <summary>More editing tools</summary>
       <div class="toolbar-group"><button id="redoRandomBtn" type="button" disabled>Redo</button><button id="collapseMenusBtn" type="button" title="Collapse menus" aria-label="Collapse menus">Collapse menus</button></div>
       <div class="secondary-inspector">
         <details id="advancedSources" class="motion-disclosure">
@@ -2592,19 +2592,19 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
           <div class="controls-row export-stack-row" data-output="record">
             <button id="recordBtn" class="accent">Record Clip</button>
           </div>
-          <div class="controls-row export-stack-row" data-output="save"><button id="saveBtn" class="primary">Save Image</button></div>
+          <div class="controls-row export-stack-row" data-output="export"><button id="saveBtn" class="primary">Save Image</button></div>
           <div class="controls-row export-stack-row" data-output="export"><button id="shareQrBtn" class="active-toggle">Share / QR</button></div>
           <button id="saveGridBtn" type="button" hidden style="display:none!important">Preview Four Designs</button>
           <div class="controls-row export-stack-row" data-output="load"><button id="loadSettingsBtn" class="active-toggle">Load Sigil Settings</button></div>
-          <div class="controls-row export-stack-row" data-output="export"><button id="exportSettingsBtn" class="primary">Export Sigil Settings</button></div>
+          <details class="motion-disclosure" data-output="export"><summary>Back up settings &amp; favorites</summary><div class="toolbar-group"><div class="controls-row export-stack-row" data-output="export"><button id="exportSettingsBtn" class="primary">Export Sigil Settings</button></div>
           <div class="controls-row export-stack-row" data-output="export"><button id="adeptExportFavorites" class="primary favorites-export-shortcut" data-favorites-export type="button" disabled>Export All Favorites</button></div>
-          <div data-output="export"><p class="favorites-export-status" data-favorites-export-status role="status" aria-live="polite" hidden></p></div>
+          <div data-output="export"><p class="favorites-export-status" data-favorites-export-status role="status" aria-live="polite" hidden></p></div></div></details>
           <input id="loadSettingsFileInput" type="file" accept=".json,application/json" style="display:none;" aria-label="Load Settings JSON File" />
         </div>
       </div>
     </div>
     <details class="motion-disclosure" id="studioOptions">
-      <summary>Studio options</summary>
+      <summary>Display &amp; studio options</summary>
       <div class="toolbar-group source-stack">
         <div class="skin-wrap">
           <label for="skinSelect">Skin:
@@ -10046,6 +10046,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     if(select.selectedOptions[0]?.disabled)setAcolyteTask('create');
   }
   function setAcolyteTask(task){
+    if(task==='save')task='export';
     const panel=$id('explorerPanel'),select=$id('acolyteTask');
     if(isRecordingVideo&&panel.dataset.task==='record'&&task!=='record'){select.value='record';showToast('Stop recording before switching tasks.');return;}
     if(!Array.from(select.options).some(o=>o.value===task&&!o.disabled))task='create';
@@ -10056,11 +10057,12 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   $id('acolyteTask').addEventListener('change',e=>setAcolyteTask(e.target.value));
   syncAcolyteTasks();
   function setAdeptTask(task){
+    if(task==='save')task='export';
     const workspace=$id('adeptWorkspace'),select=$id('adeptTask');
     if(!Array.from(select.options).some(o=>o.value===task&&!o.disabled))task='create';
     const old=workspace.dataset.task;
     if(isRecordingVideo&&old==='record'&&task!==old){select.value=old;showToast('Stop recording before switching tasks.');return;}
-    workspace.dataset.task=task;select.value=task;$id("outputHeading").textContent=({record:"RECORD ANIMATION",save:"SAVE",load:"LOAD",export:"EXPORT & SHARE"}[task]||"EXPORT & SHARE");
+    workspace.dataset.task=task;select.value=task;$id("outputHeading").textContent=({record:"RECORD ANIMATION",save:"SAVE",load:"LOAD",export:"SAVE & SHARE"}[task]||"EXPORT & SHARE");
     if(task==='refine'&&old!=='refine')$id('editSigilObjects').open=true;
     if(task==='history')$id('composition-shelf').open=true;
     if(task==='studio')$id('studioOptions').open=true;
