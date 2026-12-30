@@ -1179,10 +1179,14 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
 .gallery-tools{margin:0}
 .gallery-tools .gallery-management{display:grid;grid-template-columns:1fr 1fr}
 
-#empty-remix-actions[hidden],.gallery-loaded-badge[hidden],#btn-unlock[hidden],#btn-png[hidden]{display:none!important}
+.gallery-loaded-badge[hidden],#btn-unlock[hidden],#btn-png[hidden]{display:none!important}
 body.no-remix-media .roll-quick-actions,body.no-remix-media #gradeDetails,body.no-remix-media #sliceAdjustDetails,body.no-remix-media #blendDetails,body.no-remix-media #roll-locks-panel{display:none!important}
-body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
-#empty-remix-actions p{margin:0}
+/* Keep the two entry points together, expanded for an empty remix. */
+.add-content-panel .details-body{display:grid;gap:6px}
+.add-content-panel .btn-act.import,.add-content-panel #empty-add-gallery,
+body.creator-expanded .add-content-panel .btn-act.import{width:100%;min-height:42px;height:42px;border-radius:6px;font-size:clamp(12px,3.5vw,14px);font-weight:650}
+.add-content-panel #empty-add-gallery{background:#2d4742;color:#d3eae3;border-color:#68958b}
+.add-content-panel #empty-add-gallery:hover{filter:brightness(1.08)}
 .transferred-card .gallery-loaded-badge{display:block;color:#a4d4c9;background:#29483e;border-radius:4px;padding:3px 5px;font-size:10px;white-space:nowrap}
 #padsDetails.has-active-effects>summary{color:var(--gold)}
 #slice-mode-grid .slice-choice{display:flex;align-items:center;gap:7px;text-align:left;min-height:46px;padding:4px 5px;white-space:normal;text-transform:capitalize}
@@ -1237,9 +1241,6 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
 .view-settings-panel #btn-play.active-gold{background:#493130;color:#f2d9d6}
 /* Keep the two navigation actions aligned on a single row. */
 .companion-nav.top-actions-bar>.companion-return{height:40px;min-height:40px;min-width:0;white-space:nowrap;padding:4px 6px;font-size:clamp(11px,3.1vw,13px);font-weight:600}
-.preview-import-actions{display:flex;align-items:center;margin:0 12px 6px;min-width:0}
-.preview-import-actions>.btn-act.import,body.creator-expanded .preview-import-actions>.btn-act.import{height:36px;min-height:36px;font-size:clamp(11px,3.1vw,13px);border-radius:6px;font-weight:650}
-@media(max-width:899px){body.creator-expanded .preview-import-actions{margin:0 10px 4px}body.creator-expanded .preview-import-actions>.btn-act.import{height:32px;min-height:32px}}
 @media(max-width:340px){.companion-nav.top-actions-bar>.companion-return{font-size:10.5px;padding-inline:3px}}
 </style>
 </head>
@@ -1314,13 +1315,6 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           <span id="diag-fps" class="diag-fps">60 FPS</span>
         </div>
 
-        <!-- Import remains immediately below the preview and diagnostics. -->
-        <div class="preview-import-actions">
-      <label class="btn-act import" for="multi-file-input" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('multi-file-input').click();}">Import media</label>
-      <input id="multi-file-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" multiple />
-      <input id="single-slot-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" />
-        </div>
-
         <!-- 5. Roll, Undo and Tab Navigation -->
         <div class="tabs loom-quick-actions" role="group" aria-label="Creative actions">
           <button id="favorite-current" class="tab-btn quick-favorite" type="button">☆ Favorite</button>
@@ -1336,6 +1330,15 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
 
       <!-- Inspector Panels Column -->
       <div class="panels-column">
+        <details id="empty-remix-actions" class="glass-group compact-disclosure add-content-panel" open>
+          <summary><span>Add Content</span></summary>
+          <div class="details-body">
+      <label class="btn-act import" for="multi-file-input" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('multi-file-input').click();}">Import media</label>
+            <button id="empty-add-gallery" class="pill-btn active" type="button">Add Sigils from Gallery</button>
+          </div>
+        </details>
+      <input id="multi-file-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" multiple />
+      <input id="single-slot-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" />
         <label class="loom-intent-control" for="loomTask"><span>I want to…</span>
           <select id="loomTask" aria-label="I want to">
             <option value="roll">Randomize Remix</option>
@@ -1353,7 +1356,6 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
             <option value="export">Export</option>
           </select>
         </label>
-        <div id="empty-remix-actions" class="glass-group" hidden><button id="empty-add-gallery" class="pill-btn active" type="button">Add Sigils from Gallery</button><p class="ui-guidance">Import media or choose designs to begin remixing.</p></div>
         <!-- Dedicated slice pattern chooser -->
         <section class="tab-panel" id="panel-slice">
           <details class="glass-group compact-disclosure" id="slicePatternsDetails" open>
@@ -3061,6 +3063,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       /* Event Wiring */
       const LOOM_TASKS=["roll","sources","sigilFavorites","color","motion","slice","effects","sound","history","record","save","presets","export"];
       function mediaAvailable(){return state.slots.some(s=>s.hasVideo)||demosAvailable();}
+      let addContentWasAvailable=null;
       function syncMediaTaskUI(){
         const available=mediaAvailable(),recording=byId("btn-rec").classList.contains("recording");
         document.body.classList.toggle("no-remix-media",!available);
@@ -3069,7 +3072,12 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         }
         byId("btn-roll-nav").disabled=!available;byId("btn-reset-sigil").disabled=!available;byId("favorite-current").disabled=!available;byId("btn-quick-share").disabled=!available||recording;
         byId("btn-png").hidden=!available;
-        byId("empty-remix-actions").hidden=available;
+        // Default to open when starting/clearing a remix, compact once media
+        // has loaded. Subsequent task changes respect the user's open state.
+        if(addContentWasAvailable!==available){
+          byId("empty-remix-actions").open=!available;
+          addContentWasAvailable=available;
+        }
         if(!available&&!recording&&["motion","color","slice","effects","record"].includes(state.tab)){
           // Avoid recursively re-entering the task update from renderSlots.
           state.tab="roll";setLoomTask("roll",true);
