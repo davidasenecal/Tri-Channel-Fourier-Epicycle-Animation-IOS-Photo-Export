@@ -3120,14 +3120,16 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         toast(state.pinned ? "Canvas pinned" : "Canvas unpinned");
         setTimeout(resizeCanvas, 60);
       });
-      on("btn-play", "click", (e) => {
-        state.playing = !state.playing;
-        e.currentTarget.textContent = state.playing ? "❚❚ Pause" : "▶ Play";
-        e.currentTarget.classList.toggle("active-gold", !state.playing);
+      function setLoomPlayback(playing) {
+        state.playing = Boolean(playing);
+        const button=byId("btn-play");
+        button.textContent = state.playing ? "❚❚ Pause" : "▶ Play";
+        button.classList.toggle("active-gold", !state.playing);
         state.slots.forEach((s) => {
           if (s.videoEl) { if (state.playing && (s.enabled||isOriginalPreviewSlot(s))) safeInlinePlay(s.videoEl, s); else try { s.videoEl.pause(); } catch (_) {} }
         });
-      });
+      }
+      on("btn-play", "click", () => setLoomPlayback(!state.playing));
       function syncViewButton(){
         const b=byId("btn-creator");
         b.textContent=state.creatorExpanded?"Enlarge view":"Compact view";
@@ -3288,7 +3290,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           if(!historyRecord){latestHandoffId=record.handoffId||null;sessionRevision=record.revision||null;}
           const settings=record.settings||{};
           state.sliceOrder=[];state.sliceMap="cycle";state.sliceSeams=false;state.sourcePreview=[];state.contrast=100;state.colorIntensity=100;state.hueShift=0;
-          Object.keys(settings).forEach(key=>{if(key in state && !["slots","audioEnabled","swapTarget","pads","rollLocks","creatorExpanded"].includes(key))state[key]=settings[key];});
+          Object.keys(settings).forEach(key=>{if(key in state && !["slots","audioEnabled","swapTarget","pads","rollLocks","creatorExpanded"].includes(key)&&!(historyRecord&&key==="playing"))state[key]=settings[key];});
           state.sliceCount=Math.round(clamp(Number.isFinite(settings.sliceCount)?settings.sliceCount:24,2,576));
           state.sliceMap=SLICE_MAPS.includes(state.sliceMap)?state.sliceMap:"cycle";
           state.hueShift=clamp(Number.isFinite(state.hueShift)?state.hueShift:0,-180,180);
@@ -4000,12 +4002,22 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         return weightedChoice(alternate.length?alternate:good,x=>intensity===3?Math.sqrt(x.score):x.score).m;
       }
       const recentSliceModes=[],usedSliceModes=new Set();
+      let rollsSinceConcentric=0;
       const flowModes=["flowing-ribbons","harmonic-wave","horizontal-strips","vertical-strips","diagonal-ribbons","venetian-tilt","bsp-strips","stepped-terraces","chevron-loom"];
       const gridModes=["offset-masonry","triangular-mosaic","woven-lattice","asymmetric-panels","grid-checker","quadtree-pulse","hex-tess","line-slice","voronoi"];
       const ringModes=["elliptic-contours","concentric-rings","astrolabe-rings","wedges","spiral-blades","aperture-blades"];
       const sliceFamily=m=>flowModes.includes(m)?"flow":gridModes.includes(m)?"grid":"radial";
       function pickAdaptiveSlice(profile,intensity){
-        const alternatives=SLICE_MODES.filter(m=>m!=="off"&&m!=="star-burst"&&m!==state.sliceMode);
+        // Concentric rings are still available manually, but only make an
+        // occasional appearance on Roll after at least 32 other slice rolls.
+        // No cooldown is consumed by an intentionally locked slice.
+        if(rollsSinceConcentric>=32&&state.sliceMode!=="concentric-rings"&&!recentSliceModes.includes("concentric-rings")&&Math.random()<.08){
+          rollsSinceConcentric=0;recentSliceModes.push("concentric-rings");if(recentSliceModes.length>6)recentSliceModes.shift();
+          return "concentric-rings";
+        }
+        if(state.sliceMode==="concentric-rings")rollsSinceConcentric=0;
+        rollsSinceConcentric++;
+        const alternatives=SLICE_MODES.filter(m=>m!=="off"&&m!=="star-burst"&&m!=="concentric-rings"&&m!==state.sliceMode);
         // A weighted shuffle bag prevents a few popular modes from dominating
         // indefinitely: explore the entire library before repeating the cycle.
         let unused=alternatives.filter(m=>!usedSliceModes.has(m));
@@ -4090,6 +4102,9 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
       }
       function doRoll() {
         if(sessionRestoring||loadingFavorites||busyRendering){toast("Please wait for the current media to finish loading.");return;}
+        // Roll is a creative play action, not a transport toggle. Resume in the
+        // actual click gesture so iOS can start muted inline video playback.
+        if(mediaAvailable())setLoomPlayback(true);
         const sources = remixSlots().filter(slot => getSlotDrawable(slot));
         if (!sources.length) { toast("Load or enable a source before rolling."); return; }
         let groups = Object.keys(ROLL_GROUPS).filter(key => !state.rollLocks[key]);
@@ -4153,6 +4168,10 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           state.kaleido=pickDifferent(intensity===3&&!architectural?[1,2,4,6,8,12]:[1,2,4],state.kaleido);
           if(intensity===3){state.pulse=pickDifferent([0,15,35,60,85,100],state.pulse);state.tempo=pickDifferent([.25,.4,.7,1,1.4,1.8,2.5],state.tempo);applyTempoToVideos();}
         }
+        // A still-image mix with all three animated offsets at zero can look
+        // frozen even while its clock advances. Give new, unlocked slices a
+        // gentle source drift in that case without changing any locked property.
+        if(groups.includes("slice")&&state.sliceMode!=="off"&&state.slipUv===0&&state.sliceScatter===0&&state.pulse===0)state.slipUv=5;
         renderComposite();syncRollSettings();
         const pattern=state.sliceMode.replaceAll("-"," ");
         toast((intensity===3?"Radical":intensity===1?"Subtle":"Balanced")+" roll · "+(state.rollLocks.slice?"Slice locked: ":originalMode!==state.sliceMode?"New slice: ":"")+pattern);
