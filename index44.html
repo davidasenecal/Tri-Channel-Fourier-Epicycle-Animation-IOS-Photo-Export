@@ -5792,7 +5792,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
           throw new Error('Invalid JSON settings file.');
         }
         if(parsed.meta?.app==='Aetheric Loom'||parsed.preset?.sliceMode||Array.isArray(parsed.presets)&&parsed.presets.some(p=>p&&'sliceMode' in p)||('sliceMode' in parsed&&'globalBlend' in parsed)){
-          throw new Error('This is an Aetheric Loom remix preset. Open Aetheric Loom → Export → Import JSON. It does not contain Sigil Engine geometry.');
+          throw new Error('This is an Aetheric Loom remix preset. Open Aetheric Loom → Load Saved Settings → Import Presets. It does not contain Sigil Engine geometry.');
         }
         const isSigilState=parsed.format==='celestial-sigil-state-v1'||(Number.isFinite(parsed.plateIdx)&&typeof parsed.pulsarId==='string'&&Number.isFinite(parsed.seed));
         if(!isSigilState)throw new Error('Select a Sigil Engine settings JSON exported by this application.');
