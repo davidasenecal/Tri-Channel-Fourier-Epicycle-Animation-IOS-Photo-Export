@@ -1793,7 +1793,7 @@ body:not(.sigil-ready) #adeptWorkspace[data-task] .header-top>.quick-actions{gri
 .secondary-inspector>details>summary{font-size:13px;min-height:40px}
 #adeptWorkspace .favorite-transfer-row,#explorerPanel .favorite-transfer-row{display:grid!important;grid-template-columns:1fr}
 .favorite-transfer-row .favorite-gallery-link{min-height:39px;font-size:clamp(11px,3.4vw,13px)}
-#adeptWorkspace .favorite-transfer-row,#explorerPanel .favorite-transfer-row{grid-template-columns:minmax(0,2.35fr) minmax(0,1fr)}
+#adeptWorkspace .favorite-transfer-row,#explorerPanel .favorite-transfer-row{grid-template-columns:minmax(0,1fr)}
 .favorite-transfer-row .quick-share{min-height:39px; color:var(--studio-teal);border:1px solid #608e85;background:#263b39;font-size:13px}
 .favorite-transfer-row .favorite-gallery-link[aria-expanded="true"]{background:#293d3a;border-color:var(--mode-section-ink)}
 #videoModal.quick-share #sendVideoToLoomBtn{display:none}
@@ -1921,6 +1921,14 @@ dialog.task-picker-dialog::backdrop{background:#0008}
 .task-picker-option:not(:disabled):hover{background:var(--ctrl-bg,var(--bg-elevated,#2c3234))}
 .task-picker-option:disabled{opacity:.4;cursor:default}
 .task-picker-trigger:focus-visible,.task-picker-option:focus-visible,.task-picker-close:focus-visible{outline:2px solid var(--workflow-fill,#a4d4c9);outline-offset:2px}
+
+/* Preview actions travel together, including when the artwork is pinned. */
+.preview-pin-row{gap:6px;align-items:center;flex-wrap:nowrap}
+.preview-pin-row .preview-share{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;height:auto;padding:5px 12px;white-space:nowrap;border:1px solid #608e85;background:#263b39;color:#c5e6df;border-radius:7px;font:650 12px/1.2 system-ui,sans-serif;min-width:0}
+.preview-pin-row .preview-share svg{width:17px;height:17px;flex:none}
+.preview-pin-row .preview-share:disabled{opacity:.55;cursor:default}
+.preview-pin-row .preview-share:not(:disabled):hover{filter:brightness(1.1)}
+.preview-pin-row .preview-share:focus-visible{outline:2px solid var(--workflow-fill,#a4d4c9);outline-offset:2px}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -1951,7 +1959,7 @@ dialog.task-picker-dialog::backdrop{background:#0008}
   </div>
   <div id="sigilHero" class="sigil-hero">
     <canvas id="canvas" width="750" height="1035" aria-label="Interactive animated sigil artwork"></canvas>
-    <div class="preview-pin-row"><button id="pinPreviewBtn" type="button" aria-pressed="false" title="Keep the preview visible while scrolling" aria-label="Pin preview">Pin preview</button></div>
+    <div class="preview-pin-row"><button class="quick-share preview-share" data-quick-share type="button" title="Share a 5-second video" disabled><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4"/><path d="M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg><span class="share5-label">Share 5s</span></button><button id="pinPreviewBtn" type="button" aria-pressed="false" title="Keep the preview visible while scrolling" aria-label="Pin preview">Pin preview</button></div>
   </div>
   <div class="engine-brand" aria-label="David A Senecal · Sigil Engine">
     <nav class="mode-categories" aria-label="Choose a creative mode">
@@ -1988,7 +1996,7 @@ dialog.task-picker-dialog::backdrop{background:#0008}
 </select></div>
     <div class="core-create-row"><button id="explorerGenerate" type="button">Generate Sigil</button><button id="acolyteQuickFavorite" class="quick-favorite requires-sigil" type="button" aria-label="Favorite current design">☆ Favorite</button></div>
     <div class="core-transport"><button id="explorerPause" type="button"><span id="explorerPauseLabel">Pause</span></button><button id="explorerUndo" type="button" disabled>Undo</button><button id="explorerClearDesign" class="core-clear" type="button" disabled>Clear</button></div>
-    <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button" aria-controls="composition-shelf" aria-expanded="false"><span data-favorite-verb>View Favorites</span> (<span data-favorite-total>0/24</span>)</button><button class="quick-share" data-quick-share type="button" disabled>Share 5s</button></div>
+    <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button" aria-controls="composition-shelf" aria-expanded="false"><span data-favorite-verb>View Favorites</span> (<span data-favorite-total>0/24</span>)</button></div>
     <h2 data-intent="create">Create your sigil</h2>
     <p data-intent="create" class="ui-guidance">Choose a theme, then tap Generate Sigil. Add a name or word if you like.</p>
     <label data-intent="create" for="explorerTheme">Artistic theme</label>
@@ -2145,7 +2153,7 @@ dialog.task-picker-dialog::backdrop{background:#0008}
       <div class="quick-actions"><button id="pauseBtn" class="primary">Pause</button><button id="undoRandomBtn" type="button" disabled>Undo</button><button id="adeptClearDesign" class="core-clear" type="button" disabled>Clear</button></div>
     </div>
     <details id="generationOptions" class="motion-disclosure"><summary>More generation options</summary><div id="generationSettingsBody" class="toolbar-group"><button id="randomizeBtn" class="accent" title="Recast only the sigil geometry, retaining its surrounding composition">Recast Sigil Core</button></div></details>
-      <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button" aria-controls="composition-shelf" aria-expanded="false"><span data-favorite-verb>View Favorites</span> (<span data-favorite-total>0/24</span>)</button><button class="quick-share" data-quick-share type="button" disabled>Share 5s</button></div>
+      <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button" aria-controls="composition-shelf" aria-expanded="false"><span data-favorite-verb>View Favorites</span> (<span data-favorite-total>0/24</span>)</button></div>
     <details id="editSigilObjects" class="motion-disclosure">
       <summary>Edit Sigil Objects</summary>
       <div id="tab-motion" class="tab-panel active inspector-disclosure-body">
@@ -9074,7 +9082,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   }
 
   function setQuickShareBusy(busy){
-    for(const b of document.querySelectorAll('[data-quick-share]')){b.disabled=busy||!document.body.classList.contains('sigil-ready');b.textContent=busy?'Recording…':'Share 5s';}
+    for(const b of document.querySelectorAll('[data-quick-share]')){b.disabled=busy||!document.body.classList.contains('sigil-ready');b.querySelector('.share5-label').textContent=busy?'Recording…':'Share 5s';}
   }
   function startVideoRecording(forceVideoOnly, stamp = createArchivalStamp(), quickShare = false) {
     const restorePause=quickShare&&isPaused;
