@@ -1406,6 +1406,15 @@ body[data-ui-skin]:not([data-ui-skin="gallery"]) #btn-roll-nav:not(:disabled){ba
 /* Shared contextual focus: fade inactive UI only, never the artwork. */
 .ux-focus-region{transition:opacity 320ms cubic-bezier(.22,.61,.36,1)}
 .ux-focus-region.ux-focus-dim{opacity:.40}
+#canvas-frame{cursor:default}
+#canvas-frame.preview-removal canvas{cursor:grab;touch-action:pan-y}
+#canvas-frame.preview-dragging canvas{cursor:grabbing}
+#canvas-frame.preview-drop-out{border-color:#d9a7a0;box-shadow:0 0 0 3px #d9a7a066}
+#preview-removal-hint{font-size:12px;text-align:center;color:var(--text-muted,#a6b5b2);margin:5px 0 2px;max-width:100%}
+#preview-removal-hint[hidden]{display:none!important}
+.preview-drag-ghost{position:fixed;z-index:10000;pointer-events:none;display:grid;gap:4px;justify-items:center;width:100px;padding:6px;border:1px solid #9ec8be;border-radius:8px;background:#1d2929ed;color:#e7f4ef;box-shadow:0 8px 28px #0008;transform:translate(-50%,-55%);font-size:11px;font-weight:650;text-align:center}
+.preview-drag-ghost canvas{width:84px;height:84px;border-radius:4px}
+.preview-drag-ghost[data-outside="true"]{border-color:#d9a7a0;background:#442c2de8;color:#ffd9d5}
 /* Identity, mode selection and section title banners remain fully visible. */
 .brand-header,.active-task-heading{opacity:1!important}
 @media(prefers-reduced-motion:reduce){.ux-focus-region{transition:none!important}}
@@ -1465,13 +1474,14 @@ body[data-ui-skin]:not([data-ui-skin="gallery"]) #btn-roll-nav:not(:disabled){ba
       <div class="stage-column">
         <!-- 3. Square Canvas2D Stage -->
         <main class="stage-wrap">
-          <div id="canvas-frame" class="canvas-frame" title="Tap or drop up to 12 videos/images into A–L">
+          <div id="canvas-frame" class="canvas-frame" title="Remix preview">
             <canvas id="main-canvas"></canvas>
             <div id="rec-badge" class="rec-badge">
               <span class="rec-dot"></span>
               <span id="rec-timer">REC 00:00</span>
             </div>
           </div>
+          <p id="preview-removal-hint" class="ui-guidance" hidden>Drag a thumbnail out of the preview to remove it from the mix.</p>
         <div class="preview-pin-row"><button id="btn-quick-share" class="preview-share" type="button" title="Share a 5-second video" disabled><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4"/><path d="M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg><span class="share5-label">Share 5s</span></button><button id="btn-pin" class="btn-act" type="button" aria-pressed="false" title="Keep the canvas visible while scrolling">Pin preview</button></div>
         </main>
 
@@ -2679,16 +2689,21 @@ body[data-ui-skin]:not([data-ui-skin="gallery"]) #btn-roll-nav:not(:disabled){ba
         return true;
       }
       on("view-remix","click",()=>exitOriginalPreview());
+      function previewCells(slots,s){
+        const n=slots.length;if(!n)return [];
+        const cols=n===1?1:Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols),gap=n===1?0:Math.max(2,Math.round(s*.008));
+        const cw=(s-gap*(cols-1))/cols,ch=(s-gap*(rows-1))/rows;
+        return slots.map((slot,i)=>{
+          const row=Math.floor(i/cols),col=i%cols,inRow=Math.min(cols,n-row*cols);
+          return {slot,x:(s-(inRow*cw+(inRow-1)*gap))/2+col*(cw+gap),y:row*(ch+gap),cw,ch};
+        });
+      }
       function drawOriginalPreview(slots,s){
         const ctx=mainCtx;
         ctx.save();ctx.setTransform(1,0,0,1,0,0);
         ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
         ctx.fillStyle="#151a1b";ctx.fillRect(0,0,s,s);
-        const n=slots.length,cols=n===1?1:Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols),gap=n===1?0:Math.max(2,Math.round(s*.008));
-        const cw=(s-gap*(cols-1))/cols,ch=(s-gap*(rows-1))/rows;
-        for(let i=0;i<n;i++){
-          const slot=slots[i],row=Math.floor(i/cols),col=i%cols;
-          const inRow=Math.min(cols,n-row*cols),x=(s-(inRow*cw+(inRow-1)*gap))/2+col*(cw+gap),y=row*(ch+gap);
+        for(const {slot,x,y,cw,ch} of previewCells(slots,s)){
           // Deliberately bypass getSlotDrawable: Luma-Key must not alter the original.
           const src=slot.mediaType==="image"?slot.imageEl:slot.videoEl?.readyState>=2?slot.videoEl:null;
           const w=src&&(src.videoWidth||src.naturalWidth||src.width),h=src&&(src.videoHeight||src.naturalHeight||src.height);
@@ -2972,6 +2987,10 @@ body[data-ui-skin]:not([data-ui-skin="gallery"]) #btn-roll-nav:not(:disabled){ba
         const s = renderSize, cx = s / 2, cy = s / 2;
         const originals=originalPreviewSlots(),previewButton=byId("view-remix");
         previewButton.hidden=!originals.length;
+        const removalAvailable=originals.length>0;
+        byId("canvas-frame").classList.toggle("preview-removal",removalAvailable);
+        const removalHint=byId("preview-removal-hint");
+        if(removalHint.hidden===removalAvailable)removalHint.hidden=!removalAvailable;
         if(originals.length){
           drawOriginalPreview(originals,s);
           setText("diag-summary",originals.length===1?"Original · Source "+originals[0].label:"Originals · "+originals.length+" sources");
@@ -4222,16 +4241,58 @@ body[data-ui-skin]:not([data-ui-skin="gallery"]) #btn-roll-nav:not(:disabled){ba
       });
 
       const canvasFrame = byId("canvas-frame");
-      canvasFrame.addEventListener("click", (e) => {
-        if (e.target.closest(".rec-badge")) return;
-        const inp = byId("multi-file-input"); inp.value = ""; inp.click();
+      // Import media only from the dedicated Add & Import Content area.
+      // Prevent a dropped file from navigating the browser away from the app.
+      ["dragover","drop"].forEach(ev=>canvasFrame.addEventListener(ev,e=>{
+        e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect="none";
+      }));
+      let previewDrag=null;
+      function removePreviewSlot(slot,revision){
+        if(!slot.hasVideo||(slot.mediaRevision||0)!==revision)return;
+        revokeSlotMedia(slot);Object.assign(slot,{hasVideo:false,enabled:true,name:"",mediaType:null,ext:""});
+        state.sourcePreview=(state.sourcePreview||[]).filter(label=>label!==slot.label);
+        renderSlots();scheduleLoomSessionSave();renderComposite();
+        toast("Source "+slot.label+" removed from the mix.");
+      }
+      function previewOutside(e){
+        const r=canvasFrame.getBoundingClientRect(),margin=4;
+        return e.clientX<r.left-margin||e.clientX>r.right+margin||e.clientY<r.top-margin||e.clientY>r.bottom+margin;
+      }
+      function finishPreviewDrag(e,remove=false){
+        const drag=previewDrag;if(!drag||e.pointerId!==drag.pointer)return;
+        const shouldRemove=remove&&drag.started&&previewOutside(e);
+        previewDrag=null;drag.ghost?.remove();canvasFrame.classList.remove("preview-dragging","preview-drop-out");
+        try{mainCanvas.releasePointerCapture(e.pointerId);}catch(_){}
+        if(shouldRemove)removePreviewSlot(drag.cell.slot,drag.revision);
+      }
+      mainCanvas.addEventListener("pointerdown",e=>{
+        if(previewDrag||e.button!==0||!e.isPrimary||(mr&&mr.state==="recording"))return;
+        const rect=mainCanvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+        const x=(e.clientX-rect.left)*renderSize/rect.width,y=(e.clientY-rect.top)*renderSize/rect.height;
+        const cell=previewCells(originalPreviewSlots(),renderSize).find(c=>x>=c.x&&x<=c.x+c.cw&&y>=c.y&&y<=c.y+c.ch);
+        if(!cell)return;
+        previewDrag={cell,revision:cell.slot.mediaRevision||0,pointer:e.pointerId,x:e.clientX,y:e.clientY,started:false,ghost:null};
+        try{mainCanvas.setPointerCapture(e.pointerId);}catch(_){}
       });
-      ["dragenter", "dragover"].forEach((ev) => canvasFrame.addEventListener(ev, (e) => { e.preventDefault(); canvasFrame.classList.add("drag-over"); }));
-      ["dragleave", "drop"].forEach((ev) => canvasFrame.addEventListener(ev, (e) => { e.preventDefault(); canvasFrame.classList.remove("drag-over"); }));
-      canvasFrame.addEventListener("drop", (e) => {
-        const files = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
-        importIntoAvailableSlots(files);
+      mainCanvas.addEventListener("pointermove",e=>{
+        const drag=previewDrag;if(!drag||e.pointerId!==drag.pointer)return;
+        if(!drag.started){
+          if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<14)return;
+          drag.started=true;canvasFrame.classList.add("preview-dragging");
+          const ghost=document.createElement("div");ghost.className="preview-drag-ghost";
+          const image=document.createElement("canvas");image.width=image.height=100;
+          const c=image.getContext("2d"),cell=drag.cell,fit=Math.min(100/cell.cw,100/cell.ch);
+          c.fillStyle="#151a1b";c.fillRect(0,0,100,100);
+          try{c.drawImage(mainCanvas,cell.x,cell.y,cell.cw,cell.ch,(100-cell.cw*fit)/2,(100-cell.ch*fit)/2,cell.cw*fit,cell.ch*fit);}catch(_){}
+          const label=document.createElement("span");label.textContent="Drag out to remove";ghost.append(image,label);document.body.append(ghost);drag.ghost=ghost;
+        }
+        const outside=previewOutside(e);drag.ghost.dataset.outside=String(outside);
+        drag.ghost.lastElementChild.textContent=outside?"Release to remove":"Drag out to remove";
+        drag.ghost.style.left=e.clientX+"px";drag.ghost.style.top=e.clientY+"px";canvasFrame.classList.toggle("preview-drop-out",outside);
       });
+      mainCanvas.addEventListener("pointerup",e=>finishPreviewDrag(e,true));
+      mainCanvas.addEventListener("pointercancel",e=>finishPreviewDrag(e,false));
+      mainCanvas.addEventListener("lostpointercapture",e=>finishPreviewDrag(e,false));
 
       on("btn-luma", "click", (e) => {
         state.globalLumaKey = !state.globalLumaKey;
