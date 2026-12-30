@@ -5318,12 +5318,61 @@ function makeCompositionShelf(opts){
   function enqueue(task,explicit=false){const p=queue.then(task);queue=p.catch(e=>{if(explicit||!failed){opts.notify(quotaError(e)?'Device/browser storage is full, not the 24-favorite limit. Existing favorites were not removed. Back them up before freeing storage.':'Could not save or restore the composition. Existing favorites were not removed. Try again.');failed=true;}});return p.catch(()=>false);}
   function thumbnail(canvas){const out=document.createElement('canvas');const scale=Math.min(1,200/Math.max(canvas.width,canvas.height));out.width=Math.max(1,Math.round(canvas.width*scale));out.height=Math.max(1,Math.round(canvas.height*scale));out.getContext('2d').drawImage(canvas,0,0,out.width,out.height);return out.toDataURL('image/jpeg',.83);}
   let pendingRecent=false,pendingFavorite=false;
+  // Favorite identity is based on saved design settings, not thumbnail pixels or playback time.
+  const favoriteSignatures=new Map();
+  const canonicalFavorite=value=>JSON.stringify(value,(_k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
+  async function favoriteDigest(value){
+    const serialized=canonicalFavorite(value);
+    if(!globalThis.crypto?.subtle)return serialized;
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(serialized));
+    return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+  }
+  const favoriteMediaHashes=new WeakMap(),favoriteMediaRefs=new Map();
+  async function favoriteMediaHash(file){
+    if(!(file instanceof Blob))return null;
+    const ref=mediaKeys.has(file)?await mediaKeys.get(file):null;
+    if(ref&&favoriteMediaRefs.has(ref))return favoriteMediaRefs.get(ref);
+    if(!favoriteMediaHashes.has(file))favoriteMediaHashes.set(file,(async()=>{
+      const hashes=[];
+      for(let offset=0;offset<file.size;offset+=1048576){
+        const digest=await crypto.subtle.digest('SHA-256',await file.slice(offset,offset+1048576).arrayBuffer());
+        hashes.push(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join(''));
+      }
+      return favoriteDigest([file.size,file.type,hashes]);
+    })().catch(e=>{favoriteMediaHashes.delete(file);throw e;}));
+    const signature=await favoriteMediaHashes.get(file);
+    if(ref)favoriteMediaRefs.set(ref,signature);
+    return signature;
+  }
+  async function favoriteSignature(payload){
+    const settings={...payload.settings};
+    for(const k of ["globalTime","rotation","rollHistory","tab","creatorExpanded","pinned","playing","cutLines","swapTarget"])delete settings[k];
+    const slots=[];
+    for(const slot of payload.slots)slots.push([slot.enabled,await favoriteMediaHash(slot.file)]);
+    return favoriteDigest({settings,slots});
+  }
+  async function savedFavoriteSignature(card){
+    const cached=favoriteSignatures.get(card.id);
+    if(cached&&cached.created===card.created)return cached.signature;
+    const payload=await read('payloads',card.id);
+    if(!payload)throw Error('Saved favorite is missing its composition');
+    const signature=await favoriteSignature(payload);
+    favoriteSignatures.set(card.id,{created:card.created,signature});
+    return signature;
+  }
+  async function duplicateFavorite(signature,cards,exceptId=null){
+    for(const card of cards)if(card.favorite&&card.id!==exceptId&&await savedFavoriteSignature(card)===signature)return true;
+    return false;
+  }
   function capture(favorite=false){
     if(restoreBusy||archiveBusy||!opts.ready()||(!favorite&&pendingRecent)||(favorite&&pendingFavorite))return Promise.resolve(false);
     let item;try{item=opts.capture();if(!item)return Promise.resolve(false);const key=item.key;if(!favorite&&key===lastKey)return Promise.resolve(false);lastKey=key;item.thumb=thumbnail(item.canvas);}catch(e){if(favorite)opts.notify('Could not capture composition.');return Promise.resolve(false);}
     if(favorite){pendingFavorite=true;opts.notify('Saving favorite…');}else pendingRecent=true;
     return enqueue(async()=>{
-      const all=await read('cards');if(favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Export All Favorites, then purge or remove some favorites.');return false;}
+      const all=await read('cards');
+      const signature=favorite?await favoriteSignature(item.payload):null;
+      if(favorite&&await duplicateFavorite(signature,all)){opts.notify('Already in Favorites');return false;}
+      if(favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Export All Favorites, then purge or remove some favorites.');return false;}
       const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),card={id,thumb:item.thumb,label:item.label,created:Date.now(),favorite};
       const drop=all.filter(c=>!c.favorite).sort((a,b)=>b.created-a.created).slice(favorite?12:11).map(c=>c.id);
       try{await write(card,item.payload,drop);}
@@ -5363,7 +5412,7 @@ function makeCompositionShelf(opts){
         }
       }
       failed=false;
-      if(favorite){opts.notify('Saved to Favorites');showFavorites=true;}
+      if(favorite){favoriteSignatures.set(card.id,{created:card.created,signature});opts.notify('Saved to Favorites');showFavorites=true;}
       await refresh();return true;
     },favorite).finally(()=>{if(favorite)pendingFavorite=false;else pendingRecent=false;});
   }
@@ -5391,7 +5440,7 @@ function makeCompositionShelf(opts){
       const star=document.createElement('button');star.type='button';star.className='shelf-star'+(card.favorite?' is-removal':'');star.textContent=card.favorite?'Remove':'☆ Favorite';star.setAttribute('aria-label',(card.favorite?'Remove favorite ':'Favorite ')+card.label);
       star.addEventListener('click',async()=>{
         if(card.favorite&&!await confirmDestructive('Remove favorite?','This design will move to Recent history and will no longer be protected as a favorite.'))return;
-        enqueue(async()=>{const all=await read('cards');const fresh=all.find(c=>c.id===card.id);if(!fresh||fresh.favorite!==card.favorite)return;if(!fresh.favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Export All Favorites, then purge or remove some favorites.');return;}fresh.favorite=!fresh.favorite;const recent=all.filter(c=>c.id!==fresh.id&&!c.favorite);if(!fresh.favorite){fresh.created=Date.now();recent.push(fresh);}const drop=recent.sort((a,b)=>b.created-a.created).slice(12).map(c=>c.id);await write(fresh,undefined,drop);if(!fresh.favorite)opts.notify('Removed from Favorites · kept in Recent');await refresh();},true);
+        enqueue(async()=>{const all=await read('cards');const fresh=all.find(c=>c.id===card.id);if(!fresh||fresh.favorite!==card.favorite)return;if(!fresh.favorite&&await duplicateFavorite(await savedFavoriteSignature(fresh),all,fresh.id)){opts.notify('Already in Favorites');return;}if(!fresh.favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Export All Favorites, then purge or remove some favorites.');return;}fresh.favorite=!fresh.favorite;const recent=all.filter(c=>c.id!==fresh.id&&!c.favorite);if(!fresh.favorite){fresh.created=Date.now();recent.push(fresh);}const drop=recent.sort((a,b)=>b.created-a.created).slice(12).map(c=>c.id);await write(fresh,undefined,drop);if(!fresh.favorite)opts.notify('Removed from Favorites · kept in Recent');await refresh();},true);
       });
       const options=document.createElement("details");options.className="shelf-item-options";const summary=document.createElement("summary");summary.textContent="More options";summary.setAttribute("aria-label","More options for "+card.label);options.append(summary,star);tile.append(b,options);grid.append(tile);
     }
@@ -5511,11 +5560,18 @@ function makeCompositionShelf(opts){
   async function writeArchive(items,remove=[]){return writeRecords(items,remove);}
   async function importFavorites(items){
     const cards=await read('cards'),byId=new Map(cards.map(c=>[c.id,c]));
-    const add=items.filter(x=>!byId.get(x.card.id)?.favorite);
+    const add=[],seen=new Set();
+    for(const card of cards)if(card.favorite)seen.add(await savedFavoriteSignature(card));
+    for(const item of items){
+      if(byId.get(item.card.id)?.favorite)continue;
+      const signature=await favoriteSignature(item.payload);
+      if(seen.has(signature))continue;
+      seen.add(signature);add.push(item);
+    }
     const count=cards.filter(c=>c.favorite).length;
     if(!add.length){archiveStatus('All favorites from this backup are already saved.');return;}
     if(count+add.length>FAVORITE_LIMIT)throw Error('This backup would exceed 24 favorites. Back up and purge the current gallery first.');
-    await writeArchive(add);styleCache.clear();showFavorites=true;archiveStatus('Imported '+add.length+' favorites. Existing favorites preserved.');opts.notify('Favorites restored');
+    await writeArchive(add);for(const item of add)favoriteSignatures.delete(item.card.id);styleCache.clear();showFavorites=true;archiveStatus('Imported '+add.length+' favorites'+(items.length>add.length?' · '+(items.length-add.length)+' duplicates skipped':'')+'. Existing favorites preserved.');opts.notify('Favorites restored');
   }
   // Verify backup content against the current favorites before enabling a deliberate purge.
   async function verifySnapshot(items,cards){
