@@ -1205,6 +1205,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
 .loom-quick-actions>.tab-btn{grid-column:span 3;min-width:0}
 .loom-quick-actions #btn-favorites-shortcut{grid-column:span 6}
 .loom-quick-actions #btn-quick-share{grid-column:span 3;font-size:clamp(10px,3vw,13px);padding-inline:2px}
+.loom-quick-actions #btn-roll-locks{grid-column:1/-1;height:auto;min-height:30px;font-size:12px;padding:5px 8px}
 .loom-quick-actions #btn-reset-sigil{grid-column:span 3;min-height:38px;white-space:normal;padding:4px 2px;border:1px solid #608e85;background:#243331;color:#a5cec7;font:650 clamp(10px,3vw,13px)/1.15 var(--font-sans)}
 #quick-share-dialog .share-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #quick-share-dialog button{min-height:42px;border-radius:7px;border:1px solid #608e85;background:#263b39;color:#e4f5f0;font:650 13px system-ui}
@@ -1292,13 +1293,13 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         <!-- 5. Roll, Undo and Tab Navigation -->
         <div class="tabs loom-quick-actions" role="group" aria-label="Creative actions">
           <button id="favorite-current" class="tab-btn quick-favorite" type="button">☆ Favorite</button>
-          <button id="btn-roll-locks" class="tab-btn" type="button" aria-controls="roll-locks-panel" aria-expanded="false" hidden>Locks</button>
           <button id="btn-play" class="tab-btn transport-action" type="button">❚❚ Pause</button>
           <button id="btn-undo" class="tab-btn" type="button" disabled>Undo</button>
           <button id="btn-roll-nav" class="tab-btn roll-tab" type="button">Roll</button>
           <button id="btn-favorites-shortcut" class="tab-btn" type="button" aria-controls="composition-shelf" aria-expanded="false" data-count="0/24">View Favorites (0/24)</button>
           <button id="btn-quick-share" class="tab-btn" type="button" disabled>Share 5s</button>
           <button id="btn-reset-sigil" class="tab-btn" type="button" title="Reset all visual and motion effects without removing imported media" disabled>Reset Sigil</button>
+          <button id="btn-roll-locks" class="tab-btn" type="button" aria-controls="roll-locks-panel" aria-expanded="false" hidden>View Roll Locks</button>
         </div>
       </div>
 
@@ -3998,15 +3999,26 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         const alternate=good.filter(x=>x.m!==state.globalBlend);
         return weightedChoice(alternate.length?alternate:good,x=>intensity===3?Math.sqrt(x.score):x.score).m;
       }
-      const recentSliceModes=[];
+      const recentSliceModes=[],usedSliceModes=new Set();
       const flowModes=["flowing-ribbons","harmonic-wave","horizontal-strips","vertical-strips","diagonal-ribbons","venetian-tilt","bsp-strips","stepped-terraces","chevron-loom"];
       const gridModes=["offset-masonry","triangular-mosaic","woven-lattice","asymmetric-panels","grid-checker","quadtree-pulse","hex-tess","line-slice","voronoi"];
       const ringModes=["elliptic-contours","concentric-rings","astrolabe-rings","wedges","spiral-blades","aperture-blades"];
       const sliceFamily=m=>flowModes.includes(m)?"flow":gridModes.includes(m)?"grid":"radial";
       function pickAdaptiveSlice(profile,intensity){
-        const candidates=SLICE_MODES.filter(m=>m!=="off"&&m!=="star-burst"&&m!==state.sliceMode&&!recentSliceModes.includes(m));
-        const last=recentSliceModes.at(-1)||state.sliceMode;
-        const picked=weightedChoice(candidates,m=>{
+        const alternatives=SLICE_MODES.filter(m=>m!=="off"&&m!=="star-burst"&&m!==state.sliceMode);
+        // A weighted shuffle bag prevents a few popular modes from dominating
+        // indefinitely: explore the entire library before repeating the cycle.
+        let unused=alternatives.filter(m=>!usedSliceModes.has(m));
+        if(!unused.length){usedSliceModes.clear();unused=alternatives;}
+        const fresh=unused.filter(m=>!recentSliceModes.includes(m));
+        const candidates=fresh.length?fresh:unused;
+        const last=state.sliceMode;
+        // After two rolls in the same family, explore a different type. Keep the
+        // full fine-grid library available, without getting caught in a grid streak.
+        const familyAlternatives=candidates.filter(m=>sliceFamily(m)!==sliceFamily(last));
+        const sameFamilyStreak=recentSliceModes.length>=2&&recentSliceModes.slice(-2).every(m=>sliceFamily(m)===sliceFamily(last));
+        const pool=sameFamilyStreak&&familyAlternatives.length?familyAlternatives:candidates;
+        const picked=weightedChoice(pool,m=>{
           const family=sliceFamily(m);
           let w=family==="flow"?1.2+2*profile.coherence:family==="grid"?4.2+3*profile.density:0.55;
           if(m==="spiral-blades"||m==="aperture-blades"||m==="wedges")w*=.35;
@@ -4015,7 +4027,7 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           if(intensity===1&&family==="radial")w*=.5;
           return w;
         });
-        recentSliceModes.push(picked);if(recentSliceModes.length>6)recentSliceModes.shift();return picked;
+        usedSliceModes.add(picked);recentSliceModes.push(picked);if(recentSliceModes.length>6)recentSliceModes.shift();return picked;
       }
       function flowSourceOrder(profile,sources){
         const remaining=profile.profiles.slice(),order=[];
@@ -4044,8 +4056,10 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         byId("roll-locks-panel").classList.toggle("has-locks", n > 0);
         byId("btn-clear-roll-locks").hidden = n === 0;
         byId("btn-roll-nav").title = "Randomize unlocked settings (" + n + " locked)";
-        const shortcut=byId("btn-roll-locks");shortcut.classList.toggle("has-locks",n>0);shortcut.textContent=n?"Locks "+n:"Locks";
-        shortcut.setAttribute("aria-label","Roll locks, "+n+" locked");
+        const shortcut=byId("btn-roll-locks");
+        shortcut.hidden=n===0;shortcut.classList.toggle("has-locks",n>0);
+        shortcut.textContent=state.rollLocks.slice?"Slice pattern locked · View locks":n+" Roll "+(n===1?"lock":"locks")+" active · View locks";
+        shortcut.setAttribute("aria-label",shortcut.textContent+", "+n+" of 4 settings locked");
       }
       on("btn-roll-locks","click",()=>{
         if(byId("btn-rec").classList.contains("recording")){toast("Stop recording before switching tasks.");return;}
@@ -4075,12 +4089,16 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         return choices.length ? choices[Math.floor(Math.random() * choices.length)] : current;
       }
       function doRoll() {
+        if(sessionRestoring||loadingFavorites||busyRendering){toast("Please wait for the current media to finish loading.");return;}
         const sources = remixSlots().filter(slot => getSlotDrawable(slot));
         if (!sources.length) { toast("Load or enable a source before rolling."); return; }
         let groups = Object.keys(ROLL_GROUPS).filter(key => !state.rollLocks[key]);
-        if (!groups.length) { exitOriginalPreview();toast("All Roll settings are locked. Unlock one to explore."); return; }
+        if (!groups.length) { toast("All Roll settings locked · tap View locks to unlock."); return; }
         const intensity=compositionShelf.level();
-        if(intensity===1)groups=[groups[Math.floor(Math.random()*groups.length)]];
+        // Even a Subtle roll must visibly change the slice if it is unlocked.
+        // Other unlocked groups remain eligible for Subtle when slices are locked.
+        if(intensity===1)groups=[groups.includes("slice")?"slice":groups[Math.floor(Math.random()*groups.length)]];
+        const originalMode=state.sliceMode;
         compositionShelf.capture();
         const snapshot = {sourcePreview:[...(state.sourcePreview||[])]};
         exitOriginalPreview(false);
@@ -4135,9 +4153,10 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
           state.kaleido=pickDifferent(intensity===3&&!architectural?[1,2,4,6,8,12]:[1,2,4],state.kaleido);
           if(intensity===3){state.pulse=pickDifferent([0,15,35,60,85,100],state.pulse);state.tempo=pickDifferent([.25,.4,.7,1,1.4,1.8,2.5],state.tempo);applyTempoToVideos();}
         }
-        syncRollSettings();
-        toast((intensity===3?"Radical roll":"Adaptive roll")+" · " + groups.length + " of 4 settings · " + sources.length + " sources");
-        renderComposite();scheduleLoomSessionSave();compositionShelf.capture();
+        renderComposite();syncRollSettings();
+        const pattern=state.sliceMode.replaceAll("-"," ");
+        toast((intensity===3?"Radical":intensity===1?"Subtle":"Balanced")+" roll · "+(state.rollLocks.slice?"Slice locked: ":originalMode!==state.sliceMode?"New slice: ":"")+pattern);
+        scheduleLoomSessionSave();compositionShelf.capture();
       }
       function syncGradeUI(){
         for(const [key,id,unit] of [["contrast","contrast","%"],["colorIntensity","color-intensity","%"],["hueShift","hue-shift","°"]]){
@@ -4164,8 +4183,11 @@ body:not([data-loom-task="roll"]) #empty-remix-actions{display:none!important}
         }
         renderSwatches();renderSliceModes();
       }
-      on("btn-roll", "click", doRoll);
-      on("btn-roll-nav", "click", doRoll);
+      function requestRoll(){
+        try{doRoll();}catch(e){console.error("Roll failed",e);toast("Roll could not finish. Try again, or use Undo.");}
+      }
+      on("btn-roll", "click", requestRoll);
+      on("btn-roll-nav", "click", requestRoll);
       on("blend-select-top", "change", (e) => { state.globalBlend = e.target.value; });
       on("quick-bg-chip", "click", () => {
         const idx = BG_SWATCHES.findIndex((s) => s.hex.toLowerCase() === state.canvasBase.toLowerCase());
