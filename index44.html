@@ -2008,6 +2008,11 @@ body:has(#recordBtn.recording-active) .preview-pin-row .preview-share{display:no
 body.scrying-mode #canvas{cursor:crosshair!important;touch-action:none}
 body.scrying-mode #sigilHero{outline:2px solid #a9c9ed;outline-offset:-2px}
 body:has(#recordBtn.recording-active) #adeptWorkspace[data-task="refine"] .header-top{display:none!important}
+
+/* Shared contextual focus: fade inactive UI only, never the artwork. */
+.ux-focus-region{transition:opacity 320ms cubic-bezier(.22,.61,.36,1)}
+.ux-focus-region.ux-focus-dim{opacity:.62}
+@media(prefers-reduced-motion:reduce){.ux-focus-region{transition:none!important}}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -11392,6 +11397,36 @@ function makeCompositionShelf(opts){
   }
 })();
 </script>
+
+<script>
+(function(){
+  const zones=".sigil-brand-banner,.engine-brand,.preview-pin-row,#explorerPanel,#adeptWorkspace,#explorerPanel > .intent-control,#adeptWorkspace > .intent-control,#explorerPanel > .core-create-row,#explorerPanel > .core-transport,#adeptWorkspace > .header-top,#adeptWorkspace > .persistent-controls,.favorite-transfer-row,#companionActions,#composition-tools,#explorerPanel > .explorer-actions,#explorerPanel > .acolyte-record,#adeptWorkspace > .tab-panels,#explorerPanel details,#adeptWorkspace details";
+  const artwork="#canvas", resetSelector=".task-picker-trigger,.task-picker-native,.mode-categories,dialog,[role=dialog]";
+  const regions=()=>Array.from(document.querySelectorAll(zones));
+  function clearFocus(){for(const el of regions()){el.classList.add('ux-focus-region');el.classList.remove('ux-focus-dim');}}
+  function updateFocus(e){
+    const target=e.target instanceof Element?e.target:null;
+    if(!target||target.closest(resetSelector)){clearFocus();return;}
+    const art=!!target.closest(artwork), active=art?null:target.closest(zones);
+    if(!art&&!active){clearFocus();return;}
+    const marked=new Set();
+    for(const el of regions()){
+      el.classList.add('ux-focus-region');
+      // Only the outermost unrelated region fades; never compound nested opacity.
+      const related=active&&(el===active||el.contains(active)||active.contains(el));
+      let parent=el.parentElement, inherited=false;
+      while(parent){if(marked.has(parent)){inherited=true;break;}parent=parent.parentElement;}
+      const dim=!related&&!inherited&&!el.matches('.active-task-heading')&&!(el.matches('.preview-pin-row')&&el.querySelector('#stopRecordingQuick')?.getClientRects().length);
+      el.classList.toggle('ux-focus-dim',dim);
+      if(dim)marked.add(el);
+    }
+  }
+  clearFocus();
+  document.addEventListener('pointerdown',updateFocus,true);
+  document.addEventListener('focusin',updateFocus,true);
+  const observer=new MutationObserver(clearFocus);
+  document.querySelectorAll("#explorerPanel,#adeptWorkspace").forEach(el=>observer.observe(el,{attributes:true,attributeFilter:["data-task"]}));
+})();
+</script>
 </body>
 </html>
-
