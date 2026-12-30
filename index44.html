@@ -1628,7 +1628,7 @@ dialog.safe-removal-dialog::backdrop{background:#0009}
 
 #explorerPanel .intent-control{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--mode-section-line,#856d47);border-radius:8px;color:#dfb781;font:650 14px/1.2 system-ui,sans-serif;white-space:nowrap;min-height:46px}
 #explorerPanel #acolyteTask{width:100%;min-width:0;min-height:34px;padding:4px 22px 4px 8px;text-overflow:ellipsis;background:var(--ctrl-bg);font:600 13px/1.2 system-ui,sans-serif;border-radius:5px}
-#explorerPanel:not([data-task="create"])>[data-intent="create"],#explorerPanel:not([data-task="motion"])>[data-intent="motion"],#explorerPanel:not([data-task="record"])>[data-intent="record"],#explorerPanel:not([data-task="export"])>[data-intent="export"],#explorerPanel:not([data-task="about"])>[data-intent="about"],#explorerPanel:not([data-task="transfer"]):not([data-task="send"])>#companionActions,#explorerPanel:not([data-task="transfer"])>#variationControl,#explorerPanel:not([data-task="history"])>#composition-tools{display:none!important}
+#explorerPanel:not([data-task="customize"])>[data-intent="customize"],#explorerPanel:not([data-task="motion"])>[data-intent="motion"],#explorerPanel:not([data-task="record"])>[data-intent="record"],#explorerPanel:not([data-task="export"])>[data-intent="export"],#explorerPanel:not([data-task="about"])>[data-intent="about"],#explorerPanel:not([data-task="transfer"]):not([data-task="send"])>#companionActions,#explorerPanel:not([data-task="transfer"])>#variationControl,#explorerPanel:not([data-task="history"])>#composition-tools{display:none!important}
 #explorerPanel[data-task="motion"] .explorer-essentials{grid-template-columns:1fr}
 .acolyte-record{display:grid;gap:8px}
 #adeptWorkspace:not([data-task="record"]) #tab-export [data-output="record"],
@@ -1977,6 +1977,10 @@ body .panels-column .active-task-heading[data-tone="share"]{--task-heading-color
   clip-path:polygon(0 45%,38% 45%,50% 0,62% 45%,100% 45%,100% 55%,62% 55%,50% 100%,38% 55%,0 55%);
   pointer-events:none;
 }
+
+/* Acolyte starts with only the creative essentials. Extra tasks stay in the picker. */
+#explorerPanel[data-task="create"] > .favorite-transfer-row,
+#explorerPanel[data-task="create"] > #acolyteTaskHeading {display:none!important}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -2037,7 +2041,7 @@ body .panels-column .active-task-heading[data-tone="share"]{--task-heading-color
 
   <section id="explorerPanel" class="explorer-only explorer-panel" data-task="create" aria-label="Acolyte — Exploration Mode">
     <div class="intent-control"><span>I want to…</span><select id="acolyteTask" data-grouped-task aria-label="I want to">
-<optgroup label="Create &amp; Refine" data-tone="create"><option value="create">Generate Sigil</option><option value="transfer" data-needs-design>Make 4 Variations</option><option value="motion" data-needs-design>Change Motion &amp; Sound</option></optgroup>
+<optgroup label="Create &amp; Refine" data-tone="create"><option value="create">Generate Sigil</option><option value="customize">Choose Theme &amp; Explore</option><option value="transfer" data-needs-design>Make 4 Variations</option><option value="motion" data-needs-design>Change Motion &amp; Sound</option></optgroup>
 <optgroup label="Revisit" data-tone="neutral"><option value="history">View Favorites &amp; History</option><option value="load">Load Saved Settings</option></optgroup>
 <optgroup label="Share &amp; Export" data-tone="share"><option value="send" data-needs-design>Send to Aetheric Loom</option><option value="record" data-needs-design>Record a Video</option><option value="export">Save &amp; Share</option></optgroup>
 <optgroup label="Learn" data-tone="neutral"><option value="about" data-needs-design>Learn About the Sigil</option></optgroup>
@@ -2046,9 +2050,9 @@ body .panels-column .active-task-heading[data-tone="share"]{--task-heading-color
     <div class="core-transport"><button id="explorerPause" type="button"><span id="explorerPauseLabel">Pause</span></button><button id="explorerUndo" type="button" disabled>Undo</button><button id="explorerClearDesign" class="core-clear" type="button" disabled>Clear</button></div>
     <div class="favorite-transfer-row" data-favorite-shortcut><button class="favorite-gallery-link" data-open-favorites type="button" aria-controls="composition-shelf" aria-expanded="false"><span data-favorite-verb>View Favorites</span> (<span data-favorite-total>0/24</span>)</button></div>
     <h2 id="acolyteTaskHeading" class="active-task-heading" data-tone="create" aria-live="polite" aria-atomic="true">Generate Sigil Below</h2>
-    <p data-intent="create" class="ui-guidance">Choose a theme, then tap Generate Sigil. Add a name or word if you like.</p>
-    <label data-intent="create" for="explorerTheme">Artistic theme</label>
-    <select id="explorerTheme" data-intent="create">
+    <p data-intent="customize" class="ui-guidance">Choose a theme, then tap Generate Sigil. Add a name or word if you like.</p>
+    <label data-intent="customize" for="explorerTheme">Artistic theme</label>
+    <select id="explorerTheme" data-intent="customize">
       <option value="elemental">Elemental Collaborativism</option>
       <option value="hidden">Hidden Layers</option>
       <option value="paranoid">Paranoid Cosmology</option>
@@ -2057,7 +2061,7 @@ body .panels-column .active-task-heading[data-tone="share"]{--task-heading-color
       <option value="spirit">Spirit Photography</option>
       <option value="celestial">Celestial &amp; Atomic</option>
     </select>
-    <details class="explorer-disclosure" data-intent="create"><summary>Name or word (optional)</summary><div class="explorer-disclosure-content"><div class="explorer-name-row"><input id="explorerName" type="text" maxlength="80" placeholder="Enter a name or word" autocomplete="off" /><button id="clearExplorerName" type="button">Clear</button></div></div></details>
+    <details class="explorer-disclosure" data-intent="customize"><summary>Name or word (optional)</summary><div class="explorer-disclosure-content"><div class="explorer-name-row"><input id="explorerName" type="text" maxlength="80" placeholder="Enter a name or word" autocomplete="off" /><button id="clearExplorerName" type="button">Clear</button></div></div></details>
     <div id="companionActions" class="loom-actions" aria-label="Aetheric Loom transfers">
       <button id="sendFourToLoomBtn" class="companion-send" type="button" title="Preview four variations for Aetheric Loom" aria-label="Preview four variations for Aetheric Loom">Preview 4 Variations</button>
       <button id="sendToLoomBtn" class="companion-send" type="button" title="Send current design to Aetheric Loom" aria-label="Send current design to Aetheric Loom">Send to Aetheric Loom</button>
@@ -2084,7 +2088,7 @@ body .panels-column .active-task-heading[data-tone="share"]{--task-heading-color
     </details>
   </div>
 
-    <details class="explorer-disclosure" data-intent="create">
+    <details class="explorer-disclosure" data-intent="customize">
       <summary>Explore designs</summary>
       <div class="explorer-disclosure-content">
     <div class="explorer-actions">
@@ -2173,7 +2177,7 @@ body .panels-column .active-task-heading[data-tone="share"]{--task-heading-color
         <p class="ui-guidance">Names seed the geometry locally; these are artistic interpretations, not personality readings. <a href="https://davidasenecal.github.io/David-Website/#ideas" target="_blank" rel="noopener">Explore the ideas behind the artwork.</a></p>
       </div>
     </details>
-    <details class="explorer-disclosure" data-intent="create">
+    <details class="explorer-disclosure" data-intent="customize">
       <summary>How to use Acolyte mode</summary>
       <p class="ui-guidance">Choose a theme and tap Generate Sigil. Tap Favorite to keep a design you love. The “I want to…” menu lets you explore, change motion, save or share your art. Choose Adept mode for more editing tools.</p>
     </details>
