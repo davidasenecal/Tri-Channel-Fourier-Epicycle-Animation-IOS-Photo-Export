@@ -1419,7 +1419,7 @@ body[data-ui-skin]:not([data-ui-skin="gallery"]) #btn-roll-nav:not(:disabled){ba
 .brand-header,.active-task-heading{opacity:1!important}
 @media(prefers-reduced-motion:reduce){.ux-focus-region{transition:none!important}}
 
-body #btn-roll-nav:not(:disabled){background:#dcb477!important;color:#272016!important;border-color:#dcb477!important}body #favorite-current:not(:disabled),body #loom-open-gallery{background:#a6d4cb!important;color:#142e29!important;border-color:#a6d4cb!important}body.no-remix-media :is(#favorite-current,#btn-roll-nav,.roll-mode-control,#btn-reset-sigil),body.no-remix-media #btn-undo:disabled{display:none!important}body.no-remix-media #loom-exhibition{display:none!important} .ux-focus-region.ux-focus-dim{opacity:.58} .ux-focus-dim :focus-visible{outline:2px solid #fff} #canvas-frame.preview-removal canvas{touch-action:pan-y} #loom-exhibition-bar[hidden]{display:none!important} #loom-exhibition-bar{position:fixed;z-index:9999;display:flex;left:12px;right:12px;bottom:12px;align-items:center;justify-content:space-between;gap:10px;padding:8px;background:#141a1bdb;border-radius:8px;color:#eee;transition:opacity .3s}#loom-exhibition-bar.chrome-hidden{opacity:.25}#loom-exhibition-bar.chrome-hidden:focus-within,#loom-exhibition-bar.chrome-hidden:hover{opacity:1}body.exhibition-mode{background:#111;overflow:hidden}body.exhibition-mode :is(.brand-header,.top-actions-bar,.panels-column,.loom-quick-actions,.preview-pin-row,.diag-bar,#preview-removal-hint){display:none!important}body.exhibition-mode .workbench{display:block!important;width:100vw!important;max-width:none!important;padding:0!important}body.exhibition-mode .stage-column{display:flex!important;align-items:center;justify-content:center;width:100vw!important;height:100dvh!important;position:static!important}body.exhibition-mode .stage-wrap{padding:0!important;width:min(100vw,100dvh)!important;max-width:none!important;position:static!important}body.exhibition-mode #canvas-frame{width:100%!important;max-width:none!important;aspect-ratio:1;margin:auto!important}body.exhibition-mode #main-canvas{touch-action:manipulation} .effect-family{margin:5px 0}.add-content-panel #loom-open-gallery{width:100%;margin-bottom:6px} @media(prefers-reduced-motion:reduce){#loom-exhibition-bar{transition:none}}
+body #btn-roll-nav:not(:disabled){background:#dcb477!important;color:#272016!important;border-color:#dcb477!important}body #favorite-current:not(:disabled),body #loom-open-gallery{background:#a6d4cb!important;color:#142e29!important;border-color:#a6d4cb!important}body.no-remix-media :is(#favorite-current,#btn-roll-nav,.roll-mode-control,#btn-reset-sigil),body.no-remix-media #btn-undo:disabled{display:none!important}body.no-remix-media #loom-exhibition{display:none!important} .ux-focus-region.ux-focus-dim{opacity:.58} .ux-focus-dim :focus-visible{outline:2px solid #fff} #canvas-frame.preview-removal canvas{touch-action:pan-y} #loom-exhibition-bar[hidden]{display:none!important} #loom-exhibition-bar{position:fixed;z-index:9999;display:flex;left:12px;right:12px;bottom:12px;align-items:center;justify-content:space-between;gap:10px;padding:8px;background:#141a1bdb;border-radius:8px;color:#eee;transition:opacity .3s}#loom-exhibition-bar.chrome-hidden{opacity:.25}#loom-exhibition-bar.chrome-hidden:focus-within,#loom-exhibition-bar.chrome-hidden:hover{opacity:1}body.exhibition-mode{background:#111;overflow:hidden}body.exhibition-mode :is(.brand-header,.top-actions-bar,.panels-column,.loom-intent-control,.loom-quick-actions,.preview-pin-row,.diag-bar,#preview-removal-hint){display:none!important}body.exhibition-mode .workbench{display:block!important;width:100vw!important;max-width:none!important;padding:0!important}body.exhibition-mode .stage-column{display:flex!important;align-items:center;justify-content:center;width:100vw!important;height:100dvh!important;position:static!important}body.exhibition-mode .stage-wrap{padding:0!important;width:min(100vw,100dvh)!important;max-width:none!important;position:static!important}body.exhibition-mode #canvas-frame{width:100%!important;max-width:none!important;aspect-ratio:1;margin:auto!important}body.exhibition-mode #main-canvas{touch-action:manipulation} .effect-family{margin:5px 0}.add-content-panel #loom-open-gallery{width:100%;margin-bottom:6px} @media(prefers-reduced-motion:reduce){#loom-exhibition-bar{transition:none}}
 
 /* Pin preview parity with Sigil Engine: the artwork and its two actions
    stay visible; the creative controls continue scrolling normally. */
@@ -1588,6 +1588,9 @@ body .loom-intent-control:focus-within{outline:2px solid #a48a55;outline-offset:
 body .loom-intent-control .task-picker-trigger:focus-visible{outline:2px solid #524630;outline-offset:-2px}
 body .loom-intent-control:hover{border-color:#b69f6a!important}
 @media(max-width:340px){body .loom-intent-control{padding-inline:8px;gap:6px}body .loom-intent-control>span{font-size:11px!important;padding-right:6px}}
+/* The task selector is the first control below the preview, in every layout. */
+body .stage-column > .loom-intent-control{box-sizing:border-box;align-self:stretch;flex:none;min-width:0;width:auto;margin:4px 12px 8px}
+@media(min-width:900px){body.creator-expanded .stage-column > .loom-intent-control{margin-inline:10px}}
 /* Smaller schematic diamonds, with quieter short lines and no extra visual weight. */
 body[data-skin] #explorerPanel .active-task-heading,
 body[data-skin] #adeptWorkspace .active-task-heading,
@@ -1672,6 +1675,12 @@ body #transferred-favorites>summary{background:var(--bg-surface);border-color:va
           
         <div class="preview-pin-row"><button id="btn-quick-share" class="preview-share" type="button" title="Share a 5-second video" disabled><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4"/><path d="M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg><span class="share5-label">Share 5s</span></button><button id="btn-pin" class="btn-act" type="button" aria-pressed="false" title="Keep the canvas visible while scrolling">Pin preview</button></div>
         </main>
+        <div class="loom-intent-control"><span>I want to…</span>
+          <select id="loomTask" data-grouped-task aria-label="I want to">
+<optgroup label="Create &amp; Refine" data-tone="create"><option value="sigilFavorites" selected>Add Content</option><option value="roll">Remix &amp; Adjust</option><option value="color">Adjust Color &amp; Contrast</option><option value="motion">Change Motion</option><option value="slice">Change Slice Pattern</option><option value="effects">Apply Live Effects</option><option value="sound">Adjust Sound</option></optgroup>
+<optgroup label="Revisit" data-tone="neutral"><option value="history">View Favorites &amp; History</option><option value="sources">View Imported Content</option></optgroup>
+<optgroup label="Share &amp; Export" data-tone="share"><option value="record">Record a Video</option><option value="export">Save &amp; Back Up</option></optgroup>
+</select></div>
         <p id="preview-removal-hint" class="ui-guidance" hidden>Drag a thumbnail sideways out of the preview to remove it. You can also use source options.</p>
 
         <!-- 4. Compact Diagnostics Bar -->
@@ -1696,12 +1705,6 @@ body #transferred-favorites>summary{background:var(--bg-surface);border-color:va
       <div class="panels-column">
       <input id="multi-file-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" multiple />
       <input id="single-slot-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" />
-        <div class="loom-intent-control"><span>I want to…</span>
-          <select id="loomTask" data-grouped-task aria-label="I want to">
-<optgroup label="Create &amp; Refine" data-tone="create"><option value="sigilFavorites" selected>Add Content</option><option value="roll">Remix &amp; Adjust</option><option value="color">Adjust Color &amp; Contrast</option><option value="motion">Change Motion</option><option value="slice">Change Slice Pattern</option><option value="effects">Apply Live Effects</option><option value="sound">Adjust Sound</option></optgroup>
-<optgroup label="Revisit" data-tone="neutral"><option value="history">View Favorites &amp; History</option><option value="sources">View Imported Content</option></optgroup>
-<optgroup label="Share &amp; Export" data-tone="share"><option value="record">Record a Video</option><option value="export">Save &amp; Back Up</option></optgroup>
-</select></div>
         <h2 id="loomTaskHeading" class="active-task-heading" data-tone="create" aria-live="polite" aria-atomic="true">Add Content Below</h2>
         <!-- Dedicated slice pattern chooser -->
         <section class="tab-panel" id="panel-slice">
