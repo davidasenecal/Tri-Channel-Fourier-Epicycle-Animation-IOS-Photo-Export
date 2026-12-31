@@ -1643,6 +1643,27 @@ body[data-loom-task="record"] #panel-export .card-header,body[data-loom-task="ex
 body .panels-column #btn-save-preset:not(:disabled),body .panels-column :is(#btn-import-json,#shelf-import-all,#loomExportFavorites,#shelf-export-all):not(:disabled){background:var(--bg-input)!important;color:var(--cyan)!important;border:1px solid #658e85!important}
 @media(min-width:900px){body.creator-expanded .loom-task-primary{margin-inline:10px}}
 
+/* Compact control rhythm; only visible controls occupy layout space. */
+body .stage-column > .loom-intent-control{margin-top:3px;margin-bottom:6px}
+body .loom-task-primary{margin-bottom:5px}
+body .stage-wrap .diag-bar{width:100%;max-width:776px;justify-content:flex-end;margin:0;padding:0;gap:5px}
+body .diag-bar:not(:has(>button:not([hidden]))){display:none!important}
+body #preview-removal-hint:not([hidden]){margin:2px 12px 0;padding:0;font-size:11px}
+body .panels-column{padding-top:0;gap:6px}
+body .panels-column .active-task-heading{margin:0}
+body .panels-column :is(.tab-panel,.glass-group,.details-body,.slider-grid,.row-grid-2,.row-flex,.transferred-actions,.shelf-body,.shelf-clear-actions,.shelf-tabs,.shelf-backup-actions){gap:6px}
+body .panels-column :is(.details-body,.shelf-body){padding:8px}
+body .panels-column details.glass-group>summary{padding-block:7px;min-height:44px}
+body .panels-column .tabs.loom-quick-actions{margin-top:0;gap:5px;grid-template-rows:repeat(2,auto)}
+body .panels-column .loom-quick-actions #btn-clear-slots{grid-area:3/1/4/3;width:100%;min-height:38px;white-space:normal}
+body .panels-column .loom-quick-actions:has(#btn-roll-locks:not([hidden])) #btn-clear-slots{grid-area:4/1/5/4}
+body[data-loom-task="roll"] .panels-column .loom-quick-actions #btn-clear-slots{grid-area:2/2/3/4}
+body[data-loom-task="roll"] .panels-column .loom-quick-actions #btn-roll-locks{grid-area:3/1/4/4}
+body[data-loom-task="roll"] .panels-column .loom-quick-actions:has(#btn-roll-locks:not([hidden])) #btn-clear-slots{grid-area:2/2/3/4}
+body.no-remix-media .panels-column .loom-quick-actions #btn-clear-slots{grid-area:auto}
+body.no-remix-media[data-loom-task="history"] .panels-column .loom-quick-actions:not(:has(#btn-undo:not(:disabled),#btn-roll-locks:not([hidden]),#btn-clear-slots:not([hidden]))){display:none!important}
+@media(min-width:900px){body.creator-expanded .panels-column{padding-top:5px}}
+
 </style>
 </head>
 <body class="creator-expanded">
@@ -1708,7 +1729,9 @@ body .panels-column #btn-save-preset:not(:disabled),body .panels-column :is(#btn
           </div>
           
         <div class="preview-pin-row"><button id="btn-quick-share" class="preview-share" type="button" title="Share a 5-second video" disabled><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4"/><path d="M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg><span class="share5-label">Share 5s</span></button><button id="btn-pin" class="btn-act" type="button" aria-pressed="false" title="Keep the canvas visible while scrolling">Pin preview</button></div>
+          <div class="diag-bar"><button id="view-remix" class="preview-remix-action" type="button" hidden>View Remix</button></div>
         </main>
+        <p id="preview-removal-hint" class="ui-guidance" hidden>Drag a thumbnail sideways out of the preview to remove it. You can also use source options.</p>
         <div class="loom-intent-control"><span>I want to…</span>
           <select id="loomTask" data-grouped-task aria-label="I want to">
 <optgroup label="Create &amp; Refine" data-tone="create"><option value="sigilFavorites" selected>Add Content</option><option value="roll">Remix &amp; Adjust</option><option value="color">Adjust Color &amp; Contrast</option><option value="motion">Change Motion</option><option value="slice">Change Slice Pattern</option><option value="effects">Apply Live Effects</option><option value="sound">Adjust Sound</option></optgroup>
@@ -1716,13 +1739,8 @@ body .panels-column #btn-save-preset:not(:disabled),body .panels-column :is(#btn
 <optgroup label="Share &amp; Export" data-tone="share"><option value="record">Record a Video</option><option value="export">Save &amp; Back Up</option></optgroup>
 </select></div>
         <div class="loom-task-primary" id="loom-task-primary" hidden></div>
-        <p id="preview-removal-hint" class="ui-guidance" hidden>Drag a thumbnail sideways out of the preview to remove it. You can also use source options.</p>
 
-        <!-- 4. Compact Diagnostics Bar -->
-        <div class="diag-bar">
-          <button id="view-remix" class="preview-remix-action" type="button" hidden>View Remix</button>
-          <button id="btn-clear-slots" class="preview-remix-action" type="button" aria-label="Clear imported content" hidden>Clear Media…</button>
-        </div>
+
 
         <!-- 5. Roll, Undo and Tab Navigation -->
         <div class="tabs loom-quick-actions" role="group" aria-label="Creative actions">
@@ -1733,6 +1751,7 @@ body .panels-column #btn-save-preset:not(:disabled),body .panels-column :is(#btn
           <button id="btn-favorites-shortcut" class="tab-btn" type="button" aria-controls="composition-shelf" aria-expanded="false" data-count="0/24">View Favorites (0/24)</button>
           <button id="btn-reset-sigil" class="tab-btn" type="button" title="Reset all visual and motion effects without removing imported media" disabled>Reset Remix</button>
           <button id="btn-roll-locks" class="tab-btn" type="button" aria-pressed="false" hidden>Remove Locks</button>
+          <button id="btn-clear-slots" class="preview-remix-action" type="button" aria-label="Clear imported content" hidden>Clear Media…</button>
         </div>
       </div>
 
