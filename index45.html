@@ -11167,7 +11167,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(chosen?chosen.map(i=>quadTiles[i]):count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=70');
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=88');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
@@ -11641,7 +11641,7 @@ function makeCompositionShelf(opts){
       const id=newLoomId(),packet={version:1,id,kind:'favorites',collection:selectedIds?'selected':collection,favorites,main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Please retry.');
       rememberSigilComposition();
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=70');url.searchParams.set('packet',id);
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=88');url.searchParams.set('packet',id);
       statuses.forEach(n=>n.textContent='Opening Aetheric Loom…');location.assign(url.href);
     }catch(e){showToast(e.message||'Favorites could not be sent.');statuses.forEach(n=>n.textContent=e.message||'Transfer failed.');}
     finally{favoritesSending=false;sigilShelf.refresh();}
@@ -11655,7 +11655,7 @@ function makeCompositionShelf(opts){
       const id=newLoomId(),packet={version:1,id,count:1,entries:[favorite.entry],galleryItems:[favorite],main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Please retry.');
       rememberSigilComposition();
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=70');url.searchParams.set('packet',id);
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=88');url.searchParams.set('packet',id);
       showToast('Opening Aetheric Loom…');location.assign(url.href);
     }catch(e){showToast(e.message||'Could not send this favorite.');}
     finally{favoritesSending=false;sigilShelf.refresh();}
@@ -11668,10 +11668,11 @@ function makeCompositionShelf(opts){
       if(recordedVideoBlob.size>64*1024*1024)throw Error('Clip is too large for direct transfer. Download it and import it in Aetheric Loom.');
       videoPreview.pause();
       const id=newLoomId(),filename=quadVideoFilename||'Sigil-Clip-'+Date.now()+'.'+recordedVideoExt;
-      const video=new File([recordedVideoBlob],filename,{type:recordedVideoMime});
+      // Preserve the recorded container bytes; normalize MIME for WebKit's blob decoder.
+      const video=new File([recordedVideoBlob],filename,{type:recordedVideoMime.toLowerCase().includes('webm')?'video/webm':'video/mp4'});
       const packet={version:1,id,count:1,kind:'video',video,main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Download the clip or retry.');
-      rememberSigilComposition();const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=70');url.searchParams.set('packet',id);location.assign(url.href);
+      rememberSigilComposition();const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=88');url.searchParams.set('packet',id);location.assign(url.href);
     }catch(e){showToast(e.message||'Clip transfer failed. Your video remains available for download.');}
     finally{btn.disabled=false;favoritesSending=false;}
   });
