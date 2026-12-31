@@ -9498,7 +9498,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       } catch (fallbackErr) {
         if (hasAttachedAudio && !forceVideoOnly) {
           showToast('Audio muxing failed — retrying clip as video-only...');
-          startVideoRecording(true, stamp);
+          startVideoRecording(true, stamp, quickShare);
           return;
         }
         cleanupVideoRecordCanvas();
@@ -9525,7 +9525,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       if (quickRecordFailed||recordedChunks.length === 0) {
         if (hasAttachedAudio && !forceVideoOnly) {
           showToast('Audio track yielded empty clip — retrying video-only...');
-          startVideoRecording(true, stamp);
+          startVideoRecording(true, stamp, quickShare);
           return;
         }
         fallback();
@@ -9540,7 +9540,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       if (recordedVideoBlob.size === 0) {
         if (hasAttachedAudio && !forceVideoOnly) {
           showToast('Audio track produced 0-byte clip — retrying video-only...');
-          startVideoRecording(true, stamp);
+          startVideoRecording(true, stamp, quickShare);
           return;
         }
         fallback();
@@ -9550,7 +9550,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       revokeRecordedVideoObjectUrl();
       recordedVideoObjectUrl = URL.createObjectURL(recordedVideoBlob);
       videoPreview.src = recordedVideoObjectUrl;
-      if(quickShare)$id('videoModalHint').textContent='5-second video ready. Tap Share Video, then choose Messages, or download it to attach manually.';
+      if(quickShare)$id('videoModalHint').textContent=(forceVideoOnly&&audioEnabled?'5-second video ready (audio capture unavailable). ':'5-second video ready. ')+'Tap Share Video, then choose Messages, or download it to attach manually.';
       videoPreview.muted = false;
       videoModal.classList.add('open');
       videoPreview.play().catch(() => {
@@ -9573,7 +9573,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       recordBtn.textContent = 'Record Clip';
       if (hasAttachedAudio && !forceVideoOnly) {
         showToast('Audio recording unsupported — retrying clip as video-only...');
-        startVideoRecording(true, stamp);
+        startVideoRecording(true, stamp, quickShare);
         return;
       }
       cleanupVideoRecordCanvas();
@@ -9582,7 +9582,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     }
 
     const audioNote = hasAttachedAudio ? ' with Pulsar Audio' : (forceVideoOnly ? ' (video-only fallback)' : '');
-    showToast(quickShare?'Recording 5-second video…':`Recording composite video${audioNote}...`);
+    showToast(quickShare?(hasAttachedAudio?'Recording 5-second video with audio…':'Recording 5-second video…'):`Recording composite video${audioNote}...`);
   }
 
   function stopVideoRecording() {
@@ -10342,7 +10342,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   for(const b of document.querySelectorAll('[data-quick-share]'))b.addEventListener('click',()=>{
     if(isRecordingVideo||mediaRecorder&&mediaRecorder.state!=='inactive'||quadRecording){showToast('Finish the current recording first.');return;}
     if(!document.body.classList.contains('sigil-ready'))return;
-    startVideoRecording(true,createArchivalStamp(),true);
+    startVideoRecording(false,createArchivalStamp(),true);
   });
   document.getElementById('shareVideoBtn').addEventListener('click', async () => {
     if (!recordedVideoBlob) return;
