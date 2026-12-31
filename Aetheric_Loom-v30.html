@@ -1443,6 +1443,16 @@ body.pinned-stage:not(.exhibition-mode):not(.creator-expanded) .stage-wrap{posit
   body.creator-expanded.pinned-stage:not(.exhibition-mode) .canvas-frame{width:min(100%,36dvh,300px);height:auto;aspect-ratio:1}
 }
 @media(min-width:1000px){body.pinned-stage:not(.exhibition-mode):not(.creator-expanded) .stage-wrap,body.creator-expanded.pinned-stage:not(.exhibition-mode) .stage-column{top:16px}}
+
+/* Recording is a persistent red safety/transport state, independent of skin. */
+body #btn-rec.recording,
+body:has(#btn-rec.recording) #quick-share-dialog[open] #share-close{
+  background:#b5222b!important;border-color:#ff747b!important;color:#fff!important;
+  opacity:1!important;animation:none!important;font-weight:750!important;
+  box-shadow:0 0 0 1px #ff747b33!important;
+}
+body:has(#btn-rec.recording) #quick-share-dialog[open] #quick-share-status{color:#ff9399;font-weight:700}
+body #btn-rec.recording:hover,body:has(#btn-rec.recording) #quick-share-dialog[open] #share-close:hover{filter:brightness(1.08)}
 </style>
 </head>
 <body class="creator-expanded">
@@ -5872,7 +5882,7 @@ function makeCompositionShelf(opts){
 (function(){
   const zones=".top-actions-bar,.preview-pin-row,.diag-bar,.loom-quick-actions,.panels-column,.loom-intent-control,.panels-column > .tab-panel,.panels-column .glass-group,.panels-column .add-content-panel,#composition-tools,#composition-tools details";
   const artwork="#canvas-frame", resetSelector=".task-picker-trigger,.task-picker-native,dialog,[role=dialog]";
-  const persistentUI=".brand-header,.active-task-heading,.loom-intent-control,#btn-roll-nav,#favorite-current,.preview-pin-row";
+  const persistentUI=".brand-header,.active-task-heading,.loom-intent-control,#btn-roll-nav,#favorite-current,.preview-pin-row,#btn-rec.recording";
   const regions=()=>Array.from(document.querySelectorAll(zones));
   let scrollQueued=false,lastScrollRegions=null,scrollContainer=null;
   function clearFocus(){lastScrollRegions=null;for(const el of regions()){el.classList.add('ux-focus-region');el.classList.remove('ux-focus-dim');}}
