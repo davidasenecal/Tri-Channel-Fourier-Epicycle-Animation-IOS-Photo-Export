@@ -2112,6 +2112,22 @@ body :is(#adeptWorkspace,#explorerPanel) .intent-control:focus-within{outline:2p
 body :is(#adeptWorkspace,#explorerPanel) .intent-control .task-picker-trigger:focus-visible{outline:2px solid #524630;outline-offset:-2px}
 body :is(#adeptWorkspace,#explorerPanel) .intent-control:hover{border-color:#b69f6a!important}
 @media(max-width:340px){body :is(#adeptWorkspace,#explorerPanel) .intent-control{padding-inline:8px;gap:6px}body :is(#adeptWorkspace,#explorerPanel) .intent-control>span{font-size:11px!important;padding-right:6px}}
+/* Match Aetheric Loom's section-banner palette independently of SE artwork/mode accents. */
+body[data-skin]{--task-banner-create:#dfb678;--task-banner-neutral:#9bd3ca;--task-banner-surface:#202426;--task-banner-border:#424849}
+body[data-skin="teal"]{--task-banner-create:#d5bf91;--task-banner-neutral:#9bd3ca;--task-banner-surface:#1a2e2b;--task-banner-border:#456b61}
+body[data-skin="oxblood"]{--task-banner-create:#e4b986;--task-banner-neutral:#e5b5a7;--task-banner-surface:#322226;--task-banner-border:#765157}
+body[data-skin="indigo"]{--task-banner-create:#d1b9ef;--task-banner-neutral:#b4c9ff;--task-banner-surface:#22283d;--task-banner-border:#505c85}
+body[data-skin="sage"]{--task-banner-create:#d5c68f;--task-banner-neutral:#9ed1af;--task-banner-surface:#263228;--task-banner-border:#58745b}
+body[data-skin] :is(#explorerPanel,#adeptWorkspace) .active-task-heading{
+  --task-heading-color:var(--task-banner-neutral);
+  background:color-mix(in srgb,var(--task-heading-color) 10%,var(--task-banner-surface));
+  border-color:color-mix(in srgb,var(--task-heading-color) 32%,var(--task-banner-border));
+  border-bottom-color:var(--task-heading-color);
+}
+body[data-skin] :is(#explorerPanel,#adeptWorkspace) .active-task-heading[data-tone="create"]{--task-heading-color:var(--task-banner-create)}
+body[data-skin] :is(#explorerPanel,#adeptWorkspace) .active-task-heading[data-tone="share"]{--task-heading-color:var(--workflow-fill,#a4d4c9)}
+/* Cross-app send retains its dedicated sky-blue identity. */
+
 /* Smaller schematic diamonds, with quieter short lines and no extra visual weight. */
 body[data-skin] #explorerPanel .active-task-heading,
 body[data-skin] #adeptWorkspace .active-task-heading,
