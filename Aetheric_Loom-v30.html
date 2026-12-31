@@ -57,19 +57,18 @@
     /* Off-screen inline media bin prevents iOS Safari native full-screen player */
     #hidden-media-bin {
       position: fixed;
-      left: -9999px;
+      left: 0;
       top: 0;
       width: 1px;
       height: 1px;
       opacity: 0.001;
       pointer-events: none;
       overflow: hidden;
-      clip-path: inset(100%);
       -webkit-transform: translateZ(0);
       transform: translateZ(0);
       z-index: -1;
     }
-    #hidden-media-bin video,
+    #hidden-media-bin video { display:block; width:1px; height:1px; pointer-events:none; }
     #hidden-media-bin video::-webkit-media-controls {
       display: none !important;
       -webkit-appearance: none !important;
@@ -1710,7 +1709,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
     <dialog id="direct-handoff-choice" aria-labelledby="direct-handoff-title"><h2 id="direct-handoff-title">Choose a source</h2><p id="direct-handoff-instruction" class="ui-guidance"></p><div class="handoff-options" id="direct-handoff-options"></div></dialog>
     <!-- Compact navigation and view controls share one sticky row. -->
     <nav class="companion-nav top-actions-bar" aria-label="Companion instrument and view settings">
-      <a id="return-to-sigil" class="companion-return" href="./index45.html?v=70" target="_self">Open Sigil Engine</a>
+      <a id="return-to-sigil" class="companion-return" href="./index45.html?v=88" target="_self">Open Sigil Engine</a>
       <button id="btn-view-settings" class="btn-act" type="button" aria-expanded="false" aria-controls="view-settings-panel">View &amp; Settings</button>
       <div id="view-settings-panel" class="view-settings-panel" role="group" aria-label="View and settings" hidden>
         <button id="btn-play" class="btn-act transport-action" type="button">❚❚ Pause</button>
@@ -2482,7 +2481,26 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
         }
         return prepared;
       }
-      function loadFileIntoSlot(file, id) {
+      // WebKit can defer the first decoded frame of a display:none video. Prepare
+      // the actual inline player before replacing a source; keep the same player.
+      async function prepareHandoffVideo(file){
+        const v=document.createElement("video"),url=URL.createObjectURL(file);
+        v.preload="auto";v.muted=true;v.defaultMuted=true;v.playsInline=true;v.webkitPlaysInline=true;v.loop=true;
+        v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");
+        byId("hidden-media-bin").appendChild(v);
+        const cleanup=()=>{try{v.pause();v.removeAttribute("src");v.load();}catch(_){}v.remove();URL.revokeObjectURL(url);};
+        try{
+          await handoffTimeout(new Promise((resolve,reject)=>{
+            const ready=()=>{if(v.readyState>=2&&v.videoWidth&&v.videoHeight)resolve();};
+            v.onloadeddata=ready;v.oncanplay=ready;v.onloadedmetadata=()=>{ready();try{const p=v.play();if(p&&p.catch)p.catch(()=>{});}catch(_){}};
+            v.onerror=()=>reject(Error("The recorded video could not be decoded. Retry or return to Sigil Engine."));
+            v.src=url;v.load();ready();
+          }),20000,"No video frame decoded. The transfer is preserved; please retry.");
+          v.onloadeddata=v.oncanplay=v.onloadedmetadata=v.onerror=null;
+          return {v,url,cleanup};
+        }catch(e){v.onloadeddata=v.oncanplay=v.onloadedmetadata=v.onerror=null;cleanup();throw e;}
+      }
+      function loadFileIntoSlot(file, id, preparedVideo=null) {
         const s = state.slots[id];
         if (!s || !file) return;
         revokeSlotMedia(s);
@@ -2505,9 +2523,11 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
           });
           renderSlots();scheduleLoomSessionSave();return ready;
         } else {
-          s.blobUrl=URL.createObjectURL(file);
+          s.blobUrl=preparedVideo?preparedVideo.url:URL.createObjectURL(file);
           s.mediaType = "video";
-          const v = document.createElement("video");
+          const v = preparedVideo?preparedVideo.v:document.createElement("video");
+          v.preload="auto";
+          s.videoEl = v;
           v.controls = false;
           v.muted = true;
           v.defaultMuted = true;
@@ -2530,16 +2550,18 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
           v.addEventListener("webkitbeginfullscreen", onFs, true);
           v.addEventListener("fullscreenchange", onFs, true);
           v.addEventListener("webkitfullscreenchange", onFs, true);
-          byId("hidden-media-bin").appendChild(v);
-          v.src = s.blobUrl;
-          v.load();
-          v.addEventListener("canplay", () => {
+          if(!preparedVideo)byId("hidden-media-bin").appendChild(v);
+          const onReady=() => {
             s.virtualTime = v.currentTime || 0;
             if (state.playing && s.enabled && !s.fsBlocked) safeInlinePlay(v, s);
+            if(s.videoEl!==v)return;
             renderSlots();if(isOriginalPreviewSlot(s))renderComposite();
-          });
-          v.addEventListener("error",()=>{if(s.videoEl===v&&isOriginalPreviewSlot(s)){state.sourcePreview=state.sourcePreview.filter(label=>label!==s.label);renderComposite();scheduleLoomSessionSave();toast("Could not preview source "+s.label);}});
-          s.videoEl = v;
+          };
+          v.addEventListener("loadeddata",onReady);
+          v.addEventListener("canplay",onReady);
+          v.addEventListener("error",()=>{if(s.videoEl===v){renderSlots();if(isOriginalPreviewSlot(s))renderComposite();toast("Could not decode source "+s.label+"; original file preserved");}});
+          if(!preparedVideo){v.src=s.blobUrl;v.load();}
+          else onReady();
         }
         renderSlots();
         scheduleLoomSessionSave();
@@ -4027,7 +4049,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
 
       // Receive a PNG snapshot directly from the companion Sigil Engine.
       const SIGIL_ORIGIN = location.origin;
-      const SIGIL_URL = new URL("./index45.html?v=70",location.href).href;
+      const SIGIL_URL = new URL("./index45.html?v=88",location.href).href;
       const LOOM_TAB_NAME = "AethericLoomCompanion";
       const sigilReturnLink = byId("return-to-sigil");
       sigilReturnLink.href = SIGIL_URL;
@@ -4547,21 +4569,21 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
           if(packet.kind==="video"){
             const video=packet.video;
             if(packet.count!==1||!(video instanceof Blob)||!/^video\/(mp4|webm)(;|$)/i.test(video.type)||!video.size||video.size>64*1024*1024)throw Error("Invalid or oversized video clip.");
-            const file=video instanceof File?video:new File([video],"Sigil-Clip."+(video.type.includes("webm")?"webm":"mp4"),{type:video.type});
-            handoffStatus("Checking recorded clip…");
-            const probe=document.createElement("video"),url=URL.createObjectURL(file);
+            const ext=video.type.toLowerCase().includes("webm")?"webm":"mp4";
+            const file=new File([video],video instanceof File?video.name:"Sigil-Clip."+ext,{type:"video/"+ext});
+            handoffStatus("Decoding recorded clip…");
+            const player=await prepareHandoffVideo(file);
             try{
-              probe.preload="metadata";probe.muted=true;probe.playsInline=true;
-              await handoffTimeout(new Promise((resolve,reject)=>{probe.onloadedmetadata=()=>probe.videoWidth?resolve():reject(Error("Empty video clip"));probe.onerror=()=>reject(Error("This video format is not supported on this device."));probe.src=url;probe.load();}),15000,"Video metadata took too long to load.");
-            }finally{probe.onloadedmetadata=probe.onerror=null;probe.removeAttribute("src");probe.load();URL.revokeObjectURL(url);}
-            const vacant=firstAvailableSlot();
-            if(vacant)slot=vacant;
-            else if(!slot||(slot.mediaRevision||0)!==revision)throw Error("Source changed during transfer. Please retry.");
-            loadFileIntoSlot(file,slot.id);committed=true;showOriginalSources([slot]);setLoomTask("sources");
-            const saved=await handoffTimeout(saveLoomSession(packet.id),15000,"Local save timed out. Your video clip is open.");
-            await finishURL();toast("Video clip received · Source "+slot.label);
-            if(!saved)handoffStatus("Video is loaded, but local storage is unavailable. Export before leaving.",true);
-            return;
+              const vacant=firstAvailableSlot();
+              if(vacant)slot=vacant;
+              else if(!slot||(slot.mediaRevision||0)!==revision)throw Error("Source changed during transfer. Please retry.");
+              loadFileIntoSlot(file,slot.id,player);committed=true;
+              slot.enabled=true;showOriginalSources([slot]);setLoomPlayback(true);setLoomTask("sources");renderSlots();renderComposite();
+              const saved=await handoffTimeout(saveLoomSession(packet.id),15000,"Local save timed out. Your video clip is open.");
+              if(!saved){handoffStatus("Video is playing, but local storage is unavailable. The transfer is retained for retry.",true);return;}
+              await finishURL();toast("Video clip received · Source "+slot.label);
+              return;
+            }finally{if(!committed)player.cleanup();}
           }
           let pngs=packet.pngs;
           if(!pngs){
