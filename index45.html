@@ -2029,6 +2029,15 @@ body:has(#recordBtn.recording-active) #adeptWorkspace[data-task="refine"] .heade
 
 body[data-skin] :is(#acolyteQuickFavorite,#adeptQuickFavorite,#quadFavorite):not(:disabled){background:#a6d4cb!important;color:#142e29!important;border-color:#a6d4cb!important}body[data-skin] :is(#explorerGenerate,#randomizeAllBtn):not(:disabled){background:#dcb477!important;color:#272016!important;border-color:#dcb477!important}body[data-skin] :is(#sendToLoomBtn,#shelf-send-collection,.favorite-single-send,#quadSendOne,#quadSendFour,#sendVideoToLoomBtn):not(:disabled){background:#abc9ed!important;color:#192d45!important;border-color:#abc9ed!important} .ux-focus-region.ux-focus-dim{opacity:.58} .ux-focus-dim :focus-visible{outline:2px solid #fff} .audit-object-family{margin:6px 0} .exhibition-credit{display:none}body.exhibition-mode .exhibition-credit{display:block;position:fixed;bottom:12px;left:16px;z-index:9999;color:white;background:#141a1bcc;padding:8px 12px;border-radius:6px}body.exhibition-chrome-hidden .exhibition-credit{opacity:0;transition:opacity .3s}body.exhibition-chrome-hidden #exitExhibitionBtn{opacity:.35}body.exhibition-chrome-hidden #exitExhibitionBtn:focus,body.exhibition-chrome-hidden #exitExhibitionBtn:hover{opacity:1}body.exhibition-mode #explorerPanel{display:none!important}
 #resumeWorkingSigil{width:100%;min-height:44px;margin:8px 0;background:#a6d4cb;color:#142e29;border:0;border-radius:8px;font-weight:700}body:not(.mode-chooser) #resumeWorkingSigil{display:none}body.exhibition-chrome-hidden .exhibition-credit:focus-within,body.exhibition-chrome-hidden .exhibition-credit:hover{opacity:1}
+
+/* Recording is a persistent red safety/transport state, independent of skin. */
+body #recordBtn.recording-active,
+body:has(#recordBtn.recording-active) :is(#explorerRecord,#stopRecordingQuick){
+  background:#b5222b!important;border-color:#ff747b!important;color:#fff!important;
+  opacity:1!important;animation:none!important;font-weight:750!important;
+  box-shadow:0 0 0 1px #ff747b33!important;
+}
+body:has(#recordBtn.recording-active) :is(#recordBtn,#explorerRecord,#stopRecordingQuick):hover{filter:brightness(1.08)}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -11531,7 +11540,7 @@ function makeCompositionShelf(opts){
 (function(){
   const zones=".preview-pin-row,#explorerPanel,#adeptWorkspace,#explorerPanel > .intent-control,#adeptWorkspace > .intent-control,#explorerPanel > .core-create-row,#explorerPanel > .core-transport,#adeptWorkspace > .header-top,#adeptWorkspace > .persistent-controls,.favorite-transfer-row,#companionActions,#composition-tools,#explorerPanel > .explorer-actions,#explorerPanel > .acolyte-record,#adeptWorkspace > .tab-panels,#explorerPanel details,#adeptWorkspace details";
   const artwork="#canvas", resetSelector=".task-picker-trigger,.task-picker-native,.mode-categories,dialog,[role=dialog]";
-  const persistentUI=".sigil-brand-banner,.engine-brand,.mode-categories,.active-task-heading,.intent-control,#explorerGenerate,#randomizeAllBtn,#acolyteQuickFavorite,#adeptQuickFavorite,.preview-pin-row";
+  const persistentUI=".sigil-brand-banner,.engine-brand,.mode-categories,.active-task-heading,.intent-control,#explorerGenerate,#randomizeAllBtn,#acolyteQuickFavorite,#adeptQuickFavorite,.preview-pin-row,#recordBtn.recording-active,body:has(#recordBtn.recording-active) #explorerRecord";
   const regions=()=>Array.from(document.querySelectorAll(zones));
   let scrollQueued=false,lastScrollRegions=null,scrollContainer=null;
   function clearFocus(){lastScrollRegions=null;for(const el of regions()){el.classList.add('ux-focus-region');el.classList.remove('ux-focus-dim');}}
