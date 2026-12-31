@@ -2163,6 +2163,28 @@ body :is(#explorerPanel,#adeptWorkspace)[data-task="transfer"]>.active-task-head
 body :is(#explorerPanel,#adeptWorkspace)[data-task="transfer"]>#variationControl{width:100%;margin:0}
 body :is(#explorerPanel,#adeptWorkspace)[data-task]:not([data-task="create"]):not([data-task="customize"]):not([data-task="generation"])>.favorite-transfer-row button{min-height:36px}
 
+/* Consistent task-action hierarchy for every task, not just variations. */
+body :is(#explorerPanel,#adeptWorkspace)>.active-task-heading{font-size:var(--studio-control-type)!important;padding:6px 8px;margin:1px 0 0}
+body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task]:is([data-task="generation"],[data-task="customize"]) :is(#acolyteQuickFavorite,#adeptQuickFavorite):not(:disabled){
+  background:var(--ctrl-bg)!important;color:#a6d4cb!important;border-color:#658e85!important;min-height:38px;height:38px;font-weight:650
+}
+body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task]:is([data-task="generation"],[data-task="customize"]) :is(#explorerGenerate,#randomizeAllBtn):not(:disabled){min-height:48px;font-size:clamp(14px,3.9vw,16px)!important}
+body[data-skin]:not(:has(#recordBtn.recording-active)) :is(#explorerPanel,#adeptWorkspace)[data-task="record"] :is(#recordBtn,#explorerRecord):not(:disabled):not(.recording-active),
+body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task="export"] :is(#saveBtn,#explorerSave):not(:disabled),
+body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task="load"] :is(#loadSettingsBtn,#explorerLoadSettings):not(:disabled){
+  background:#a6d4cb!important;color:#142e29!important;border-color:#a6d4cb!important;
+  min-height:48px;width:100%;font-size:clamp(14px,3.9vw,16px)!important;font-weight:750
+}
+body:has(#recordBtn.recording-active) #explorerRecord,
+body #recordBtn.recording-active{background:#b5222b!important;color:white!important;border-color:#ff747b!important}
+body[data-skin] :is(#adeptWorkspace,#explorerPanel)[data-task="export"] :is(#shareQrBtn,#explorerShare,#acolyteExhibition,#exportSettingsBtn,#explorerExportSettings,#adeptExportFavorites,#acolyteExportFavorites):not(:disabled){
+  background:var(--ctrl-bg)!important;color:#a6d4cb!important;border-color:#658e85!important;font-weight:650
+}
+body #explorerPanel[data-task="export"] details[data-intent="export"]>.explorer-disclosure-content>.explorer-actions{grid-template-columns:1fr 1fr}
+body #explorerPanel[data-task="export"] #explorerSave{grid-column:1/-1}
+body #adeptWorkspace[data-task]:is([data-task="record"],[data-task="export"],[data-task="load"]) #outputHeading{display:none}
+body #adeptWorkspace[data-task]:is([data-task="record"],[data-task="export"],[data-task="load"]) #tab-export .export-stack{gap:6px}
+
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -2324,7 +2346,7 @@ body :is(#explorerPanel,#adeptWorkspace)[data-task]:not([data-task="create"]):no
     <div class="explorer-actions">
 
       <button id="explorerSaveGrid" hidden style="display:none!important" class="primary" type="button" aria-label="Preview Four Designs">Preview Four Designs<small>Compare live sigils before exporting</small></button>
-      <button id="acolyteExhibition" type="button" class="requires-sigil">Exhibition Mode</button><button id="explorerSave" class="primary requires-sigil" type="button" aria-label="Save Artwork">Save Image</button><button id="explorerShare" class="requires-sigil" type="button" aria-label="Share / QR">Share / QR<small>Share this design</small></button>
+      <button id="explorerSave" class="primary requires-sigil" type="button" aria-label="Save Artwork">Save Image</button><button id="explorerShare" class="requires-sigil" type="button" aria-label="Share / QR">Share / QR<small>Share this design</small></button><button id="acolyteExhibition" type="button" class="requires-sigil">Exhibition Mode</button>
       </div><details class="explorer-disclosure"><summary>Back up settings &amp; favorites</summary><div class="explorer-actions"><button id="explorerExportSettings" class="requires-sigil" type="button">Export Sigil Settings</button>
       <button id="acolyteExportFavorites" class="primary favorites-export-shortcut" data-favorites-export type="button" disabled>Export All Favorites</button>
     </div>
@@ -10444,9 +10466,15 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const companion=$id('companionActions'),variation=$id('variationControl');
     const ownsCompanion=companion.parentElement===panel;
     if(adept&&panel.contains(variation)&&task!=='transfer')$id('generationSettingsBody').append(variation);
-    if(['create','customize','generation'].includes(task)){
+    if(task==='create'){
       picker.after(create,transport,favorites,heading);
       if(adept){heading.after($id('generationOptions'));$id('generationOptions').after($id('adeptRandomLocks'));}
+      return;
+    }
+    if(task==='generation'||task==='customize'){
+      picker.after(create,heading);
+      if(adept){heading.after($id('generationOptions'));$id('generationOptions').after($id('adeptRandomLocks'));}
+      panel.append(transport,favorites);
       return;
     }
     picker.after(heading);
