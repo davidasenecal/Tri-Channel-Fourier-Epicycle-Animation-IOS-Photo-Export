@@ -2185,6 +2185,20 @@ body #explorerPanel[data-task="export"] #explorerSave{grid-column:1/-1}
 body #adeptWorkspace[data-task]:is([data-task="record"],[data-task="export"],[data-task="load"]) #outputHeading{display:none}
 body #adeptWorkspace[data-task]:is([data-task="record"],[data-task="export"],[data-task="load"]) #tab-export .export-stack{gap:6px}
 
+/* Shared compact control rhythm. Preserve touch targets and artwork spacing. */
+body :is(#explorerPanel,#adeptWorkspace){gap:6px}
+body :is(#explorerPanel,#adeptWorkspace)>.active-task-heading{margin:0}
+body :is(#explorerPanel,#adeptWorkspace) :is(.header-top,.core-create-row,.core-transport,.persistent-controls,.favorite-transfer-row,.quick-actions,.loom-actions,.explorer-actions,.explorer-disclosure-content,.toolbar-group,.controls-row,.secondary-inspector,.inspector-disclosure-body,.tab-panels,.export-stack,.shelf-body,.shelf-tabs,.shelf-clear-actions,.shelf-backup-actions){gap:6px}
+body :is(#explorerPanel,#adeptWorkspace) :is(.motion-disclosure,.explorer-disclosure,.composition-tools){margin-block:0}
+body :is(#explorerPanel,#adeptWorkspace) :is(.motion-disclosure,.explorer-disclosure)>summary{padding-block:7px;min-height:44px}
+body :is(#explorerPanel,#adeptWorkspace) :is(.explorer-disclosure-content,.motion-disclosure>.toolbar-group,.shelf-body){padding:8px}
+body :is(#explorerPanel,#adeptWorkspace) :is(.favorite-transfer-row,#companionActions,#variationControl,.persistent-controls,.header-top){margin-block:0}
+body #explorerPanel>p:empty{display:none}
+body #explorerPanel>.explorer-disclosure-content:empty{display:none}
+body :is(#explorerPanel,#adeptWorkspace) .quick-actions{row-gap:5px}
+body :is(#explorerPanel,#adeptWorkspace) .shelf-grid{gap:8px}
+body :is(#explorerPanel,#adeptWorkspace) .shelf-gallery-frame{margin-top:0}
+
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
