@@ -1670,6 +1670,15 @@ body:not(.no-remix-media):not([data-loom-task="roll"]) .panels-column .loom-quic
 body .panels-column > #btn-roll-locks:not([hidden]){min-height:38px;width:100%;border:1px solid #ae9066;border-radius:7px;color:var(--gold);background:var(--bg-input);font-weight:650}
 body .panels-column > #btn-roll-locks.has-locks:not([hidden]){background:#3b3328;border-color:#a58c65}
 
+/* One-line viewer toolbar: quick favorite mirrors the existing shelf action. */
+body .preview-pin-row{display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:4px;padding:3px 0;box-sizing:border-box}
+body .preview-pin-row>button:not([hidden]){flex:1 1 auto;min-width:0;min-height:40px;height:auto;white-space:nowrap;padding:4px 5px;font:650 clamp(10px,2.8vw,13px)/1.15 system-ui,sans-serif!important;box-sizing:border-box;text-align:center;border-radius:7px}
+body .preview-pin-row #btn-quick-share{gap:3px}
+body .preview-pin-row #btn-quick-share svg{width:14px;height:14px}
+body .preview-pin-row #preview-favorite:not(:disabled){background:#a6d4cb!important;border-color:#a6d4cb!important;color:#142e29!important}
+body .preview-pin-row #preview-favorite:disabled{opacity:.55;cursor:default}
+body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-offset:2px}
+@media(min-width:600px){body .preview-pin-row>button:not([hidden]){flex:0 1 auto;padding-inline:12px}}
 </style>
 </head>
 <body class="creator-expanded">
@@ -1734,8 +1743,7 @@ body .panels-column > #btn-roll-locks.has-locks:not([hidden]){background:#3b3328
             </div>
           </div>
           
-        <div class="preview-pin-row"><button id="btn-quick-share" class="preview-share" type="button" title="Share a 5-second video" disabled><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4"/><path d="M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg><span class="share5-label">Share 5s</span></button><button id="btn-pin" class="btn-act" type="button" aria-pressed="false" title="Keep the canvas visible while scrolling">Pin preview</button></div>
-          <div class="diag-bar"><button id="view-remix" class="preview-remix-action" type="button" hidden>View Remix</button></div>
+        <div class="preview-pin-row"><button id="preview-favorite" class="preview-remix-action" type="button" aria-label="Favorite current design" title="Favorite current design" disabled>☆ Favorite</button><button id="btn-quick-share" class="preview-share" type="button" title="Share a 5-second video" disabled><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4"/><path d="M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg><span class="share5-label">Share 5s</span></button><button id="btn-pin" class="btn-act" type="button" aria-pressed="false" title="Keep the canvas visible while scrolling" aria-label="Pin preview">Pin</button><button id="view-remix" class="preview-remix-action" type="button" aria-label="View Remix" title="View Remix" hidden>Remix</button></div>
         </main>
         <p id="preview-removal-hint" class="ui-guidance" hidden>Drag a thumbnail sideways out of the preview to remove it. You can also use source options.</p>
         <div class="loom-intent-control"><span>I want to…</span>
@@ -3664,7 +3672,7 @@ body .panels-column > #btn-roll-locks.has-locks:not([hidden]){background:#3b3328
         for(const opt of byId("loomTask").options){
           if(["roll","motion","color","slice","effects","record"].includes(opt.value)){opt.disabled=!available&&!recording;opt.hidden=opt.disabled;}
         }
-        byId("btn-roll-nav").disabled=!available;byId("btn-reset-sigil").disabled=!available;byId("favorite-current").disabled=!available;byId("btn-quick-share").disabled=!available||recording;
+        byId("btn-roll-nav").disabled=!available;byId("btn-reset-sigil").disabled=!available;byId("favorite-current").disabled=!available;byId("preview-favorite").disabled=!available;byId("btn-quick-share").disabled=!available||recording;
         byId("btn-png").hidden=!available;byId("loom-start-hint").hidden=available;byId("loom-open-gallery").hidden=available;byId("loom-exhibition").disabled=!available;
         if(!available&&!recording&&["roll","motion","color","slice","effects","record"].includes(state.tab)){
           // A blank remix needs content before editing; preserve history and
@@ -3693,8 +3701,8 @@ body .panels-column > #btn-roll-locks.has-locks:not([hidden]){background:#3b3328
           if(task==="history"){
             heading.after(byId("btn-favorites-shortcut"));byId("btn-favorites-shortcut").classList.add("history-shortcut");
           }
-          // Keep creative shortcuts above task options, within easy reach of the preview.
-          panel.insertBefore(quick,heading);
+          // Keep contextual creative controls after the selected task options.
+          panel.append(quick);
           rail.dataset.task=task;
         }
         const names={sigilFavorites:"More Ways to Add Content Below",roll:"Remix Options Below",record:"Recording Options Below",export:"Save & Backup Options Below"};
@@ -3794,7 +3802,8 @@ body .panels-column > #btn-roll-locks.has-locks:not([hidden]){background:#3b3328
         document.body.classList.toggle("pinned-stage", state.pinned);
         e.currentTarget.classList.toggle("active-emerald", state.pinned);
         e.currentTarget.setAttribute("aria-pressed", String(state.pinned));
-        e.currentTarget.textContent = state.pinned ? "Unpin preview" : "Pin preview";
+        e.currentTarget.textContent = state.pinned ? "Unpin" : "Pin";
+        e.currentTarget.setAttribute("aria-label",state.pinned?"Unpin preview":"Pin preview");
         toast(state.pinned ? "Preview pinned" : "Preview unpinned");
         setTimeout(resizeCanvas, 60);
       });
@@ -3948,7 +3957,8 @@ body .panels-column > #btn-roll-locks.has-locks:not([hidden]){background:#3b3328
         byId("btn-demos").setAttribute("aria-pressed",String(state.showDemos));
         toggle("btn-audio-top","Audio: "+(state.audioEnabled?"ON":"OFF"),state.audioEnabled,"active-emerald");
         byId("btn-audio-top").setAttribute("aria-pressed",String(state.audioEnabled));
-        toggle("btn-pin",state.pinned?"Unpin preview":"Pin preview",state.pinned,"active-emerald");
+        toggle("btn-pin",state.pinned?"Unpin":"Pin",state.pinned,"active-emerald");
+        byId("btn-pin").setAttribute("aria-label",state.pinned?"Unpin preview":"Pin preview");
         byId("btn-pin").setAttribute("aria-pressed",String(state.pinned));
         toggle("btn-play",state.playing?"❚❚ Pause":"▶ Play",!state.playing,"active-gold");
 
@@ -6041,6 +6051,7 @@ function makeCompositionShelf(opts){
   });
   const refreshSafe=()=>refresh().catch(()=>{el('shelf-count').textContent='Storage unavailable';});
   el('favorite-current').addEventListener('click',()=>capture(true));
+  el('preview-favorite').addEventListener('click',()=>capture(true));
   el('composition-shelf').addEventListener('toggle',refreshSafe);
   el('shelf-recent').addEventListener('click',()=>{showFavorites=false;refreshSafe();});
   el('shelf-favorites').addEventListener('click',()=>{showFavorites=true;refreshSafe();});
@@ -6078,7 +6089,7 @@ function makeCompositionShelf(opts){
           for(const key of ["contrast","colorIntensity","hueShift","sliceCount","sliceLineWidth","sliceScatter","slipUv","sliceGap","sliceAngle","kaleido","pulse","tempo"])if(Number.isFinite(settings[key]))style[key]=settings[key];
           for(const key of ["canvasBase","globalBlend","sliceMap","sliceSeams","mirrorShards","zoomAperture"])if(typeof settings[key]==="string"||typeof settings[key]==="boolean")style[key]=settings[key];
           return style;
-        },favoriteStatus:on=>{const b=byId('favorite-current');b.textContent=on?'★ Favorited':'☆ Favorite';b.setAttribute('aria-label',on?'Already in Favorites':'Favorite current design');},onArchiveBusy:on=>{storageMaintenance=on;},openFavorites:()=>setLoomTask("history"),ready:()=>!recovering&&!sessionRestoring&&!document.body.classList.contains('exhibition-mode')&&mediaAvailable()&&(!mr||mr.state!=="recording"),
+        },favoriteStatus:on=>{const b=byId('favorite-current');b.textContent=on?'★ Favorited':'☆ Favorite';b.setAttribute('aria-label',on?'Already in Favorites':'Favorite current design');const quick=byId('preview-favorite');quick.textContent=on?'★ Saved':'☆ Favorite';quick.setAttribute('aria-label',on?'Already in Favorites':'Favorite current design');quick.title=on?'Already in Favorites':'Favorite current design';},onArchiveBusy:on=>{storageMaintenance=on;},openFavorites:()=>setLoomTask("history"),ready:()=>!recovering&&!sessionRestoring&&!document.body.classList.contains('exhibition-mode')&&mediaAvailable()&&(!mr||mr.state!=="recording"),
         capture:()=>{
           const record=sessionSnapshot();
           for(const k of ["rollHistory","tab","creatorExpanded","pinned","playing","cutLines"])delete record.settings[k];
@@ -6089,7 +6100,7 @@ function makeCompositionShelf(opts){
       });
 
       let compositionCaptureTimer=0;
-      function scheduleCompositionCapture(){if(document.body.classList.contains('exhibition-mode'))return;byId('favorite-current').textContent='☆ Favorite';byId('favorite-current').setAttribute('aria-label','Favorite current design');clearTimeout(compositionCaptureTimer);compositionCaptureTimer=setTimeout(()=>compositionShelf.capture(),350);}
+      function scheduleCompositionCapture(){if(document.body.classList.contains('exhibition-mode'))return;byId('favorite-current').textContent='☆ Favorite';byId('favorite-current').setAttribute('aria-label','Favorite current design');const quick=byId('preview-favorite');quick.textContent='☆ Favorite';quick.setAttribute('aria-label','Favorite current design');quick.title='Favorite current design';clearTimeout(compositionCaptureTimer);compositionCaptureTimer=setTimeout(()=>compositionShelf.capture(),350);}
       // Capture manual visual adjustments as undoable user gestures, not animation frames.
       const manualInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift";
       const manualButtons="[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong,#reset-grade,#btn-latch,#btn-unlock,#slot-grid .source-thumb";
