@@ -1609,6 +1609,40 @@ body .add-content-panel #loom-open-gallery{
   font-weight:650;box-shadow:none;
 }
 body #transferred-favorites>summary{background:var(--bg-surface);border-color:var(--border);color:var(--text)}
+/* Task-first visual hierarchy, shared with Sigil Engine. */
+.loom-task-primary[hidden],.loom-task-primary > [hidden],.loom-task-primary:not(:has(> :not([hidden]))){display:none!important}
+.loom-task-primary{display:grid;gap:5px;margin:0 12px 6px;min-width:0;flex:none;align-self:stretch}
+body .loom-task-primary :is(button,label.btn-act.import){display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:48px;height:auto;font-size:clamp(14px,3.9vw,16px)!important;font-weight:750;border-radius:7px;text-align:center;white-space:normal;opacity:1!important}
+body .loom-task-primary :is(#btn-roll-nav,label.btn-act.import):not(:disabled){background:#dcb477!important;border:1px solid #dcb477!important;color:#272016!important}
+body .loom-task-primary :is(#btn-png,#btn-rec):not(:disabled):not(.recording){background:#a6d4cb!important;border:1px solid #a6d4cb!important;color:#142e29!important}
+body .loom-task-primary #btn-rec.recording{background:#b5222b!important;border-color:#ff747b!important;color:white!important}
+body .loom-task-primary :is(button,label):focus-visible{outline:2px solid #f3e2b6;outline-offset:2px}
+body.exhibition-mode .loom-task-primary{display:none!important}
+body .panels-column .active-task-heading{font-size:var(--studio-control-type)!important;padding:6px 8px;margin:1px 0 0}
+body[data-loom-task="sigilFavorites"] .add-content-panel{display:none!important}
+body[data-loom-task="sigilFavorites"] #transferred-favorites>summary{background:var(--bg-surface);border-color:#658e85;color:var(--cyan);text-align:left}
+body[data-loom-task="sigilFavorites"] #transferred-favorites>summary span:first-child{text-align:left;padding-inline:0 22px}
+body .panels-column .tabs.loom-quick-actions{margin:4px 0 0;grid-template-rows:repeat(2,auto);grid-auto-rows:auto;align-items:stretch}
+body .panels-column .loom-quick-actions :is(#favorite-current,#btn-roll-nav,#btn-undo,#btn-favorites-shortcut,#btn-reset-sigil,.roll-mode-control){height:38px;min-height:38px;max-height:none}
+body .panels-column .loom-quick-actions #favorite-current:not(:disabled){background:var(--bg-input)!important;border-color:#658e85!important;color:#a6d4cb!important}
+body .panels-column .loom-quick-actions #btn-roll-nav:not(:disabled){background:var(--bg-input)!important;border-color:#ae9066!important;color:#dcb477!important}
+body .panels-column .loom-quick-actions #btn-undo{grid-area:1/2/2/3;align-self:stretch}
+body .panels-column .loom-quick-actions #btn-favorites-shortcut{grid-area:2/1/3/2;font-size:var(--studio-control-type)!important}
+body .panels-column .loom-quick-actions #btn-reset-sigil{grid-area:3/3/4/4}
+body .panels-column .loom-quick-actions #btn-roll-locks{grid-area:3/1/4/3;min-height:36px}
+body .panels-column .loom-quick-actions .roll-mode-control{height:auto;min-height:38px}
+body .panels-column > .roll-mode-control{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--border);border-radius:7px;background:var(--bg-surface);color:var(--gold);font-size:var(--studio-control-type);min-height:38px}
+body .panels-column > .roll-mode-control select{min-height:32px;max-width:60%;font-size:var(--studio-control-type)!important}
+body[data-loom-task="roll"] .panels-column .loom-quick-actions #btn-reset-sigil{grid-area:1/3/2/4}
+body[data-loom-task="roll"] .panels-column .loom-quick-actions #btn-roll-locks{grid-area:2/2/3/4}
+body.no-remix-media .panels-column .tabs.loom-quick-actions{grid-template-columns:1fr;grid-template-rows:auto}
+body.no-remix-media .panels-column .loom-quick-actions #btn-favorites-shortcut{grid-area:auto}
+body.no-remix-media .panels-column .loom-quick-actions #btn-undo:not(:disabled),body.no-remix-media .panels-column .loom-quick-actions #btn-roll-locks{grid-area:auto}
+body .panels-column #btn-favorites-shortcut.history-shortcut{min-height:38px;width:100%;color:var(--cyan);border:1px solid #658e85;background:transparent;border-radius:7px}
+body[data-loom-task="record"] #panel-export .card-header,body[data-loom-task="export"] #panel-export .card-header{display:none}
+body .panels-column #btn-save-preset:not(:disabled),body .panels-column :is(#btn-import-json,#shelf-import-all,#loomExportFavorites,#shelf-export-all):not(:disabled){background:var(--bg-input)!important;color:var(--cyan)!important;border:1px solid #658e85!important}
+@media(min-width:900px){body.creator-expanded .loom-task-primary{margin-inline:10px}}
+
 </style>
 </head>
 <body class="creator-expanded">
@@ -1681,6 +1715,7 @@ body #transferred-favorites>summary{background:var(--bg-surface);border-color:va
 <optgroup label="Revisit" data-tone="neutral"><option value="history">View Favorites &amp; History</option><option value="sources">View Imported Content</option></optgroup>
 <optgroup label="Share &amp; Export" data-tone="share"><option value="record">Record a Video</option><option value="export">Save &amp; Back Up</option></optgroup>
 </select></div>
+        <div class="loom-task-primary" id="loom-task-primary" hidden></div>
         <p id="preview-removal-hint" class="ui-guidance" hidden>Drag a thumbnail sideways out of the preview to remove it. You can also use source options.</p>
 
         <!-- 4. Compact Diagnostics Bar -->
@@ -1787,7 +1822,7 @@ body #transferred-favorites>summary{background:var(--bg-surface);border-color:va
         </details>
         <div class="add-content-panel" data-loom-task="sigilFavorites" hidden><p class="ui-guidance" id="loom-start-hint">Add sigils from the gallery or import your own artwork.</p><button id="loom-open-gallery" type="button" class="btn-export emerald">Add Sigils from Gallery</button>
           
-      <label class="btn-act import" for="multi-file-input" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('multi-file-input').click();}">Import Photos or Videos</label>
+      <label id="loom-import-primary" class="btn-act import" for="multi-file-input" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('multi-file-input').click();}">Import Photos or Videos</label>
         </div>
         <details id="transferred-favorites" class="glass-group compact-disclosure transferred-favorites" data-loom-task="sigilFavorites" hidden>
           <summary><span>Add Sigils from Gallery</span><span id="transferred-count" class="card-meta" role="status">0 / 12 selected</span></summary>
@@ -3612,6 +3647,33 @@ body #transferred-favorites>summary{background:var(--bg-surface);border-color:va
           state.tab="sigilFavorites";setLoomTask("sigilFavorites",true);
         }
       }
+      // Move the real actions (not duplicates) so keyboard and visual order agree.
+      let loomTaskHomes=null;
+      function layoutLoomTask(task){
+        const rail=byId("loom-task-primary"),panel=document.querySelector(".panels-column"),
+          quick=document.querySelector(".loom-quick-actions"),heading=byId("loomTaskHeading");
+        if(!loomTaskHomes){
+          loomTaskHomes=new Map();
+          for(const node of [byId("loom-import-primary"),byId("btn-roll-nav"),byId("btn-rec"),byId("btn-png"),document.querySelector(".roll-mode-control"),byId("btn-favorites-shortcut")]){
+            const home=document.createComment("task action home");node.before(home);loomTaskHomes.set(node,home);
+          }
+        }
+        if(rail.dataset.task!==task){
+          for(const [node,home] of loomTaskHomes)home.after(node);
+          byId("btn-favorites-shortcut").classList.remove("history-shortcut");
+          const primary={sigilFavorites:"loom-import-primary",roll:"btn-roll-nav",record:"btn-rec",export:"btn-png"}[task];
+          if(primary)rail.append(byId(primary));
+          rail.hidden=!primary;
+          if(task==="roll")heading.after(document.querySelector(".roll-mode-control"));
+          if(task==="history"){
+            heading.after(byId("btn-favorites-shortcut"));byId("btn-favorites-shortcut").classList.add("history-shortcut");
+          }
+          panel.append(quick);
+          rail.dataset.task=task;
+        }
+        const names={sigilFavorites:"More Ways to Add Content Below",roll:"Remix Options Below",record:"Recording Options Below",export:"Save & Backup Options Below"};
+        if(names[task])heading.textContent=names[task];
+      }
       function setLoomTask(task,force=false){
         const select=byId("loomTask");
         if(task==="fx")task="sources";
@@ -3626,6 +3688,7 @@ body #transferred-favorites>summary{background:var(--bg-surface);border-color:va
         const panels=["motion","effects","sound"].includes(task)?["fx"]:task==="slice"?["slice"]:["record","save","presets","export"].includes(task)?["export"]:[];
         document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",panels.includes(p.id.slice(6))));
         document.querySelectorAll("[data-loom-task]").forEach(el=>{el.hidden=!el.dataset.loomTask.split(" ").includes(task);});
+        layoutLoomTask(task);
         const sources=byId("active-sources-panel");
         byId("btn-open-gallery").hidden=task==="sigilFavorites";
         if(task==="sources")sources.open=true;
@@ -6113,9 +6176,9 @@ function makeCompositionShelf(opts){
 
 <script>
 (function(){
-  const zones=".top-actions-bar,.preview-pin-row,.diag-bar,.loom-quick-actions,.panels-column,.loom-intent-control,.panels-column > .tab-panel,.panels-column .glass-group,.panels-column .add-content-panel,#composition-tools,#composition-tools details";
+  const zones=".top-actions-bar,.preview-pin-row,.diag-bar,.loom-task-primary,.loom-quick-actions,.panels-column,.loom-intent-control,.panels-column > .tab-panel,.panels-column .glass-group,.panels-column .add-content-panel,#composition-tools,#composition-tools details";
   const artwork="#canvas-frame", resetSelector=".task-picker-trigger,.task-picker-native,dialog,[role=dialog]";
-  const persistentUI=".brand-header,.active-task-heading,.loom-intent-control,#btn-roll-nav,#favorite-current,.preview-pin-row,#btn-rec.recording";
+  const persistentUI=".brand-header,.active-task-heading,.loom-task-primary,.loom-intent-control,#btn-roll-nav,#favorite-current,.preview-pin-row,#btn-rec.recording";
   const regions=()=>Array.from(document.querySelectorAll(zones));
   let scrollQueued=false,lastScrollRegions=null,scrollContainer=null;
   function clearFocus(){lastScrollRegions=null;for(const el of regions()){el.classList.add('ux-focus-region');el.classList.remove('ux-focus-dim');}}
