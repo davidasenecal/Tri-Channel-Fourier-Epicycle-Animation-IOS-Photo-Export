@@ -11531,7 +11531,7 @@ function makeCompositionShelf(opts){
 (function(){
   const zones=".preview-pin-row,#explorerPanel,#adeptWorkspace,#explorerPanel > .intent-control,#adeptWorkspace > .intent-control,#explorerPanel > .core-create-row,#explorerPanel > .core-transport,#adeptWorkspace > .header-top,#adeptWorkspace > .persistent-controls,.favorite-transfer-row,#companionActions,#composition-tools,#explorerPanel > .explorer-actions,#explorerPanel > .acolyte-record,#adeptWorkspace > .tab-panels,#explorerPanel details,#adeptWorkspace details";
   const artwork="#canvas", resetSelector=".task-picker-trigger,.task-picker-native,.mode-categories,dialog,[role=dialog]";
-  const persistentUI=".sigil-brand-banner,.engine-brand,.mode-categories,.active-task-heading,.intent-control,#explorerGenerate,#randomizeAllBtn,#acolyteQuickFavorite,#adeptQuickFavorite";
+  const persistentUI=".sigil-brand-banner,.engine-brand,.mode-categories,.active-task-heading,.intent-control,#explorerGenerate,#randomizeAllBtn,#acolyteQuickFavorite,#adeptQuickFavorite,.preview-pin-row";
   const regions=()=>Array.from(document.querySelectorAll(zones));
   let scrollQueued=false,lastScrollRegions=null,scrollContainer=null;
   function clearFocus(){lastScrollRegions=null;for(const el of regions()){el.classList.add('ux-focus-region');el.classList.remove('ux-focus-dim');}}
