@@ -3155,22 +3155,27 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
         c.restore();
       }
       function applyLiquidGlass(s,t){
-        const c=mainCtx,n=36,span=s/n,travel=s*.115,crop=s-2*travel;
-        // Two perpendicular, smoothly animated refraction fields cover every pixel.
-        // Sample within the frame (never transparent edges) and reuse the existing buffer.
+        const c=mainCtx,n=36,span=s/n,travel=s*.115,zoom=s/(s-2*travel);
+        // Piecewise affine refraction keeps neighboring strips aligned and avoids
+        // visible stair steps. Overscan always samples inside the source frame.
+        const waveX=u=>travel*(.76*Math.sin(u*Math.PI*4+t*1.15)+.24*Math.sin(u*Math.PI*9-t*.71));
+        const waveY=u=>travel*(.74*Math.sin(u*Math.PI*4-t*.93)+.26*Math.cos(u*Math.PI*7+t*.79));
         copyEffectFrame(s);
         c.save();c.globalCompositeOperation="source-over";c.globalAlpha=1;
         for(let i=0;i<n;i++){
-          const y=i*span,h=(i+1)*span-y,u=(i+.5)/n;
-          const dx=travel*(.76*Math.sin(u*Math.PI*4+t*1.15)+.24*Math.sin(u*Math.PI*9-t*.71));
-          c.drawImage(chromaCanvas,travel+dx,y,crop,h,0,y,s,h+.6);
+          const y=i*span,h=(i+1)*span-y,d=waveX(i/n),slope=(waveX((i+1)/n)-d)/h;
+          c.setTransform(zoom,0,-zoom*slope,1,-zoom*(travel+d-slope*y),0);
+          const height=Math.min(h+.65,s-y);
+          c.drawImage(chromaCanvas,0,y,s,height,0,y,s,height);
         }
         copyEffectFrame(s);
         for(let i=0;i<n;i++){
-          const x=i*span,w=(i+1)*span-x,u=(i+.5)/n;
-          const dy=travel*(.74*Math.sin(u*Math.PI*4-t*.93)+.26*Math.cos(u*Math.PI*7+t*.79));
-          c.drawImage(chromaCanvas,x,travel+dy,w,crop,x,0,w+.6,s);
+          const x=i*span,w=(i+1)*span-x,d=waveY(i/n),slope=(waveY((i+1)/n)-d)/w;
+          c.setTransform(1,-zoom*slope,0,zoom,0,-zoom*(travel+d-slope*x));
+          const width=Math.min(w+.65,s-x);
+          c.drawImage(chromaCanvas,x,0,width,s,x,0,width,s);
         }
+        c.setTransform(1,0,0,1,0,0);
         // Broad caustic bands give the refracted artwork a molten, translucent sheen.
         const angle=t*.24,dx=Math.cos(angle)*s*.7,dy=Math.sin(angle)*s*.7;
         const g=c.createLinearGradient(s/2-dx,s/2-dy,s/2+dx,s/2+dy);
