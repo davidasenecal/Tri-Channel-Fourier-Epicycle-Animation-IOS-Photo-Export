@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Aetheric Loom — David A Senecal</title>
-  <meta name="loom-release" content="90" />
+  <meta name="loom-release" content="91" />
   <style>
     :root {
       --bg-root: #070b14;
@@ -1679,6 +1679,11 @@ body .preview-pin-row #preview-favorite:not(:disabled){background:#a6d4cb!import
 body .preview-pin-row #preview-favorite:disabled{opacity:.55;cursor:default}
 body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-offset:2px}
 @media(min-width:600px){body .preview-pin-row>button:not([hidden]){flex:0 1 auto;padding-inline:12px}}
+#gradeDetails .hue-control-top{gap:6px;align-items:center}
+#gradeDetails .hue-sweep-toggle{display:inline-flex;align-items:center;gap:5px;font-size:.9em;white-space:nowrap;color:var(--text);margin-inline:auto}
+#gradeDetails .hue-sweep-toggle input{width:18px;height:18px;accent-color:var(--gold);margin:0;flex:none}
+#gradeDetails #slider-hue-shift:disabled{opacity:.82;cursor:default}
+@media(max-width:350px){#gradeDetails .hue-control-top{flex-wrap:wrap}#gradeDetails .hue-sweep-toggle{margin-inline:0}}
 </style>
 </head>
 <body class="creator-expanded">
@@ -1785,7 +1790,11 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
           <div class="slider-grid">
             <div class="slider-box"><div class="slider-top"><label for="slider-contrast">Contrast</label><span id="val-contrast" class="mono">100%</span></div><input id="slider-contrast" type="range" min="25" max="400" step="1" value="100"></div>
             <div class="slider-box"><div class="slider-top"><label for="slider-color-intensity">Color intensity</label><span id="val-color-intensity" class="mono">100%</span></div><input id="slider-color-intensity" type="range" min="0" max="250" step="1" value="100"></div>
-            <div class="slider-box" style="grid-column:1/-1"><div class="slider-top"><label for="slider-hue-shift">Hue Shift</label><span id="val-hue-shift" class="mono">0°</span></div><input id="slider-hue-shift" type="range" min="-180" max="180" step="1" value="0"></div>
+            <div class="slider-box" style="grid-column:1/-1"><div class="slider-top hue-control-top"><label for="slider-hue-shift">Hue Shift</label><label class="hue-sweep-toggle" for="hue-sweep-check"><input id="hue-sweep-check" type="checkbox"> Hue Sweep</label><span id="val-hue-shift" class="mono">0°</span></div><input id="slider-hue-shift" type="range" min="-180" max="180" step="1" value="0"></div>
+            <div class="slider-box" style="grid-column:1/-1">
+              <div class="slider-top"><label for="slider-bg-shade">BG Brightness / Darkness</label><span id="val-bg-shade" class="mono">0%</span></div>
+              <input id="slider-bg-shade" type="range" min="-85" max="85" step="1" value="0" />
+            </div>
           </div>
 
         <div class="quick-bg-blend-bar" aria-label="Background color and blend mode">
@@ -1795,10 +1804,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
           <select id="blend-select-top" class="quick-blend-select" aria-label="Global Blend Mode"></select>
         </div>
         <div id="quick-swatch-strip" class="quick-swatch-strip" aria-label="Background color presets"></div>
-            <div class="slider-box">
-              <div class="slider-top"><span>BG Brightness / Darkness</span><span id="val-bg-shade" class="mono">0%</span></div>
-              <input id="slider-bg-shade" type="range" min="-85" max="85" step="1" value="0" />
-            </div>
+
           
           <button id="reset-grade" class="pill-btn" type="button">Reset Color &amp; Contrast</button>
         </div></details>
@@ -1958,6 +1964,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
               <button class="dj-pad" type="button" data-pad="chromatic"><span>RGB Split</span><small>Color separation</small></button>
               <button class="dj-pad" type="button" data-pad="reverse"><span>Reverse</span><small>-3x motion</small></button>
               <button class="dj-pad" type="button" data-pad="prism"><span>Color Cycle</span><small>Prismatic hues</small></button>
+              <button class="dj-pad" type="button" data-pad="huesweep"><span>Hue Sweep</span><small>Slow hue oscillation</small></button>
               <button class="dj-pad" type="button" data-pad="negative"><span>Negative Dream</span><small>Color inversion</small></button>
               <button class="dj-pad" type="button" data-pad="ripple"><span>Gravity Ripple</span><small>Liquid waves</small></button>
               <button class="dj-pad" type="button" data-pad="echo"><span>Ghost Echo</span><small>Drifting doubles</small></button>
@@ -2121,7 +2128,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
         try { saved = JSON.parse(localStorage.getItem(ROLL_LOCK_KEY) || "{}") || {}; } catch (_) {}
         return Object.fromEntries(Object.keys(ROLL_GROUPS).map(key => [key, saved[key] === true]));
       }
-      const PAD_KEYS=["aurora","mirror","uvjolt","slotwhip","chromatic","reverse","prism","negative","ripple","echo","orbit","lens","silk","halo","tunnel","crystal","moire","solar","chiral","inkwash","rift","eclipse","vitrail","compass","horizon","stardust","alchemy","mobius"];
+      const PAD_KEYS=["aurora","mirror","uvjolt","slotwhip","chromatic","reverse","prism","huesweep","negative","ripple","echo","orbit","lens","silk","halo","tunnel","crystal","moire","solar","chiral","inkwash","rift","eclipse","vitrail","compass","horizon","stardust","alchemy","mobius"];
       const normalizePads=(p={})=>Object.fromEntries(PAD_KEYS.map(k=>[k,Boolean(p?.[k])]));
       const state = {
         playing: true,
@@ -3010,10 +3017,35 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
       }
       // Apply color grading to the actual canvas, including PNGs and recordings.
       // Original source previews bypass this completely.
+      // Shared toggle and pad state. The manual hue is kept as the stable saved value.
+      // 40-second sinusoidal cycle, continuous at both endpoints.
+      let hueSweepPhase=null,hueSweepAngle=0;
+      function effectiveHue(){
+        const base=clamp(Number.isFinite(state.hueShift)?state.hueShift:0,-180,180);
+        if(!state.pads.huesweep)return base;
+        if(hueSweepPhase===null){hueSweepPhase=Math.asin(base/180);hueSweepAngle=base;}
+        return hueSweepAngle;
+      }
+      function syncHueSweepUI(){
+        const enabled=Boolean(state.pads.huesweep),slider=byId("slider-hue-shift"),check=byId("hue-sweep-check");
+        if(!enabled)hueSweepPhase=null;
+        const angle=Math.round(effectiveHue());
+        if(slider.value!==String(angle))slider.value=String(angle);
+        const label=byId("val-hue-shift");if(label.textContent!==angle+"°")label.textContent=angle+"°";
+        slider.disabled=enabled;
+        check.checked=enabled;check.disabled=enabled&&!state.padLatched.huesweep;
+      }
+      function advanceHueSweep(dt){
+        if(!state.pads.huesweep)return;
+        effectiveHue();
+        hueSweepPhase=(hueSweepPhase+dt*Math.PI*2/40)%(Math.PI*2);
+        hueSweepAngle=180*Math.sin(hueSweepPhase);
+        syncHueSweepUI();
+      }
       function applyRemixGrade(s){
         const contrast=clamp(Number(state.contrast)||100,25,400)/100;
         const saturation=clamp(Number.isFinite(state.colorIntensity)?state.colorIntensity:100,0,250)/100;
-        const hue=clamp(Number.isFinite(state.hueShift)?state.hueShift:0,-180,180);
+        const hue=effectiveHue();
         if(contrast===1&&saturation===1&&hue===0)return;
         if("filter" in mainCtx){
           const filter=`contrast(${contrast}) saturate(${saturation}) hue-rotate(${hue}deg)`;
@@ -5108,13 +5140,15 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
       }
       function syncGradeUI(){
         for(const [key,id,unit] of [["contrast","contrast","%"],["colorIntensity","color-intensity","%"],["hueShift","hue-shift","°"]]){
+          if(key==="hueShift")continue;
           byId("slider-"+id).value=String(state[key]);setText("val-"+id,state[key]+unit);
         }
+        syncHueSweepUI();
       }
       for(const [key,id] of [["contrast","contrast"],["colorIntensity","color-intensity"],["hueShift","hue-shift"]]){
-        on("slider-"+id,"input",e=>{state[key]=Number(e.target.value);syncGradeUI();renderComposite();});
+        on("slider-"+id,"input",e=>{if(key==="hueShift"&&state.pads.huesweep)return;state[key]=Number(e.target.value);syncGradeUI();renderComposite();});
       }
-      on("reset-grade","click",()=>{exitOriginalPreview(false);state.contrast=state.colorIntensity=100;state.hueShift=0;syncGradeUI();renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();});
+      on("reset-grade","click",()=>{exitOriginalPreview(false);state.contrast=state.colorIntensity=100;state.hueShift=0;state.pads.huesweep=state.padLatched.huesweep=false;syncPadUI();syncGradeUI();renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();});
       function syncRollSettings(){
         syncGradeUI();
         byId("slice-map").value=state.sliceMap;
@@ -5267,6 +5301,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
           p.classList.toggle("latched", Boolean(state.padLatched[k]));
           p.setAttribute("aria-pressed", String(Boolean(state.pads[k])));
         });
+        syncHueSweepUI();
         const lockedCount = Object.values(state.padLatched).filter(Boolean).length;
         const activeCount=Object.values(state.pads).filter(Boolean).length+Number(state.globalLumaKey)+Number(state.pingPong);byId("btn-unlock").hidden=!activeCount;byId("padsDetails").classList.toggle("has-active-effects",activeCount>0);
         setText("latch-label", activeCount ? `${activeCount} ACTIVE` : state.latchMode ? "LATCH ON" : "OFF");
@@ -5311,6 +5346,12 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
         p.addEventListener("pointerup", up);
         p.addEventListener("pointercancel", up);
         p.addEventListener("lostpointercapture", up);
+      });
+      on("hue-sweep-check","change",e=>{
+        exitOriginalPreview(false);
+        state.padLatched.huesweep=state.pads.huesweep=e.target.checked;
+        delete lastPadTap.huesweep;
+        syncPadUI();renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();
       });
       on("btn-latch", "click", (e) => {
         state.latchMode = !state.latchMode;
@@ -5622,6 +5663,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
         lastTs = ts; frames++;
         if (ts - fpsLast >= 500) { setText("diag-fps", `${Math.round((frames * 1000) / (ts - fpsLast))} FPS`); frames = 0; fpsLast = ts; }
         if (state.playing) {
+          advanceHueSweep(dt);
           const rev = state.pads.reverse ? -3.0 : 1.0;
           const tDt = dt * state.tempo;
           state.globalTime += tDt * rev;
@@ -6177,7 +6219,7 @@ function makeCompositionShelf(opts){
       function scheduleCompositionCapture(){if(document.body.classList.contains('exhibition-mode'))return;byId('favorite-current').textContent='☆ Favorite';byId('favorite-current').setAttribute('aria-label','Favorite current design');const quick=byId('preview-favorite');quick.textContent='☆ Favorite';quick.setAttribute('aria-label','Favorite current design');quick.title='Favorite current design';clearTimeout(compositionCaptureTimer);compositionCaptureTimer=setTimeout(()=>compositionShelf.capture(),350);}
       // Capture manual visual adjustments as undoable user gestures, not animation frames.
       const manualInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift";
-      const manualButtons="[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong,#reset-grade,#btn-latch,#btn-unlock,#slot-grid .source-thumb";
+      const manualButtons="[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong,#reset-grade,#btn-latch,#btn-unlock,#hue-sweep-check,#slot-grid .source-thumb";
       const manualKeys=["sourcePreview","globalBlend","canvasBase","bgShade","contrast","colorIntensity","hueShift","globalLumaKey","sliceMode","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture","sliceSeed","rotSpeed","tempo","kaleido","pulse","pingPong","gutterColor","latchMode","padLatched"];
       function manualSnapshot(){const v={manualEdit:true,sourceEnabled:state.slots.map(s=>s.enabled)};for(const k of manualKeys)v[k]=JSON.parse(JSON.stringify(state[k]??null));return v;}
       let manualPending=null;function startManual(e){if(!mediaAvailable()||sessionRestoring||!e.target.matches(manualInputs))return;if(!manualPending||manualPending.target!==e.target)manualPending={target:e.target,snapshot:manualSnapshot(),history:state.rollHistory.at(-1)};}
