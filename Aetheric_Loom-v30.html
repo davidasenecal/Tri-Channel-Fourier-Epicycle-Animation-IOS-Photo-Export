@@ -1664,6 +1664,12 @@ body.no-remix-media .panels-column .loom-quick-actions #btn-clear-slots{grid-are
 body.no-remix-media[data-loom-task="history"] .panels-column .loom-quick-actions:not(:has(#btn-undo:not(:disabled),#btn-roll-locks:not([hidden]),#btn-clear-slots:not([hidden]))){display:none!important}
 @media(min-width:900px){body.creator-expanded .panels-column{padding-top:5px}}
 
+/* Keep lock shortcuts in the Roll column, under Roll Mode. */
+body:not(.no-remix-media):not([data-loom-task="roll"]) .panels-column .loom-quick-actions:has(#btn-roll-locks:not([hidden])) #btn-roll-locks{grid-area:3/3/4/4;min-height:38px;width:100%;white-space:normal;border-color:#ae9066}
+body:not(.no-remix-media):not([data-loom-task="roll"]) .panels-column .loom-quick-actions:has(#btn-roll-locks:not([hidden])) #btn-reset-sigil{grid-area:3/1/4/3}
+body .panels-column > #btn-roll-locks:not([hidden]){min-height:38px;width:100%;border:1px solid #ae9066;border-radius:7px;color:var(--gold);background:var(--bg-input);font-weight:650}
+body .panels-column > #btn-roll-locks.has-locks:not([hidden]){background:#3b3328;border-color:#a58c65}
+
 </style>
 </head>
 <body class="creator-expanded">
@@ -3673,7 +3679,7 @@ body.no-remix-media[data-loom-task="history"] .panels-column .loom-quick-actions
           quick=document.querySelector(".loom-quick-actions"),heading=byId("loomTaskHeading");
         if(!loomTaskHomes){
           loomTaskHomes=new Map();
-          for(const node of [byId("loom-import-primary"),byId("btn-roll-nav"),byId("btn-rec"),byId("btn-png"),document.querySelector(".roll-mode-control"),byId("btn-favorites-shortcut")]){
+          for(const node of [byId("loom-import-primary"),byId("btn-roll-nav"),byId("btn-rec"),byId("btn-png"),document.querySelector(".roll-mode-control"),byId("btn-roll-locks"),byId("btn-favorites-shortcut")]){
             const home=document.createComment("task action home");node.before(home);loomTaskHomes.set(node,home);
           }
         }
@@ -3683,7 +3689,7 @@ body.no-remix-media[data-loom-task="history"] .panels-column .loom-quick-actions
           const primary={sigilFavorites:"loom-import-primary",roll:"btn-roll-nav",record:"btn-rec",export:"btn-png"}[task];
           if(primary)rail.append(byId(primary));
           rail.hidden=!primary;
-          if(task==="roll")heading.after(document.querySelector(".roll-mode-control"));
+          if(task==="roll"){const mode=document.querySelector(".roll-mode-control");heading.after(mode);mode.after(byId("btn-roll-locks"));}
           if(task==="history"){
             heading.after(byId("btn-favorites-shortcut"));byId("btn-favorites-shortcut").classList.add("history-shortcut");
           }
