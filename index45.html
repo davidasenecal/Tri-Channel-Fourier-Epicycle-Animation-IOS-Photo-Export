@@ -2158,7 +2158,7 @@ body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task="transfer"] #sendF
 body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task="send"] #sendToLoomBtn:not(:disabled){min-height:48px;font-size:clamp(14px,3.9vw,16px)!important;font-weight:750}
 body #adeptWorkspace[data-task="transfer"] #generationOptions,
 body #adeptWorkspace[data-task]:not([data-task="generation"]):not([data-task="refine"]):not([data-task="create"]) #extraTransport,
-body :is(#explorerPanel,#adeptWorkspace)[data-task="send"]>.active-task-heading{display:none!important}
+body :is(#explorerPanel,#adeptWorkspace):is([data-task="send"],[data-task="load"])>.active-task-heading{display:none!important}
 body :is(#explorerPanel,#adeptWorkspace)[data-task="transfer"]>.active-task-heading{margin:1px 0 0;font-size:var(--studio-control-type)!important;padding:6px 8px}
 body :is(#explorerPanel,#adeptWorkspace)[data-task="transfer"]>#variationControl{width:100%;margin:0}
 body :is(#explorerPanel,#adeptWorkspace)[data-task]:not([data-task="create"]):not([data-task="customize"]):not([data-task="generation"])>.favorite-transfer-row button{min-height:36px}
@@ -2198,6 +2198,17 @@ body #explorerPanel>.explorer-disclosure-content:empty{display:none}
 body :is(#explorerPanel,#adeptWorkspace) .quick-actions{row-gap:5px}
 body :is(#explorerPanel,#adeptWorkspace) .shelf-grid{gap:8px}
 body :is(#explorerPanel,#adeptWorkspace) .shelf-gallery-frame{margin-top:0}
+
+/* A task's action comes before its settings; keep general actions subordinate. */
+body[data-skin] :is(#explorerPanel,#adeptWorkspace)>:is(#recordBtn,#explorerRecord,#saveBtn,#explorerSave){width:100%;min-height:48px}
+body[data-skin] :is(#explorerPanel,#adeptWorkspace)>:is(#acolyteQuickFavorite,#adeptQuickFavorite):not(:disabled){width:100%;min-height:38px;background:var(--ctrl-bg)!important;color:#a6d4cb!important;border-color:#658e85!important;opacity:1!important}
+body #explorerPanel[data-task="export"]>details[data-intent="export"]>summary{display:none}
+body #explorerPanel[data-task="export"]>details[data-intent="export"]{background:transparent;border:0}
+body #explorerPanel[data-task="export"]>details[data-intent="export"]>.explorer-disclosure-content{padding:0}
+body #explorerPanel[data-task="export"] details[data-intent="export"]>.explorer-disclosure-content>.explorer-actions{grid-template-columns:1fr 1fr}
+body :is(#explorerPanel,#adeptWorkspace)[data-task="load"]>.tab-panels{margin:0;padding:0}
+body #explorerPanel[data-task="load"]>[data-intent="load"]{grid-template-columns:1fr}
+body #explorerPanel[data-task="load"]>[data-intent="load"] #explorerLoadSettings{width:100%}
 
 </style>
 </head>
@@ -2368,7 +2379,7 @@ body :is(#explorerPanel,#adeptWorkspace) .shelf-gallery-frame{margin-top:0}
       </div>
     </details>
     
-    <div data-intent="load" class="explorer-actions"><button id="explorerLoadSettings" type="button">Load Sigil Settings</button></div>
+    <div data-intent="load" class="explorer-actions"><button id="explorerLoadSettings" type="button">Choose Settings File</button></div>
     <div data-intent="record" class="acolyte-record">
       <label for="acolyteDuration">Clip duration</label><select id="acolyteDuration" aria-label="Clip duration"><option value="5">5s</option><option value="10" selected>10s</option><option value="15">15s</option><option value="0">Manual stop</option></select>
       <button id="explorerRecord" class="accent" type="button"><span id="explorerRecordLabel">Record Clip</span></button>
@@ -2982,7 +2993,7 @@ body :is(#explorerPanel,#adeptWorkspace) .shelf-gallery-frame{margin-top:0}
           <div class="controls-row export-stack-row" data-output="export"><button id="saveBtn" class="primary">Save Image</button></div>
           <div class="controls-row export-stack-row" data-output="export"><button id="shareQrBtn" class="active-toggle">Share / QR</button></div>
           <button id="saveGridBtn" type="button" hidden style="display:none!important">Preview Four Designs</button>
-          <div class="controls-row export-stack-row" data-output="load"><button id="loadSettingsBtn" class="active-toggle">Load Sigil Settings</button></div>
+          <div class="controls-row export-stack-row" data-output="load"><button id="loadSettingsBtn" class="active-toggle">Choose Settings File</button></div>
           <details class="motion-disclosure" data-output="export"><summary>Back up settings &amp; favorites</summary><div class="toolbar-group"><div class="controls-row export-stack-row" data-output="export"><button id="exportSettingsBtn" class="primary">Export Sigil Settings</button></div>
           <div class="controls-row export-stack-row" data-output="export"><button id="adeptExportFavorites" class="primary favorites-export-shortcut" data-favorites-export type="button" disabled>Export All Favorites</button></div>
           <div data-output="export"><p class="favorites-export-status" data-favorites-export-status role="status" aria-live="polite" hidden></p></div></div></details>
@@ -10479,6 +10490,13 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const favorites=panel.querySelector(':scope > .favorite-transfer-row');
     const companion=$id('companionActions'),variation=$id('variationControl');
     const ownsCompanion=companion.parentElement===panel;
+    // Preserve the original control locations and listeners when a task promotes an action.
+    const homes=layoutSigilTask.homes||(layoutSigilTask.homes=new Map());
+    const taskButtons=[ $id(adept?'adeptQuickFavorite':'acolyteQuickFavorite'), $id(adept?'recordBtn':'explorerRecord'), $id(adept?'saveBtn':'explorerSave') ];
+    for(const button of taskButtons){
+      if(!homes.has(button)){const home=document.createComment('task action home');button.before(home);homes.set(button,home);}
+      else homes.get(button).after(button);
+    }
     if(adept&&panel.contains(variation)&&task!=='transfer')$id('generationSettingsBody').append(variation);
     if(task==='create'){
       picker.after(create,transport,favorites,heading);
@@ -10488,7 +10506,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     if(task==='generation'||task==='customize'){
       picker.after(create,heading);
       if(adept){heading.after($id('generationOptions'));$id('generationOptions').after($id('adeptRandomLocks'));}
-      panel.append(transport,favorites);
+      panel.append(taskButtons[0],transport,favorites);
       return;
     }
     picker.after(heading);
@@ -10499,6 +10517,17 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       if(adept)variation.after($id('adeptRandomLocks'));
     }else if(task==='send'&&ownsCompanion){
       picker.after(companion);companion.after(heading);
+    }else if(task==='record'||task==='export'){
+      // Keep the main task action ahead of its optional settings and related actions.
+      const primary=task==='record'?taskButtons[1]:taskButtons[2];
+      picker.after(primary);primary.after(heading);
+      heading.textContent=task==='record'?'Recording Options Below':'Save & Share Options Below';
+      const output=panel.querySelector(adept?':scope > .tab-panels':task==='record'?':scope > [data-intent="record"]':':scope > details[data-intent="export"]');
+      if(output)heading.after(output);
+    }else if(task==='load'){
+      // Loading is a single file-picker action: no intervening section banner.
+      const loadPanel=panel.querySelector(adept?':scope > .tab-panels':':scope > [data-intent="load"]');
+      if(loadPanel)picker.after(loadPanel);
     }else if(task==='history'){
       heading.after(favorites);
       if(panel.contains($id('composition-tools')))favorites.after($id('composition-tools'));
