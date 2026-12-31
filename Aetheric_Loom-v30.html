@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Aetheric Loom — David A Senecal</title>
-  <meta name="loom-release" content="91" />
+  <meta name="loom-release" content="92" />
   <style>
     :root {
       --bg-root: #070b14;
@@ -1679,6 +1679,8 @@ body .preview-pin-row #preview-favorite:not(:disabled){background:#a6d4cb!import
 body .preview-pin-row #preview-favorite:disabled{opacity:.55;cursor:default}
 body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-offset:2px}
 @media(min-width:600px){body .preview-pin-row>button:not([hidden]){flex:0 1 auto;padding-inline:12px}}
+body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;border:1px solid #dcb477!important;color:#272016!important}
+.enrich-controls{display:grid;gap:10px}.enrich-style-row{display:flex;align-items:center;gap:10px;justify-content:space-between}.enrich-style-row select{min-width:0;max-width:72%;width:65%}.enrich-check{display:flex;align-items:center;gap:8px;min-height:36px}.enrich-check input{accent-color:#dcb477;width:18px;height:18px}#btn-enrich-remove{color:#dfb2aa;border-color:#705651;min-height:40px}#enrichDetails .slider-grid{margin:0}
 #gradeDetails .hue-control-top{gap:6px;align-items:center}
 #gradeDetails .hue-sweep-toggle{display:inline-flex;align-items:center;gap:5px;font-size:.9em;white-space:nowrap;color:var(--text);margin-inline:auto}
 #gradeDetails .hue-sweep-toggle input{width:18px;height:18px;accent-color:var(--gold);margin:0;flex:none}
@@ -1753,11 +1755,11 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
         <p id="preview-removal-hint" class="ui-guidance" hidden>Drag a thumbnail sideways out of the preview to remove it. You can also use source options.</p>
         <div class="loom-intent-control"><span>I want to…</span>
           <select id="loomTask" data-grouped-task aria-label="I want to">
-<optgroup label="Create &amp; Refine" data-tone="create"><option value="sigilFavorites" selected>Add Content</option><option value="roll">Remix &amp; Adjust</option><option value="color">Adjust Image</option><option value="motion">Change Motion</option><option value="slice">Change Slice Pattern</option><option value="effects">Apply Live Effects</option><option value="sound">Adjust Sound</option></optgroup>
+<optgroup label="Create &amp; Refine" data-tone="create"><option value="sigilFavorites" selected>Add Content</option><option value="roll">Remix &amp; Adjust</option><option value="color">Adjust Image</option><option value="enrich">Enrich Design</option><option value="motion">Change Motion</option><option value="slice">Change Slice Pattern</option><option value="effects">Apply Live Effects</option><option value="sound">Adjust Sound</option></optgroup>
 <optgroup label="Revisit" data-tone="neutral"><option value="history">View Favorites &amp; History</option><option value="sources">View Imported Content</option></optgroup>
 <optgroup label="Share &amp; Export" data-tone="share"><option value="record">Record a Video</option><option value="export">Save &amp; Back Up</option></optgroup>
 </select></div>
-        <div class="loom-task-primary" id="loom-task-primary" hidden></div>
+        <div class="loom-task-primary" id="loom-task-primary" hidden></div><div hidden><button id="btn-enrich" type="button">✧ Enrich Design</button></div>
 
 
 
@@ -1786,7 +1788,17 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
             <div class="details-body"><div id="slice-mode-grid" class="row-grid-2"></div></div>
           </details>
         </section>
-        <details class="glass-group remix-grade compact-disclosure" data-loom-task="roll color" id="gradeDetails"><summary><span>Image Adjustments</span></summary><div class="details-body">
+        <details class="glass-group compact-disclosure" data-loom-task="enrich" id="enrichDetails" hidden open>
+<summary><span>Enrichment Options</span><span class="card-meta mono" id="enrich-status">OFF</span></summary>
+<div class="details-body enrich-controls">
+<label class="enrich-style-row" for="enrich-style">Detail style<select id="enrich-style"><option value="mixed">Mixed</option><option value="recursive">Recursive Geometry</option><option value="filigree">Filigree</option><option value="chromatic">Chromatic Echoes</option><option value="fracture">Microfractures</option><option value="interference">Interference Patterns</option><option value="etched">Etched Detail</option><option value="nested">Nested Reflections</option><option value="tracery">Luminous Tracery</option><option value="depth">Optical Depth</option></select></label>
+<div class="slider-grid">
+<div class="slider-box"><div class="slider-top"><label for="enrich-complexity">Complexity</label><span id="enrich-complexity-val" class="mono">65%</span></div><input type="range" id="enrich-complexity" min="0" max="100" value="65"></div>
+<div class="slider-box"><div class="slider-top"><label for="enrich-depth">Visual depth</label><span id="enrich-depth-val" class="mono">50%</span></div><input type="range" id="enrich-depth" min="0" max="100" value="50"></div></div>
+<label class="enrich-check"><input id="enrich-aware" type="checkbox" checked> Content-aware enrichment</label>
+<button id="btn-enrich-remove" class="btn-act" type="button" disabled>Remove Enrichment</button>
+</div></details>
+<details class="glass-group remix-grade compact-disclosure" data-loom-task="roll color" id="gradeDetails"><summary><span>Image Adjustments</span></summary><div class="details-body">
           <div class="slider-grid">
             <div class="slider-box"><div class="slider-top"><label for="slider-contrast">Contrast</label><span id="val-contrast" class="mono">100%</span></div><input id="slider-contrast" type="range" min="25" max="400" step="1" value="100"></div>
             <div class="slider-box"><div class="slider-top"><label for="slider-color-intensity">Color intensity</label><span id="val-color-intensity" class="mono">100%</span></div><input id="slider-color-intensity" type="range" min="0" max="250" step="1" value="100"></div>
@@ -1849,13 +1861,13 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
               <button id="btn-zoom-step" class="pill-btn" type="button" style="flex:1;">Zoom Aperture: OFF</button>
             </div></div></details></div></details>
         <details id="roll-locks-panel" class="glass-group roll-lock-panel" data-loom-task="roll">
-          <summary><span>Roll locks</span><span id="roll-lock-count" class="card-meta" aria-live="polite">0 of 4 locked</span></summary>
+          <summary><span>Roll locks</span><span id="roll-lock-count" class="card-meta" aria-live="polite">0 of 5 locked</span></summary>
           <div class="details-body roll-lock-body">
             <div class="roll-lock-grid" role="group" aria-label="Settings preserved during Roll">
               <button class="roll-lock-btn" data-roll-lock="color" type="button" aria-pressed="false"><span>Color &amp; shade</span><span class="lock-status">Unlocked</span></button>
               <button class="roll-lock-btn" data-roll-lock="blend" type="button" aria-pressed="false"><span>Blend mode</span><span class="lock-status">Unlocked</span></button>
               <button class="roll-lock-btn" data-roll-lock="slice" type="button" aria-pressed="false"><span>Slice pattern</span><span class="lock-status">Unlocked</span></button>
-              <button class="roll-lock-btn" data-roll-lock="symmetry" type="button" aria-pressed="false"><span>Symmetry &amp; motion</span><span class="lock-status">Unlocked</span></button>
+              <button class="roll-lock-btn" data-roll-lock="symmetry" type="button" aria-pressed="false"><span>Symmetry &amp; motion</span><span class="lock-status">Unlocked</span></button><button class="roll-lock-btn" data-roll-lock="enrichment" type="button" aria-pressed="false"><span>Enrichment</span><span class="lock-status">Unlocked</span></button>
             </div>
             <div class="roll-lock-footer"><span class="ui-guidance">Balanced follows source palette and flow. Radical explores bold transformations. Favorite-Inspired learns from your saved remixes while exploring new designs. Locks preserve settings.</span><button class="roll-lock-clear" id="btn-clear-roll-locks" type="button" hidden>Clear locks</button></div>
           </div>
@@ -2122,12 +2134,15 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
 
       const ROLL_LOCK_KEY = "aetheric_loom_roll_locks_v1";
       const SLICE_MAPS=["cycle","mosaic","clusters","wave"];
-      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity","hueShift"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","gutterColor","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo"] };
+      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity","hueShift"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","gutterColor","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo"], enrichment:["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichAware","enrichSeed"] };
       function loadRollLocks() {
         let saved = {};
         try { saved = JSON.parse(localStorage.getItem(ROLL_LOCK_KEY) || "{}") || {}; } catch (_) {}
         return Object.fromEntries(Object.keys(ROLL_GROUPS).map(key => [key, saved[key] === true]));
       }
+      const ENRICH_STYLES=["mixed","recursive","filigree","chromatic","fracture","interference","etched","nested","tracery","depth"];
+      const ENRICH_DEFAULTS={enrichOn:false,enrichStyle:"mixed",enrichComplexity:65,enrichDepth:50,enrichAware:true,enrichSeed:137};
+      function cleanEnrichment(p={}){return {enrichOn:p.enrichOn===true,enrichStyle:ENRICH_STYLES.includes(p.enrichStyle)?p.enrichStyle:"mixed",enrichComplexity:Number.isFinite(p.enrichComplexity)?clamp(p.enrichComplexity,0,100):65,enrichDepth:Number.isFinite(p.enrichDepth)?clamp(p.enrichDepth,0,100):50,enrichAware:p.enrichAware!==false,enrichSeed:Number.isFinite(p.enrichSeed)?Math.floor(clamp(p.enrichSeed,0,1e9)):137};}
       const PAD_KEYS=["aurora","mirror","uvjolt","slotwhip","chromatic","reverse","prism","huesweep","negative","ripple","echo","orbit","lens","silk","halo","tunnel","crystal","moire","solar","chiral","inkwash","rift","eclipse","vitrail","compass","horizon","stardust","alchemy","mobius"];
       const normalizePads=(p={})=>Object.fromEntries(PAD_KEYS.map(k=>[k,Boolean(p?.[k])]));
       const state = {
@@ -2149,6 +2164,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
         contrast: 100,
         colorIntensity: 100,
         hueShift: 0,
+        ...ENRICH_DEFAULTS,
         globalLumaKey: false,
         globalLumaThreshold: 205,
         sliceMode: "off",
@@ -3397,6 +3413,129 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
         if(state.pads.alchemy)applyGoldAlchemy(s,t);
         if(state.pads.mobius)applyMobiusTwist(s,t);
       }
+      // Source-derived detail pass. Sample a tiny proxy rather than reading the
+      // full canvas on each frame; the plan is seeded and stable between rolls.
+      let enrichProbe=null,enrichCopy=null,enrichPlan=null,enrichPlanKey="",enrichSampleAt=-Infinity;
+      function invalidateEnrichment(){enrichPlanKey="";enrichSampleAt=-Infinity;}
+      function makeEnrichPlan(s){
+        const key=[s,state.enrichSeed,state.enrichStyle,state.enrichComplexity,state.enrichDepth,state.enrichAware,state.sliceMode,state.sliceSeed,state.contrast,state.colorIntensity,state.hueShift,state.slots.map(x=>x.mediaRevision+":"+x.enabled).join(",")].join("|");
+        const now=performance.now();
+        if(enrichPlan&&key===enrichPlanKey&&now-enrichSampleAt<850)return enrichPlan;
+        if(!enrichProbe){enrichProbe=document.createElement("canvas");enrichProbe.width=enrichProbe.height=48;}
+        const ctx=enrichProbe.getContext("2d",{willReadFrequently:true});
+        let pixels;
+        try{ctx.drawImage(mainCanvas,0,0,48,48);pixels=ctx.getImageData(0,0,48,48).data;}catch(_){return [];}
+        const sample=(x,y)=>{const i=(Math.round(clamp(y,0,47))*48+Math.round(clamp(x,0,47)))*4;return [pixels[i],pixels[i+1],pixels[i+2]];};
+        const lumAt=(x,y)=>{const c=sample(x,y);return .2126*c[0]+.7152*c[1]+.0722*c[2];};
+        let seed=(state.enrichSeed>>>0)||137;
+        const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+        const amount=state.enrichComplexity/100,depth=state.enrichDepth/100,grid=Math.round(4+amount*(mobileBudget?7:10));
+        const step=s/grid,plan=[],focusX=.3+rand()*.4,focusY=.3+rand()*.4;
+        const palette=["recursive","filigree","chromatic","fracture","interference","etched","nested","tracery","depth"];
+        const mixed=[palette[Math.floor(rand()*palette.length)],"recursive",palette[Math.floor(rand()*palette.length)]];
+        for(let row=0;row<grid;row++)for(let col=0;col<grid;col++){
+          const u=(col+.5)/grid,v=(row+.5)/grid,x=u*47,y=v*47;
+          const dx=lumAt(x+2,y)-lumAt(x-2,y),dy=lumAt(x,y+2)-lumAt(x,y-2);
+          const local=sample(x,y),brightness=lumAt(x,y),edge=Math.min(1,Math.hypot(dx,dy)/95);
+          const focus=Math.max(0,1-Math.hypot(u-focusX,v-focusY)*1.45);
+          const density=state.enrichAware?(.38+.28*focus+.17*(1-edge)):.62;
+          if(rand()>density+amount*.32)continue;
+          const size=step*(.40+rand()*.46)*(1+focus*.24);
+          const angle=state.enrichAware&&edge>.09?Math.atan2(dy,dx)+Math.PI/2:Math.floor(rand()*8)*Math.PI/4;
+          const ink=state.enrichAware?local:[125,155,154];
+          const accent=ink.map(n=>Math.round(n*.35+(brightness>128?12:240)*.65));
+          const light=ink.map(n=>Math.round(n*.35+255*.65)),dark=ink.map(n=>Math.round(n*.55));
+          const shifted=[ink[2],ink[0],ink[1]].map(n=>Math.round(n*.65+(brightness>128?20:235)*.35));
+          const mode=state.enrichStyle==="mixed"?mixed[Math.floor(rand()*mixed.length)]:state.enrichStyle;
+          plan.push({x:u*s+(rand()-.5)*step*.22,y:v*s+(rand()-.5)*step*.22,u,v,size,angle,accent,light,dark,shifted,mode,phase:rand()*Math.PI*2,focus,edge,alpha:(.32+.26*focus+.25*depth)*(state.enrichAware?1-edge*.35:1),variant:rand()});
+        }
+        enrichPlan=plan;enrichPlanKey=key;enrichSampleAt=now;return plan;
+      }
+      function drawEnrichment(s){
+        const amount=state.enrichComplexity/100,depth=state.enrichDepth/100;
+        if(amount===0)return;
+        const plan=makeEnrichPlan(s);if(!plan.length)return;
+        const c=mainCtx,t=state.globalTime;
+        const needCopy=plan.some(p=>p.mode==="nested"||p.mode==="depth"||p.mode==="chromatic");
+        if(needCopy){
+          if(!enrichCopy)enrichCopy=document.createElement("canvas");
+          const n=Math.min(s,mobileBudget?512:720);
+          if(enrichCopy.width!==n||enrichCopy.height!==n)enrichCopy.width=enrichCopy.height=n;
+          enrichCopy.getContext("2d").drawImage(mainCanvas,0,0,n,n);
+        }
+        const rgb=a=>"rgb("+a.join(",")+")";
+        const polygon=(r,n=4,phase=0)=>{c.beginPath();for(let i=0;i<n;i++){const a=phase+i*Math.PI*2/n,xx=Math.cos(a)*r,yy=Math.sin(a)*r;i?c.lineTo(xx,yy):c.moveTo(xx,yy);}c.closePath();};
+        const line=(x1,y1,x2,y2)=>{c.moveTo(x1,y1);c.lineTo(x2,y2);};
+        const width=Math.max(.55,s/950);
+        c.save();c.globalCompositeOperation="source-over";c.lineCap="round";c.lineJoin="round";
+        for(const p of plan){
+          const r=p.size*.65,n=Math.round(3+amount*6),a=p.alpha*amount;
+          c.save();c.translate(p.x,p.y);c.rotate(p.angle);c.strokeStyle=rgb(p.accent);c.fillStyle=rgb(p.accent);c.lineWidth=width;c.globalAlpha=a;
+          // Keep the fine marks contained in local regions so a design retains
+          // negative space and a clear hierarchy of large and small forms.
+          if(p.mode==="recursive"){
+            const sides=p.variant>.56?3:4;
+            for(let j=0;j<n;j++){polygon(r*(1-j/(n+1)),sides,Math.PI/4+j*.045);c.stroke();}
+            c.beginPath();line(-r,0,r,0);line(0,-r,0,r);c.stroke();
+            c.globalAlpha=a*.8;c.beginPath();c.arc(0,0,width*1.6,0,Math.PI*2);c.fill();
+          }else if(p.mode==="filigree"){
+            c.beginPath();
+            for(let j=0;j<4;j++){c.save();c.rotate(j*Math.PI/2);c.moveTo(0,0);c.bezierCurveTo(r*.85,-r*.8,r*.95,r*.45,r*.36,r*.48);c.bezierCurveTo(-r*.18,r*.48,r*.2,-r*.25,r*.46,-r*.11);c.restore();}
+            c.stroke();polygon(r*.93,4,Math.PI/4);c.globalAlpha=a*.45;c.stroke();
+          }else if(p.mode==="fracture"){
+            polygon(r,6,Math.PI/6);c.clip();
+            c.beginPath();
+            for(let j=0;j<n+3;j++){const theta=j*2.399+p.phase,rr=r*(.22+.7*((j*7%11)/11));const x=Math.cos(theta)*rr,y=Math.sin(theta)*rr;line(x,y,Math.cos(theta+1.1)*r,Math.sin(theta+1.1)*r);line(x,y,0,0);}
+            c.stroke();c.globalAlpha=a*.6;polygon(r*.75,3,p.phase);c.stroke();
+          }else if(p.mode==="interference"){
+            polygon(r,4,Math.PI/4);c.clip();c.beginPath();
+            for(let j=-n;j<=n;j++){const y=j*r/n;c.moveTo(-r,y);c.bezierCurveTo(-r*.35,y+r*.42*Math.sin(p.phase),r*.35,y-r*.42,r,y);}
+            c.stroke();c.rotate(Math.PI/3);c.globalAlpha=a*.62;c.strokeStyle=rgb(p.shifted);c.beginPath();
+            for(let j=-n;j<=n;j++){const y=j*r/n;c.moveTo(-r,y);c.quadraticCurveTo(0,y+r*.32,r,y);}
+            c.stroke();
+          }else if(p.mode==="etched"){
+            polygon(r,4,Math.PI/4);c.clip();c.beginPath();
+            for(let j=-n;j<=n;j++){const y=j*r/n;line(-r,y,r,y+r*.5);}
+            c.stroke();if(depth>.35){c.globalAlpha=a*.52;c.beginPath();for(let j=-n;j<=n;j++){const x=j*r/n;line(x,-r,x-r*.4,r);}c.stroke();}
+          }else if(p.mode==="tracery"){
+            c.strokeStyle=rgb(p.light);c.globalAlpha=a*(.65+.35*Math.sin(t*.65+p.phase));c.lineWidth=width*(1+depth);
+            polygon(r*.95,4,Math.PI/4);c.stroke();polygon(r*.60,4,Math.PI/4);c.stroke();
+            c.beginPath();line(-r*.66,0,r*.66,0);line(0,-r*.66,0,r*.66);c.stroke();
+            c.fillStyle=rgb(p.light);c.beginPath();c.arc(0,0,width*(1.4+depth),0,Math.PI*2);c.fill();
+          }else{
+            const src=enrichCopy,npx=src.width,span=Math.min(npx,Math.max(10,r/s*npx*(p.mode==="nested"?3:2.1)));
+            const sx=clamp(p.u*npx-span/2,0,npx-span),sy=clamp(p.v*npx-span/2,0,npx-span);
+            polygon(r,4,Math.PI/4);c.clip();
+            if(p.mode==="chromatic"){
+              c.globalAlpha=a*.8;c.drawImage(src,sx,sy,span,span,-r*.8-depth*r*.19,-r*.8,r*1.6,r*1.6);
+              c.globalCompositeOperation="screen";c.fillStyle=rgb(p.shifted);c.globalAlpha=a*.44;c.fillRect(-r*.65,-r*.65,r*1.3,r*1.3);c.globalCompositeOperation="source-over";
+              c.strokeStyle=rgb(p.shifted);c.globalAlpha=a;polygon(r*.86,4,Math.PI/4);c.stroke();c.translate(r*.10,r*.07);c.strokeStyle=rgb(p.accent);polygon(r*.77,4,Math.PI/4);c.stroke();
+            }else{
+              for(let j=0;j<(p.mode==="nested"?3:4);j++){
+                const q=r*(.92-j*.18);c.save();c.rotate(j*(p.mode==="nested"?Math.PI/2:.08+depth*.16));if(j%2&&p.mode==="nested")c.scale(-1,1);
+                c.globalAlpha=a*(.9-j*.11);c.drawImage(src,sx,sy,span,span,-q,-q,2*q,2*q);
+                c.globalAlpha=a*.85;c.strokeStyle=rgb(j%2?p.light:p.dark);polygon(q,4,Math.PI/4);c.stroke();c.restore();
+              }
+            }
+          }
+          c.restore();
+        }
+        c.restore();
+      }
+      function syncEnrichUI(){
+        byId("enrich-style").value=state.enrichStyle;byId("enrich-complexity").value=state.enrichComplexity;byId("enrich-depth").value=state.enrichDepth;
+        byId("enrich-aware").checked=state.enrichAware;setText("enrich-complexity-val",state.enrichComplexity+"%");setText("enrich-depth-val",state.enrichDepth+"%");
+        byId("btn-enrich-remove").disabled=!state.enrichOn;setText("enrich-status",state.enrichOn?"ON":"OFF");
+        byId("btn-enrich").textContent=state.enrichOn?"✧ Re-Enrich Design":"✧ Enrich Design";
+      }
+      function applyEnrichChange(){exitOriginalPreview(false);invalidateEnrichment();syncEnrichUI();renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();}
+      on("btn-enrich","click",()=>{if(!mediaAvailable())return;state.enrichOn=true;state.enrichSeed=Math.floor(Math.random()*1e9);applyEnrichChange();});
+      on("btn-enrich-remove","click",()=>{state.enrichOn=false;applyEnrichChange();});
+      on("enrich-style","change",e=>{state.enrichStyle=e.target.value;state.enrichOn=true;applyEnrichChange();});
+      on("enrich-complexity","input",e=>{state.enrichComplexity=Number(e.target.value);state.enrichOn=true;applyEnrichChange();});
+      on("enrich-depth","input",e=>{state.enrichDepth=Number(e.target.value);state.enrichOn=true;applyEnrichChange();});
+      on("enrich-aware","change",e=>{state.enrichAware=e.target.checked;applyEnrichChange();});
+
       function renderComposite() {
         const s = renderSize, cx = s / 2, cy = s / 2;
         const originals=originalPreviewSlots(),previewButton=byId("view-remix");
@@ -3466,6 +3605,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
         }
         mainCtx.restore();
         applyRemixGrade(s);
+        if(state.enrichOn&&remixSlots().length)drawEnrichment(s);
         applyLiveEffects(s,state.globalTime,remixSlots().length);
         const activeFX=PAD_KEYS.filter(k=>state.pads[k]&&k!=="reverse").length;
         const revTag = (activeFX ? " · "+activeFX+" FX" : "") + (state.pads.reverse ? " · REV -3×" : "");
@@ -3718,7 +3858,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
         out.colorIntensity=Number.isFinite(out.colorIntensity)?out.colorIntensity:100;
         out.hueShift=Number.isFinite(out.hueShift)?out.hueShift:0;
         for(const key of ["mirrorShards","zoomAperture"])if(typeof p[key]==="boolean")out[key]=p[key];
-        return out;
+        return Object.assign(out,cleanEnrichment(p));
       }
       function applyLoomPreset(p){
         const clean=sanitizeLoomPreset(p);const {name,...settings}=clean;exitOriginalPreview(false);Object.assign(state,settings);
@@ -3759,17 +3899,17 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
       }
 
       /* Event Wiring */
-      const LOOM_TASKS=["roll","sources","sigilFavorites","color","motion","slice","effects","sound","history","record","save","presets","export"];
+      const LOOM_TASKS=["roll","sources","sigilFavorites","color","enrich","motion","slice","effects","sound","history","record","save","presets","export"];
       function mediaAvailable(){return state.slots.some(s=>s.hasVideo)||demosAvailable();}
       function syncMediaTaskUI(){
         const available=mediaAvailable(),recording=byId("btn-rec").classList.contains("recording");
         document.body.classList.toggle("no-remix-media",!available);
         for(const opt of byId("loomTask").options){
-          if(["roll","motion","color","slice","effects","record"].includes(opt.value)){opt.disabled=!available&&!recording;opt.hidden=opt.disabled;}
+          if(["roll","motion","color","enrich","slice","effects","record"].includes(opt.value)){opt.disabled=!available&&!recording;opt.hidden=opt.disabled;}
         }
-        byId("btn-roll-nav").disabled=!available;byId("btn-reset-sigil").disabled=!available;byId("favorite-current").disabled=!available;byId("preview-favorite").disabled=!available;byId("btn-quick-share").disabled=!available||recording;
+        byId("btn-enrich").disabled=!available;byId("btn-roll-nav").disabled=!available;byId("btn-reset-sigil").disabled=!available;byId("favorite-current").disabled=!available;byId("preview-favorite").disabled=!available;byId("btn-quick-share").disabled=!available||recording;
         byId("btn-png").hidden=!available;byId("loom-start-hint").hidden=available;byId("loom-open-gallery").hidden=available;byId("loom-exhibition").disabled=!available;
-        if(!available&&!recording&&["roll","motion","color","slice","effects","record"].includes(state.tab)){
+        if(!available&&!recording&&["roll","motion","color","enrich","slice","effects","record"].includes(state.tab)){
           // A blank remix needs content before editing; preserve history and
           // other intentional tasks. Set state before rendering to avoid recursion.
           state.tab="sigilFavorites";setLoomTask("sigilFavorites",true);
@@ -3782,14 +3922,14 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
           quick=document.querySelector(".loom-quick-actions"),heading=byId("loomTaskHeading");
         if(!loomTaskHomes){
           loomTaskHomes=new Map();
-          for(const node of [byId("loom-import-primary"),byId("btn-roll-nav"),byId("btn-rec"),byId("btn-png"),document.querySelector(".roll-mode-control"),byId("btn-roll-locks"),byId("btn-favorites-shortcut")]){
+          for(const node of [byId("loom-import-primary"),byId("btn-enrich"),byId("btn-roll-nav"),byId("btn-rec"),byId("btn-png"),document.querySelector(".roll-mode-control"),byId("btn-roll-locks"),byId("btn-favorites-shortcut")]){
             const home=document.createComment("task action home");node.before(home);loomTaskHomes.set(node,home);
           }
         }
         if(rail.dataset.task!==task){
           for(const [node,home] of loomTaskHomes)home.after(node);
           byId("btn-favorites-shortcut").classList.remove("history-shortcut");
-          const primary={sigilFavorites:"loom-import-primary",roll:"btn-roll-nav",record:"btn-rec",export:"btn-png"}[task];
+          const primary={sigilFavorites:"loom-import-primary",enrich:"btn-enrich",roll:"btn-roll-nav",record:"btn-rec",export:"btn-png"}[task];
           if(primary)rail.append(byId(primary));
           rail.hidden=!primary;
           if(task==="roll"){const mode=document.querySelector(".roll-mode-control");heading.after(mode);mode.after(byId("btn-roll-locks"));}
@@ -3800,7 +3940,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
           panel.append(quick);
           rail.dataset.task=task;
         }
-        const names={sigilFavorites:"More Ways to Add Content Below",roll:"Remix Options Below",record:"Recording Options Below",export:"Save & Backup Options Below"};
+        const names={sigilFavorites:"More Ways to Add Content Below",roll:"Remix Options Below",enrich:"Enrichment Options Below",record:"Recording Options Below",export:"Save & Backup Options Below"};
         if(names[task])heading.textContent=names[task];
       }
       function setLoomTask(task,force=false){
@@ -3808,7 +3948,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
         if(task==="fx")task="sources";
         if(task==="save")task="export";if(task==="presets")task="sigilFavorites";
         if(!LOOM_TASKS.includes(task))task="roll";
-        if(!mediaAvailable()&&["roll","motion","color","slice","effects","record"].includes(task)&&!byId("btn-rec").classList.contains("recording"))task="sigilFavorites";
+        if(!mediaAvailable()&&["roll","motion","color","enrich","slice","effects","record"].includes(task)&&!byId("btn-rec").classList.contains("recording"))task="sigilFavorites";
         if(!force&&byId("btn-rec").classList.contains("recording")&&task!=="record"){
           select.value="record";toast("Stop recording before switching tasks.");return;
         }
@@ -3828,6 +3968,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
         if(task==="sound")byId("loom-sound-panel").open=true;
         if(task!==previous||force){
           if(task==="color")byId("gradeDetails").open=true;
+          if(task==="enrich")byId("enrichDetails").open=true;
           if(task==="motion")byId("motionDetails").open=true;
           if(task==="effects")byId("padsDetails").open=true;
           if(task==="slice"&&previous!=="slice"&&!byId("slicePatternsDetails").open&&!byId("sliceAdjustDetails").open)byId("sliceAdjustDetails").open=true;
@@ -4061,7 +4202,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
         toggle("btn-latch","Latch Mode: "+(state.latchMode?"ON":"OFF"),state.latchMode,"gold-on");
         toggle("btn-mirror-shards","Mirror Shards: "+(state.mirrorShards?"ON":"OFF"),state.mirrorShards);
         toggle("btn-zoom-step","Zoom Aperture: "+(state.zoomAperture?"ON":"OFF"),state.zoomAperture);
-        syncGradeUI();
+        syncGradeUI();syncEnrichUI();
         const fields=[["slider-tempo","val-tempo",state.tempo,Number(state.tempo).toFixed(2)+"×"],
           ["slider-rot","val-rot",state.rotSpeed,Number(state.rotSpeed).toFixed(2)],
           ["slider-pulse","val-pulse",state.pulse,state.pulse+"%"],["fold-select","val-fold",state.kaleido,state.kaleido+"x"],
@@ -4092,8 +4233,9 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
           if(onlyIfNew&&record.revision===sessionRevision)return true;
           if(!historyRecord){latestHandoffId=record.handoffId||null;sessionRevision=record.revision||null;}
           const settings=record.settings||{};
-          state.sliceOrder=[];state.sliceMap="cycle";state.sliceSeams=false;state.gutterColor=null;state.sourcePreview=[];state.contrast=100;state.colorIntensity=100;state.hueShift=0;
+          state.sliceOrder=[];state.sliceMap="cycle";state.sliceSeams=false;state.gutterColor=null;state.sourcePreview=[];state.contrast=100;state.colorIntensity=100;state.hueShift=0;Object.assign(state,ENRICH_DEFAULTS);
           Object.keys(settings).forEach(key=>{if(key in state && !["slots","audioEnabled","swapTarget","pads","rollLocks","creatorExpanded"].includes(key)&&!(historyRecord&&key==="playing"))state[key]=settings[key];});
+          Object.assign(state,cleanEnrichment(settings));
           state.sliceCount=Math.round(clamp(Number.isFinite(settings.sliceCount)?settings.sliceCount:24,2,576));
           state.sliceMap=SLICE_MAPS.includes(state.sliceMap)?state.sliceMap:"cycle";
           state.gutterColor=normalizeGutterColor(state.gutterColor);
@@ -4937,7 +5079,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
           btn.querySelector(".lock-status").textContent = locked ? "Locked" : "Unlocked";
           if (locked) n++;
         });
-        setText("roll-lock-count", n + " of 4 locked");
+        setText("roll-lock-count", n + " of 5 locked");
         byId("roll-locks-panel").classList.toggle("has-locks", n > 0);
         byId("btn-clear-roll-locks").hidden = n === 0;
         byId("btn-roll-nav").title = "Randomize unlocked settings (" + n + " locked)";
@@ -5062,8 +5204,8 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
             state.canvasBase=rollPalette(profile,2);state.bgShade=0;
             // Restore source colors/tonal hierarchy instead of inheriting a
             // radical hue rotation, extreme saturation or crushed highlights.
-            state.contrast=pickDifferent([95,100,105,110,115],state.contrast);
-            state.colorIntensity=pickDifferent([90,100,105,115],state.colorIntensity);
+            state.contrast=pickDifferent(profile.contrast<24?[115,125,135,145]:[95,100,105,110,115,125],state.contrast);
+            state.colorIntensity=pickDifferent(profile.sat<.08?[100,110,125,140]:[90,100,105,115],state.colorIntensity);
             state.hueShift=0;
           }else if(intensity===1)state.bgShade=clamp(state.bgShade+(profile.mean<115?-6:6)*(Math.random()<.8?1:-1),-35,35);
           else{state.canvasBase=rollPalette(profile,architectural?2:intensity);state.bgShade=0;}
@@ -5128,6 +5270,16 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
             if(intensity===3){state.pulse=pickDifferent([0,15,35,60,85,100],state.pulse);state.tempo=pickDifferent([.25,.4,.7,1,1.4,1.8,2.5],state.tempo);applyTempoToVideos();}
           }
         }
+        if(groups.includes("enrichment")){
+          const favored=favoriteTrait(inspired,"enrichStyle",v=>ENRICH_STYLES.includes(v));
+          const preferredOn=guided?favoriteTrait(inspired,"enrichOn",v=>typeof v==="boolean"):undefined;
+          const quietChance=architectural?.25:.07;
+          state.enrichOn=preferredOn===true||Math.random()>(profile.density<.06?quietChance*.25:quietChance);
+          state.enrichStyle=favored&&Math.random()<.75?favored:weightedChoice(ENRICH_STYLES,k=>k==="mixed"?4:1);
+          state.enrichComplexity=inspiredNumber(inspired,"enrichComplexity",intensity===1?40:architectural?48:Math.round(57+Math.random()*35),0,100,12);
+          state.enrichDepth=inspiredNumber(inspired,"enrichDepth",architectural?35:Math.round(40+Math.random()*45),0,100,12);
+          state.enrichAware=true;state.enrichSeed=Math.floor(Math.random()*1e9);
+        }
         if(guided)applyInspiredTraits(inspired,groups,profile,sources);
         // A still-image mix with all three animated offsets at zero can look
         // frozen even while its clock advances. Give new, unlocked slices a
@@ -5150,7 +5302,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
       }
       on("reset-grade","click",()=>{exitOriginalPreview(false);state.contrast=state.colorIntensity=100;state.hueShift=0;state.pads.huesweep=state.padLatched.huesweep=false;syncPadUI();syncGradeUI();renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();});
       function syncRollSettings(){
-        syncGradeUI();
+        syncGradeUI();syncEnrichUI();
         byId("slice-map").value=state.sliceMap;
         byId("slider-slip").value=String(state.slipUv);setText("val-slip",state.slipUv+"%");
         byId("slider-pulse").value=String(state.pulse);setText("val-pulse",state.pulse+"%");
@@ -5223,6 +5375,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
       });
       // Reset only the remix: preserve imported media, favorites, locks and transport.
       const visualResetDefaults={
+        ...ENRICH_DEFAULTS,
         globalBlend:"source-over",canvasBase:"#f2eadb",bgShade:0,contrast:100,colorIntensity:100,hueShift:0,
         rotation:0,rotSpeed:0,tempo:1,kaleido:1,pulse:0,pingPong:false,
         globalLumaKey:false,globalLumaThreshold:205,sliceMode:"off",sliceCount:24,
@@ -5601,7 +5754,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
       });
       on("btn-save-preset", "click", () => {
         const inp = byId("preset-name"), list = loadLib(), name = inp.value.trim() || `Mix #${list.length + 1}`;
-        list.unshift({ name, globalBlend: state.globalBlend, canvasBase: state.canvasBase, bgShade: state.bgShade, contrast:state.contrast,colorIntensity:state.colorIntensity,hueShift:state.hueShift,slipUv:state.slipUv,mirrorShards:state.mirrorShards,zoomAperture:state.zoomAperture,sliceSeed:state.sliceSeed, sliceMode: state.sliceMode, sliceCount: state.sliceCount, sliceGap: state.sliceGap, gutterColor:state.gutterColor, sliceScatter: state.sliceScatter, sliceAngle: state.sliceAngle, sliceOrder:state.sliceOrder, sliceMap:state.sliceMap, sliceSeams:state.sliceSeams, sliceLineWidth:state.sliceLineWidth, kaleido: state.kaleido, rotSpeed: state.rotSpeed, tempo: state.tempo, pulse: state.pulse });
+        list.unshift({ name, ...cleanEnrichment(state), globalBlend: state.globalBlend, canvasBase: state.canvasBase, bgShade: state.bgShade, contrast:state.contrast,colorIntensity:state.colorIntensity,hueShift:state.hueShift,slipUv:state.slipUv,mirrorShards:state.mirrorShards,zoomAperture:state.zoomAperture,sliceSeed:state.sliceSeed, sliceMode: state.sliceMode, sliceCount: state.sliceCount, sliceGap: state.sliceGap, gutterColor:state.gutterColor, sliceScatter: state.sliceScatter, sliceAngle: state.sliceAngle, sliceOrder:state.sliceOrder, sliceMap:state.sliceMap, sliceSeams:state.sliceSeams, sliceLineWidth:state.sliceLineWidth, kaleido: state.kaleido, rotSpeed: state.rotSpeed, tempo: state.tempo, pulse: state.pulse });
         saveLib(list); inp.value = ""; renderLib(); toast(`Saved "${name}"`);
       });
 
@@ -5838,6 +5991,7 @@ function makeCompositionShelf(opts){
   }
   async function favoriteSignature(payload){
     const settings={...payload.settings};
+    if(!settings.enrichOn){for(const k of ["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichAware","enrichSeed"])delete settings[k];}
     for(const k of ["globalTime","rotation","rollHistory","tab","creatorExpanded","pinned","playing","cutLines","swapTarget"])delete settings[k];
     const slots=[];
     for(const slot of payload.slots)slots.push([slot.enabled!==false,await favoriteMediaHash(slot.file)]);while(slots.length<12)slots.push([true,null]);
@@ -6201,7 +6355,7 @@ function makeCompositionShelf(opts){
       const compositionShelf=makeCompositionShelf({
         key:"aetheric-loom-v24",notify:toast,styleProfile:settings=>{
           if(!SLICE_MODES.includes(settings.sliceMode)||settings.sourcePreview?.length)return null;
-          const style={sliceMode:settings.sliceMode};
+          const style={sliceMode:settings.sliceMode,...cleanEnrichment(settings)};
           for(const key of ["contrast","colorIntensity","hueShift","sliceCount","sliceLineWidth","sliceScatter","slipUv","sliceGap","sliceAngle","kaleido","pulse","tempo"])if(Number.isFinite(settings[key]))style[key]=settings[key];
           for(const key of ["canvasBase","globalBlend","sliceMap","sliceSeams","mirrorShards","zoomAperture"])if(typeof settings[key]==="string"||typeof settings[key]==="boolean")style[key]=settings[key];
           return style;
@@ -6218,15 +6372,15 @@ function makeCompositionShelf(opts){
       let compositionCaptureTimer=0;
       function scheduleCompositionCapture(){if(document.body.classList.contains('exhibition-mode'))return;byId('favorite-current').textContent='☆ Favorite';byId('favorite-current').setAttribute('aria-label','Favorite current design');const quick=byId('preview-favorite');quick.textContent='☆ Favorite';quick.setAttribute('aria-label','Favorite current design');quick.title='Favorite current design';clearTimeout(compositionCaptureTimer);compositionCaptureTimer=setTimeout(()=>compositionShelf.capture(),350);}
       // Capture manual visual adjustments as undoable user gestures, not animation frames.
-      const manualInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift";
-      const manualButtons="[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong,#reset-grade,#btn-latch,#btn-unlock,#hue-sweep-check,#slot-grid .source-thumb";
-      const manualKeys=["sourcePreview","globalBlend","canvasBase","bgShade","contrast","colorIntensity","hueShift","globalLumaKey","sliceMode","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture","sliceSeed","rotSpeed","tempo","kaleido","pulse","pingPong","gutterColor","latchMode","padLatched"];
+      const manualInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#enrich-style,#enrich-complexity,#enrich-depth";
+      const manualButtons="[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong,#reset-grade,#btn-latch,#btn-unlock,#hue-sweep-check,#btn-enrich,#btn-enrich-remove,#enrich-aware,#slot-grid .source-thumb";
+      const manualKeys=[...Object.keys(ENRICH_DEFAULTS),"sourcePreview","globalBlend","canvasBase","bgShade","contrast","colorIntensity","hueShift","globalLumaKey","sliceMode","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture","sliceSeed","rotSpeed","tempo","kaleido","pulse","pingPong","gutterColor","latchMode","padLatched"];
       function manualSnapshot(){const v={manualEdit:true,sourceEnabled:state.slots.map(s=>s.enabled)};for(const k of manualKeys)v[k]=JSON.parse(JSON.stringify(state[k]??null));return v;}
       let manualPending=null;function startManual(e){if(!mediaAvailable()||sessionRestoring||!e.target.matches(manualInputs))return;if(!manualPending||manualPending.target!==e.target)manualPending={target:e.target,snapshot:manualSnapshot(),history:state.rollHistory.at(-1)};}
       function finishManual(e){if(!manualPending||manualPending.target!==e.target)return;const pending=manualPending;manualPending=null;setTimeout(()=>{if(state.rollHistory.at(-1)===pending.history&&JSON.stringify(manualSnapshot())!==JSON.stringify(pending.snapshot))pushRollHistory(pending.snapshot);},0);}
       document.addEventListener("pointerdown",startManual,true);document.addEventListener("focusin",startManual,true);document.addEventListener("keydown",startManual,true);document.addEventListener("change",finishManual,true);document.addEventListener("click",e=>{if(!mediaAvailable()||!e.target.closest(manualButtons))return;const snapshot=manualSnapshot(),last=state.rollHistory.at(-1);setTimeout(()=>{if(state.rollHistory.at(-1)===last&&JSON.stringify(manualSnapshot())!==JSON.stringify(snapshot))pushRollHistory(snapshot);},0);},true);
       // Direct visual edits resume the remix, but browsing, locks and playback do not.
-      const remixInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift";
+      const remixInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#enrich-style,#enrich-complexity,#enrich-depth";
       for(const event of ["input","change"])document.addEventListener(event,e=>{if(e.target.matches(remixInputs))exitOriginalPreview(false);},true);
       document.addEventListener("click",e=>{if(e.target.closest("[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong"))exitOriginalPreview(false);},true);
       document.addEventListener("pointerdown",e=>{if(e.target.closest("[data-pad]"))exitOriginalPreview(false);},true);
