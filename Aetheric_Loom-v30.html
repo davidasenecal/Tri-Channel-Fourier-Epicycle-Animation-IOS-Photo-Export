@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Aetheric Loom — David A Senecal</title>
-  <meta name="loom-release" content="89" />
+  <meta name="loom-release" content="90" />
   <style>
     :root {
       --bg-root: #070b14;
@@ -1710,7 +1710,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
     <dialog id="direct-handoff-choice" aria-labelledby="direct-handoff-title"><h2 id="direct-handoff-title">Choose a source</h2><p id="direct-handoff-instruction" class="ui-guidance"></p><div class="handoff-options" id="direct-handoff-options"></div></dialog>
     <!-- Compact navigation and view controls share one sticky row. -->
     <nav class="companion-nav top-actions-bar" aria-label="Companion instrument and view settings">
-      <a id="return-to-sigil" class="companion-return" href="./index45.html?v=88" target="_self">Open Sigil Engine</a>
+      <a id="return-to-sigil" class="companion-return" href="./index45.html?v=90" target="_self">Open Sigil Engine</a>
       <button id="btn-view-settings" class="btn-act" type="button" aria-expanded="false" aria-controls="view-settings-panel">View &amp; Settings</button>
       <div id="view-settings-panel" class="view-settings-panel" role="group" aria-label="View and settings" hidden>
         <button id="btn-play" class="btn-act transport-action" type="button">❚❚ Pause</button>
@@ -3447,7 +3447,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
         minor: [0, 2, 3, 5, 7],
         dorian: [0, 2, 3, 5, 7]
       };
-      const synth = { ctx: null, filter: null, gain: null, delay: null, fb: null, oscs: [], step: 0, dir: 1, lastTs: 0 };
+      const synth = { ctx: null, filter: null, gain: null, delay: null, fb: null, oscs: [], step: 0, dir: 1, lastTs: 0, monitor:null, samples:null, mediaDest:null, starting:false, lastMeter:0 };
 
       function applySynthTimbre() {
         if (!synth.oscs.length) return;
@@ -3456,46 +3456,64 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
         synth.oscs[1].type = t === "bell" ? "sine" : (t === "drone" ? "sawtooth" : "triangle");
       }
 
-      function toggleAudio() {
-        if (!state.audioEnabled) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) { toast("Web Audio unavailable"); return; }
-          if (!synth.ctx) {
-            synth.ctx = new AC();
-            synth.filter = synth.ctx.createBiquadFilter();
-            synth.filter.type = "lowpass"; synth.filter.frequency.value = 1200;
-            synth.delay = synth.ctx.createDelay(1.0); synth.delay.delayTime.value = 0.32;
-            synth.fb = synth.ctx.createGain(); synth.fb.gain.value = 0.3;
-            synth.gain = synth.ctx.createGain(); synth.gain.gain.value = 0.0001;
-            synth.filter.connect(synth.gain); synth.filter.connect(synth.delay);
-            synth.delay.connect(synth.fb); synth.fb.connect(synth.delay);
-            synth.delay.connect(synth.gain); synth.gain.connect(synth.ctx.destination);
-            synth.oscs = [0, 1].map(() => { const o = synth.ctx.createOscillator(); o.connect(synth.filter); o.start(); return o; });
+      function syncSynthAudioUI(){
+        const active=state.audioEnabled&&synth.ctx?.state==="running";
+        for(const [id,cls] of [["btn-audio-top","active-emerald"],["btn-audio-card","on"]]){
+          const button=byId(id);button.textContent=synth.starting?"Starting Audio…":state.audioEnabled&&!active?"Resume Audio":active?"Audio: ON":"Audio: OFF";
+          button.setAttribute("aria-pressed",String(active));button.classList.toggle(cls,active);button.dataset.audioState=synth.ctx?.state||"off";
+          if(!active)button.dataset.audioPeak="0";
+        }
+      }
+      function muteSynth(){
+        if(!synth.gain||!synth.ctx)return;
+        synth.gain.gain.cancelScheduledValues(synth.ctx.currentTime);synth.gain.gain.setTargetAtTime(0,synth.ctx.currentTime,.025);
+      }
+      async function toggleAudio(){
+        if(synth.starting)return;
+        if(state.audioEnabled&&synth.ctx?.state==="running"){
+          state.audioEnabled=false;muteSynth();syncSynthAudioUI();toast("Harmonic Synth OFF");return;
+        }
+        const AC=window.AudioContext||window.webkitAudioContext;
+        if(!AC){toast("Web Audio unavailable in this browser");return;}
+        synth.starting=true;syncSynthAudioUI();let timer;
+        try{
+          if(!synth.ctx||synth.ctx.state==="closed"){
+            synth.ctx=new AC();
+            synth.filter=synth.ctx.createBiquadFilter();synth.filter.type="lowpass";synth.filter.frequency.value=1200;
+            synth.delay=synth.ctx.createDelay(1);synth.delay.delayTime.value=.32;
+            synth.fb=synth.ctx.createGain();synth.fb.gain.value=.3;
+            synth.gain=synth.ctx.createGain();synth.gain.gain.value=0;
+            synth.monitor=synth.ctx.createAnalyser();synth.monitor.fftSize=512;synth.samples=new Float32Array(512);
+            synth.filter.connect(synth.gain);synth.filter.connect(synth.delay);
+            synth.delay.connect(synth.fb);synth.fb.connect(synth.delay);synth.delay.connect(synth.gain);
+            synth.gain.connect(synth.monitor);synth.monitor.connect(synth.ctx.destination);
+            synth.mediaDest=typeof synth.ctx.createMediaStreamDestination==="function"?synth.ctx.createMediaStreamDestination():null;
+            if(synth.mediaDest)synth.gain.connect(synth.mediaDest);
+            synth.oscs=[0,1].map(()=>{const o=synth.ctx.createOscillator();o.connect(synth.filter);o.start();return o;});
+            synth.ctx.addEventListener("statechange",syncSynthAudioUI);
             applySynthTimbre();
           }
-          if (synth.ctx.state === "suspended") synth.ctx.resume().catch(() => {});
-          state.audioEnabled = true; toast("Harmonic Synth ON");
-        } else {
-          state.audioEnabled = false;
-          if (synth.gain) synth.gain.gain.setTargetAtTime(0.0001, synth.ctx.currentTime, 0.05);
-          toast("Harmonic Synth OFF");
-        }
-        const topBtn = byId("btn-audio-top"), cardBtn = byId("btn-audio-card");
-        topBtn.textContent = state.audioEnabled ? "Audio: ON" : "Audio: OFF";
-        topBtn.setAttribute("aria-pressed",String(state.audioEnabled));
-        topBtn.classList.toggle("active-emerald", state.audioEnabled);
-        cardBtn.textContent = state.audioEnabled ? "Audio: ON" : "Audio: OFF";
-        cardBtn.classList.toggle("on", state.audioEnabled);
+          const resume=synth.ctx.state==="running"?Promise.resolve():synth.ctx.resume();
+          await Promise.race([resume,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Audio start timed out")),4000);})]);
+          if(synth.ctx.state!=="running")throw Error("Audio context did not start");
+          state.audioEnabled=true;if(!state.playing)setLoomPlayback(true);
+          updateSynth(performance.now());toast(state.audioVolume>0?"Harmonic Synth ON":"Audio ON · increase Master Volume");
+        }catch(err){state.audioEnabled=false;muteSynth();console.warn("Unable to start Loom audio:",err);toast("Audio could not start. Tap again or check sound settings.");}
+        finally{clearTimeout(timer);synth.starting=false;syncSynthAudioUI();}
       }
+      document.addEventListener("visibilitychange",()=>{if(document.hidden)muteSynth();syncSynthAudioUI();});
+      window.addEventListener("pagehide",muteSynth);
+      window.addEventListener("pageshow",syncSynthAudioUI);
 
       function updateSynth(now) {
         const base = 220 * (1 + (state.kaleido - 1) * 0.08) * (state.pads.reverse ? 0.5 : 1);
         setText("synth-readout", `D${state.kaleido} · ${Math.round(base)} HZ`);
-        if (!state.audioEnabled || !synth.ctx) return;
+        if (!state.audioEnabled || !synth.ctx || synth.ctx.state!=="running" || document.hidden) return;
         const sc = SCALES[state.synthScale] || SCALES.pentatonic;
         const f = base * Math.pow(2, sc[synth.step % sc.length] / 12);
         const nowT = synth.ctx.currentTime;
-        synth.gain.gain.setTargetAtTime(state.playing ? state.audioVolume * 0.18 : 0.0001, nowT, 0.06);
+        synth.gain.gain.setTargetAtTime(state.playing ? state.audioVolume * 0.18 : 0, nowT, 0.06);
+        if(now-synth.lastMeter>=200){synth.lastMeter=now;let peak=0;if(synth.monitor?.getFloatTimeDomainData){synth.monitor.getFloatTimeDomainData(synth.samples);for(const x of synth.samples)peak=Math.max(peak,Math.abs(x));}for(const id of ["btn-audio-card","btn-audio-top"])byId(id).dataset.audioPeak=peak.toFixed(4);}
         synth.fb.gain.setTargetAtTime((state.audioSpace / 100) * 0.65, nowT, 0.08);
         const cutoff = clamp(900 + Math.sin(state.globalTime * 0.9) * (state.audioBreath * 8), 260, 4200);
         synth.filter.frequency.setTargetAtTime(cutoff, nowT, 0.08);
@@ -4000,8 +4018,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
         syncViewButton();
         toggle("btn-demos","Demos: "+(state.showDemos?"ON":"OFF"),state.showDemos,"active-emerald");
         byId("btn-demos").setAttribute("aria-pressed",String(state.showDemos));
-        toggle("btn-audio-top","Audio: "+(state.audioEnabled?"ON":"OFF"),state.audioEnabled,"active-emerald");
-        byId("btn-audio-top").setAttribute("aria-pressed",String(state.audioEnabled));
+        if(!state.audioEnabled)muteSynth();syncSynthAudioUI();applySynthTimbre();
         toggle("btn-pin",state.pinned?"Unpin":"Pin",state.pinned,"active-emerald");
         byId("btn-pin").setAttribute("aria-label",state.pinned?"Unpin preview":"Pin preview");
         byId("btn-pin").setAttribute("aria-pressed",String(state.pinned));
@@ -4050,7 +4067,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
           state.gutterColor=normalizeGutterColor(state.gutterColor);
           state.hueShift=clamp(Number.isFinite(state.hueShift)?state.hueShift:0,-180,180);
           state.sliceLineWidth=Number.isFinite(settings.sliceLineWidth)?clamp(settings.sliceLineWidth,0,4):(state.sliceSeams?0.7:1.3);
-          if(!historyRecord)state.audioEnabled=false;
+          if(!historyRecord){state.audioEnabled=false;muteSynth();syncSynthAudioUI();}
           for(let i=0;i<state.slots.length;i++){
             const slot=state.slots[i],saved=record.slots[i]||{};
             const blob=saved.sessionRef?await sessionMediaRead(saved.sessionRef):saved.file;
@@ -4072,7 +4089,7 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
 
       // Receive a PNG snapshot directly from the companion Sigil Engine.
       const SIGIL_ORIGIN = location.origin;
-      const SIGIL_URL = new URL("./index45.html?v=88",location.href).href;
+      const SIGIL_URL = new URL("./index45.html?v=90",location.href).href;
       const LOOM_TAB_NAME = "AethericLoomCompanion";
       const sigilReturnLink = byId("return-to-sigil");
       sigilReturnLink.href = SIGIL_URL;
@@ -5482,8 +5499,20 @@ body .preview-pin-row>button:focus-visible{outline:2px solid #f3e2b6;outline-off
           if(quick){recCanvas.style.cssText="position:fixed;left:-10000px;top:0;pointer-events:none";document.body.append(recCanvas);}
           paintRecordingFrame();
           stream=recCanvas.captureStream(30);
-          const mime=["video/mp4","video/webm;codecs=vp9","video/webm"].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||"";
-          mr=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),...(quick?{videoBitsPerSecond:1800000}:{})});
+          if(state.audioEnabled&&synth.ctx?.state==="running"&&synth.mediaDest){
+            for(const t of synth.mediaDest.stream.getAudioTracks()){if(t.readyState==="live")stream.addTrack(t.clone());}
+          }
+          const withAudio=stream.getAudioTracks().length>0;
+          const types=withAudio?["video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]:["video/mp4","video/webm;codecs=vp9","video/webm"];
+          const mime=types.find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||"";
+          const options={...(mime?{mimeType:mime}:{}),...(quick?{videoBitsPerSecond:1800000}:{})};
+          try{mr=new MediaRecorder(stream,options);}
+          catch(err){
+            if(!withAudio)throw err;
+            try{mr=new MediaRecorder(stream);}
+            catch(_){for(const t of stream.getAudioTracks()){stream.removeTrack(t);t.stop();}mr=new MediaRecorder(stream);toast("Audio capture unavailable · recording video only");}
+          }
+          if(state.audioEnabled&&!withAudio)toast("Sound unavailable for recording · recording video only");
           recChunks=[];
           mr.ondataavailable=ev=>{if(ev.data.size>0)recChunks.push(ev.data);};
           mr.onerror=()=>{failed=true;if(mr.state==="recording")mr.stop();};
