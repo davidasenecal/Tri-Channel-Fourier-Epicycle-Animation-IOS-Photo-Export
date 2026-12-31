@@ -2140,6 +2140,29 @@ body .active-task-heading::before,body .active-task-heading::after{
   clip-path:polygon(0 44%,35% 44%,50% 0,65% 44%,100% 44%,100% 56%,65% 56%,50% 100%,35% 56%,0 56%);
 }
 
+/* Task-first hierarchy: the champagne picker navigates, the selected task acts,
+   and general-purpose shortcuts remain a compact, fully legible secondary tier. */
+body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task]:not([data-task="create"]):not([data-task="generation"]):not([data-task="customize"]) :is(.core-create-row,.header-top>.quick-actions){
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px;
+}
+body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task]:not([data-task="create"]):not([data-task="generation"]):not([data-task="customize"]) :is(#explorerGenerate,#randomizeAllBtn,#acolyteQuickFavorite,#adeptQuickFavorite):not(:disabled){
+  min-height:38px;height:38px;background:var(--ctrl-bg)!important;font-weight:650;opacity:1!important;
+}
+body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task]:not([data-task="create"]):not([data-task="generation"]):not([data-task="customize"]) :is(#explorerGenerate,#randomizeAllBtn):not(:disabled){color:#dcb477!important;border-color:#ae9066!important}
+body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task]:not([data-task="create"]):not([data-task="generation"]):not([data-task="customize"]) :is(#acolyteQuickFavorite,#adeptQuickFavorite):not(:disabled){color:#a6d4cb!important;border-color:#658e85!important}
+body:not(.sigil-ready)[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task]:not([data-task="create"]):not([data-task="generation"]):not([data-task="customize"]) :is(.core-create-row,.header-top>.quick-actions){grid-template-columns:1fr!important}
+body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task="transfer"] #sendFourToLoomBtn:not(:disabled){
+  background:#dcb477!important;color:#272016!important;border-color:#dcb477!important;
+  min-height:48px;font-size:clamp(14px,3.9vw,16px)!important;font-weight:750;opacity:1!important
+}
+body[data-skin] :is(#explorerPanel,#adeptWorkspace)[data-task="send"] #sendToLoomBtn:not(:disabled){min-height:48px;font-size:clamp(14px,3.9vw,16px)!important;font-weight:750}
+body #adeptWorkspace[data-task="transfer"] #generationOptions,
+body #adeptWorkspace[data-task]:not([data-task="generation"]):not([data-task="refine"]):not([data-task="create"]) #extraTransport,
+body :is(#explorerPanel,#adeptWorkspace)[data-task="send"]>.active-task-heading{display:none!important}
+body :is(#explorerPanel,#adeptWorkspace)[data-task="transfer"]>.active-task-heading{margin:1px 0 0;font-size:var(--studio-control-type)!important;padding:6px 8px}
+body :is(#explorerPanel,#adeptWorkspace)[data-task="transfer"]>#variationControl{width:100%;margin:0}
+body :is(#explorerPanel,#adeptWorkspace)[data-task]:not([data-task="create"]):not([data-task="customize"]):not([data-task="generation"])>.favorite-transfer-row button{min-height:36px}
+
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -10412,12 +10435,43 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     if($id('adeptTask').selectedOptions[0]?.disabled)setAdeptTask('create');
     if(select.selectedOptions[0]?.disabled)setAcolyteTask('create');
   }
+  function layoutSigilTask(panel,task){
+    const adept=panel.id==='adeptWorkspace',heading=$id(adept?'adeptTaskHeading':'acolyteTaskHeading');
+    const picker=panel.querySelector(':scope > .intent-control');
+    const create=panel.querySelector(adept?':scope > .header-top':':scope > .core-create-row');
+    const transport=panel.querySelector(adept?':scope > .persistent-controls':':scope > .core-transport');
+    const favorites=panel.querySelector(':scope > .favorite-transfer-row');
+    const companion=$id('companionActions'),variation=$id('variationControl');
+    const ownsCompanion=companion.parentElement===panel;
+    if(adept&&panel.contains(variation)&&task!=='transfer')$id('generationSettingsBody').append(variation);
+    if(['create','customize','generation'].includes(task)){
+      picker.after(create,transport,favorites,heading);
+      if(adept){heading.after($id('generationOptions'));$id('generationOptions').after($id('adeptRandomLocks'));}
+      return;
+    }
+    picker.after(heading);
+    if(task==='transfer'&&ownsCompanion){
+      picker.after(companion);companion.after(heading);
+      heading.textContent='Variation Options Below';
+      heading.after(variation);
+      if(adept)variation.after($id('adeptRandomLocks'));
+    }else if(task==='send'&&ownsCompanion){
+      picker.after(companion);companion.after(heading);
+    }else if(task==='history'){
+      heading.after(favorites);
+      if(panel.contains($id('composition-tools')))favorites.after($id('composition-tools'));
+    }
+    // Keep secondary commands accessible, after the selected task rather than ahead of it.
+    panel.append(create,transport);
+    if(task!=='history')panel.append(favorites);
+  }
   function setAcolyteTask(task){
     if(task==='save')task='export';
     const panel=$id('explorerPanel'),select=$id('acolyteTask');
     if(isRecordingVideo&&!['record','motion'].includes(task)){select.value=panel.dataset.task;showToast('While recording, choose Change Motion & Sound or Record a Video.');return;}
     if(!Array.from(select.options).some(o=>o.value===task&&!o.disabled))task='create';
     panel.dataset.task=task;select.value=task;const heading=document.getElementById('acolyteTaskHeading'),option=select.selectedOptions[0];if(heading&&option){heading.textContent=option.textContent.trim()+' Below';heading.dataset.tone=option.parentElement.dataset.tone||'neutral';}
+    layoutSigilTask(panel,task);
     if(task==='history')$id('composition-shelf').open=true;
     if(['motion','export','about'].includes(task))panel.querySelector('details[data-intent="'+task+'"]').open=true;
   }
@@ -10430,6 +10484,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const old=workspace.dataset.task;
     if(isRecordingVideo&&!['record','refine'].includes(task)){select.value=old;showToast('While recording, choose Edit Sigil Design & Motion or Record a Video.');return;}
     workspace.dataset.task=task;select.value=task;const heading=document.getElementById('adeptTaskHeading'),option=select.selectedOptions[0];if(heading&&option){heading.textContent=option.textContent.trim()+' Below';heading.dataset.tone=option.parentElement.dataset.tone||'neutral';}$id("outputHeading").textContent=({record:"RECORD ANIMATION",save:"SAVE",load:"LOAD",export:"SAVE & SHARE"}[task]||"EXPORT & SHARE");
+    layoutSigilTask(workspace,task);
     if(task==='refine'&&old!=='refine')$id('editSigilObjects').open=true;
     if(task==='history')$id('composition-shelf').open=true;
     if(task==='studio')$id('studioOptions').open=true;
@@ -11642,7 +11697,7 @@ function makeCompositionShelf(opts){
 (function(){
   const zones=".preview-pin-row,#explorerPanel,#adeptWorkspace,#explorerPanel > .intent-control,#adeptWorkspace > .intent-control,#explorerPanel > .core-create-row,#explorerPanel > .core-transport,#adeptWorkspace > .header-top,#adeptWorkspace > .persistent-controls,.favorite-transfer-row,#companionActions,#composition-tools,#explorerPanel > .explorer-actions,#explorerPanel > .acolyte-record,#adeptWorkspace > .tab-panels,#explorerPanel details,#adeptWorkspace details";
   const artwork="#canvas", resetSelector=".task-picker-trigger,.task-picker-native,.mode-categories,dialog,[role=dialog]";
-  const persistentUI=".sigil-brand-banner,.engine-brand,.mode-categories,.active-task-heading,.intent-control,#explorerGenerate,#randomizeAllBtn,#acolyteQuickFavorite,#adeptQuickFavorite,.preview-pin-row,#recordBtn.recording-active,body:has(#recordBtn.recording-active) #explorerRecord";
+  const persistentUI=".sigil-brand-banner,.engine-brand,.mode-categories,.active-task-heading,#companionActions,.intent-control,#explorerGenerate,#randomizeAllBtn,#acolyteQuickFavorite,#adeptQuickFavorite,.preview-pin-row,#recordBtn.recording-active,body:has(#recordBtn.recording-active) #explorerRecord";
   const regions=()=>Array.from(document.querySelectorAll(zones));
   let scrollQueued=false,lastScrollRegions=null,scrollContainer=null;
   function clearFocus(){lastScrollRegions=null;for(const el of regions()){el.classList.add('ux-focus-region');el.classList.remove('ux-focus-dim');}}
