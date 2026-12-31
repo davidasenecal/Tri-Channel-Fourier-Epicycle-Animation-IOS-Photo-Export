@@ -3693,7 +3693,8 @@ body .panels-column > #btn-roll-locks.has-locks:not([hidden]){background:#3b3328
           if(task==="history"){
             heading.after(byId("btn-favorites-shortcut"));byId("btn-favorites-shortcut").classList.add("history-shortcut");
           }
-          panel.append(quick);
+          // Keep creative shortcuts above task options, within easy reach of the preview.
+          panel.insertBefore(quick,heading);
           rail.dataset.task=task;
         }
         const names={sigilFavorites:"More Ways to Add Content Below",roll:"Remix Options Below",record:"Recording Options Below",export:"Save & Backup Options Below"};
