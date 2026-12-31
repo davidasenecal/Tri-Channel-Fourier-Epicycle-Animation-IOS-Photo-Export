@@ -9,11 +9,11 @@
 </head>
 <body>
   <!-- Keep this single destination current whenever a new engine release is published. -->
-  <a id="latest-engine" href="./index45.html?release=83">Launch the latest Sigil Engine</a>
+  <a id="latest-engine" href="./index45.html?release=85">Launch the latest Sigil Engine</a>
   <script>
     const destination = new URL(document.getElementById('latest-engine').href);
     if (window.location.search) destination.search = window.location.search;
-    if (!destination.searchParams.has('release')) destination.searchParams.set('release','83');
+    if (!destination.searchParams.has('release')) destination.searchParams.set('release','85');
     destination.hash = window.location.hash;
     window.location.replace(destination.href);
   </script>
