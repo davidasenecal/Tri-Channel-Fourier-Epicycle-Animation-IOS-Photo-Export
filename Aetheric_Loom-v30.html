@@ -1538,6 +1538,33 @@ body #transferred-favorites>summary>span:first-child{
 body .loom-quick-actions #btn-favorites-shortcut{grid-area:2/1/3/2}
 body.no-remix-media .loom-quick-actions #btn-favorites-shortcut{grid-area:1/1/2/2}
 
+
+/* Consistent type hierarchy across the studio. Only task navigation and
+   the active section banner sit above ordinary UI labels. Keep hit areas. */
+body{--studio-control-type:clamp(12px,3.3vw,13px);--studio-detail-type:clamp(11px,3vw,12px);--studio-heading-type:clamp(14px,3.7vw,16px)}
+body button:not(.task-picker-trigger,.mode-categories button,.shelf-star,.slot-mini-btn,.slot-tog,.swatch-btn,.quick-swatch-dot,.quick-bg-chip,.layer-toggle,.shelf-restore,.icon-btn,.dj-pad,.favorite-single-send,.shelf-card-actions button,.transferred-actions button,.gallery-management button,.source-commands button,.shelf-backup-actions button,.shelf-clear-actions button,:has(svg):not(:has(span))),
+body label:not(.roll-mode-control,.loom-skin-control,.intent-control label,.loom-intent-control label),
+body summary,
+body select:not(#adeptTask,#acolyteTask,#loomTask,#variation-level),
+body .card-title{
+  font-size:var(--studio-control-type)!important;
+}
+/* Readouts, slider captions and fine-grained labels are the compact tier. */
+body :is(.slider-top,.slider-top label,.group-label,.frame-slider-label,.card-meta,.shelf-item-options summary,.pad-hint){
+  font-size:var(--studio-detail-type)!important;
+}
+body .task-picker-group .task-picker-option{font-size:var(--studio-control-type)!important}
+body .task-picker-group h3{font-size:var(--studio-detail-type)!important}
+body :is(.active-task-heading){font-size:var(--studio-heading-type)!important}
+body .loom-intent-control>span{font-size:clamp(12px,3.4vw,14px)!important}
+body .loom-intent-control .task-picker-trigger{font-size:clamp(15px,4.1vw,18px)!important;font-weight:750}
+body #padsDetails .dj-pad>span{font-size:var(--studio-control-type)}
+body #padsDetails .dj-pad>small{font-size:var(--studio-detail-type)}
+body #transferred-favorites>summary>span:first-child{font-size:var(--studio-control-type)!important}
+body .loom-quick-actions .roll-mode-control{font-size:var(--studio-detail-type)}
+body .loom-quick-actions .roll-mode-control select{font-size:clamp(10px,2.9vw,12px)!important}
+
+@media(max-width:340px){body{--studio-control-type:12px;--studio-detail-type:11px}}
 </style>
 </head>
 <body class="creator-expanded">
