@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Celestial & Atomic Sigil" />
   <title>Celestial &amp; Atomic Schematic Sigil Engine — David A Senecal</title>
+  <meta name="sigil-release" content="90" />
   <style>
     /* =====================================================================
        RESET & 4 ATMOSPHERIC GRADIENT SKINS (TEAL DEFAULT)
@@ -2901,7 +2902,7 @@ body #explorerPanel[data-task="load"]>[data-intent="load"] #explorerLoadSettings
         <details class="motion-disclosure" id="motion-section-signal">
           <summary>SIGNAL &amp; SOUND</summary>
           <div class="toolbar-group">
-            <button id="audioToggleBtn" style="width: 100%;">Audio: Off</button>
+            <button id="audioToggleBtn" type="button" aria-pressed="false" style="width: 100%;">Audio: Off</button>
 
 
           </div>
@@ -5520,21 +5521,27 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   let audioEnabled = false;
   let audioCtx = null;
   let noiseGainNode = null;
-  let mediaAudioDest = null;
+  let mediaAudioDest = null, audioMaster=null, audioMonitor=null, audioSamples=null;
   let prevBandIntensities = [0, 0, 0];
 
   function ensureAudioContext() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!audioCtx) {
+    if(!AudioContextClass)throw Error("Web Audio unavailable");
+    if (!audioCtx||audioCtx.state==="closed") {
       audioCtx = new AudioContextClass();
-      mediaAudioDest = audioCtx.createMediaStreamDestination();
+      audioMaster=audioCtx.createGain();audioMaster.gain.value=0;
+      audioMonitor=audioCtx.createAnalyser();audioMonitor.fftSize=512;audioSamples=new Float32Array(512);
+      audioMaster.connect(audioMonitor);audioMonitor.connect(audioCtx.destination);
+      mediaAudioDest = typeof audioCtx.createMediaStreamDestination==="function"?audioCtx.createMediaStreamDestination():null;
+      if(mediaAudioDest)audioMaster.connect(mediaAudioDest);
+      audioCtx.addEventListener("statechange",refreshSigilAudio);
 
       const keepAliveOsc = audioCtx.createOscillator();
       const keepAliveGain = audioCtx.createGain();
       keepAliveOsc.frequency.value = 30;
       keepAliveGain.gain.value = 0.00001;
       keepAliveOsc.connect(keepAliveGain);
-      keepAliveGain.connect(mediaAudioDest);
+      if(mediaAudioDest)keepAliveGain.connect(mediaAudioDest);
       keepAliveOsc.start();
 
       const bufferSize = audioCtx.sampleRate * 2;
@@ -5557,8 +5564,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
 
       whiteNoise.connect(bandpass);
       bandpass.connect(noiseGainNode);
-      noiseGainNode.connect(audioCtx.destination);
-      noiseGainNode.connect(mediaAudioDest);
+      noiseGainNode.connect(audioMaster);
       whiteNoise.start();
     }
     if (audioCtx.state !== 'running') return audioCtx.resume();
@@ -5566,39 +5572,52 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   }
 
   let audioStarting=false;
-  async function initOrToggleAudio() {
+  function syncSigilAudioUI(){
+    const active=audioEnabled&&audioCtx?.state==="running";
+    audioToggleBtn.textContent=audioStarting?"Starting Audio…":audioEnabled&&!active?"Resume Audio":active?"Audio: On":"Audio: Off";
+    audioToggleBtn.classList.toggle("audio-active",active);audioToggleBtn.setAttribute("aria-pressed",String(active));
+    audioToggleBtn.dataset.audioState=audioCtx?.state||"off";
+    if(!active)audioToggleBtn.dataset.audioPeak="0";
+  }
+  function setSigilAudioGain(on){
+    if(!audioMaster||!audioCtx)return;
+    const now=audioCtx.currentTime;audioMaster.gain.cancelScheduledValues(now);audioMaster.gain.setTargetAtTime(on ? .85 : 0,now,.025);
+  }
+  function stopSigilAudio(){
+    audioEnabled=false;setSigilAudioGain(false);
+    if(noiseGainNode&&audioCtx)noiseGainNode.gain.setTargetAtTime(0,audioCtx.currentTime,.04);
+    syncSigilAudioUI();
+  }
+  async function initOrToggleAudio(){
     if(audioStarting)return audioEnabled;
-    if (!audioEnabled) {
-      audioStarting=true;
-      let timer;
-      try {
-        // Call synchronously from the trusted tap, before yielding to a promise.
-        const resume=ensureAudioContext();
-        await Promise.race([resume,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Audio start timed out')),3500);})]);
-        if(audioCtx.state!=='running')throw new Error('Audio context did not start');
-        if (noiseGainNode) noiseGainNode.gain.setTargetAtTime(isPaused?0:0.008, audioCtx.currentTime, 0.05);
-        audioEnabled = true;
-        audioToggleBtn.textContent = 'Audio: On';
-        audioToggleBtn.classList.add('audio-active');
-      } catch (e) {
-        audioEnabled=false;
-        if(noiseGainNode&&audioCtx)noiseGainNode.gain.setTargetAtTime(0,audioCtx.currentTime,0.04);
-        console.warn('Unable to start audio:',e);
-        showToast('Audio could not start. Tap again or check your sound settings.');
-      } finally {clearTimeout(timer);audioStarting=false;}
-    } else {
-      audioEnabled = false;
-      audioToggleBtn.textContent = 'Audio: Off';
-      audioToggleBtn.classList.remove('audio-active');
-      if (noiseGainNode && audioCtx) {
-        noiseGainNode.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.04);
-      }
-    }
+    if(audioEnabled&&audioCtx?.state==="running"){stopSigilAudio();return false;}
+    audioStarting=true;syncSigilAudioUI();let timer;
+    try{
+      const resume=ensureAudioContext();
+      await Promise.race([resume,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Audio start timed out")),4000);})]);
+      if(audioCtx.state!=="running")throw Error("Audio context did not start");
+      audioEnabled=true;setSigilAudioGain(!document.hidden);
+      noiseGainNode.gain.setTargetAtTime(isPaused?0:.008,audioCtx.currentTime,.05);
+      triggerBandAudioPing(0,.65,true);
+    }catch(e){stopSigilAudio();console.warn("Unable to start audio:",e);showToast("Audio could not start. Tap again or check sound settings.");}
+    finally{clearTimeout(timer);audioStarting=false;syncSigilAudioUI();}
     return audioEnabled;
+  }
+  function refreshSigilAudio(){setSigilAudioGain(audioEnabled&&!document.hidden&&audioCtx?.state==="running");syncSigilAudioUI();}
+  document.addEventListener("visibilitychange",refreshSigilAudio);
+  window.addEventListener("pagehide",()=>setSigilAudioGain(false));
+  window.addEventListener("pageshow",refreshSigilAudio);
+  let lastSigilAudioMeter=0;
+  function measureSigilAudio(now){
+    if(now-lastSigilAudioMeter<150)return;lastSigilAudioMeter=now;let peak=0;
+    if(audioEnabled&&audioCtx?.state==="running"&&audioMonitor?.getFloatTimeDomainData){
+      audioMonitor.getFloatTimeDomainData(audioSamples);for(const v of audioSamples)peak=Math.max(peak,Math.abs(v));
+    }
+    audioToggleBtn.dataset.audioPeak=peak.toFixed(4);
   }
 
   function triggerBandAudioPing(channel, peakAmplitude, audition=false) {
-    if (!audioEnabled || !audioCtx || (isPaused&&!audition) || audioCtx.state !== 'running') return;
+    if (!audioEnabled || !audioCtx || document.hidden || (isPaused&&!audition) || audioCtx.state !== 'running') return;
     const now = audioCtx.currentTime;
     const root = currentPulsar.audioBaseHz;
     const scaleFrac = parseInt(scaleContinuumSlider.value, 10) / 100;
@@ -5613,8 +5632,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     chimeFilter.type = 'lowpass';
     chimeFilter.frequency.setValueAtTime(2600, now);
     chimeFilter.Q.setValueAtTime(0.8, now);
-    chimeFilter.connect(audioCtx.destination);
-    if (mediaAudioDest) chimeFilter.connect(mediaAudioDest);
+    chimeFilter.connect(audioMaster);
 
     const vol = Math.min(0.16, Math.max(0.02, peakAmplitude * 0.12));
     const decay = channel === 0 ? 0.50 : (channel === 2 ? 0.36 : 0.26);
@@ -9663,6 +9681,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     ];
 
     if(!snapshotOnly){
+    measureSigilAudio(now);
     for (let ch = 0; ch < 3; ch++) {
       if (bandIntensities[ch] > 0.58 && prevBandIntensities[ch] <= 0.58) {
         triggerBandAudioPing(ch, bandIntensities[ch]);
@@ -10570,7 +10589,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       document.body.classList.remove('mode-chooser');
       if(selector.contains(focused))focused.focus({preventScroll:true});
     }
-    document.body.classList.toggle('explorer-mode',enabled);if(enabled&&scrying)setScrying(false);
+    document.body.classList.toggle('explorer-mode',enabled);if(enabled&&scrying)setScrying(false);if(enabled&&audioEnabled)stopSigilAudio();
     if(enabled){
       $id('acolyteTaskHeading').after($id('companionActions'));
       $id('companionActions').after($id('variationControl'));
@@ -10695,7 +10714,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   });
   $id('explorerAudio').addEventListener('click',()=>{
     if(!explorerAudioPlayer.paused){explorerAudioPlayer.pause();return;}
-    if(audioEnabled)initOrToggleAudio();
+    if(audioEnabled)stopSigilAudio();
     explorerAudioPanel.hidden=false;
     explorerAudioStatus.textContent='Loading star sample…';
     try{
@@ -10707,6 +10726,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       }
       $id('explorerAudioSource').textContent=currentPulsar.bName+' · catalog period '+currentPulsar.p0+' s · 8-second sample';
       if(explorerAudioPlayer.ended)explorerAudioPlayer.currentTime=0;
+      explorerAudioPlayer.muted=false;try{explorerAudioPlayer.volume=1;}catch(_){}
       const result=explorerAudioPlayer.play();
       if(result&&typeof result.catch==='function')result.catch(()=>{explorerAudioStatus.textContent='Tap the Play triangle in the audio player. If silent, check media volume or open in Safari.';updateExplorerControls();});
     }catch(e){console.error(e);explorerAudioStatus.textContent='Unable to create audio. Try another star.';}
@@ -10716,6 +10736,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   explorerAudioPlayer.addEventListener('ended',()=>{explorerAudioStatus.textContent='Sample complete. Tap Play to hear it again.';updateExplorerControls();});
   explorerAudioPlayer.addEventListener('error',()=>{if(!explorerAudioPanel.hidden)explorerAudioStatus.textContent='Playback failed. Try the Play control or open this page in Safari.';updateExplorerControls();});
   $id('explorerCloseAudio').addEventListener('click',stopExplorerAudio);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)explorerAudioPlayer.pause();});
   $id('explorerPause').addEventListener('click',()=>{pauseBtn.click();updateExplorerControls();});
   $id('explorerDrag').addEventListener('change',()=>{dragModeSelect.value=$id('explorerDrag').value;dragModeSelect.dispatchEvent(new Event('change'));});
   $id('explorerSave').addEventListener('click',()=>saveBtn.click());
@@ -11031,7 +11052,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   const LOOM_TAB_NAME = 'AethericLoomCompanion';
   let loomWindow = null;
   var pendingLoomTransfer = null;
-  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=89';
+  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=90';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -11043,7 +11064,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const tab=window.open('',LOOM_TAB_NAME);
     if(!tab)return null;
     loomWindow=tab;
-    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=89');}catch(_){}
+    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=90');}catch(_){}
     return tab;
   }
 
@@ -11167,7 +11188,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(chosen?chosen.map(i=>quadTiles[i]):count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=89');
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=90');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
@@ -11641,7 +11662,7 @@ function makeCompositionShelf(opts){
       const id=newLoomId(),packet={version:1,id,kind:'favorites',collection:selectedIds?'selected':collection,favorites,main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Please retry.');
       rememberSigilComposition();
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=89');url.searchParams.set('packet',id);
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=90');url.searchParams.set('packet',id);
       statuses.forEach(n=>n.textContent='Opening Aetheric Loom…');location.assign(url.href);
     }catch(e){showToast(e.message||'Favorites could not be sent.');statuses.forEach(n=>n.textContent=e.message||'Transfer failed.');}
     finally{favoritesSending=false;sigilShelf.refresh();}
@@ -11655,7 +11676,7 @@ function makeCompositionShelf(opts){
       const id=newLoomId(),packet={version:1,id,count:1,entries:[favorite.entry],galleryItems:[favorite],main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Please retry.');
       rememberSigilComposition();
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=89');url.searchParams.set('packet',id);
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=90');url.searchParams.set('packet',id);
       showToast('Opening Aetheric Loom…');location.assign(url.href);
     }catch(e){showToast(e.message||'Could not send this favorite.');}
     finally{favoritesSending=false;sigilShelf.refresh();}
@@ -11672,7 +11693,7 @@ function makeCompositionShelf(opts){
       const video=new File([recordedVideoBlob],filename,{type:recordedVideoMime.toLowerCase().includes('webm')?'video/webm':'video/mp4'});
       const packet={version:1,id,count:1,kind:'video',video,main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Download the clip or retry.');
-      rememberSigilComposition();const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=89');url.searchParams.set('packet',id);location.assign(url.href);
+      rememberSigilComposition();const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=90');url.searchParams.set('packet',id);location.assign(url.href);
     }catch(e){showToast(e.message||'Clip transfer failed. Your video remains available for download.');}
     finally{btn.disabled=false;favoritesSending=false;}
   });
