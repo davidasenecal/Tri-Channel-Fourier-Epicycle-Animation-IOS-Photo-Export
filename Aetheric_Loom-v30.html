@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Aetheric Loom — David A Senecal</title>
-  <meta name="loom-release" content="105" />
+  <meta name="loom-release" content="106" />
   <style>
     :root {
       --bg-root: #070b14;
@@ -1785,7 +1785,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         <p id="preview-removal-hint" class="ui-guidance" hidden>Drag a thumbnail sideways out of the preview to remove it. You can also use source options.</p>
         <div class="loom-intent-control"><span>I want to…</span>
           <select id="loomTask" data-grouped-task aria-label="I want to">
-<optgroup label="Create &amp; Refine" data-tone="create"><option value="sigilFavorites" selected>Add Content</option><option value="roll">Remix</option><option value="color">Adjust Image</option><option value="enrich">Enrich Design</option><option value="motion">Change Motion</option><option value="effects">Apply Live Effects</option><option value="sound">Adjust Sound</option></optgroup>
+<optgroup label="Create &amp; Refine" data-tone="create"><option value="sigilFavorites" selected>Add Content</option><option value="roll">Remix</option><option value="color">Adjust Image</option><option value="enrich">Enrich Design</option><option value="effects">Apply Live Effects</option><option value="sound">Adjust Sound</option></optgroup>
 <optgroup label="Revisit" data-tone="neutral"><option value="history">View Favorites &amp; History</option><option value="sources">View Imported Content</option></optgroup>
 <optgroup label="Share &amp; Export" data-tone="share"><option value="record">Record a Video</option><option value="export">Save &amp; Back Up</option></optgroup>
 </select></div>
@@ -1849,6 +1849,36 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           
           <button id="reset-scale" class="pill-btn" type="button">Reset Scale</button> <button id="reset-grade" class="pill-btn" type="button">Reset Color &amp; Contrast</button>
         </div></details>
+        <details class="glass-group compact-disclosure" data-loom-task="color" id="motionDetails" open><summary><span>Motion &amp; Symmetry</span>
+              <span id="val-tempo-sum" class="card-meta mono">1.00×</span>
+            </summary><div class="details-body">
+            <div class="slider-grid">
+              <div class="slider-box">
+                <div class="slider-top"><span>Tempo / Video Speed</span><span id="val-tempo" class="mono">1.00×</span></div>
+                <input id="slider-tempo" type="range" min="0.25" max="2.5" step="0.05" value="1.0" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-top"><span>Rotation Speed</span><span id="val-rot" class="mono">0.00</span></div>
+                <input id="slider-rot" type="range" min="-2" max="2" step="0.02" value="0" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-top"><span>Pulse / Breathe</span><span id="val-pulse" class="mono">0%</span></div>
+                <input id="slider-pulse" class="gold-range" type="range" min="0" max="100" step="1" value="0" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-top"><span>Kaleidoscope Fold</span><span id="val-fold" class="mono">1x</span></div>
+                <select id="fold-select" class="select-dark" style="height:28px;">
+                  <option value="1">1x</option>
+                  <option value="2">2x</option>
+                  <option value="4">4x</option>
+                  <option value="6">6x</option>
+                  <option value="8">8x</option>
+                  <option value="12">12x</option>
+                </select>
+              </div>
+            </div>
+
+          </div></details>
         <details class="glass-group compact-disclosure" data-loom-task="color" id="slicePatternsDetails" hidden>
             <summary><span>Slice patterns</span><span id="slice-active-label" class="card-meta mono">OFF</span></summary>
             <div class="details-body"><div id="slice-mode-grid" class="row-grid-2"></div></div>
@@ -1957,37 +1987,8 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
   </div>
         <!-- TAB 1: FX & REMIX -->
         <section class="tab-panel" id="panel-fx">
-          <!-- Dynamics Card above DJ Pads -->
-          <details class="glass-group compact-disclosure" data-loom-task="motion" id="motionDetails" open><summary><span>Motion &amp; symmetry</span>
-              <span id="val-tempo-sum" class="card-meta mono">1.00×</span>
-            </summary><div class="details-body">
-            <div class="slider-grid">
-              <div class="slider-box">
-                <div class="slider-top"><span>Tempo / Video Speed</span><span id="val-tempo" class="mono">1.00×</span></div>
-                <input id="slider-tempo" type="range" min="0.25" max="2.5" step="0.05" value="1.0" />
-              </div>
-              <div class="slider-box">
-                <div class="slider-top"><span>Rotation Speed</span><span id="val-rot" class="mono">0.00</span></div>
-                <input id="slider-rot" type="range" min="-2" max="2" step="0.02" value="0" />
-              </div>
-              <div class="slider-box">
-                <div class="slider-top"><span>Pulse / Breathe</span><span id="val-pulse" class="mono">0%</span></div>
-                <input id="slider-pulse" class="gold-range" type="range" min="0" max="100" step="1" value="0" />
-              </div>
-              <div class="slider-box">
-                <div class="slider-top"><span>Kaleidoscope Fold</span><span id="val-fold" class="mono">1x</span></div>
-                <select id="fold-select" class="select-dark" style="height:28px;">
-                  <option value="1">1x</option>
-                  <option value="2">2x</option>
-                  <option value="4">4x</option>
-                  <option value="6">6x</option>
-                  <option value="8">8x</option>
-                  <option value="12">12x</option>
-                </select>
-              </div>
-            </div>
-
-          </div></details>
+          
+          
 
           
           <!-- DJ Pads -->
@@ -4018,6 +4019,9 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           const b=auroraOpacityBuffer.getContext("2d");b.save();b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompositeOperation="copy";b.drawImage(mainCanvas,0,0,s,s);b.restore();
         }
         applyEternalAurora(s,t);
+        // Fold the completed Aurora geometry before blending over the base,
+        // so opacity zero preserves the base and live animation remains intact.
+        foldSliceComposite(s,state.kaleido);
         if(opacity<1){
           mainCtx.save();mainCtx.setTransform(1,0,0,1,0,0);mainCtx.globalCompositeOperation="source-over";mainCtx.globalAlpha=1-opacity;mainCtx.drawImage(auroraOpacityBuffer,0,0,s,s);mainCtx.restore();
         }
@@ -4893,7 +4897,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       }
       function setLoomTask(task,force=false){
         const select=byId("loomTask");
-        if(task==="fx")task="sources";if(task==="slice")task="color";
+        if(task==="fx")task="sources";if(task==="slice"||task==="motion")task="color";
         if(task==="save")task="export";if(task==="presets")task="sigilFavorites";
         if(!LOOM_TASKS.includes(task))task="roll";
         if(!mediaAvailable()&&["roll","motion","color","enrich","slice","effects","record"].includes(task)&&!byId("btn-rec").classList.contains("recording"))task="sigilFavorites";
@@ -4917,7 +4921,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         if(task!==previous||force){
           if(task==="color")byId("gradeDetails").open=true;
           if(task==="enrich")byId("enrichDetails").open=true;
-          if(task==="motion")byId("motionDetails").open=true;
+          if(task==="color")byId("motionDetails").open=true;
           if(task==="effects")byId("padsDetails").open=true;
 
         }
