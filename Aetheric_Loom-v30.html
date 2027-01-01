@@ -1105,7 +1105,7 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 #clear-sigil-gallery:disabled{opacity:.45}
 #clear-sigil-gallery[hidden]{display:none!important}
 .transferred-actions[hidden],#load-transferred[hidden]{display:none!important}
-.transferred-card{position:relative;display:grid;gap:4px;min-width:0;padding:4px;background:var(--bg-input);color:var(--muted);border:1px solid var(--border);border-radius:7px;text-align:center}
+.transferred-card{touch-action:manipulation;position:relative;display:grid;gap:4px;min-width:0;padding:4px;background:var(--bg-input);color:var(--muted);border:1px solid var(--border);border-radius:7px;text-align:center}
 .transferred-card img{width:100%;aspect-ratio:1;object-fit:contain;background:#101616;border-radius:4px}
 .transferred-card span{font-size:11px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px}
 .transferred-card[aria-pressed="true"]{border:2px solid #dfb781;background:#38443e;color:#f4d6a3}
@@ -1390,7 +1390,7 @@ body .add-content-panel .btn-act.import{justify-content:center;text-align:center
 #import-settings-panel .btn-export{width:100%;min-height:42px}
 body #shelf-import-all:not(:disabled){background:var(--workflow-fill);border-color:var(--workflow-fill);color:var(--workflow-ink);font-weight:700}
 #import-favorites-status[hidden]{display:none!important}
-.transferred-card[data-loaded="true"]{opacity:.64;cursor:default}
+.transferred-card[data-loaded="true"]{opacity:.76;cursor:pointer}
 
 .loom-skin-control{display:grid;gap:5px;padding:8px 11px;color:var(--text);font:550 13px var(--font-sans)}
 .loom-skin-control select{width:100%;min-height:36px;background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 7px}
@@ -1910,7 +1910,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         <details id="transferred-favorites" class="glass-group compact-disclosure transferred-favorites" data-loom-task="sigilFavorites" hidden>
           <summary><span>Add Sigils from Gallery</span><span id="transferred-count" class="card-meta" role="status">0 / 12 selected</span></summary>
           <div class="details-body">
-          <p class="ui-guidance" id="transferred-help">Choose saved designs to add to your remix. Your gallery stays intact.</p>
+          <p class="ui-guidance" id="transferred-help">Tap to select · Double-tap to load into the viewer.</p>
           <div class="transferred-actions transferred-import"><button id="get-sigil-recent" class="pill-btn" type="button">Get Recent</button><button id="get-sigil-favorites" class="pill-btn" type="button">Get Favorites</button></div>
           <div class="transferred-actions" id="transferred-selection-tools" hidden><button id="select-all-transferred" class="pill-btn" type="button">Select All (up to 12)</button><button id="clear-transferred-selection" class="pill-btn" type="button">Clear Selection</button></div>
           <button id="load-transferred" class="btn-export primary" type="button" disabled hidden>Add Selected to Remix</button>
@@ -5147,6 +5147,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       // Transferred Sigil favorites keep full render settings and thumbnails in a
       // separate local collection. Only selected entries are rendered as PNG sources.
       let transferredFavorites=[], selectedFavorites=new Set(), loadingFavorites=false, galleryReady=false, galleryPromise=null, fetchingGallery=false, clearingGallery=false;
+      let lastGalleryTap=null;
       const TRANSFERRED_KEY="transferred-sigil-favorites-v1";
       function validTransferredFavorite(item){
         return item&&typeof item.id==="string"&&/^[a-z0-9-]{1,100}$/i.test(item.id)&&typeof item.label==="string"&&item.label.length<=300&&Number.isFinite(item.created)&&typeof item.thumb==="string"&&item.thumb.length<=1000000&&/^data:image[/](jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(item.thumb)&&validHandoffEntry(item.entry);
@@ -5283,30 +5284,40 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         byId("transferred-selection-tools").hidden=!transferredFavorites.length;
         byId("load-transferred").hidden=!transferredFavorites.length;
         const free=state.slots.filter(s=>!s.hasVideo).length;
-        byId("transferred-help").textContent=transferredFavorites.length?free+" of 12 slots available. Select designs to add. Empty slots fill first; replacing requires confirmation.":"Get Recent or Get Favorites from Sigil Engine, then choose designs to load.";
+        byId("transferred-help").textContent=transferredFavorites.length?free+" of 12 slots available. Tap to select; double-tap to load into the viewer.":"Get Recent or Get Favorites from Sigil Engine, then choose designs to load.";
         byId("load-transferred").disabled=busy||!selectedFavorites.size;
         byId("select-all-transferred").disabled=busy||!transferredFavorites.length;
         byId("clear-transferred-selection").disabled=busy||!selectedFavorites.size;
         const cards=[...grid.querySelectorAll(".transferred-card")];
         if(galleryReady&&cards.length===transferredFavorites.length&&cards.length&&cards.every((card,i)=>card.dataset.favoriteId===transferredFavorites[i].id)){
-          cards.forEach(card=>{card.disabled=busy||galleryLoadedSlots(card.dataset.favoriteId).length>0;card.setAttribute("aria-pressed",String(selectedFavorites.has(card.dataset.favoriteId)));updateGalleryCardLoaded(card);});
+          cards.forEach(card=>{card.disabled=busy||recovering;card.setAttribute("aria-pressed",String(selectedFavorites.has(card.dataset.favoriteId)));updateGalleryCardLoaded(card);});
           return;
         }
         grid.replaceChildren();
         if(!galleryReady){const p=document.createElement("p");p.textContent=recovering?"Saved gallery preserved in recovery mode. Reopen normally to use it.":"Loading saved favorites…";grid.append(p);return;}
         if(!transferredFavorites.length){const p=document.createElement("p");p.textContent="No designs in this gallery. Tap Get Recent or Get Favorites above.";grid.append(p);return;}
         for(const item of transferredFavorites){
-          const button=document.createElement("button");button.className="transferred-card";button.type="button";button.disabled=busy||galleryLoadedSlots(item.id).length>0;button.dataset.favoriteId=item.id;
+          const button=document.createElement("button");button.className="transferred-card";button.type="button";button.disabled=busy||recovering;button.dataset.favoriteId=item.id;
           button.setAttribute("aria-pressed",String(selectedFavorites.has(item.id)));
-          button.setAttribute("aria-label","Select "+item.label+" · "+new Date(item.created).toLocaleString());
+          button.setAttribute("aria-label","Select "+item.label+" · "+new Date(item.created).toLocaleString()+" · Double-tap or Shift+Enter to load");button.setAttribute("aria-keyshortcuts","Shift+Enter");button.title="Tap to select · Double-tap to load or preview";
           const image=document.createElement("img");image.src=item.thumb;image.alt="";image.loading="lazy";image.decoding="async";
           const caption=document.createElement("span");caption.textContent=item.label;const badge=document.createElement("span");badge.className="gallery-loaded-badge";badge.hidden=true;button.append(image,caption,badge);updateGalleryCardLoaded(button);
-          button.addEventListener("click",()=>{
-            if(loadingFavorites||fetchingGallery||clearingGallery)return;
+          button.addEventListener("click",e=>{
+            if(loadingFavorites||fetchingGallery||clearingGallery||recovering)return;
+            const now=performance.now(),pointerTap=e.detail>0||Boolean(e.pointerType);
+            if(pointerTap&&lastGalleryTap?.id===item.id&&now-lastGalleryTap.at<=450){
+              // A double-tap acts on this thumbnail only, never the selected batch.
+              lastGalleryTap=null;void quickLoadGalleryItem(item.id);return;
+            }
+            lastGalleryTap=pointerTap?{id:item.id,at:now}:null;
+            if(galleryLoadedSlots(item.id).length){favoritesStatus("Already loaded · Double-tap to view.");return;}
             if(selectedFavorites.has(item.id))selectedFavorites.delete(item.id);
-            else if(selectedFavorites.size<MAX_SLOTS&&!galleryLoadedSlots(item.id).length)selectedFavorites.add(item.id);
+            else if(selectedFavorites.size<MAX_SLOTS)selectedFavorites.add(item.id);
             else{favoritesStatus("12 selected. Deselect one to choose another.");return;}
             favoritesStatus("");renderTransferredFavorites();
+          });
+          button.addEventListener("keydown",e=>{
+            if(e.key==="Enter"&&e.shiftKey&&!e.repeat){e.preventDefault();lastGalleryTap=null;void quickLoadGalleryItem(item.id);}
           });grid.append(button);
         }
       }
@@ -5345,22 +5356,43 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           return {targets:plan.targets,pending};
         }finally{if(!committed)prepared.forEach(releasePrepared);}
       }
-      on("load-transferred","click",async()=>{
-        if(loadingFavorites||fetchingGallery||clearingGallery||!selectedFavorites.size||mr&&mr.state==="recording")return;
-        const chosen=[...selectedFavorites].map(id=>transferredFavorites.find(item=>item.id===id)).filter(item=>item&&!galleryLoadedSlots(item.id).length);
-        if(!chosen.length||chosen.length>MAX_SLOTS)return;
+      function revealQuickGalleryViewer(){
+        // A pinned viewer is already visible; leave the open library in place
+        // so more thumbnails can be double-tapped without navigating back.
+        if(!state.pinned)document.querySelector(".stage-wrap")?.scrollIntoView({block:"nearest",behavior:"auto"});
+      }
+      async function quickLoadGalleryItem(id){
+        if(loadingFavorites||fetchingGallery||clearingGallery||recovering||mr&&mr.state==="recording")return;
+        const item=transferredFavorites.find(x=>x.id===id);
+        if(!item)return;
+        const existing=galleryLoadedSlots(id);
+        if(existing.length){
+          showOriginalSources(existing);renderSlots();scheduleLoomSessionSave();revealQuickGalleryViewer();toast("Viewing loaded Sigil");return;
+        }
+        await loadChosenGalleryItems([item],true);
+      }
+      async function loadChosenGalleryItems(chosen,quick=false){
+        if(loadingFavorites||fetchingGallery||clearingGallery||recovering||mr&&mr.state==="recording"||!chosen.length||chosen.length>MAX_SLOTS)return;
         loadingFavorites=true;startupFlag(true);renderTransferredFavorites();
         const prepared=[];let committed=false;
         try{
           const plan=planSourceLoad(chosen.length);
           if(!await approveSourceLoad(plan))return;
           await loadGalleryEntries(chosen,plan,prepared,favoritesStatus);
-          committed=true;revealLoadedGallerySources(plan.targets);setLoomTask("sources");
-          const saved=await saveLoomSession();favoritesStatus(chosen.length+" favorites loaded. "+(saved?"":"Local session could not be saved."));
-          selectedFavorites.clear();
-          toast(chosen.length+" designs added · "+slotNames(plan.targets));
+          committed=true;revealLoadedGallerySources(plan.targets);
+          if(quick)revealQuickGalleryViewer();else setLoomTask("sources");
+          const saved=await saveLoomSession();
+          favoritesStatus(quick?"Sigil loaded into viewer. Double-tap another to add it.":chosen.length+" favorites loaded. "+(saved?"":"Local session could not be saved."));
+          if(quick){chosen.forEach(item=>selectedFavorites.delete(item.id));if(!saved)favoritesStatus("Sigil loaded; local session could not be saved.");}
+          else selectedFavorites.clear();
+          toast(quick?"Sigil loaded · Source "+slotNames(plan.targets):chosen.length+" designs added · "+slotNames(plan.targets));
         }catch(e){favoritesStatus(e.message||"Could not load selected favorites. Existing sources preserved.");toast(e.message||"Could not load favorites");}
         finally{if(!committed)prepared.forEach(releasePrepared);loadingFavorites=false;startupFlag(false);renderTransferredFavorites();}
+      }
+      on("load-transferred","click",()=>{
+        if(!selectedFavorites.size)return;
+        const chosen=[...selectedFavorites].map(id=>transferredFavorites.find(item=>item.id===id)).filter(item=>item&&!galleryLoadedSlots(item.id).length);
+        void loadChosenGalleryItems(chosen);
       });
       async function processDirectHandoff(){
         const params=new URLSearchParams(location.search);
