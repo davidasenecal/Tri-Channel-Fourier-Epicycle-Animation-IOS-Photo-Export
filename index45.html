@@ -2218,6 +2218,16 @@ body #explorerPanel[data-task="load"]>[data-intent="load"] #explorerLoadSettings
 #shelf-gallery-frame .is-selected-for-loom .shelf-restore{outline:2px solid #a9c9ed;outline-offset:-2px}
 #shelf-gallery-frame .is-selected-for-loom .shelf-check{background:#a9c9ed;color:#142b3e}
 #shelf-send-selected{width:100%;min-height:44px}
+
+/* Export viewport hotfix: prevent iOS form-focus zoom and intrinsic-width overflow.
+   Native pinch-to-zoom remains available. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (pointer:coarse){
+ body input:is([type="text"],[type="search"],[type="email"],[type="url"],[type="tel"],[type="number"],[type="password"]),body input:not([type]),body textarea{font-size:16px!important}
+}
+.favorites-export-status,#shelf-backup-status{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+body #presetName{min-width:0;max-width:100%}
+body :is([data-favorites-export],.favorites-export-shortcut){min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
