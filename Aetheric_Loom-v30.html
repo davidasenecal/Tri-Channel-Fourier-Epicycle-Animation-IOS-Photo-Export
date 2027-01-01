@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Aetheric Loom — David A Senecal</title>
-  <meta name="loom-release" content="103" />
+  <meta name="loom-release" content="104" />
   <style>
     :root {
       --bg-root: #070b14;
@@ -1190,6 +1190,7 @@ body.no-remix-media .roll-quick-actions,body.no-remix-media #gradeDetails,body.n
 #transferred-favorites:not([open]) #transferred-count{display:none}
 .transferred-card .gallery-loaded-badge{display:block;color:#a4d4c9;background:#29483e;border-radius:4px;padding:3px 5px;font-size:10px;white-space:nowrap}
 #padsDetails.has-active-effects>summary{color:var(--gold)}
+.aurora-controls{margin-top:9px;padding:9px 7px;border:1px solid var(--border);border-radius:7px;display:grid;gap:7px}.aurora-rotate-control{display:flex;align-items:center;gap:8px;min-height:38px;padding:3px 2px}.aurora-rotate-control input{width:20px;height:20px;accent-color:var(--gold)}
 #slice-mode-grid .slice-choice{display:flex;align-items:center;gap:7px;text-align:left;min-height:46px;padding:4px 5px;white-space:normal;text-transform:capitalize}
 .slice-choice canvas{width:50px;height:29px;flex:0 0 50px;border-radius:4px}
 .slice-choice span{min-width:0;line-height:1.15}
@@ -2036,6 +2037,10 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
               <button class="dj-pad" type="button" data-pad="datamosaic"><span>Data Mosaic</span><small>Prismatic signal tiles</small></button>
               <button class="dj-pad" type="button" data-pad="eternalaurora"><span>Eternal Aurora</span><small>Living sigil filaments</small></button>
             </div>
+            <div class="aurora-controls" role="group" aria-label="Eternal Aurora controls">
+              <div class="slider-box"><div class="slider-top"><label for="aurora-opacity">Eternal Aurora Opacity</label><span id="aurora-opacity-val" class="mono">100%</span></div><input id="aurora-opacity" type="range" min="0" max="100" step="1" value="100"></div>
+              <label class="enrich-check aurora-rotate-control"><input id="aurora-auto-rotate" type="checkbox"> Auto Rotate</label>
+            </div>
             
           </div></details>
 
@@ -2183,8 +2188,8 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         return {scaleX:number(p.scaleX,100,25,200),scaleY:number(p.scaleY,100,25,200),scryMarks:marks,scryAngle:number(p.scryAngle,0,-Math.PI,Math.PI),scryHue:number(p.scryHue,0,-180,180)};
       }
       const ENRICH_STYLES=["mixed","recursive","filigree","chromatic","fracture","interference","etched","nested","tracery","depth","grid","horizontal","vertical","diagonal","cyber","alien","neon","morpho","graphite","tension"];
-      const ENRICH_DEFAULTS={enrichOn:false,enrichStyle:"mixed",enrichComplexity:65,enrichDepth:50,enrichMotion:45,enrichBlend:"auto",enrichAware:true,enrichSeed:137,auroraRecipe:-1,fxVariationSeed:0};
-      function cleanEnrichment(p={}){return {enrichOn:p.enrichOn===true,enrichStyle:ENRICH_STYLES.includes(p.enrichStyle)?p.enrichStyle:"mixed",enrichComplexity:Number.isFinite(p.enrichComplexity)?clamp(p.enrichComplexity,0,100):65,enrichDepth:Number.isFinite(p.enrichDepth)?clamp(p.enrichDepth,0,100):50,enrichMotion:Number.isFinite(p.enrichMotion)?clamp(p.enrichMotion,0,100):45,enrichBlend:["auto","multiply","screen","overlay","difference","soft-light","source-over"].includes(p.enrichBlend)?p.enrichBlend:"auto",enrichAware:p.enrichAware!==false,enrichSeed:Number.isFinite(p.enrichSeed)?Math.floor(clamp(p.enrichSeed,0,1e9)):137,auroraRecipe:Number.isInteger(p.auroraRecipe)?clamp(p.auroraRecipe,-1,143):-1,fxVariationSeed:Number.isFinite(p.fxVariationSeed)?Math.floor(clamp(p.fxVariationSeed,0,1e9)):0};}
+      const ENRICH_DEFAULTS={enrichOn:false,enrichStyle:"mixed",enrichComplexity:65,enrichDepth:50,enrichMotion:45,enrichBlend:"auto",enrichAware:true,enrichSeed:137,auroraRecipe:-1,fxVariationSeed:0,auroraOpacity:100,auroraAutoRotate:false,auroraRotation:0};
+      function cleanEnrichment(p={}){return {enrichOn:p.enrichOn===true,enrichStyle:ENRICH_STYLES.includes(p.enrichStyle)?p.enrichStyle:"mixed",enrichComplexity:Number.isFinite(p.enrichComplexity)?clamp(p.enrichComplexity,0,100):65,enrichDepth:Number.isFinite(p.enrichDepth)?clamp(p.enrichDepth,0,100):50,enrichMotion:Number.isFinite(p.enrichMotion)?clamp(p.enrichMotion,0,100):45,enrichBlend:["auto","multiply","screen","overlay","difference","soft-light","source-over"].includes(p.enrichBlend)?p.enrichBlend:"auto",enrichAware:p.enrichAware!==false,enrichSeed:Number.isFinite(p.enrichSeed)?Math.floor(clamp(p.enrichSeed,0,1e9)):137,auroraRecipe:Number.isInteger(p.auroraRecipe)?clamp(p.auroraRecipe,-1,143):-1,fxVariationSeed:Number.isFinite(p.fxVariationSeed)?Math.floor(clamp(p.fxVariationSeed,0,1e9)):0,auroraOpacity:Number.isFinite(p.auroraOpacity)?clamp(p.auroraOpacity,0,100):100,auroraAutoRotate:p.auroraAutoRotate===true,auroraRotation:Number.isFinite(p.auroraRotation)?p.auroraRotation%(Math.PI*2):0};}
       const PAD_KEYS=["aurora","mirror","uvjolt","slotwhip","chromatic","reverse","prism","huesweep","negative","ripple","echo","orbit","lens","silk","halo","tunnel","crystal","moire","solar","chiral","inkwash","rift","eclipse","vitrail","compass","horizon","stardust","alchemy","mobius","nebuladrift","spectralweave","signaldrift","photonicbloom","holographicvortex","datamosaic","eternalaurora"];
       const normalizePads=(p={})=>Object.fromEntries(PAD_KEYS.map(k=>[k,Boolean(p?.[k])]));
       const state = {
@@ -3100,10 +3105,8 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         hueSweepAngle=180*Math.sin(hueSweepPhase);
         syncHueSweepUI();
       }
-      function applyRemixGrade(s){
-        const contrast=clamp(Number(state.contrast)||100,25,400)/100;
-        const saturation=clamp(Number.isFinite(state.colorIntensity)?state.colorIntensity:100,0,250)/100;
-        const hue=effectiveHue();
+      function applyRemixGrade(s,contrast=clamp(Number(state.contrast)||100,25,400)/100,
+        saturation=clamp(Number.isFinite(state.colorIntensity)?state.colorIntensity:100,0,250)/100,hue=effectiveHue()){
         if(contrast===1&&saturation===1&&hue===0)return;
         if("filter" in mainCtx){
           const filter=`contrast(${contrast}) saturate(${saturation}) hue-rotate(${hue}deg)`;
@@ -3716,6 +3719,13 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           return {index,weight,depth:.12+.88*weight};
         }).sort((a,b)=>a.depth-b.depth);
       }
+      function rotateAuroraGeometry(c,s){
+        const angle=Number(state.auroraRotation)||0;
+        if(angle!==0){c.translate(s/2,s/2);c.rotate(angle);c.translate(-s/2,-s/2);}
+      }
+      function advanceAuroraRotation(dt){
+        if(state.pads.eternalaurora&&state.auroraAutoRotate)state.auroraRotation=((Number(state.auroraRotation)||0)+dt*Math.PI/21)%(Math.PI*2);
+      }
       function drawAuroraSourceField(s,t,hues,seed,variant){
         const slots=remixSlots(),now=performance.now(),count=slots.length;
         if(!count)return;
@@ -3731,7 +3741,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           const item=auroraSourceInk(slot,now,refresh&&index===auroraRefreshCursor);
           if(item)prepared.set(index,item);
         }
-        c.save();c.setTransform(1,0,0,1,0,0);c.lineCap="round";c.lineJoin="round";
+        c.save();c.setTransform(1,0,0,1,0,0);rotateAuroraGeometry(c,s);c.lineCap="round";c.lineJoin="round";
         for(const {index:i,weight,depth} of layers){
           const item=prepared.get(i);if(!item||!item.paths.length)continue;
           const phase=i*2.399+t*.36+(seed%97)*.03,rng=mulberry32((seed+i*731+Math.max(0,state.auroraRecipe)*1789)>>>0);
@@ -3799,12 +3809,12 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         c.save();c.setTransform(1,0,0,1,0,0);
         c.globalCompositeOperation="multiply";c.fillStyle=haze?"rgba(5,10,22,.86)":"rgba(8,12,23,.83)";c.fillRect(0,0,s,s);
         if(remixSlots().length>1){c.globalCompositeOperation="source-over";c.fillStyle=`rgba(5,8,16,${Math.min(.63,.22+.05*remixSlots().length)})`;c.fillRect(0,0,s,s);}
-        c.globalCompositeOperation="screen";
+        c.globalCompositeOperation="screen";rotateAuroraGeometry(c,s);
         // Vary the center, radius, hue and movement of every luminous field.
         for(let i=0;i<4;i++){
           const p=phase*.42+i*1.64,x=s*(.5+.34*Math.sin(p+theta)),y=s*(.5+.32*Math.cos(p*.87)),r=s*(.31+.16*Math.sin(p*.55+i));
           const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`hsla(${hues[i]},98%,57%,${haze?.33:.23})`);
-          g.addColorStop(.36,`hsla(${hues[i]},97%,47%,.16)`);g.addColorStop(1,`hsla(${hues[i]},97%,20%,0)`);c.fillStyle=g;c.fillRect(0,0,s,s);
+          g.addColorStop(.36,`hsla(${hues[i]},97%,47%,.16)`);g.addColorStop(1,`hsla(${hues[i]},97%,20%,0)`);c.fillStyle=g;c.fillRect(-s*.25,-s*.25,s*1.5,s*1.5);
         }
         c.save();c.translate(s/2,s/2);c.rotate(orientation+.11*Math.sin(phase*.37));c.lineCap="round";c.lineJoin="round";
         const stroke=(h,j,glow=false)=>{
@@ -3881,7 +3891,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         // full-screen near-white or pastel washes on light/flat source media.
         c.globalCompositeOperation="multiply";c.fillStyle="rgba(8,13,25,.85)";c.fillRect(0,0,s,s);
         if(remixSlots().length>1){c.globalCompositeOperation="source-over";c.fillStyle=`rgba(5,8,16,${Math.min(.63,.22+.05*remixSlots().length)})`;c.fillRect(0,0,s,s);}
-        c.globalCompositeOperation="screen";
+        c.globalCompositeOperation="screen";rotateAuroraGeometry(c,s);
         const nebula=variant===0||variant===3;
         // Broad moving bands with dark negative space between them.
         for(let i=0;i<4;i++){
@@ -3889,7 +3899,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           const g=c.createRadialGradient(x,y,0,x,y,r);
           g.addColorStop(0,`hsla(${hues[i]},100%,57%,${nebula?.31:.23})`);
           g.addColorStop(.38,`hsla(${hues[i]},96%,45%,.16)`);g.addColorStop(1,`hsla(${hues[i]},96%,24%,0)`);
-          c.fillStyle=g;c.fillRect(0,0,s,s);
+          c.fillStyle=g;c.fillRect(-s*.25,-s*.25,s*1.5,s*1.5);
         }
         // Each variant has a different full-frame topology: living wave grid,
         // twisted orbit, diagonal signal lattice, or quiet celestial curtains.
@@ -3972,11 +3982,42 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         c.translate(s/2,s/2);c.scale(flip,1);c.rotate(-a);c.drawImage(fxResultBuffer,-s/2,-s/2,s,s);c.restore();
         c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation="source-over";c.globalAlpha=.035+.16*fxVariationValue("effectMix");c.drawImage(fxOriginalBuffer,0,0,s,s);c.restore();
       }
+      function hasVisibleAurora(activeSources){return activeSources>0&&state.pads.eternalaurora&&state.auroraOpacity!==0;}
+      let auroraOpacityBuffer=null;
+      function applyAuroraLayer(s,t){
+        const opacity=clamp(Number.isFinite(state.auroraOpacity)?state.auroraOpacity:100,0,100)/100;
+        if(opacity===0)return;
+        if(opacity<1){
+          auroraOpacityBuffer=canvasSized(auroraOpacityBuffer,s);
+          const b=auroraOpacityBuffer.getContext("2d");b.save();b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompositeOperation="copy";b.drawImage(mainCanvas,0,0,s,s);b.restore();
+        }
+        applyEternalAurora(s,t);
+        if(opacity<1){
+          mainCtx.save();mainCtx.setTransform(1,0,0,1,0,0);mainCtx.globalCompositeOperation="source-over";mainCtx.globalAlpha=1-opacity;mainCtx.drawImage(auroraOpacityBuffer,0,0,s,s);mainCtx.restore();
+        }
+      }
+      function applyMirrorEffect(s){
+          const h = Math.ceil(s / 2);
+          chromaCtx.clearRect(0, 0, s, s);
+          chromaCtx.drawImage(mainCanvas, 0, 0);
+          mainCtx.save(); mainCtx.translate(s, 0); mainCtx.scale(-1, 1); mainCtx.drawImage(chromaCanvas, 0, 0, h, h, 0, 0, h, h); mainCtx.restore();
+          mainCtx.save(); mainCtx.translate(0, s); mainCtx.scale(1, -1); mainCtx.drawImage(chromaCanvas, 0, 0, h, h, 0, 0, h, h); mainCtx.restore();
+          mainCtx.save(); mainCtx.translate(s, s); mainCtx.scale(-1, -1); mainCtx.drawImage(chromaCanvas, 0, 0, h, h, 0, 0, h, h); mainCtx.restore();
+      }
+
       function applyLiveEffects(s,t,activeSources){
         if(!activeSources)return;
+        const auroraVisible=hasVisibleAurora(activeSources);
+        if(auroraVisible){
+          // Generate the Aurora before downstream live filters so all of them
+          // affect its filaments, gradients, rotating geometry and depth layers.
+          applyAuroraLayer(s,variedFxTime("applyEternalAurora",t));
+          if(state.pads.mirror)applyMirrorEffect(s);
+          if(state.pads.huesweep)applyRemixGrade(s,1,1,effectiveHue());
+        }
         const variation=beginFxVariation(s);
-        if(state.pads.uvjolt&&state.sliceMode==="off")applyGravityRipple(s,variedFxTime("applyGravityRipple",t),true);
-        if(state.pads.slotwhip&&(state.sliceMode==="off"||activeSources===1))applyGhostEcho(s,variedFxTime("applyGhostEcho",t)*2.3);
+        if(state.pads.uvjolt&&(state.sliceMode==="off"||auroraVisible))applyGravityRipple(s,variedFxTime("applyGravityRipple",t),true);
+        if(state.pads.slotwhip&&(state.sliceMode==="off"||activeSources===1||auroraVisible))applyGhostEcho(s,variedFxTime("applyGhostEcho",t)*2.3);
         if(state.pads.ripple)applyGravityRipple(s,variedFxTime("applyGravityRipple",t));
         if(state.pads.orbit)applyOrbitFold(s,variedFxTime("applyOrbitFold",t));
         if(state.pads.echo)applyGhostEcho(s,variedFxTime("applyGhostEcho",t));
@@ -4010,7 +4051,6 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         if(state.pads.holographicvortex)applyHolographicVortex(s,variedFxTime("applyHolographicVortex",t));
         if(state.pads.datamosaic)applyDataMosaic(s,variedFxTime("applyDataMosaic",t));
         endFxVariation(s,variation);
-        if(state.pads.eternalaurora)applyEternalAurora(s,variedFxTime("applyEternalAurora",t));
       }
       // Source-derived detail pass. Sample a tiny proxy rather than reading the
       // full canvas on each frame; the plan is seeded and stable between rolls.
@@ -4444,18 +4484,12 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           }
         }
 
-        if (state.pads.mirror) {
-          const h = Math.ceil(s / 2);
-          chromaCtx.clearRect(0, 0, s, s);
-          chromaCtx.drawImage(mainCanvas, 0, 0);
-          mainCtx.save(); mainCtx.translate(s, 0); mainCtx.scale(-1, 1); mainCtx.drawImage(chromaCanvas, 0, 0, h, h, 0, 0, h, h); mainCtx.restore();
-          mainCtx.save(); mainCtx.translate(0, s); mainCtx.scale(1, -1); mainCtx.drawImage(chromaCanvas, 0, 0, h, h, 0, 0, h, h); mainCtx.restore();
-          mainCtx.save(); mainCtx.translate(s, s); mainCtx.scale(-1, -1); mainCtx.drawImage(chromaCanvas, 0, 0, h, h, 0, 0, h, h); mainCtx.restore();
-        }
+        const activeSourceCount=remixSlots().length,auroraVisible=hasVisibleAurora(activeSourceCount);
+        if(state.pads.mirror&&!auroraVisible)applyMirrorEffect(s);
         mainCtx.restore();
-        applyRemixGrade(s);
-        if(state.enrichOn&&remixSlots().length)drawEnrichment(s);
-        applyLiveEffects(s,state.globalTime,remixSlots().length);
+        applyRemixGrade(s,undefined,undefined,auroraVisible&&state.pads.huesweep?0:effectiveHue());
+        if(state.enrichOn&&activeSourceCount)drawEnrichment(s);
+        applyLiveEffects(s,state.globalTime,activeSourceCount);
         renderScry(s);
         applyArtworkScale(s,effBg);
         renderTouchRipples(s);
@@ -5080,7 +5114,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         toggle("btn-latch","Latch Mode: "+(state.latchMode?"ON":"OFF"),state.latchMode,"gold-on");
         toggle("btn-mirror-shards","Mirror Shards: "+(state.mirrorShards?"ON":"OFF"),state.mirrorShards);
         toggle("btn-zoom-step","Zoom Aperture: "+(state.zoomAperture?"ON":"OFF"),state.zoomAperture);
-        syncGradeUI();syncEnrichUI();syncScryUI();
+        syncGradeUI();syncEnrichUI();syncScryUI();syncAuroraUI();
         const fields=[["slider-tempo","val-tempo",state.tempo,Number(state.tempo).toFixed(2)+"×"],
           ["slider-rot","val-rot",state.rotSpeed,Number(state.rotSpeed).toFixed(2)],
           ["slider-pulse","val-pulse",state.pulse,state.pulse+"%"],["fold-select","val-fold",state.kaleido,state.kaleido+"x"],
@@ -6380,9 +6414,9 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           state.enrichBlend="auto";
           const next=(state.enrichSeed+1+Math.floor(Math.random()*999999990))%999999990;
           state.enrichSeed=next;state.auroraRecipe=palette*12+variant;newFxVariationSeed();
-          // Single coordinated pass preserves the source; stacking several
-          // independently bright overlays was washing it out.
-          state.padLatched=normalizePads({eternalaurora:true,huesweep:true});
+          // Start with coordinated Aurora and Hue Sweep, retaining any
+          // additional effects deliberately latched by the user.
+          state.padLatched=normalizePads({...state.padLatched,eternalaurora:true,huesweep:true});
           state.pads={...state.padLatched};invalidateEnrichment();syncPadUI();
         }
         syncRollSettings();renderComposite();
@@ -6528,6 +6562,13 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       const lastPadTap = {};
       const activePointerByPad = {};
       let previousReverse = false;
+      function syncAuroraUI(){
+        byId("aurora-opacity").value=String(state.auroraOpacity);setText("aurora-opacity-val",state.auroraOpacity+"%");
+        byId("aurora-auto-rotate").checked=Boolean(state.auroraAutoRotate);
+      }
+      on("aurora-opacity","input",e=>{state.auroraOpacity=clamp(Number(e.target.value),0,100);syncAuroraUI();renderComposite();scheduleLoomSessionSave();});
+      on("aurora-opacity","change",()=>{scheduleLoomSessionSave();scheduleCompositionCapture();});
+      on("aurora-auto-rotate","change",e=>{state.auroraAutoRotate=e.target.checked;syncAuroraUI();renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();});
       function syncPadUI() {
         state.pads=normalizePads(state.pads);state.padLatched=normalizePads(state.padLatched);
         document.querySelectorAll("[data-pad]").forEach((p) => {
@@ -6536,7 +6577,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           p.classList.toggle("latched", Boolean(state.padLatched[k]));
           p.setAttribute("aria-pressed", String(Boolean(state.pads[k])));
         });
-        syncHueSweepUI();
+        syncHueSweepUI();syncAuroraUI();
         const lockedCount = Object.values(state.padLatched).filter(Boolean).length;
         const activeCount=Object.values(state.pads).filter(Boolean).length+Number(state.globalLumaKey)+Number(state.pingPong)+Number(state.scryMarks.length>0)+Number(rippleEnabled);byId("btn-unlock").hidden=!activeCount;byId("padsDetails").classList.toggle("has-active-effects",activeCount>0);
         setText("latch-label", activeCount ? `${activeCount} ACTIVE` : state.latchMode ? "LATCH ON" : "OFF");
@@ -6904,6 +6945,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           const rev = state.pads.reverse ? -3.0 : 1.0;
           const tDt = dt * state.tempo;
           state.globalTime += tDt * rev;
+          advanceAuroraRotation(tDt*rev);
           state.rotation += (rev < 0 ? -2.4 : state.rotSpeed) * tDt;
           state.slots.forEach((s) => {
             if (!s.enabled&&!isOriginalPreviewSlot(s)) return;
@@ -7088,6 +7130,9 @@ function makeCompositionShelf(opts){
     if(!settings.enrichOn){for(const k of ["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichMotion","enrichBlend","enrichAware","enrichSeed"])delete settings[k];}else{if(!Number.isFinite(settings.enrichMotion))settings.enrichMotion=45;if(!settings.enrichBlend)settings.enrichBlend="auto";}
     if(!Number.isInteger(settings.auroraRecipe)||settings.auroraRecipe<0||!settings.padLatched?.eternalaurora)delete settings.auroraRecipe;
     if(!settings.fxVariationSeed||!Object.values(settings.padLatched||{}).some(Boolean))delete settings.fxVariationSeed;
+    if(!settings.padLatched?.eternalaurora||settings.auroraOpacity===100||!Number.isFinite(settings.auroraOpacity))delete settings.auroraOpacity;
+    if(!settings.padLatched?.eternalaurora||settings.auroraAutoRotate!==true)delete settings.auroraAutoRotate;
+    delete settings.auroraRotation;
     for(const k of ["globalTime","rotation","rollHistory","tab","creatorExpanded","pinned","playing","cutLines","swapTarget"])delete settings[k];
     const slots=[];
     for(const slot of payload.slots)slots.push([slot.enabled!==false,await favoriteMediaHash(slot.file)]);while(slots.length<12)slots.push([true,null]);
@@ -7479,9 +7524,9 @@ function makeCompositionShelf(opts){
       let compositionCaptureTimer=0;
       function scheduleCompositionCapture(){if(document.body.classList.contains('exhibition-mode'))return;byId('favorite-current').textContent='☆ Favorite';byId('favorite-current').setAttribute('aria-label','Favorite current design');const quick=byId('preview-favorite');quick.textContent='☆ Favorite';quick.setAttribute('aria-label','Favorite current design');quick.title='Favorite current design';clearTimeout(compositionCaptureTimer);compositionCaptureTimer=setTimeout(()=>compositionShelf.capture(),350);}
       // Capture manual visual adjustments as undoable user gestures, not animation frames.
-      const manualInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#slider-scale-x,#slider-scale-y,#enrich-style,#enrich-blend,#enrich-complexity,#enrich-depth,#enrich-motion";
+      const manualInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#slider-scale-x,#slider-scale-y,#enrich-style,#enrich-blend,#enrich-complexity,#enrich-depth,#enrich-motion,#aurora-opacity,#aurora-auto-rotate";
       const manualButtons="#reset-scale,#scry-clear,[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong,#reset-grade,#btn-latch,#btn-unlock,#hue-sweep-check,#btn-enrich,#btn-enrich-remove,#enrich-aware,#slot-grid .source-thumb";
-      const manualKeys=[...Object.keys(ENRICH_DEFAULTS),...Object.keys(SCRY_DEFAULTS),"sourcePreview","globalBlend","canvasBase","bgShade","contrast","colorIntensity","hueShift","globalLumaKey","sliceMode","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture","sliceSeed","rotSpeed","tempo","kaleido","pulse","pingPong","gutterColor","latchMode","padLatched"];
+      const manualKeys=[...Object.keys(ENRICH_DEFAULTS).filter(k=>k!=="auroraRotation"),...Object.keys(SCRY_DEFAULTS),"sourcePreview","globalBlend","canvasBase","bgShade","contrast","colorIntensity","hueShift","globalLumaKey","sliceMode","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture","sliceSeed","rotSpeed","tempo","kaleido","pulse","pingPong","gutterColor","latchMode","padLatched"];
       function manualSnapshot(){const v={manualEdit:true,sourceEnabled:state.slots.map(s=>s.enabled)};for(const k of manualKeys)v[k]=JSON.parse(JSON.stringify(state[k]??null));return v;}
       let manualPending=null;function startManual(e){if(!mediaAvailable()||sessionRestoring||!e.target.matches(manualInputs))return;if(!manualPending||manualPending.target!==e.target)manualPending={target:e.target,snapshot:manualSnapshot(),history:state.rollHistory.at(-1)};}
       function finishManual(e){if(!manualPending||manualPending.target!==e.target)return;const pending=manualPending;manualPending=null;setTimeout(()=>{if(state.rollHistory.at(-1)===pending.history&&JSON.stringify(manualSnapshot())!==JSON.stringify(pending.snapshot))pushRollHistory(pending.snapshot);},0);}
