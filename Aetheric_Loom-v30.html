@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Aetheric Loom — David A Senecal</title>
-  <meta name="loom-release" content="92" />
+  <meta name="loom-release" content="93" />
   <style>
     :root {
       --bg-root: #070b14;
@@ -1791,10 +1791,11 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
         <details class="glass-group compact-disclosure" data-loom-task="enrich" id="enrichDetails" hidden open>
 <summary><span>Enrichment Options</span><span class="card-meta mono" id="enrich-status">OFF</span></summary>
 <div class="details-body enrich-controls">
-<label class="enrich-style-row" for="enrich-style">Detail style<select id="enrich-style"><option value="mixed">Mixed</option><option value="recursive">Recursive Geometry</option><option value="filigree">Filigree</option><option value="chromatic">Chromatic Echoes</option><option value="fracture">Microfractures</option><option value="interference">Interference Patterns</option><option value="etched">Etched Detail</option><option value="nested">Nested Reflections</option><option value="tracery">Luminous Tracery</option><option value="depth">Optical Depth</option></select></label>
+<label class="enrich-style-row" for="enrich-style">Detail style<select id="enrich-style"><option value="mixed">Mixed</option><option value="recursive">Recursive Geometry</option><option value="filigree">Filigree</option><option value="chromatic">Chromatic Echoes</option><option value="fracture">Microfractures</option><option value="interference">Interference Patterns</option><option value="etched">Etched Detail</option><option value="nested">Nested Reflections</option><option value="tracery">Luminous Tracery</option><option value="depth">Optical Depth</option><option value="grid">Fine Line Grid</option><option value="horizontal">Horizontal Lines</option><option value="vertical">Vertical Lines</option><option value="diagonal">Diagonal Lines</option><option value="cyber">Cybernetic Lattice</option><option value="alien">Alien Circuitry</option><option value="neon">Neon Dystopia</option></select></label>
 <div class="slider-grid">
 <div class="slider-box"><div class="slider-top"><label for="enrich-complexity">Complexity</label><span id="enrich-complexity-val" class="mono">65%</span></div><input type="range" id="enrich-complexity" min="0" max="100" value="65"></div>
 <div class="slider-box"><div class="slider-top"><label for="enrich-depth">Visual depth</label><span id="enrich-depth-val" class="mono">50%</span></div><input type="range" id="enrich-depth" min="0" max="100" value="50"></div></div>
+<div class="slider-box"><div class="slider-top"><label for="enrich-motion">Detail Motion</label><span id="enrich-motion-val" class="mono">45%</span></div><input type="range" id="enrich-motion" min="0" max="100" value="45"></div>
 <label class="enrich-check"><input id="enrich-aware" type="checkbox" checked> Content-aware enrichment</label>
 <button id="btn-enrich-remove" class="btn-act" type="button" disabled>Remove Enrichment</button>
 </div></details>
@@ -2134,15 +2135,15 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
 
       const ROLL_LOCK_KEY = "aetheric_loom_roll_locks_v1";
       const SLICE_MAPS=["cycle","mosaic","clusters","wave"];
-      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity","hueShift"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","gutterColor","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo"], enrichment:["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichAware","enrichSeed"] };
+      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity","hueShift"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","gutterColor","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo"], enrichment:["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichMotion","enrichAware","enrichSeed"] };
       function loadRollLocks() {
         let saved = {};
         try { saved = JSON.parse(localStorage.getItem(ROLL_LOCK_KEY) || "{}") || {}; } catch (_) {}
         return Object.fromEntries(Object.keys(ROLL_GROUPS).map(key => [key, saved[key] === true]));
       }
-      const ENRICH_STYLES=["mixed","recursive","filigree","chromatic","fracture","interference","etched","nested","tracery","depth"];
-      const ENRICH_DEFAULTS={enrichOn:false,enrichStyle:"mixed",enrichComplexity:65,enrichDepth:50,enrichAware:true,enrichSeed:137};
-      function cleanEnrichment(p={}){return {enrichOn:p.enrichOn===true,enrichStyle:ENRICH_STYLES.includes(p.enrichStyle)?p.enrichStyle:"mixed",enrichComplexity:Number.isFinite(p.enrichComplexity)?clamp(p.enrichComplexity,0,100):65,enrichDepth:Number.isFinite(p.enrichDepth)?clamp(p.enrichDepth,0,100):50,enrichAware:p.enrichAware!==false,enrichSeed:Number.isFinite(p.enrichSeed)?Math.floor(clamp(p.enrichSeed,0,1e9)):137};}
+      const ENRICH_STYLES=["mixed","recursive","filigree","chromatic","fracture","interference","etched","nested","tracery","depth","grid","horizontal","vertical","diagonal","cyber","alien","neon"];
+      const ENRICH_DEFAULTS={enrichOn:false,enrichStyle:"mixed",enrichComplexity:65,enrichDepth:50,enrichMotion:45,enrichAware:true,enrichSeed:137};
+      function cleanEnrichment(p={}){return {enrichOn:p.enrichOn===true,enrichStyle:ENRICH_STYLES.includes(p.enrichStyle)?p.enrichStyle:"mixed",enrichComplexity:Number.isFinite(p.enrichComplexity)?clamp(p.enrichComplexity,0,100):65,enrichDepth:Number.isFinite(p.enrichDepth)?clamp(p.enrichDepth,0,100):50,enrichMotion:Number.isFinite(p.enrichMotion)?clamp(p.enrichMotion,0,100):45,enrichAware:p.enrichAware!==false,enrichSeed:Number.isFinite(p.enrichSeed)?Math.floor(clamp(p.enrichSeed,0,1e9)):137};}
       const PAD_KEYS=["aurora","mirror","uvjolt","slotwhip","chromatic","reverse","prism","huesweep","negative","ripple","echo","orbit","lens","silk","halo","tunnel","crystal","moire","solar","chiral","inkwash","rift","eclipse","vitrail","compass","horizon","stardust","alchemy","mobius"];
       const normalizePads=(p={})=>Object.fromEntries(PAD_KEYS.map(k=>[k,Boolean(p?.[k])]));
       const state = {
@@ -3431,14 +3432,14 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
         const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
         const amount=state.enrichComplexity/100,depth=state.enrichDepth/100,grid=Math.round(4+amount*(mobileBudget?7:10));
         const step=s/grid,plan=[],focusX=.3+rand()*.4,focusY=.3+rand()*.4;
-        const palette=["recursive","filigree","chromatic","fracture","interference","etched","nested","tracery","depth"];
+        const palette=ENRICH_STYLES.slice(1);
         const mixed=[palette[Math.floor(rand()*palette.length)],"recursive",palette[Math.floor(rand()*palette.length)]];
         for(let row=0;row<grid;row++)for(let col=0;col<grid;col++){
           const u=(col+.5)/grid,v=(row+.5)/grid,x=u*47,y=v*47;
           const dx=lumAt(x+2,y)-lumAt(x-2,y),dy=lumAt(x,y+2)-lumAt(x,y-2);
           const local=sample(x,y),brightness=lumAt(x,y),edge=Math.min(1,Math.hypot(dx,dy)/95);
           const focus=Math.max(0,1-Math.hypot(u-focusX,v-focusY)*1.45);
-          const density=state.enrichAware?(.38+.28*focus+.17*(1-edge)):.62;
+          const density=state.enrichAware?(.48+.32*focus):.62;
           if(rand()>density+amount*.32)continue;
           const size=step*(.40+rand()*.46)*(1+focus*.24);
           const angle=state.enrichAware&&edge>.09?Math.atan2(dy,dx)+Math.PI/2:Math.floor(rand()*8)*Math.PI/4;
@@ -3455,7 +3456,8 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
         const amount=state.enrichComplexity/100,depth=state.enrichDepth/100;
         if(amount===0)return;
         const plan=makeEnrichPlan(s);if(!plan.length)return;
-        const c=mainCtx,t=state.globalTime;
+        const c=mainCtx,t=state.globalTime,motion=state.enrichMotion/100;
+        const lined=["grid","horizontal","vertical","diagonal"];
         const needCopy=plan.some(p=>p.mode==="nested"||p.mode==="depth"||p.mode==="chromatic");
         if(needCopy){
           if(!enrichCopy)enrichCopy=document.createElement("canvas");
@@ -3468,14 +3470,59 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
         const line=(x1,y1,x2,y2)=>{c.moveTo(x1,y1);c.lineTo(x2,y2);};
         const width=Math.max(.55,s/950);
         c.save();c.globalCompositeOperation="source-over";c.lineCap="round";c.lineJoin="round";
+        if(lined.includes(state.enrichStyle)){
+          // Full-view drafting lines; translate continuously by one period.
+          // Preserve horizontal/vertical/diagonal direction even in motion.
+          const spacing=s/(18+Math.round(amount*(mobileBudget?74:108))),families=state.enrichStyle==="grid"?[0,Math.PI/2]:state.enrichStyle==="horizontal"?[0]:state.enrichStyle==="vertical"?[Math.PI/2]:[Math.PI/4];
+          const center=Math.floor(plan.length/2),reach=s*1.5;
+          for(let f=0;f<families.length;f++){
+            c.save();c.translate(s/2,s/2);c.rotate(families[f]);c.lineWidth=Math.max(.38,s/1300)*(.7+depth*.7);
+            const offset=((t*motion*spacing*.85*(f%2?-1:1))%spacing+spacing)%spacing;
+            const tw=Math.max(1,Math.ceil(reach/spacing));
+            for(let j=-tw;j<=tw;j++){const yy=j*spacing+offset,p=plan[((j+tw)*7+center+f*3)%plan.length];
+              c.strokeStyle=rgb(p.accent);c.globalAlpha=(.22+.42*depth)*amount*(j%5===0?1.15:.75);
+              c.beginPath();line(-reach,yy,reach,yy);c.stroke();
+            }c.restore();
+          }c.restore();return;
+        }
         for(const p of plan){
-          const r=p.size*.65,n=Math.round(3+amount*6),a=p.alpha*amount;
-          c.save();c.translate(p.x,p.y);c.rotate(p.angle);c.strokeStyle=rgb(p.accent);c.fillStyle=rgb(p.accent);c.lineWidth=width;c.globalAlpha=a;
+          const wave=Math.sin(t*(.48+motion*.68)+p.phase),orbit=Math.cos(t*(.38+motion*.54)+p.phase);
+          const r=p.size*.65*(1+wave*.19*motion),n=Math.round(3+amount*6),a=p.alpha*amount*(1+.14*wave*motion);
+          const directional=lined.includes(p.mode),heading=p.mode==="vertical"?Math.PI/2:p.mode==="diagonal"?Math.PI/4:0;
+          c.save();c.translate(p.x+orbit*p.size*.13*motion,p.y+wave*p.size*.13*motion);c.rotate(directional?heading:p.angle+wave*.28*motion);c.strokeStyle=rgb(p.accent);c.fillStyle=rgb(p.accent);c.lineWidth=width;c.globalAlpha=a;
           // Keep the fine marks contained in local regions so a design retains
           // negative space and a clear hierarchy of large and small forms.
-          if(p.mode==="recursive"){
+          if(directional){
+            c.save();polygon(r,4,Math.PI/4);c.clip();const gap=r/(n+1),offset=gap*wave*motion;c.beginPath();
+            for(let j=-n-1;j<=n+1;j++){const yy=j*gap+offset;line(-r,yy,r,yy);if(p.mode==="grid")line(yy,-r,yy,r);}
+            c.stroke();c.restore();
+          }else if(p.mode==="cyber"||p.mode==="alien"||p.mode==="neon"){
+            // Original technical marks, sampled from the composition; keep dark/
+            // luminous pairs so the treatment reads against both ink and paper.
+            const hues=[[55,235,218],[244,70,173],[181,235,83],[255,170,70]],h=hues[Math.floor(p.variant*hues.length)];
+            const neon=h.map((n,i)=>Math.round(n*.76+p.shifted[i]*.24));
+            const beat=.55+.45*Math.sin(t*(.75+motion)*motion+p.phase);
+            c.globalAlpha=a*.7;c.strokeStyle=rgb(p.dark);c.lineWidth=width*2;
+            polygon(r, p.mode==="alien"?6:4,Math.PI/4);c.stroke();
+            c.strokeStyle=rgb(neon);c.lineWidth=width*(.7+depth*.65);c.globalAlpha=Math.min(.95,a*(1.25+beat*.55));
+            if(p.mode==="cyber"){
+              const gap=r/(n+1);c.save();polygon(r*.94,4,Math.PI/4);c.clip();c.beginPath();
+              for(let j=-n;j<=n;j++){const y=j*gap;line(-r,y,r,y);line(y,-r,y,r);}
+              c.stroke();c.restore();
+              c.beginPath();c.moveTo(-r*.71,-r*.22);c.lineTo(-r*.15,-r*.22);c.lineTo(r*.08,r*.03);c.lineTo(r*.71,r*.03);c.stroke();
+              c.fillStyle=rgb(neon);c.fillRect(r*.55,r*.03-width*1.5,width*3,width*3);
+            }else if(p.mode==="alien"){
+              for(let j=0;j<4;j++){polygon(r*(.86-j*.16),6,p.phase+j*.18+wave*.12*motion);c.stroke();}
+              c.beginPath();for(let j=0;j<6;j++){const q=j*Math.PI/3+p.phase;line(Math.cos(q)*r*.25,Math.sin(q)*r*.25,Math.cos(q)*r*.85,Math.sin(q)*r*.85);}c.stroke();
+              c.fillStyle=rgb(neon);c.beginPath();c.arc(Math.cos(t*motion+p.phase)*r*.44,Math.sin(t*motion+p.phase)*r*.44,width*2,0,Math.PI*2);c.fill();
+            }else{
+              c.rotate(Math.PI/4);const gap=r/(n+1),offset=gap*wave*motion;
+              c.save();polygon(r*.95,4,0);c.clip();c.beginPath();for(let j=-n;j<=n;j++){const y=j*gap+offset;line(-r,y,r,y+r*.22);}c.stroke();c.restore();
+              c.strokeStyle=rgb(hues[(Math.floor(p.variant*hues.length)+1)%hues.length]);c.globalAlpha=a*.9;c.beginPath();line(-r*.75,-r*.75,r*.75,r*.75);line(-r*.75,r*.75,r*.75,-r*.75);c.stroke();
+            }
+          }else if(p.mode==="recursive"){
             const sides=p.variant>.56?3:4;
-            for(let j=0;j<n;j++){polygon(r*(1-j/(n+1)),sides,Math.PI/4+j*.045);c.stroke();}
+            for(let j=0;j<n;j++){polygon(r*(1-j/(n+1)),sides,Math.PI/4+j*(.045+wave*.035*motion));c.stroke();}
             c.beginPath();line(-r,0,r,0);line(0,-r,0,r);c.stroke();
             c.globalAlpha=a*.8;c.beginPath();c.arc(0,0,width*1.6,0,Math.PI*2);c.fill();
           }else if(p.mode==="filigree"){
@@ -3489,7 +3536,7 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
             c.stroke();c.globalAlpha=a*.6;polygon(r*.75,3,p.phase);c.stroke();
           }else if(p.mode==="interference"){
             polygon(r,4,Math.PI/4);c.clip();c.beginPath();
-            for(let j=-n;j<=n;j++){const y=j*r/n;c.moveTo(-r,y);c.bezierCurveTo(-r*.35,y+r*.42*Math.sin(p.phase),r*.35,y-r*.42,r,y);}
+            for(let j=-n;j<=n;j++){const y=j*r/n;c.moveTo(-r,y);c.bezierCurveTo(-r*.35,y+r*.42*Math.sin(p.phase+t*motion*.8),r*.35,y-r*.42,r,y);}
             c.stroke();c.rotate(Math.PI/3);c.globalAlpha=a*.62;c.strokeStyle=rgb(p.shifted);c.beginPath();
             for(let j=-n;j<=n;j++){const y=j*r/n;c.moveTo(-r,y);c.quadraticCurveTo(0,y+r*.32,r,y);}
             c.stroke();
@@ -3498,13 +3545,13 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
             for(let j=-n;j<=n;j++){const y=j*r/n;line(-r,y,r,y+r*.5);}
             c.stroke();if(depth>.35){c.globalAlpha=a*.52;c.beginPath();for(let j=-n;j<=n;j++){const x=j*r/n;line(x,-r,x-r*.4,r);}c.stroke();}
           }else if(p.mode==="tracery"){
-            c.strokeStyle=rgb(p.light);c.globalAlpha=a*(.65+.35*Math.sin(t*.65+p.phase));c.lineWidth=width*(1+depth);
+            c.strokeStyle=rgb(p.light);c.globalAlpha=a*(.8+.2*Math.sin(t*.65*motion+p.phase));c.lineWidth=width*(1+depth);
             polygon(r*.95,4,Math.PI/4);c.stroke();polygon(r*.60,4,Math.PI/4);c.stroke();
             c.beginPath();line(-r*.66,0,r*.66,0);line(0,-r*.66,0,r*.66);c.stroke();
             c.fillStyle=rgb(p.light);c.beginPath();c.arc(0,0,width*(1.4+depth),0,Math.PI*2);c.fill();
           }else{
             const src=enrichCopy,npx=src.width,span=Math.min(npx,Math.max(10,r/s*npx*(p.mode==="nested"?3:2.1)));
-            const sx=clamp(p.u*npx-span/2,0,npx-span),sy=clamp(p.v*npx-span/2,0,npx-span);
+            const sx=clamp(p.u*npx-span/2+orbit*span*.16*motion,0,npx-span),sy=clamp(p.v*npx-span/2+wave*span*.16*motion,0,npx-span);
             polygon(r,4,Math.PI/4);c.clip();
             if(p.mode==="chromatic"){
               c.globalAlpha=a*.8;c.drawImage(src,sx,sy,span,span,-r*.8-depth*r*.19,-r*.8,r*1.6,r*1.6);
@@ -3523,7 +3570,7 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
         c.restore();
       }
       function syncEnrichUI(){
-        byId("enrich-style").value=state.enrichStyle;byId("enrich-complexity").value=state.enrichComplexity;byId("enrich-depth").value=state.enrichDepth;
+        byId("enrich-style").value=state.enrichStyle;byId("enrich-complexity").value=state.enrichComplexity;byId("enrich-depth").value=state.enrichDepth;byId("enrich-motion").value=state.enrichMotion;setText("enrich-motion-val",state.enrichMotion+"%");
         byId("enrich-aware").checked=state.enrichAware;setText("enrich-complexity-val",state.enrichComplexity+"%");setText("enrich-depth-val",state.enrichDepth+"%");
         byId("btn-enrich-remove").disabled=!state.enrichOn;setText("enrich-status",state.enrichOn?"ON":"OFF");
         byId("btn-enrich").textContent=state.enrichOn?"✧ Re-Enrich Design":"✧ Enrich Design";
@@ -3534,6 +3581,7 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
       on("enrich-style","change",e=>{state.enrichStyle=e.target.value;state.enrichOn=true;applyEnrichChange();});
       on("enrich-complexity","input",e=>{state.enrichComplexity=Number(e.target.value);state.enrichOn=true;applyEnrichChange();});
       on("enrich-depth","input",e=>{state.enrichDepth=Number(e.target.value);state.enrichOn=true;applyEnrichChange();});
+      on("enrich-motion","input",e=>{state.enrichMotion=Number(e.target.value);state.enrichOn=true;applyEnrichChange();});
       on("enrich-aware","change",e=>{state.enrichAware=e.target.checked;applyEnrichChange();});
 
       function renderComposite() {
@@ -5187,7 +5235,7 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
         const intensity=requestedLevel===4?(guided&&Math.random()<.52?3:2):requestedLevel;
         // Even a Subtle roll must visibly change the slice if it is unlocked.
         // Other unlocked groups remain eligible for Subtle when slices are locked.
-        if(intensity===1)groups=[groups.includes("slice")?"slice":groups[Math.floor(Math.random()*groups.length)]];
+        if(intensity===1){const unlocked=groups;const primary=unlocked.includes("slice")?"slice":unlocked[Math.floor(Math.random()*unlocked.length)];groups=[...new Set([primary,...(unlocked.includes("enrichment")?["enrichment"]:[])])];}
         const originalMode=state.sliceMode;
         compositionShelf.capture();
         const snapshot = {sourcePreview:[...(state.sourcePreview||[])]};
@@ -5274,11 +5322,11 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
           const favored=favoriteTrait(inspired,"enrichStyle",v=>ENRICH_STYLES.includes(v));
           const preferredOn=guided?favoriteTrait(inspired,"enrichOn",v=>typeof v==="boolean"):undefined;
           const quietChance=architectural?.25:.07;
-          state.enrichOn=preferredOn===true||Math.random()>(profile.density<.06?quietChance*.25:quietChance);
-          state.enrichStyle=favored&&Math.random()<.75?favored:weightedChoice(ENRICH_STYLES,k=>k==="mixed"?4:1);
+          state.enrichOn=state.enrichOn||preferredOn===true||Math.random()>(profile.density<.06?quietChance*.25:quietChance);
+          const candidates=ENRICH_STYLES.filter(k=>k!==state.enrichStyle);state.enrichStyle=favored&&candidates.includes(favored)&&Math.random()<.75?favored:weightedChoice(candidates,k=>k==="mixed"?3:1);
           state.enrichComplexity=inspiredNumber(inspired,"enrichComplexity",intensity===1?40:architectural?48:Math.round(57+Math.random()*35),0,100,12);
           state.enrichDepth=inspiredNumber(inspired,"enrichDepth",architectural?35:Math.round(40+Math.random()*45),0,100,12);
-          state.enrichAware=true;state.enrichSeed=Math.floor(Math.random()*1e9);
+          state.enrichMotion=inspiredNumber(inspired,"enrichMotion",intensity===1?35:architectural?45:Math.round(50+Math.random()*40),15,100,15);state.enrichAware=true;state.enrichSeed=(state.enrichSeed+1+Math.floor(Math.random()*999999999))%1e9;
         }
         if(guided)applyInspiredTraits(inspired,groups,profile,sources);
         // A still-image mix with all three animated offsets at zero can look
@@ -5883,14 +5931,25 @@ function makeCompositionShelf(opts){
     }
     return {...value,slots};
   }
+  // WebKit may reject Blob.arrayBuffer() for a file restored from IndexedDB.
+  // FileReader is an independent, supported fallback for the same bytes.
+  async function favoriteBlobBytes(blob){
+    try{if(typeof blob.arrayBuffer==="function")return await blob.arrayBuffer();}catch(_){}
+    return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||Error("Could not read source media"));reader.onabort=()=>reject(Error("Media read interrupted"));reader.readAsArrayBuffer(blob);});
+  }
+  async function favoriteChunkDigest(bytes){
+    if(globalThis.crypto?.subtle){const hash=await crypto.subtle.digest("SHA-256",bytes);return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");}
+    // Only for browsers without Web Crypto. Two independent 32-bit accumulators.
+    let a=2166136261,b=0x9e3779b9;for(const v of new Uint8Array(bytes)){a=Math.imul(a^v,16777619);b=Math.imul(b^v,2246822519);}
+    return "local-"+(a>>>0).toString(16).padStart(8,"0")+(b>>>0).toString(16).padStart(8,"0");
+  }
   // Content-address source files. Hash bounded chunks so even large video clips do
   // not need to be allocated in memory all at once. Include file metadata.
   function sourceKey(file){
     if(!mediaKeys.has(file))mediaKeys.set(file,(async()=>{
       const hashes=[];
       for(let offset=0;offset<file.size;offset+=1048576){
-        const hash=await crypto.subtle.digest('SHA-256',await file.slice(offset,offset+1048576).arrayBuffer());
-        hashes.push(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join(''));
+        hashes.push(await favoriteChunkDigest(await favoriteBlobBytes(file.slice(offset,offset+1048576))));
       }
       const meta=JSON.stringify([file.name||'',file.type,file.size,file.lastModified||0,hashes]);
       const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(meta));
@@ -5903,14 +5962,13 @@ function makeCompositionShelf(opts){
     const slots=[];
     for(const slot of payload.slots){
       if(!(slot.file instanceof Blob)){slots.push(slot);continue;}
-      const mediaRef=await sourceKey(slot.file);media.set(mediaRef,slot.file);
-      slots.push({...slot,file:null,mediaRef});
+      try{const mediaRef=await sourceKey(slot.file);media.set(mediaRef,slot.file);slots.push({...slot,file:null,mediaRef});}catch(err){console.warn("Loom media hashing failed; retaining embedded file",err?.name);slots.push(slot);}
     }
     return {...payload,slots};
   }
   // All card changes and their shared media references commit atomically. Old
   // payloads containing embedded files remain readable without any migration.
-  async function writeRecords(items,remove=[],recentOnly=false,preserveCard=false){
+  async function writeRecords(items,remove=[],recentOnly=false,preserveCard=false,skipSweep=false){
     const media=new Map(),packed=[];
     for(const item of items)packed.push({card:item.card,payload:item.payload===undefined?undefined:await pack(item.payload,media)});
     const db=await open();return new Promise((resolve,reject)=>{
@@ -5932,14 +5990,14 @@ function makeCompositionShelf(opts){
           // Scan card payloads one at a time, never loading every native
           // media blob into a JS array. Sweep only after actual removal or
           // migration, and retain all references even if a card is damaged.
-          if(remove.length||preserveCard||!items.length){
+          if(!skipSweep&&(remove.length||preserveCard||!items.length)){
             const used=new Set(),cardIds=new Set(cards.map(c=>c.id));
             for(const id of remove)if(!recentOnly||live.get(id)?.favorite===false)cardIds.delete(id);
             for(const item of packed)if(!preserveCard||live.has(item.card.id))cardIds.add(item.card.id);
             const ids=[...cardIds];let i=0,valid=true;
             const next=()=>{
               if(i>=ids.length){if(valid)for(const key of existing)if(String(key).startsWith(mediaPrefix)&&!used.has(key))ps.delete(key);return;}
-              const req=ps.get(ids[i++]);req.onsuccess=()=>{const p=req.result;if(!p||!Array.isArray(p.slots))valid=false;else for(const slot of p.slots)if(slot.mediaRef)used.add(slot.mediaRef);next();};
+              const req=ps.get(ids[i++]);req.onsuccess=()=>{const p=req.result;if(!p||!Array.isArray(p.slots))valid=false;else for(const slot of p.slots)if(slot.mediaRef)used.add(slot.mediaRef);next();};req.onerror=e=>{e.preventDefault();e.stopPropagation();valid=false;next();};
             };next();
           }
         }catch(e){failure=e;tx.abort();}
@@ -5947,7 +6005,7 @@ function makeCompositionShelf(opts){
       cardsReq.onsuccess=()=>{cards=cardsReq.result;apply();};keysReq.onsuccess=()=>{keys=keysReq.result;apply();};
     });
   }
-  function write(card,payload,remove=[]){return writeRecords(card?[{card,payload}]:[],remove,true);}
+  function write(card,payload,remove=[],skipSweep=false){return writeRecords(card?[{card,payload}]:[],remove,true,false,skipSweep);}
   let compacted=false;
   async function compactEmbedded(cards){
     if(compacted||!globalThis.crypto?.subtle)return;
@@ -5960,7 +6018,7 @@ function makeCompositionShelf(opts){
     }
   }
   const quotaError=e=>e?.name==='QuotaExceededError'||/quota|storage full|disk full|not enough space/i.test(e?.message||'');
-  function enqueue(task,explicit=false){const p=queue.then(task);queue=p.catch(e=>{if(explicit||!failed){opts.notify(quotaError(e)?'Device/browser storage is full, not the 24-favorite limit. Existing favorites were not removed. Back them up before freeing storage.':'Could not save or restore the composition. Existing favorites were not removed. Try again.');failed=true;}});return p.catch(()=>false);}
+  function enqueue(task,explicit=false){const p=queue.then(task);queue=p.catch(e=>{console.warn("Loom composition operation failed",e?.name,e?.message);if(explicit||!failed){opts.notify(quotaError(e)?'Device/browser storage is full, not the 24-favorite limit. Existing favorites were not removed. Back them up before freeing storage.':'Could not save or restore the composition. Existing favorites were not removed. Try again.');failed=true;}});return p.catch(()=>false);}
   function thumbnail(canvas){const out=document.createElement('canvas');const scale=Math.min(1,200/Math.max(canvas.width,canvas.height));out.width=Math.max(1,Math.round(canvas.width*scale));out.height=Math.max(1,Math.round(canvas.height*scale));out.getContext('2d').drawImage(canvas,0,0,out.width,out.height);return out.toDataURL('image/jpeg',.83);}
   let pendingRecent=false,pendingFavorite=false;
   // Favorite identity is based on saved design settings, not thumbnail pixels or playback time.
@@ -5975,13 +6033,12 @@ function makeCompositionShelf(opts){
   const favoriteMediaHashes=new WeakMap(),favoriteMediaRefs=new Map();
   async function favoriteMediaHash(file){
     if(!(file instanceof Blob))return null;
-    const ref=mediaKeys.has(file)?await mediaKeys.get(file):null;
+    const ref=mediaKeys.has(file)?await mediaKeys.get(file).catch(()=>null):null;
     if(ref&&favoriteMediaRefs.has(ref))return favoriteMediaRefs.get(ref);
     if(!favoriteMediaHashes.has(file))favoriteMediaHashes.set(file,(async()=>{
       const hashes=[];
       for(let offset=0;offset<file.size;offset+=1048576){
-        const digest=await crypto.subtle.digest('SHA-256',await file.slice(offset,offset+1048576).arrayBuffer());
-        hashes.push(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join(''));
+        hashes.push(await favoriteChunkDigest(await favoriteBlobBytes(file.slice(offset,offset+1048576))));
       }
       return favoriteDigest([file.size,file.type,hashes]);
     })().catch(e=>{favoriteMediaHashes.delete(file);throw e;}));
@@ -5991,7 +6048,7 @@ function makeCompositionShelf(opts){
   }
   async function favoriteSignature(payload){
     const settings={...payload.settings};
-    if(!settings.enrichOn){for(const k of ["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichAware","enrichSeed"])delete settings[k];}
+    if(!settings.enrichOn){for(const k of ["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichMotion","enrichAware","enrichSeed"])delete settings[k];}else if(!Number.isFinite(settings.enrichMotion))settings.enrichMotion=45;
     for(const k of ["globalTime","rotation","rollHistory","tab","creatorExpanded","pinned","playing","cutLines","swapTarget"])delete settings[k];
     const slots=[];
     for(const slot of payload.slots)slots.push([slot.enabled!==false,await favoriteMediaHash(slot.file)]);while(slots.length<12)slots.push([true,null]);
@@ -6007,8 +6064,15 @@ function makeCompositionShelf(opts){
     return signature;
   }
   async function duplicateFavorite(signature,cards,exceptId=null){
-    for(const card of cards)if(card.favorite&&card.id!==exceptId&&await savedFavoriteSignature(card)===signature)return true;
-    return false;
+    for(const card of cards){if(!card.favorite||card.id===exceptId)continue;try{if(await savedFavoriteSignature(card)===signature)return true;}catch(err){console.warn('Loom skipped unreadable older favorite during duplicate check',card.id,err?.name);}}return false;
+  }
+  async function rescueUnsavedFavorite(card,payload,err){
+    try{
+      setArchiveBusy(true);const blob=await buildBinaryArchive([card],new Map([[card.id,payload]]));presentBackup(blob,"unsaved-remix");
+      archiveStatus("This remix could not be stored. Tap Save Backup File to preserve it, then import it later.");
+      showFavorites=true;opts.openFavorites?.();opts.notify((quotaError(err)?"Storage full":"Storage error")+" · unsaved remix backup ready in Favorites");return false;
+    }catch(backupErr){console.warn("Loom rescue backup failed",backupErr?.name);opts.notify("Could not save this remix ("+(err?.name||"storage error")+"). Your existing favorites are intact.");return false;}
+    finally{setArchiveBusy(false);}
   }
   function capture(favorite=false){
     if(restoreBusy||archiveBusy||!opts.ready()||(!favorite&&pendingRecent)||(favorite&&pendingFavorite))return Promise.resolve(false);
@@ -6016,15 +6080,17 @@ function makeCompositionShelf(opts){
     if(favorite){pendingFavorite=true;opts.notify('Saving favorite…');}else pendingRecent=true;
     return enqueue(async()=>{
       const all=await read('cards');
-      const signature=await favoriteSignature(item.payload);
-      const already=await duplicateFavorite(signature,all);opts.favoriteStatus?.(already);
+      let signature=null;try{signature=await favoriteSignature(item.payload);}catch(err){console.warn("Loom current media fingerprint unavailable",err?.name);}
+      const already=signature!==null&&await duplicateFavorite(signature,all);opts.favoriteStatus?.(already);
       if(favorite&&already){opts.notify('Already in Favorites');return false;}
       if(favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Export All Favorites, then purge or remove some favorites.');return false;}
       const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),card={id,thumb:item.thumb,label:item.label,created:Date.now(),favorite};
       const drop=all.filter(c=>!c.favorite).sort((a,b)=>b.created-a.created).slice(favorite?12:11).map(c=>c.id);
       try{await write(card,item.payload,drop);}
       catch(e){
-        if(!favorite||!quotaError(e))throw e;
+        if(!favorite)throw e;
+        if(!quotaError(e)){try{await write(card,item.payload,drop,true);}catch(err){return rescueUnsavedFavorite(card,item.payload,err);}}
+        else{
         // Only discard oldest expendable Recent entries on a genuine quota
         // failure, never a protected favorite. Retry after each committed deletion.
         const recent=all.filter(c=>!c.favorite).sort((a,b)=>a.created-b.created);
@@ -6054,13 +6120,14 @@ function makeCompositionShelf(opts){
                 return false;
               }catch(_){throw err;}finally{setArchiveBusy(false);}
             }
-            throw err;
+            return rescueUnsavedFavorite(card,item.payload,err);
           }
+        }
         }
       }
       failed=false;
-      if(favorite){favoriteSignatures.set(card.id,{created:card.created,signature});opts.favoriteStatus?.(true);opts.notify('Saved to Favorites');showFavorites=true;}
-      await refresh();return true;
+      if(favorite){if(signature!==null)favoriteSignatures.set(card.id,{created:card.created,signature});opts.favoriteStatus?.(true);opts.notify('Saved to Favorites');showFavorites=true;}
+      try{await refresh();}catch(err){console.warn("Loom gallery refresh failed after save",err?.name);}return true;
     },favorite).finally(()=>{if(favorite)pendingFavorite=false;else pendingRecent=false;});
   }
   async function refresh(){
@@ -6174,7 +6241,7 @@ function makeCompositionShelf(opts){
       for(const slot of payload.slots){
         const {file,...rest}=slot;let archiveMedia=null;
         if(file instanceof Blob){
-          const key=globalThis.crypto?.subtle?await sourceKey(file):file;
+          const key=globalThis.crypto?.subtle?await sourceKey(file).catch(()=>file):file;
           if(!unique.has(key)){unique.set(key,parts.length);parts.push(file);manifest.media.push({name:file.name||'Source media',type:file.type,size:file.size,lastModified:file.lastModified||0});}
           archiveMedia=unique.get(key);
         }
@@ -6372,7 +6439,7 @@ function makeCompositionShelf(opts){
       let compositionCaptureTimer=0;
       function scheduleCompositionCapture(){if(document.body.classList.contains('exhibition-mode'))return;byId('favorite-current').textContent='☆ Favorite';byId('favorite-current').setAttribute('aria-label','Favorite current design');const quick=byId('preview-favorite');quick.textContent='☆ Favorite';quick.setAttribute('aria-label','Favorite current design');quick.title='Favorite current design';clearTimeout(compositionCaptureTimer);compositionCaptureTimer=setTimeout(()=>compositionShelf.capture(),350);}
       // Capture manual visual adjustments as undoable user gestures, not animation frames.
-      const manualInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#enrich-style,#enrich-complexity,#enrich-depth";
+      const manualInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#enrich-style,#enrich-complexity,#enrich-depth,#enrich-motion";
       const manualButtons="[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong,#reset-grade,#btn-latch,#btn-unlock,#hue-sweep-check,#btn-enrich,#btn-enrich-remove,#enrich-aware,#slot-grid .source-thumb";
       const manualKeys=[...Object.keys(ENRICH_DEFAULTS),"sourcePreview","globalBlend","canvasBase","bgShade","contrast","colorIntensity","hueShift","globalLumaKey","sliceMode","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture","sliceSeed","rotSpeed","tempo","kaleido","pulse","pingPong","gutterColor","latchMode","padLatched"];
       function manualSnapshot(){const v={manualEdit:true,sourceEnabled:state.slots.map(s=>s.enabled)};for(const k of manualKeys)v[k]=JSON.parse(JSON.stringify(state[k]??null));return v;}
@@ -6380,7 +6447,7 @@ function makeCompositionShelf(opts){
       function finishManual(e){if(!manualPending||manualPending.target!==e.target)return;const pending=manualPending;manualPending=null;setTimeout(()=>{if(state.rollHistory.at(-1)===pending.history&&JSON.stringify(manualSnapshot())!==JSON.stringify(pending.snapshot))pushRollHistory(pending.snapshot);},0);}
       document.addEventListener("pointerdown",startManual,true);document.addEventListener("focusin",startManual,true);document.addEventListener("keydown",startManual,true);document.addEventListener("change",finishManual,true);document.addEventListener("click",e=>{if(!mediaAvailable()||!e.target.closest(manualButtons))return;const snapshot=manualSnapshot(),last=state.rollHistory.at(-1);setTimeout(()=>{if(state.rollHistory.at(-1)===last&&JSON.stringify(manualSnapshot())!==JSON.stringify(snapshot))pushRollHistory(snapshot);},0);},true);
       // Direct visual edits resume the remix, but browsing, locks and playback do not.
-      const remixInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#enrich-style,#enrich-complexity,#enrich-depth";
+      const remixInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#enrich-style,#enrich-complexity,#enrich-depth,#enrich-motion";
       for(const event of ["input","change"])document.addEventListener(event,e=>{if(e.target.matches(remixInputs))exitOriginalPreview(false);},true);
       document.addEventListener("click",e=>{if(e.target.closest("[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong"))exitOriginalPreview(false);},true);
       document.addEventListener("pointerdown",e=>{if(e.target.closest("[data-pad]"))exitOriginalPreview(false);},true);
