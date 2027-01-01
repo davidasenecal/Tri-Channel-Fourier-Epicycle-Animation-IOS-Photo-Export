@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Aetheric Loom — David A Senecal</title>
-  <meta name="loom-release" content="102" />
+  <meta name="loom-release" content="103" />
   <style>
     :root {
       --bg-root: #070b14;
@@ -3589,101 +3589,194 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       // Eternal Aurora: an artwork-derived luminous field, not a stack of flat
       // overlays. Cached edge/ink masks recover fine geometry even on a nearly
       // monochrome sheet, and the moving field supplies depth between the lines.
+      // Cached vector-like polylines extracted from each individual source.
+      // Never composite multiple pixel masks: redraw paths at the final resolution.
       const auroraInkCache=new WeakMap();
-      let auroraMask=null,auroraTint=null,auroraMorph=null,auroraRefreshAt=-Infinity,auroraRefreshCursor=0;
+      let auroraRefreshAt=-Infinity,auroraRefreshCursor=0;
+      function auroraSimplify(points,w,tolerance){
+        if(points.length<3)return points;
+        const keep=new Uint8Array(points.length);keep[0]=keep[points.length-1]=1;
+        const stack=[0,points.length-1],limit=tolerance*tolerance;
+        while(stack.length){
+          const b=stack.pop(),a=stack.pop(),v=points[a],q=points[b],
+            x=v%w,y=Math.floor(v/w),dx=q%w-x,dy=Math.floor(q/w)-y,d=dx*dx+dy*dy;
+          let best=limit,which=-1;
+          for(let j=a+1;j<b;j++){
+            const u=points[j]%w-x,vv=Math.floor(points[j]/w)-y,
+              f=d?clamp((u*dx+vv*dy)/d,0,1):0,e=(u-f*dx)**2+(vv-f*dy)**2;
+            if(e>best){best=e;which=j;}
+          }
+          if(which>=0){keep[which]=1;stack.push(a,which,which,b);}
+        }
+        return points.filter((_,i)=>keep[i]);
+      }
+      function auroraTracePaths(d,w,h,sigil){
+        const n=w*h,light=new Float32Array(n),strength=new Float32Array(n),normal=new Uint8Array(n),mask=new Uint8Array(n),seen=new Uint8Array(n);
+        for(let i=0;i<n;i++){const k=i*4;light[i]=.213*d[k]+.715*d[k+1]+.072*d[k+2];}
+        const axes=[1,w,w+1,w-1];
+        // A symmetric ridge response finds the actual center of a thin ink line.
+        // Gradient contours are a fallback for wide strokes and photographic edges.
+        for(let y=3;y<h-3;y++)for(let x=3;x<w-3;x++){
+          const i=y*w+x,k=i*4;
+          if(d[k+3]<12||x<w*.025||x>w*.975||y<h*.025||y>h*.975||
+            (sigil&&x<w*.29&&y>h*.79))continue;
+          let best=0,dir=0,gBest=0,gDir=0;
+          for(let a=0;a<4;a++){
+            const o=axes[a],j1=(i-o)*4,j2=(i+o)*4;
+            let ridge=0,grad=Math.abs(light[i+o]-light[i-o])*.50;
+            for(let ch=0;ch<4;ch++){
+              const mid=ch===3?light[i]:d[k+ch],lo=ch===3?light[i-o]:d[j1+ch],hi=ch===3?light[i+o]:d[j2+ch];
+              const l=mid-lo,r=mid-hi;
+              if(l*r>0)ridge=Math.max(ridge,Math.min(Math.abs(l),Math.abs(r))*(ch===3?1:.75));
+              // Radius 2 catches the center of a slightly wider ink stroke.
+              const lo2=ch===3?light[i-2*o]:d[(i-2*o)*4+ch],hi2=ch===3?light[i+2*o]:d[(i+2*o)*4+ch];
+              const l2=mid-lo2,r2=mid-hi2;
+              if(l2*r2>0)ridge=Math.max(ridge,.68*Math.min(Math.abs(l2),Math.abs(r2)));
+              if(ch<3)grad=Math.max(grad,.38*Math.abs(hi-lo));
+            }
+            if(ridge>best){best=ridge;dir=a;}if(grad>gBest){gBest=grad;gDir=a;}
+          }
+          strength[i]=Math.max(best,gBest*.57)*d[k+3]/255;normal[i]=best>=gBest*.57?dir:gDir;
+        }
+        for(let y=3;y<h-3;y++)for(let x=3;x<w-3;x++){
+          const i=y*w+x,v=strength[i],o=axes[normal[i]];
+          if(v>=5.8&&v>=strength[i-o]&&v>strength[i+o])mask[i]=1;
+        }
+        const paths=[],limit=mobileBudget?360:520;
+        const offsets=[1,w+1,w,w-1,-1,-w-1,-w,-w+1];
+        function neighbors(i,onlyFree){
+          const list=[];
+          for(let a=0;a<8;a++){
+            const j=i+offsets[a];if(!mask[j]||(onlyFree&&seen[j]))continue;
+            // Avoid diagonal shortcuts across a connected orthogonal corner.
+            if(a%2&&((mask[i+offsets[(a+7)%8]]&&!seen[i+offsets[(a+7)%8]])||(mask[i+offsets[(a+1)%8]]&&!seen[i+offsets[(a+1)%8]])))continue;
+            list.push(j);
+          }
+          return list;
+        }
+        function walk(start){
+          const points=[];let current=start,prev=-1,total=0;
+          while(current>=0&&!seen[current]&&points.length<n){
+            seen[current]=1;points.push(current);total+=strength[current];
+            const candidates=neighbors(current,true);
+            let next=-1,score=-Infinity;
+            const cx=current%w,cy=Math.floor(current/w),dx=prev<0?0:cx-prev%w,dy=prev<0?0:cy-Math.floor(prev/w);
+            for(const j of candidates){
+              const vx=j%w-cx,vy=Math.floor(j/w)-cy,continuity=prev<0?0:(dx*vx+dy*vy)/(Math.hypot(dx,dy)*Math.hypot(vx,vy));
+              const q=continuity*2+Math.min(1,strength[j]/70);if(q>score){score=q;next=j;}
+            }
+            prev=current;current=next;
+          }
+          if(points.length<(sigil?5:7))return;
+          const simple=auroraSimplify(points,w,.65),p=[];
+          let length=0;
+          for(let j=0;j<simple.length;j++){
+            const x=simple[j]%w,y=Math.floor(simple[j]/w);
+            if(j){
+              const px=simple[j-1]%w,py=Math.floor(simple[j-1]/w),d=Math.hypot(x-px,y-py);
+              length+=d;
+              // Subdivide long straight lines so their deformation is smooth.
+              const count=Math.ceil(d/13);
+              for(let k=1;k<count;k++)p.push((px+(x-px)*k/count)/w,(py+(y-py)*k/count)/h);
+            }
+            p.push(x/w,y/h);
+          }
+          if(length<4.5||p.length<4)return;
+          paths.push({p:new Float32Array(p),score:Math.min(160,length)*Math.sqrt(Math.max(1,total/points.length)),length});
+        }
+        // Treat endpoints before closed loops, preserving long coherent contours.
+        for(let i=0;i<n;i++)if(mask[i]&&!seen[i]&&neighbors(i,false).length<=1)walk(i);
+        for(let i=0;i<n;i++)if(mask[i]&&!seen[i])walk(i);
+        paths.sort((a,b)=>b.score-a.score);
+        return paths.slice(0,limit);
+      }
       function auroraSourceInk(slot,now,allowRefresh){
         const src=slot.mediaType==="image"?slot.imageEl:slot.videoEl||slot.demoCanvas;
         if(!src)return null;
         const dw=src.videoWidth||src.naturalWidth||src.width,dh=src.videoHeight||src.naturalHeight||src.height;
         if(!dw||!dh)return null;
         const old=auroraInkCache.get(slot),revision=slot.mediaRevision||0,live=slot.mediaType==="video"||!slot.hasVideo;
-        if(old&&old.src===src&&old.revision===revision&&(!live||!allowRefresh||now-old.at<750))return old;
-        const n=mobileBudget?512:768,w=Math.max(1,Math.round(dw/Math.max(dw,dh)*n)),h=Math.max(1,Math.round(dh/Math.max(dw,dh)*n));
+        if(old&&old.src===src&&old.revision===revision&&(!live||!allowRefresh||now-old.at<550))return old;
+        const n=mobileBudget?(live?320:480):(live?480:640),w=Math.max(1,Math.round(dw/Math.max(dw,dh)*n)),h=Math.max(1,Math.round(dh/Math.max(dw,dh)*n));
         try{
-          const canvas=old?.canvas||document.createElement("canvas");canvas.width=w;canvas.height=h;
+          const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
           const c=canvas.getContext("2d",{willReadFrequently:true});c.drawImage(src,0,0,w,h);
-          const im=c.getImageData(0,0,w,h),d=im.data,out=c.createImageData(w,h),p=out.data;
-          const sigil=Boolean(slot.galleryId||/sigil-(favorite|core)/i.test(slot.name||"")),luma=new Float32Array(w*h);
-          for(let i=0;i<luma.length;i++){let k=i*4;luma[i]=.2126*d[k]+.7152*d[k+1]+.0722*d[k+2];}
-          // Thin contour extraction: retain local gradient peaks instead of
-          // filling broad foreground regions or stacking thick outlines.
-          const strengths=new Float32Array(w*h),directions=new Uint8Array(w*h);
-          for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
-            const i=y*w+x,k=i*4;
-            if(d[k+3]<9)continue;
-            let dx=luma[i+1]-luma[i-1],dy=luma[i+w]-luma[i-w];
-            for(let ch=0;ch<3;ch++){
-              const gx=.74*(d[k+4+ch]-d[k-4+ch]),gy=.74*(d[k+w*4+ch]-d[k-w*4+ch]);
-              if(Math.abs(gx)>Math.abs(dx))dx=gx;if(Math.abs(gy)>Math.abs(dy))dy=gy;
-            }
-            strengths[i]=Math.hypot(dx,dy);
-            const ax=Math.abs(dx),ay=Math.abs(dy);
-            directions[i]=ay<ax*.45?0:ax<ay*.45?1:dx*dy>=0?2:3;
-          }
-          for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
-            const i=y*w+x,k=i*4,edge=strengths[i],alpha=d[k+3]/255;
-            if(edge<3.8||alpha<.035)continue;
-            const offset=[1,w,w+1,w-1][directions[i]];
-            const peak=edge>=strengths[i-offset]&&edge>strengths[i+offset];
-            // Keep a narrow antialiased shoulder, but never a solid ink fill.
-            const shoulder=!peak&&edge>Math.max(strengths[i-offset],strengths[i+offset])*.78;
-            if(!peak&&!shoulder)continue;
-            const boundary=Math.min(1,x/(w*.045),(w-1-x)/(w*.045),y/(h*.045),(h-1-y)/(h*.045));
-            const annotation=sigil&&x<w*.29&&y>h*.77?.26:1;
-            const ink=Math.min(255,Math.max(0,(edge-3.8)*7.2))*(peak?1:.20);
-            p[k]=p[k+1]=p[k+2]=255;p[k+3]=ink*alpha*boundary*annotation;
-          }
-          c.putImageData(out,0,0);
-          const item={canvas,src,revision,at:now,w,h};auroraInkCache.set(slot,item);return item;
+          const data=c.getImageData(0,0,w,h).data,sigil=Boolean(slot.galleryId||/sigil-(favorite|core)/i.test(slot.name||""));
+          const paths=auroraTracePaths(data,w,h,sigil);
+          const item={src,revision,at:now,w,h,paths,previous:live&&old?.src===src?old.paths:null};auroraInkCache.set(slot,item);return item;
         }catch(_){return old?.src===src?old:null;}
       }
+      function auroraLayerDepths(count,t,seed){
+        // Sequential front-to-back carousel; adjacent layers crossfade smoothly.
+        if(count===1)return [{index:0,weight:1,depth:1}];
+        const focus=((t*.45+(seed%997)/997*count)%count+count)%count;
+        return Array.from({length:count},(_,index)=>{
+          const delta=((index-focus+count*.5)%count+count)%count-count*.5;
+          const weight=Math.exp(-.5*(delta/.53)**2);
+          return {index,weight,depth:.12+.88*weight};
+        }).sort((a,b)=>a.depth-b.depth);
+      }
       function drawAuroraSourceField(s,t,hues,seed,variant){
-        const slots=remixSlots(),now=performance.now(),n=Math.min(s,mobileBudget?512:720);
-        if(!auroraMask){auroraMask=document.createElement("canvas");auroraTint=document.createElement("canvas");auroraMorph=document.createElement("canvas");}
-        if(auroraMask.width!==n||auroraMask.height!==n){auroraMask.width=auroraMask.height=auroraTint.width=auroraTint.height=auroraMorph.width=auroraMorph.height=n;}
-        const m=auroraMask.getContext("2d"),a=auroraTint.getContext("2d");
-        m.clearRect(0,0,n,n);
-        const refresh=now-auroraRefreshAt>180;if(refresh){auroraRefreshAt=now;auroraRefreshCursor=(auroraRefreshCursor+1)%Math.max(1,slots.length);}
-        let coldBudget=slots.length>4?2:slots.length;
-        for(let i=0;i<slots.length;i++){
-          const cached=auroraInkCache.get(slots[i]);if(!cached||cached.revision!==(slots[i].mediaRevision||0)){if(coldBudget<=0)continue;coldBudget--;}
-          const item=auroraSourceInk(slots[i],now,refresh&&i===auroraRefreshCursor);if(!item)continue;
-          const phase=i*2.399+(seed%97)*.03+t*.16;
-          // Keep the primary source readable; additional sources orbit it
-          // instead of standing in exactly the same place.
-          const varied=state.auroraRecipe>=0,v=varied?mulberry32((seed+state.auroraRecipe*1789+i*731)>>>0):null;
-          const fit=Math.min(n/item.w,n/item.h)*(varied?.86+v()*.22:slots.length===1?.96:1.02),w=item.w*fit,h=item.h*fit;
-          m.save();m.translate(n*(.5+Math.sin(phase*.83)*(i?.11:.035)),n*(.5+Math.cos(phase*.69)*(i?.10:.028)));
-          m.rotate((i?phase*.28:0)+Math.sin(t*.32+i)*.26+(varied?(v()-.5)*.85:0));
-          m.transform(1,.12*Math.sin(t*.33+i),.16*Math.cos(t*.26-i),1,0,0);
-          m.scale(1+.13*Math.sin(t*.37+i),1+.12*Math.cos(t*.31+i));
-          m.globalAlpha=slots.length>4?.60:.90;m.drawImage(item.canvas,-w/2,-h/2,w,h);m.restore();
+        const slots=remixSlots(),now=performance.now(),count=slots.length;
+        if(!count)return;
+        const layers=auroraLayerDepths(count,t,seed),c=mainCtx;
+        const refresh=now-auroraRefreshAt>160;
+        if(refresh){auroraRefreshAt=now;auroraRefreshCursor=(auroraRefreshCursor+1)%count;}
+        // Prepare the frontmost source first; build cold assets across frames.
+        const prepared=new Map();let coldBudget=count>3?1:count;
+        for(const {index} of [...layers].reverse()){
+          const slot=slots[index],cached=auroraInkCache.get(slot),revision=slot.mediaRevision||0,
+            src=slot.mediaType==="image"?slot.imageEl:slot.videoEl||slot.demoCanvas;
+          if(!cached||cached.revision!==revision||cached.src!==src){if(coldBudget<=0)continue;coldBudget--;}
+          const item=auroraSourceInk(slot,now,refresh&&index===auroraRefreshCursor);
+          if(item)prepared.set(index,item);
         }
-        a.clearRect(0,0,n,n);a.drawImage(auroraMask,0,0);
-        a.globalCompositeOperation="source-in";
-        const angle=state.auroraRecipe>=0?(seed%360)*Math.PI/180:Math.PI/4;
-        const g=state.auroraRecipe>=0?a.createLinearGradient(n*(.5-.7*Math.cos(angle)),n*(.5-.7*Math.sin(angle)),n*(.5+.7*Math.cos(angle)),n*(.5+.7*Math.sin(angle))):a.createLinearGradient(0,0,n,n);
-        hues.forEach((h,i)=>g.addColorStop(i/(hues.length-1),`hsl(${h+18*Math.sin(t*.22+i)},100%,71%)`));
-        a.fillStyle=g;a.fillRect(0,0,n,n);a.globalCompositeOperation="source-over";
-        // Continuously deform the source with a smooth traveling wave. Each
-        // strip uses a common boundary mapping, keeping fine lines connected.
-        const morph=auroraMorph.getContext("2d"),rows=mobileBudget?48:72;
-        morph.clearRect(0,0,n,n);
-        const phase=t*.67+seed*.013,amp=n*(.035+.017*Math.sin(t*.25+variant)),
-          wave=y=>amp*(Math.sin(y/n*6.4+phase)+.38*Math.cos(y/n*12.8-phase*.71));
-        for(let j=0;j<rows;j++){
-          const y=Math.floor(j*n/rows),end=Math.floor((j+1)*n/rows),h=end-y;
-          if(h<=0)continue;
-          const x=wave(y),shear=(wave(end)-x)/h;
-          morph.save();morph.transform(1,0,shear,1,x-shear*y,0);
-          morph.drawImage(auroraTint,0,y,n,h,0,y,n,h);morph.restore();
+        c.save();c.setTransform(1,0,0,1,0,0);c.lineCap="round";c.lineJoin="round";
+        for(const {index:i,weight,depth} of layers){
+          const item=prepared.get(i);if(!item||!item.paths.length)continue;
+          const phase=i*2.399+t*.36+(seed%97)*.03,rng=mulberry32((seed+i*731+Math.max(0,state.auroraRecipe)*1789)>>>0);
+          const fit=s/Math.max(item.w,item.h)*(.73+.13*rng()+.13*depth),
+            angle=(rng()-.5)*.75+.22*Math.sin(phase*.9)+t*.035*(i%2?-1:1),
+            cx=s*(.5+.065*Math.sin(phase*.84)*(1.2-.4*depth)),cy=s*(.5+.058*Math.cos(phase*.7)),
+            w=item.w*fit*(1+.075*Math.sin(phase*.71)),h=item.h*fit*(1+.075*Math.cos(phase*.63)),
+            cos=Math.cos(angle),sin=Math.sin(angle);
+          const warp=(x,y)=>{
+            const ux=x-.5,uy=y-.5,
+              px=w*(ux+.048*Math.sin(uy*7.4+phase)+.018*Math.sin(uy*12.4-phase*.65)),
+              py=h*(uy+.04*Math.sin(ux*6.6-phase*.81));
+            return [cx+px*cos-py*sin,cy+px*sin+py*cos];
+          };
+          const hue=hues[(i+variant)%hues.length],grad=c.createLinearGradient(cx-w*.42,cy-h*.45,cx+w*.42,cy+h*.45);
+          grad.addColorStop(0,`hsl(${hue-28+12*Math.sin(phase)},88%,77%)`);
+          grad.addColorStop(.5,`hsl(${hue+10},93%,91%)`);
+          grad.addColorStop(1,`hsl(${hues[(i+variant+2)%hues.length]},88%,77%)`);
+          // Near layers are clean and bright; distant layers remain faint and
+          // use only their strongest lines, never an additive stack of glows.
+          const opacity=count===1?.89+.07*Math.sin(t*.35):.008+.94*weight;
+          const budget=count===1?item.paths.length:Math.round(14+weight*(item.paths.length-14));
+          c.globalCompositeOperation="source-over";c.strokeStyle=grad;
+          const strokePaths=(paths,fade)=>{
+            if(fade<.01)return;
+            const length=Math.min(paths.length,Math.max(0,budget)),top=Math.ceil(length*.43);
+            for(let tier=0;tier<2;tier++){
+              const from=tier?top:0,to=tier?length:top;
+              if(from>=to)continue;
+              c.globalAlpha=opacity*fade*(tier?.55:1);
+              c.lineWidth=Math.max(.48,s*(tier?.00105:.00185)*(depth*.44+.56));
+              c.beginPath();
+              for(let j=from;j<to;j++){
+                const p=paths[j].p;
+                for(let k=0;k<p.length;k+=2){const [x,y]=warp(p[k],p[k+1]);if(k)c.lineTo(x,y);else c.moveTo(x,y);}
+              }
+              c.stroke();
+            }
+          };
+          const fade=item.previous?clamp((now-item.at)/260,0,1):1;
+          if(item.previous&&fade<1)strokePaths(item.previous,1-fade);
+          strokePaths(item.paths,fade);
+          if(fade>=1)item.previous=null;
         }
-        const c=mainCtx;c.save();c.globalCompositeOperation="screen";
-        // One almost transparent chromatic echo, never a bright rigid stack.
-        c.save();c.translate(s*(.5+.014*Math.sin(t*.41)),s*(.5+.014*Math.cos(t*.37)));
-        c.rotate(.045*Math.sin(t*.28));c.globalAlpha=.045+.035*(.5+.5*Math.sin(t*.61));
-        c.drawImage(auroraMorph,-s*.507,-s*.507,s*1.014,s*1.014);c.restore();
-        c.globalAlpha=.73+.095*Math.sin(t*.43+variant);c.drawImage(auroraMorph,0,0,s,s);c.restore();
+        c.restore();
       }
       // Variation recipes are persisted separately from legacy enrichment seeds.
       // Existing saved Eternal Aurora designs (recipe -1) keep their atmospheric family; all share the refined source contour.
@@ -3705,6 +3798,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         const haze=[0,3,7,11].includes(family),n=Math.round((mobileBudget?43:62)*amount)+(haze?7:20),steps=mobileBudget?40:64;
         c.save();c.setTransform(1,0,0,1,0,0);
         c.globalCompositeOperation="multiply";c.fillStyle=haze?"rgba(5,10,22,.86)":"rgba(8,12,23,.83)";c.fillRect(0,0,s,s);
+        if(remixSlots().length>1){c.globalCompositeOperation="source-over";c.fillStyle=`rgba(5,8,16,${Math.min(.63,.22+.05*remixSlots().length)})`;c.fillRect(0,0,s,s);}
         c.globalCompositeOperation="screen";
         // Vary the center, radius, hue and movement of every luminous field.
         for(let i=0;i<4;i++){
@@ -3716,9 +3810,9 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         const stroke=(h,j,glow=false)=>{
           const focus=.50+.50*Math.sin(j*.21+phase*.65)**2;
           if(glow&&j%7===0){
-            for(let k=2;k>=0;k--){c.strokeStyle=`hsla(${h},98%,58%,${(.028+.025*focus)*(1+k*.15)})`;c.lineWidth=s*(.021+k*.025);c.stroke();}
+            for(let k=1;k>=0;k--){c.strokeStyle=`hsla(${h},98%,58%,${(.018+.010*focus)*(1+k*.15)})`;c.lineWidth=s*(.004+k*.008);c.stroke();}
           }
-          c.strokeStyle=`hsla(${h},97%,${j%7===0?76:57}%,${(haze?.22:.46)*focus*(.75+depth*.65)})`;
+          c.strokeStyle=`hsla(${h},97%,${j%7===0?76:57}%,${(haze?.20:.37)*focus*(.75+depth*.65)})`;
           c.lineWidth=Math.max(.45,s*(j%7===0?.00165:.00085));c.stroke();
         };
         if([3,4,6,7,11].includes(family)){
@@ -3786,6 +3880,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         // Preserve the complex slice image below the aurora, but prevent
         // full-screen near-white or pastel washes on light/flat source media.
         c.globalCompositeOperation="multiply";c.fillStyle="rgba(8,13,25,.85)";c.fillRect(0,0,s,s);
+        if(remixSlots().length>1){c.globalCompositeOperation="source-over";c.fillStyle=`rgba(5,8,16,${Math.min(.63,.22+.05*remixSlots().length)})`;c.fillRect(0,0,s,s);}
         c.globalCompositeOperation="screen";
         const nebula=variant===0||variant===3;
         // Broad moving bands with dark negative space between them.
@@ -3832,9 +3927,9 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
             if(nebula&&j%8===0){
               // Nested soft curtains: fine gradients emit light rather than a
               // flat polygon fan. The glow is concentrated, leaving shadows.
-              for(let z=3;z>=0;z--){c.strokeStyle=`hsla(${hue},98%,${51+z*3}%,${(.028+.025*focus)*(1+z*.12)})`;c.lineWidth=s*(.035+z*.029);c.stroke();}
+              for(let z=1;z>=0;z--){c.strokeStyle=`hsla(${hue},98%,${51+z*3}%,${(.018+.010*focus)*(1+z*.12)})`;c.lineWidth=s*(.005+z*.008);c.stroke();}
             }
-            c.strokeStyle=`hsla(${hue},98%,${j%7===0?77:59}%,${(spectral?.48:.18)*focus*(.65+depth)})`;
+            c.strokeStyle=`hsla(${hue},98%,${j%7===0?77:59}%,${(spectral?.38:.17)*focus*(.65+depth)})`;
             c.lineWidth=Math.max(.48,s*(j%7===0?.0017:.00086));c.stroke();
           }c.restore();
         }c.restore();
