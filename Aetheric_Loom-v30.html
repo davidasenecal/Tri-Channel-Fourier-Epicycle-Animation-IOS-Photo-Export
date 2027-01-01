@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Aetheric Loom — David A Senecal</title>
-  <meta name="loom-release" content="104" />
+  <meta name="loom-release" content="105" />
   <style>
     :root {
       --bg-root: #070b14;
@@ -1685,6 +1685,8 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
 #gradeDetails .hue-control-top{gap:6px;align-items:center}
 #gradeDetails .hue-sweep-toggle{display:inline-flex;align-items:center;gap:5px;font-size:.9em;white-space:nowrap;color:var(--text);margin-inline:auto}
 #gradeDetails .hue-sweep-toggle input{width:18px;height:18px;accent-color:var(--gold);margin:0;flex:none}
+#gradeDetails .scale-lock-row{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;gap:7px;min-height:30px;font-size:.9em;color:var(--text);cursor:pointer}
+#gradeDetails .scale-lock-row input{width:18px;height:18px;accent-color:var(--gold);margin:0;flex:none}
 #gradeDetails #slider-hue-shift:disabled{opacity:.82;cursor:default}
 @media(max-width:350px){#gradeDetails .hue-control-top{flex-wrap:wrap}#gradeDetails .hue-sweep-toggle{margin-inline:0}}
  
@@ -1825,6 +1827,8 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           <div class="slider-grid">
             <div class="slider-box"><div class="slider-top"><label for="slider-scale-x">Horizontal Scale</label><span id="val-scale-x" class="mono">100%</span></div><input id="slider-scale-x" type="range" min="25" max="200" value="100"></div>
             <div class="slider-box"><div class="slider-top"><label for="slider-scale-y">Vertical Scale</label><span id="val-scale-y" class="mono">100%</span></div><input id="slider-scale-y" type="range" min="25" max="200" value="100"></div>
+            <label class="scale-lock-row" for="scale-lock"><input id="scale-lock" type="checkbox" aria-describedby="scale-lock-help"> Lock aspect ratio</label>
+            <span id="scale-lock-help" hidden>Adjust either slider to scale both axes proportionally while preserving their current ratio.</span>
             <div class="slider-box"><div class="slider-top"><label for="slider-contrast">Contrast</label><span id="val-contrast" class="mono">100%</span></div><input id="slider-contrast" type="range" min="25" max="400" step="1" value="100"></div>
             <div class="slider-box"><div class="slider-top"><label for="slider-color-intensity">Color intensity</label><span id="val-color-intensity" class="mono">100%</span></div><input id="slider-color-intensity" type="range" min="0" max="250" step="1" value="100"></div>
             <div class="slider-box" style="grid-column:1/-1"><div class="slider-top hue-control-top"><label for="slider-hue-shift">Hue Shift</label><label class="hue-sweep-toggle" for="hue-sweep-check"><input id="hue-sweep-check" type="checkbox"> Hue Sweep</label><span id="val-hue-shift" class="mono">0°</span></div><input id="slider-hue-shift" type="range" min="-180" max="180" step="1" value="0"></div>
@@ -2181,11 +2185,13 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         try { saved = JSON.parse(localStorage.getItem(ROLL_LOCK_KEY) || "{}") || {}; } catch (_) {}
         return Object.fromEntries(Object.keys(ROLL_GROUPS).map(key => [key, saved[key] === true]));
       }
-      const SCRY_DEFAULTS={scaleX:100,scaleY:100,scryMarks:[],scryAngle:0,scryHue:0};
+      const SCRY_DEFAULTS={scaleX:100,scaleY:100,scaleLocked:false,scaleLockRatio:1,scryMarks:[],scryAngle:0,scryHue:0};
       function cleanScry(p={}){
         const number=(v,d,lo,hi)=>Number.isFinite(v)?clamp(v,lo,hi):d;
         const marks=Array.isArray(p.scryMarks)?p.scryMarks.slice(-36).filter(m=>m&&["draw","smudge"].includes(m.mode)&&Array.isArray(m.points)).map(m=>({mode:m.mode,size:number(m.size,40,5,100),ink:/^#[0-9a-f]{6}$/i.test(m.ink)?m.ink:"#f0dfb5",points:m.points.slice(0,100).filter(q=>Array.isArray(q)&&Number.isFinite(q[0])&&Number.isFinite(q[1])).map(q=>[clamp(q[0],-2,3),clamp(q[1],-2,3)])})).filter(m=>m.points.length):[];
-        return {scaleX:number(p.scaleX,100,25,200),scaleY:number(p.scaleY,100,25,200),scryMarks:marks,scryAngle:number(p.scryAngle,0,-Math.PI,Math.PI),scryHue:number(p.scryHue,0,-180,180)};
+        const scaleX=number(p.scaleX,100,25,200),scaleY=number(p.scaleY,100,25,200),scaleLocked=p.scaleLocked===true;
+        const ratio=scaleLocked?number(p.scaleLockRatio,scaleX/scaleY,.125,8):1;
+        return {scaleX,scaleY,scaleLocked,scaleLockRatio:ratio,scryMarks:marks,scryAngle:number(p.scryAngle,0,-Math.PI,Math.PI),scryHue:number(p.scryHue,0,-180,180)};
       }
       const ENRICH_STYLES=["mixed","recursive","filigree","chromatic","fracture","interference","etched","nested","tracery","depth","grid","horizontal","vertical","diagonal","cyber","alien","neon","morpho","graphite","tension"];
       const ENRICH_DEFAULTS={enrichOn:false,enrichStyle:"mixed",enrichComplexity:65,enrichDepth:50,enrichMotion:45,enrichBlend:"auto",enrichAware:true,enrichSeed:137,auroraRecipe:-1,fxVariationSeed:0,auroraOpacity:100,auroraAutoRotate:false,auroraRotation:0};
@@ -2678,7 +2684,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           : Math.max(w / dw, h / dh) * (opts.scale || 1.08) * stepZoom;
 
         const scatterAmt = isDemo ? 0 : (state.sliceScatter / 100) * 0.22;
-        const uvAmt = isDemo ? 0 : (state.pads.uvjolt ? 0.40*fxAmount("uvjolt") : (state.slipUv / 100) * 0.24);
+        const uvAmt = isDemo ? 0 : (state.pads.uvjolt ? 0.075*fxAmount("uvjolt") : (state.slipUv / 100) * 0.24);
         const ang = i * 2.399 + t * 0.3;
 
         ctx.save();
@@ -3221,6 +3227,26 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           const shift=Math.sin(i/bands*Math.PI*4+t*2.3)*amp+Math.sin(i*.36-t*1.3)*amp*.22;
           c.save();c.beginPath();c.rect(0,y,s,h+.7);c.clip();
           c.drawImage(chromaCanvas,-overscan*1.3+shift,0,s+overscan*2.6,s);c.restore();
+        }
+        c.restore();
+      }
+      // UV Warp: balanced cross-axis waves, rather than extreme horizontal shearing.
+      // Reuse the existing effect buffer; overscan both dimensions equally.
+      function applyUVWarp(s,t){
+        const c=mainCtx,bands=Math.max(20,Math.round(32*fxAmount("uvWarpBands")));
+        const amp=s*.035*fxAmount("uvWarpAmplitude"),pad=amp*1.25+1;
+        const phase=t*1.7,span=s+2*pad;
+        c.save();c.globalCompositeOperation="source-over";c.globalAlpha=1;
+        for(const axis of [0,1]){
+          copyEffectFrame(s);
+          for(let i=0;i<bands;i++){
+            const start=i*s/bands,end=(i+1)*s/bands,q=(i+.5)/bands;
+            const shift=amp*(Math.sin(q*Math.PI*3+phase*(axis?-.91:1)+axis*1.4)+.18*Math.sin(q*Math.PI*6-phase*.68+axis));
+            c.save();c.beginPath();
+            if(axis===0){c.rect(0,start,s,end-start+.6);c.clip();c.drawImage(chromaCanvas,-pad+shift,0,span,s);}
+            else{c.rect(start,0,end-start+.6,s);c.clip();c.drawImage(chromaCanvas,0,-pad+shift,s,span);}
+            c.restore();
+          }
         }
         c.restore();
       }
@@ -4016,7 +4042,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           if(state.pads.huesweep)applyRemixGrade(s,1,1,effectiveHue());
         }
         const variation=beginFxVariation(s);
-        if(state.pads.uvjolt&&(state.sliceMode==="off"||auroraVisible))applyGravityRipple(s,variedFxTime("applyGravityRipple",t),true);
+        if(state.pads.uvjolt&&(state.sliceMode==="off"||auroraVisible))applyUVWarp(s,variedFxTime("applyUVWarp",t));
         if(state.pads.slotwhip&&(state.sliceMode==="off"||activeSources===1||auroraVisible))applyGhostEcho(s,variedFxTime("applyGhostEcho",t)*2.3);
         if(state.pads.ripple)applyGravityRipple(s,variedFxTime("applyGravityRipple",t));
         if(state.pads.orbit)applyOrbitFold(s,variedFxTime("applyOrbitFold",t));
@@ -4265,7 +4291,16 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       let rippleEnabled=false,rippleWaves=[],rippleBuffer=null,ripplePointer=null,lastRippleAt=0;
       let scryEnabled=false,scryMode="smudge",scryPointer=null,scryBefore=null,scrySnapBusy=false;
       let scryBase=null,scryPatch=null,scaleBuffer=null;
+      function setImageScale(axis,value){
+        const v=clamp(Number(value),25,200);
+        if(!state.scaleLocked){state[axis==="x"?"scaleX":"scaleY"]=Math.round(v);return;}
+        const r=clamp(state.scaleLockRatio||state.scaleX/state.scaleY,.125,8);
+        // Clamp the pair together instead of flattening the ratio at an endpoint.
+        const y=clamp(axis==="x"?v/r:v,Math.max(25,25/r),Math.min(200,200/r));
+        state.scaleX=clamp(Math.round(y*r),25,200);state.scaleY=clamp(Math.round(y),25,200);
+      }
       function syncScryUI(){
+        byId("scale-lock").checked=state.scaleLocked===true;
         for(const [axis,key] of [["x","scaleX"],["y","scaleY"]]){byId("slider-scale-"+axis).value=state[key];setText("val-scale-"+axis,state[key]+"%");}
         byId("btn-scry").setAttribute("aria-pressed",String(scryEnabled));byId("btn-scry").textContent="Scrying: "+(scryEnabled?"ON":"OFF");
         byId("scry-controls").hidden=!scryEnabled;
@@ -4389,8 +4424,9 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         }catch(err){if(entry)releasePrepared(entry);toast(err.message||"Could not snap sketch; drawing preserved.");}
         finally{scrySnapBusy=false;syncScryUI();syncPadUI();}
       });
-      for(const [axis,key] of [["x","scaleX"],["y","scaleY"]])on("slider-scale-"+axis,"input",e=>{state[key]=Number(e.target.value);syncScryUI();renderComposite();scheduleLoomSessionSave();});
-      on("reset-scale","click",()=>{exitOriginalPreview(false);state.scaleX=state.scaleY=100;syncScryUI();renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();});
+      for(const axis of ["x","y"])on("slider-scale-"+axis,"input",e=>{setImageScale(axis,e.target.value);syncScryUI();renderComposite();scheduleLoomSessionSave();});
+      on("scale-lock","change",e=>{state.scaleLocked=e.target.checked;state.scaleLockRatio=state.scaleLocked?state.scaleX/state.scaleY:1;syncScryUI();scheduleLoomSessionSave();});
+      on("reset-scale","click",()=>{exitOriginalPreview(false);state.scaleX=state.scaleY=100;state.scaleLockRatio=1;syncScryUI();renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();});
 
       function addTouchRipple(e){
         const rect=mainCanvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
@@ -6206,7 +6242,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         }
         if(groups.includes("symmetry")){
           const scales=intensity===1?[85,95,100,105,115]:intensity===3?[50,70,85,100,125,150,180]:[80,90,100,115,135];
-          state.scaleX=pickDifferent(scales,state.scaleX);state.scaleY=pickDifferent(scales,state.scaleY);
+          setImageScale("x",pickDifferent(scales,state.scaleX));if(!state.scaleLocked)setImageScale("y",pickDifferent(scales,state.scaleY));
           if(state.scryMarks.length){state.scryAngle=((state.scryAngle+(Math.random()<.5?-1:1)*(intensity===3?1.2:.35)+Math.PI*3)%(Math.PI*2))-Math.PI;state.scryHue=pickDifferent([-120,-60,0,45,90,150],state.scryHue);}
           if(architectural){
             state.kaleido=state.sliceMode==="chevron-loom"?weightedChoice([1,2,4],v=>v===4?5:v===2?2:1):weightedChoice([1,2,4],v=>v===1?7:v===2?2:1);
@@ -6400,7 +6436,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           state.tempo=.55+Math.random()*.65;
           state.kaleido=[1,2,1,2,4,1,6,2,1,1,2,1][variant];
           // Do not introduce bars just because a reference was letterboxed.
-          state.scaleX=100+Math.round(Math.random()*22);state.scaleY=100+Math.round(Math.random()*22);
+          setImageScale("x",100+Math.round(Math.random()*22));if(!state.scaleLocked)setImageScale("y",100+Math.round(Math.random()*22));
           state.pulse=clamp(Math.max(8,style.pulse||0),8,22);
           if(state.scryMarks.length){state.scryAngle=((state.scryAngle+(Math.random()<.5?-.35:.35)+3*Math.PI)%(2*Math.PI))-Math.PI;state.scryHue=pickDifferent([-90,-45,0,45,90],state.scryHue);}
           applyTempoToVideos();
@@ -6414,9 +6450,9 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           state.enrichBlend="auto";
           const next=(state.enrichSeed+1+Math.floor(Math.random()*999999990))%999999990;
           state.enrichSeed=next;state.auroraRecipe=palette*12+variant;newFxVariationSeed();
-          // Start with coordinated Aurora and Hue Sweep, retaining any
-          // additional effects deliberately latched by the user.
-          state.padLatched=normalizePads({...state.padLatched,eternalaurora:true,huesweep:true});
+          // Eternal Aurora is opt-in, even on Optimal. Keep the user's
+          // effect selection and update the recipe for use if they enable it.
+          state.padLatched=normalizePads({...state.padLatched,huesweep:true});
           state.pads={...state.padLatched};invalidateEnrichment();syncPadUI();
         }
         syncRollSettings();renderComposite();
@@ -6428,7 +6464,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           invalidateEnrichment();syncEnrichUI();renderComposite();
         }
         scheduleLoomSessionSave();compositionShelf.capture();
-        toast("Optimal · "+(state.auroraRecipe>=0?AURORA_FAMILIES[auroraRecipeInfo(state.auroraRecipe).family]:state.sliceMode.replaceAll("-"," "))+" · "+(colors.length?colors.length+" background"+(colors.length===1?"":"s")+" matched":"transparent sources · canvas color matched"));
+        toast("Optimal · "+(state.padLatched.eternalaurora&&state.auroraRecipe>=0?AURORA_FAMILIES[auroraRecipeInfo(state.auroraRecipe).family]:state.sliceMode.replaceAll("-"," "))+" · "+(colors.length?colors.length+" background"+(colors.length===1?"":"s")+" matched":"transparent sources · canvas color matched"));
       }
 
       let guidedRollPending=false;
@@ -7126,7 +7162,7 @@ function makeCompositionShelf(opts){
   }
   async function favoriteSignature(payload){
     const settings={...payload.settings};
-    Object.assign(settings,cleanScry(settings));for(const k of ["scaleX","scaleY","scryAngle","scryHue"])if(settings[k]===SCRY_DEFAULTS[k])delete settings[k];if(!settings.scryMarks.length)delete settings.scryMarks;
+    Object.assign(settings,cleanScry(settings));delete settings.scaleLocked;delete settings.scaleLockRatio;for(const k of ["scaleX","scaleY","scryAngle","scryHue"])if(settings[k]===SCRY_DEFAULTS[k])delete settings[k];if(!settings.scryMarks.length)delete settings.scryMarks;
     if(!settings.enrichOn){for(const k of ["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichMotion","enrichBlend","enrichAware","enrichSeed"])delete settings[k];}else{if(!Number.isFinite(settings.enrichMotion))settings.enrichMotion=45;if(!settings.enrichBlend)settings.enrichBlend="auto";}
     if(!Number.isInteger(settings.auroraRecipe)||settings.auroraRecipe<0||!settings.padLatched?.eternalaurora)delete settings.auroraRecipe;
     if(!settings.fxVariationSeed||!Object.values(settings.padLatched||{}).some(Boolean))delete settings.fxVariationSeed;
@@ -7524,7 +7560,7 @@ function makeCompositionShelf(opts){
       let compositionCaptureTimer=0;
       function scheduleCompositionCapture(){if(document.body.classList.contains('exhibition-mode'))return;byId('favorite-current').textContent='☆ Favorite';byId('favorite-current').setAttribute('aria-label','Favorite current design');const quick=byId('preview-favorite');quick.textContent='☆ Favorite';quick.setAttribute('aria-label','Favorite current design');quick.title='Favorite current design';clearTimeout(compositionCaptureTimer);compositionCaptureTimer=setTimeout(()=>compositionShelf.capture(),350);}
       // Capture manual visual adjustments as undoable user gestures, not animation frames.
-      const manualInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#slider-scale-x,#slider-scale-y,#enrich-style,#enrich-blend,#enrich-complexity,#enrich-depth,#enrich-motion,#aurora-opacity,#aurora-auto-rotate";
+      const manualInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#slider-scale-x,#slider-scale-y,#enrich-style,#enrich-blend,#enrich-complexity,#enrich-depth,#enrich-motion,#aurora-opacity,#aurora-auto-rotate,#scale-lock";
       const manualButtons="#reset-scale,#scry-clear,[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong,#reset-grade,#btn-latch,#btn-unlock,#hue-sweep-check,#btn-enrich,#btn-enrich-remove,#enrich-aware,#slot-grid .source-thumb";
       const manualKeys=[...Object.keys(ENRICH_DEFAULTS).filter(k=>k!=="auroraRotation"),...Object.keys(SCRY_DEFAULTS),"sourcePreview","globalBlend","canvasBase","bgShade","contrast","colorIntensity","hueShift","globalLumaKey","sliceMode","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture","sliceSeed","rotSpeed","tempo","kaleido","pulse","pingPong","gutterColor","latchMode","padLatched"];
       function manualSnapshot(){const v={manualEdit:true,sourceEnabled:state.slots.map(s=>s.enabled)};for(const k of manualKeys)v[k]=JSON.parse(JSON.stringify(state[k]??null));return v;}
