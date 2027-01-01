@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Aetheric Loom — David A Senecal</title>
-  <meta name="loom-release" content="94" />
+  <meta name="loom-release" content="95" />
   <style>
     :root {
       --bg-root: #070b14;
@@ -1717,7 +1717,7 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
     <dialog id="direct-handoff-choice" aria-labelledby="direct-handoff-title"><h2 id="direct-handoff-title">Choose a source</h2><p id="direct-handoff-instruction" class="ui-guidance"></p><div class="handoff-options" id="direct-handoff-options"></div></dialog>
     <!-- Compact navigation and view controls share one sticky row. -->
     <nav class="companion-nav top-actions-bar" aria-label="Companion instrument and view settings">
-      <a id="return-to-sigil" class="companion-return" href="./index45.html?v=90" target="_self">Open Sigil Engine</a>
+      <a id="return-to-sigil" class="companion-return" href="./index45.html?v=95" target="_self">Open Sigil Engine</a>
       <button id="btn-view-settings" class="btn-act" type="button" aria-expanded="false" aria-controls="view-settings-panel">View &amp; Settings</button>
       <div id="view-settings-panel" class="view-settings-panel" role="group" aria-label="View and settings" hidden>
         <button id="btn-play" class="btn-act transport-action" type="button">❚❚ Pause</button>
@@ -1792,6 +1792,7 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
 <summary><span>Enrichment Options</span><span class="card-meta mono" id="enrich-status">OFF</span></summary>
 <div class="details-body enrich-controls">
 <label class="enrich-style-row" for="enrich-style">Detail style<select id="enrich-style"><option value="mixed">Mixed</option><option value="recursive">Recursive Geometry</option><option value="filigree">Filigree</option><option value="chromatic">Chromatic Echoes</option><option value="fracture">Microfractures</option><option value="interference">Interference Patterns</option><option value="etched">Etched Detail</option><option value="nested">Nested Reflections</option><option value="tracery">Luminous Tracery</option><option value="depth">Optical Depth</option><option value="grid">Fine Line Grid</option><option value="horizontal">Horizontal Lines</option><option value="vertical">Vertical Lines</option><option value="diagonal">Diagonal Lines</option><option value="cyber">Cybernetic Lattice</option><option value="alien">Alien Circuitry</option><option value="neon">Neon Dystopia</option><option value="morpho">Morphogenic Mesh</option><option value="graphite">Organic Crosshatch</option><option value="tension">Biomorphic Tension</option></select></label>
+<label class="enrich-style-row" for="enrich-blend">Detail blend<select id="enrich-blend"><option value="auto">Auto contrast</option><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option><option value="difference">Difference</option><option value="soft-light">Soft Light</option><option value="source-over">Normal</option></select></label>
 <div class="slider-grid">
 <div class="slider-box"><div class="slider-top"><label for="enrich-complexity">Complexity</label><span id="enrich-complexity-val" class="mono">65%</span></div><input type="range" id="enrich-complexity" min="0" max="100" value="65"></div>
 <div class="slider-box"><div class="slider-top"><label for="enrich-depth">Visual depth</label><span id="enrich-depth-val" class="mono">50%</span></div><input type="range" id="enrich-depth" min="0" max="100" value="50"></div></div>
@@ -2135,15 +2136,15 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
 
       const ROLL_LOCK_KEY = "aetheric_loom_roll_locks_v1";
       const SLICE_MAPS=["cycle","mosaic","clusters","wave"];
-      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity","hueShift"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","gutterColor","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo"], enrichment:["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichMotion","enrichAware","enrichSeed"] };
+      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity","hueShift"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","gutterColor","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo"], enrichment:["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichMotion","enrichBlend","enrichAware","enrichSeed"] };
       function loadRollLocks() {
         let saved = {};
         try { saved = JSON.parse(localStorage.getItem(ROLL_LOCK_KEY) || "{}") || {}; } catch (_) {}
         return Object.fromEntries(Object.keys(ROLL_GROUPS).map(key => [key, saved[key] === true]));
       }
       const ENRICH_STYLES=["mixed","recursive","filigree","chromatic","fracture","interference","etched","nested","tracery","depth","grid","horizontal","vertical","diagonal","cyber","alien","neon","morpho","graphite","tension"];
-      const ENRICH_DEFAULTS={enrichOn:false,enrichStyle:"mixed",enrichComplexity:65,enrichDepth:50,enrichMotion:45,enrichAware:true,enrichSeed:137};
-      function cleanEnrichment(p={}){return {enrichOn:p.enrichOn===true,enrichStyle:ENRICH_STYLES.includes(p.enrichStyle)?p.enrichStyle:"mixed",enrichComplexity:Number.isFinite(p.enrichComplexity)?clamp(p.enrichComplexity,0,100):65,enrichDepth:Number.isFinite(p.enrichDepth)?clamp(p.enrichDepth,0,100):50,enrichMotion:Number.isFinite(p.enrichMotion)?clamp(p.enrichMotion,0,100):45,enrichAware:p.enrichAware!==false,enrichSeed:Number.isFinite(p.enrichSeed)?Math.floor(clamp(p.enrichSeed,0,1e9)):137};}
+      const ENRICH_DEFAULTS={enrichOn:false,enrichStyle:"mixed",enrichComplexity:65,enrichDepth:50,enrichMotion:45,enrichBlend:"auto",enrichAware:true,enrichSeed:137};
+      function cleanEnrichment(p={}){return {enrichOn:p.enrichOn===true,enrichStyle:ENRICH_STYLES.includes(p.enrichStyle)?p.enrichStyle:"mixed",enrichComplexity:Number.isFinite(p.enrichComplexity)?clamp(p.enrichComplexity,0,100):65,enrichDepth:Number.isFinite(p.enrichDepth)?clamp(p.enrichDepth,0,100):50,enrichMotion:Number.isFinite(p.enrichMotion)?clamp(p.enrichMotion,0,100):45,enrichBlend:["auto","multiply","screen","overlay","difference","soft-light","source-over"].includes(p.enrichBlend)?p.enrichBlend:"auto",enrichAware:p.enrichAware!==false,enrichSeed:Number.isFinite(p.enrichSeed)?Math.floor(clamp(p.enrichSeed,0,1e9)):137};}
       const PAD_KEYS=["aurora","mirror","uvjolt","slotwhip","chromatic","reverse","prism","huesweep","negative","ripple","echo","orbit","lens","silk","halo","tunnel","crystal","moire","solar","chiral","inkwash","rift","eclipse","vitrail","compass","horizon","stardust","alchemy","mobius"];
       const normalizePads=(p={})=>Object.fromEntries(PAD_KEYS.map(k=>[k,Boolean(p?.[k])]));
       const state = {
@@ -3416,10 +3417,10 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
       }
       // Source-derived detail pass. Sample a tiny proxy rather than reading the
       // full canvas on each frame; the plan is seeded and stable between rolls.
-      let enrichProbe=null,enrichCopy=null,enrichPlan=null,enrichPlanKey="",enrichSampleAt=-Infinity;
+      let enrichProbe=null,enrichCopy=null,enrichLayer=null,enrichMean=128,enrichPlan=null,enrichPlanKey="",enrichSampleAt=-Infinity;
       function invalidateEnrichment(){enrichPlanKey="";enrichSampleAt=-Infinity;}
       function makeEnrichPlan(s){
-        const key=[s,state.enrichSeed,state.enrichStyle,state.enrichComplexity,state.enrichDepth,state.enrichAware,state.sliceMode,state.sliceSeed,state.contrast,state.colorIntensity,state.hueShift,state.slots.map(x=>x.mediaRevision+":"+x.enabled).join(",")].join("|");
+        const key=[s,state.enrichSeed,state.enrichStyle,state.enrichComplexity,state.enrichDepth,state.enrichBlend,state.enrichAware,state.sliceMode,state.sliceSeed,state.contrast,state.colorIntensity,state.hueShift,state.slots.map(x=>x.mediaRevision+":"+x.enabled).join(",")].join("|");
         const now=performance.now();
         if(enrichPlan&&key===enrichPlanKey&&now-enrichSampleAt<850)return enrichPlan;
         if(!enrichProbe){enrichProbe=document.createElement("canvas");enrichProbe.width=enrichProbe.height=48;}
@@ -3430,25 +3431,23 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
         const lumAt=(x,y)=>{const c=sample(x,y);return .2126*c[0]+.7152*c[1]+.0722*c[2];};
         let seed=(state.enrichSeed>>>0)||137;
         const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-        const amount=state.enrichComplexity/100,depth=state.enrichDepth/100,grid=Math.round(4+amount*(mobileBudget?7:10));
-        const step=s/grid,plan=[],focusX=.3+rand()*.4,focusY=.3+rand()*.4;
-        const palette=ENRICH_STYLES.slice(1);
-        const mixed=[palette[Math.floor(rand()*palette.length)],"recursive",palette[Math.floor(rand()*palette.length)]];
-        for(let row=0;row<grid;row++)for(let col=0;col<grid;col++){
-          const u=(col+.5)/grid,v=(row+.5)/grid,x=u*47,y=v*47;
-          const dx=lumAt(x+2,y)-lumAt(x-2,y),dy=lumAt(x,y+2)-lumAt(x,y-2);
-          const local=sample(x,y),brightness=lumAt(x,y),edge=Math.min(1,Math.hypot(dx,dy)/95);
-          const focus=Math.max(0,1-Math.hypot(u-focusX,v-focusY)*1.45);
-          const density=state.enrichAware?(.48+.32*focus):.62;
-          if(rand()>density+amount*.32)continue;
-          const size=step*(.40+rand()*.46)*(1+focus*.24);
+        const amount=state.enrichComplexity/100,depth=state.enrichDepth/100;
+        let total=0;for(let y=0;y<48;y+=2)for(let x=0;x<48;x+=2)total+=lumAt(x,y);
+        enrichMean=total/576;
+        const blend=state.enrichBlend==="auto"?(enrichMean>115?"multiply":"screen"):state.enrichBlend;
+        const darkInk=blend==="multiply"||(blend!=="screen"&&enrichMean>128);
+        const plan=[],palette=ENRICH_STYLES.slice(1),mixed=[palette[Math.floor(rand()*palette.length)],"recursive",palette[Math.floor(rand()*palette.length)]];
+        const count=state.enrichStyle==="mixed"?3:2;
+        for(let i=0;i<count;i++){
+          const u=i===0?.5:.35+rand()*.3,v=i===0?.5:.35+rand()*.3,x=u*47,y=v*47;
+          const dx=lumAt(x+4,y)-lumAt(x-4,y),dy=lumAt(x,y+4)-lumAt(x,y-4),edge=Math.min(1,Math.hypot(dx,dy)/95);
+          const ink=state.enrichAware?sample(x,y):[125,155,154];
+          const accent=ink.map(n=>Math.round(darkInk?n*.34:n*.30+170));
+          const light=ink.map(n=>Math.round(n*.35+255*.65)),dark=ink.map(n=>Math.round(n*.4));
+          const shifted=[ink[2],ink[0],ink[1]].map(n=>Math.round(n*.56+(darkInk?15:240)*.44));
           const angle=state.enrichAware&&edge>.09?Math.atan2(dy,dx)+Math.PI/2:Math.floor(rand()*8)*Math.PI/4;
-          const ink=state.enrichAware?local:[125,155,154];
-          const accent=ink.map(n=>Math.round(n*.35+(brightness>128?12:240)*.65));
-          const light=ink.map(n=>Math.round(n*.35+255*.65)),dark=ink.map(n=>Math.round(n*.55));
-          const shifted=[ink[2],ink[0],ink[1]].map(n=>Math.round(n*.65+(brightness>128?20:235)*.35));
-          const mode=state.enrichStyle==="mixed"?mixed[Math.floor(rand()*mixed.length)]:state.enrichStyle;
-          plan.push({x:u*s+(rand()-.5)*step*.22,y:v*s+(rand()-.5)*step*.22,u,v,size,angle,accent,light,dark,shifted,mode,phase:rand()*Math.PI*2,focus,edge,alpha:(.32+.26*focus+.25*depth)*(state.enrichAware?1-edge*.35:1),variant:rand()});
+          const mode=state.enrichStyle==="mixed"?mixed[i]:state.enrichStyle;
+          plan.push({x:u*s,y:v*s,u,v,size:s*(i===0?2.65:1.85+rand()*.32),angle,accent,light,dark,shifted,mode,phase:rand()*Math.PI*2,focus:1,edge,alpha:(.60+.30*depth)*(i===0?1:.62),variant:rand()});
         }
         enrichPlan=plan;enrichPlanKey=key;enrichSampleAt=now;return plan;
       }
@@ -3456,7 +3455,11 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
         const amount=state.enrichComplexity/100,depth=state.enrichDepth/100;
         if(amount===0)return;
         const plan=makeEnrichPlan(s);if(!plan.length)return;
-        const c=mainCtx,t=state.globalTime,motion=state.enrichMotion/100;
+        if(!enrichLayer)enrichLayer=document.createElement("canvas");
+        if(enrichLayer.width!==s||enrichLayer.height!==s)enrichLayer.width=enrichLayer.height=s;
+        const c=enrichLayer.getContext("2d"),t=state.globalTime,motion=state.enrichMotion/100;
+        c.clearRect(0,0,s,s);
+        const finish=()=>{mainCtx.save();mainCtx.globalAlpha=1;mainCtx.globalCompositeOperation=state.enrichBlend==="auto"?(enrichMean>115?"multiply":"screen"):(state.enrichBlend||"source-over");mainCtx.drawImage(enrichLayer,0,0);mainCtx.restore();};
         const lined=["grid","horizontal","vertical","diagonal"];
         const needCopy=plan.some(p=>p.mode==="nested"||p.mode==="depth"||p.mode==="chromatic");
         if(needCopy){
@@ -3483,15 +3486,14 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
               c.strokeStyle=rgb(p.accent);c.globalAlpha=(.22+.42*depth)*amount*(j%5===0?1.15:.75);
               c.beginPath();line(-reach,yy,reach,yy);c.stroke();
             }c.restore();
-          }c.restore();return;
+          }c.restore();finish();return;
         }
         for(const p of plan){
           const wave=Math.sin(t*(.48+motion*.68)+p.phase),orbit=Math.cos(t*(.38+motion*.54)+p.phase);
-          const r=p.size*.65*(1+wave*.19*motion),n=Math.round(3+amount*6),a=p.alpha*amount*(1+.14*wave*motion);
+          const r=p.size*.65*(1+wave*.19*motion),n=Math.round(7+amount*(mobileBudget?16:26)),a=p.alpha*amount*(1+.14*wave*motion);
           const directional=lined.includes(p.mode),heading=p.mode==="vertical"?Math.PI/2:p.mode==="diagonal"?Math.PI/4:0;
-          c.save();c.translate(p.x+orbit*p.size*.13*motion,p.y+wave*p.size*.13*motion);c.rotate(directional?heading:p.angle+wave*.28*motion);c.strokeStyle=rgb(p.accent);c.fillStyle=rgb(p.accent);c.lineWidth=width;c.globalAlpha=a;
-          // Keep the fine marks contained in local regions so a design retains
-          // negative space and a clear hierarchy of large and small forms.
+          c.save();c.translate(p.x+orbit*p.size*.035*motion,p.y+wave*p.size*.035*motion);c.rotate(directional?heading:p.angle+wave*.28*motion);c.strokeStyle=rgb(p.accent);c.fillStyle=rgb(p.accent);c.lineWidth=width;c.globalAlpha=a;
+          // Large, overlapping fields extend beyond the viewer rather than forming small patches.
           if(directional){
             c.save();polygon(r,4,Math.PI/4);c.clip();const gap=r/(n+1),offset=gap*wave*motion;c.beginPath();
             for(let j=-n-1;j<=n+1;j++){const yy=j*gap+offset;line(-r,yy,r,yy);if(p.mode==="grid")line(yy,-r,yy,r);}
@@ -3563,7 +3565,7 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
             c.globalAlpha=a*.8;c.beginPath();c.arc(0,0,width*1.6,0,Math.PI*2);c.fill();
           }else if(p.mode==="filigree"){
             c.beginPath();
-            for(let j=0;j<4;j++){c.save();c.rotate(j*Math.PI/2);c.moveTo(0,0);c.bezierCurveTo(r*.85,-r*.8,r*.95,r*.45,r*.36,r*.48);c.bezierCurveTo(-r*.18,r*.48,r*.2,-r*.25,r*.46,-r*.11);c.restore();}
+            for(let j=0;j<4;j++)for(let k=1;k<=n;k++){const q=r*k/n;c.save();c.rotate(j*Math.PI/2+k*.018);c.moveTo(0,0);c.bezierCurveTo(q*.85,-q*.8,q*.95,q*.45,q*.36,q*.48);c.bezierCurveTo(-q*.18,q*.48,q*.2,-q*.25,q*.46,-q*.11);c.restore();}
             c.stroke();polygon(r*.93,4,Math.PI/4);c.globalAlpha=a*.45;c.stroke();
           }else if(p.mode==="fracture"){
             polygon(r,6,Math.PI/6);c.clip();
@@ -3603,10 +3605,10 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
           }
           c.restore();
         }
-        c.restore();
+        c.restore();finish();
       }
       function syncEnrichUI(){
-        byId("enrich-style").value=state.enrichStyle;byId("enrich-complexity").value=state.enrichComplexity;byId("enrich-depth").value=state.enrichDepth;byId("enrich-motion").value=state.enrichMotion;setText("enrich-motion-val",state.enrichMotion+"%");
+        byId("enrich-style").value=state.enrichStyle;byId("enrich-blend").value=state.enrichBlend;byId("enrich-complexity").value=state.enrichComplexity;byId("enrich-depth").value=state.enrichDepth;byId("enrich-motion").value=state.enrichMotion;setText("enrich-motion-val",state.enrichMotion+"%");
         byId("enrich-aware").checked=state.enrichAware;setText("enrich-complexity-val",state.enrichComplexity+"%");setText("enrich-depth-val",state.enrichDepth+"%");
         byId("btn-enrich-remove").disabled=!state.enrichOn;setText("enrich-status",state.enrichOn?"ON":"OFF");
         byId("btn-enrich").textContent=state.enrichOn?"✧ Re-Enrich Design":"✧ Enrich Design";
@@ -3617,6 +3619,7 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
       on("enrich-style","change",e=>{state.enrichStyle=e.target.value;state.enrichOn=true;applyEnrichChange();});
       on("enrich-complexity","input",e=>{state.enrichComplexity=Number(e.target.value);state.enrichOn=true;applyEnrichChange();});
       on("enrich-depth","input",e=>{state.enrichDepth=Number(e.target.value);state.enrichOn=true;applyEnrichChange();});
+      on("enrich-blend","change",e=>{state.enrichBlend=e.target.value;state.enrichOn=true;applyEnrichChange();});
       on("enrich-motion","input",e=>{state.enrichMotion=Number(e.target.value);state.enrichOn=true;applyEnrichChange();});
       on("enrich-aware","change",e=>{state.enrichAware=e.target.checked;applyEnrichChange();});
 
@@ -4347,7 +4350,7 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
 
       // Receive a PNG snapshot directly from the companion Sigil Engine.
       const SIGIL_ORIGIN = location.origin;
-      const SIGIL_URL = new URL("./index45.html?v=90",location.href).href;
+      const SIGIL_URL = new URL("./index45.html?v=95",location.href).href;
       const LOOM_TAB_NAME = "AethericLoomCompanion";
       const sigilReturnLink = byId("return-to-sigil");
       sigilReturnLink.href = SIGIL_URL;
@@ -5362,7 +5365,7 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
           const candidates=ENRICH_STYLES.filter(k=>k!==state.enrichStyle);state.enrichStyle=favored&&candidates.includes(favored)&&Math.random()<.75?favored:weightedChoice(candidates,k=>k==="mixed"?3:1);
           state.enrichComplexity=inspiredNumber(inspired,"enrichComplexity",intensity===1?40:architectural?48:Math.round(57+Math.random()*35),0,100,12);
           state.enrichDepth=inspiredNumber(inspired,"enrichDepth",architectural?35:Math.round(40+Math.random()*45),0,100,12);
-          state.enrichMotion=inspiredNumber(inspired,"enrichMotion",intensity===1?35:architectural?45:Math.round(50+Math.random()*40),15,100,15);state.enrichAware=true;state.enrichSeed=(state.enrichSeed+1+Math.floor(Math.random()*999999999))%1e9;
+          state.enrichBlend="auto";state.enrichMotion=inspiredNumber(inspired,"enrichMotion",intensity===1?35:architectural?45:Math.round(50+Math.random()*40),15,100,15);state.enrichAware=true;state.enrichSeed=(state.enrichSeed+1+Math.floor(Math.random()*999999999))%1e9;
         }
         if(guided)applyInspiredTraits(inspired,groups,profile,sources);
         // A still-image mix with all three animated offsets at zero can look
@@ -6084,7 +6087,7 @@ function makeCompositionShelf(opts){
   }
   async function favoriteSignature(payload){
     const settings={...payload.settings};
-    if(!settings.enrichOn){for(const k of ["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichMotion","enrichAware","enrichSeed"])delete settings[k];}else if(!Number.isFinite(settings.enrichMotion))settings.enrichMotion=45;
+    if(!settings.enrichOn){for(const k of ["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichMotion","enrichBlend","enrichAware","enrichSeed"])delete settings[k];}else{if(!Number.isFinite(settings.enrichMotion))settings.enrichMotion=45;if(!settings.enrichBlend)settings.enrichBlend="auto";}
     for(const k of ["globalTime","rotation","rollHistory","tab","creatorExpanded","pinned","playing","cutLines","swapTarget"])delete settings[k];
     const slots=[];
     for(const slot of payload.slots)slots.push([slot.enabled!==false,await favoriteMediaHash(slot.file)]);while(slots.length<12)slots.push([true,null]);
@@ -6114,13 +6117,13 @@ function makeCompositionShelf(opts){
     if(restoreBusy||archiveBusy||!opts.ready()||(!favorite&&pendingRecent)||(favorite&&pendingFavorite))return Promise.resolve(false);
     let item;try{item=opts.capture();if(!item)return Promise.resolve(false);const key=item.key;if(!favorite&&key===lastKey)return Promise.resolve(false);lastKey=key;item.thumb=thumbnail(item.canvas);}catch(e){if(favorite)opts.notify('Could not capture composition.');return Promise.resolve(false);}
     if(favorite){pendingFavorite=true;opts.notify('Saving favorite…');}else pendingRecent=true;
-    return enqueue(async()=>{
+    const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),card={id,thumb:item.thumb,label:item.label,created:Date.now(),favorite};
+    return enqueue(async()=>{try{
       const all=await read('cards');
       let signature=null;try{signature=await favoriteSignature(item.payload);}catch(err){console.warn("Loom current media fingerprint unavailable",err?.name);}
       const already=signature!==null&&await duplicateFavorite(signature,all);opts.favoriteStatus?.(already);
       if(favorite&&already){opts.notify('Already in Favorites');return false;}
       if(favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Export All Favorites, then purge or remove some favorites.');return false;}
-      const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),card={id,thumb:item.thumb,label:item.label,created:Date.now(),favorite};
       const drop=all.filter(c=>!c.favorite).sort((a,b)=>b.created-a.created).slice(favorite?12:11).map(c=>c.id);
       try{await write(card,item.payload,drop);}
       catch(e){
@@ -6164,6 +6167,7 @@ function makeCompositionShelf(opts){
       failed=false;
       if(favorite){if(signature!==null)favoriteSignatures.set(card.id,{created:card.created,signature});opts.favoriteStatus?.(true);opts.notify('Saved to Favorites');showFavorites=true;}
       try{await refresh();}catch(err){console.warn("Loom gallery refresh failed after save",err?.name);}return true;
+    }catch(err){if(favorite)return rescueUnsavedFavorite(card,item.payload,err);throw err;}
     },favorite).finally(()=>{if(favorite)pendingFavorite=false;else pendingRecent=false;});
   }
   async function refresh(){
@@ -6475,7 +6479,7 @@ function makeCompositionShelf(opts){
       let compositionCaptureTimer=0;
       function scheduleCompositionCapture(){if(document.body.classList.contains('exhibition-mode'))return;byId('favorite-current').textContent='☆ Favorite';byId('favorite-current').setAttribute('aria-label','Favorite current design');const quick=byId('preview-favorite');quick.textContent='☆ Favorite';quick.setAttribute('aria-label','Favorite current design');quick.title='Favorite current design';clearTimeout(compositionCaptureTimer);compositionCaptureTimer=setTimeout(()=>compositionShelf.capture(),350);}
       // Capture manual visual adjustments as undoable user gestures, not animation frames.
-      const manualInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#enrich-style,#enrich-complexity,#enrich-depth,#enrich-motion";
+      const manualInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#enrich-style,#enrich-blend,#enrich-complexity,#enrich-depth,#enrich-motion";
       const manualButtons="[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong,#reset-grade,#btn-latch,#btn-unlock,#hue-sweep-check,#btn-enrich,#btn-enrich-remove,#enrich-aware,#slot-grid .source-thumb";
       const manualKeys=[...Object.keys(ENRICH_DEFAULTS),"sourcePreview","globalBlend","canvasBase","bgShade","contrast","colorIntensity","hueShift","globalLumaKey","sliceMode","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture","sliceSeed","rotSpeed","tempo","kaleido","pulse","pingPong","gutterColor","latchMode","padLatched"];
       function manualSnapshot(){const v={manualEdit:true,sourceEnabled:state.slots.map(s=>s.enabled)};for(const k of manualKeys)v[k]=JSON.parse(JSON.stringify(state[k]??null));return v;}
@@ -6483,7 +6487,7 @@ function makeCompositionShelf(opts){
       function finishManual(e){if(!manualPending||manualPending.target!==e.target)return;const pending=manualPending;manualPending=null;setTimeout(()=>{if(state.rollHistory.at(-1)===pending.history&&JSON.stringify(manualSnapshot())!==JSON.stringify(pending.snapshot))pushRollHistory(pending.snapshot);},0);}
       document.addEventListener("pointerdown",startManual,true);document.addEventListener("focusin",startManual,true);document.addEventListener("keydown",startManual,true);document.addEventListener("change",finishManual,true);document.addEventListener("click",e=>{if(!mediaAvailable()||!e.target.closest(manualButtons))return;const snapshot=manualSnapshot(),last=state.rollHistory.at(-1);setTimeout(()=>{if(state.rollHistory.at(-1)===last&&JSON.stringify(manualSnapshot())!==JSON.stringify(snapshot))pushRollHistory(snapshot);},0);},true);
       // Direct visual edits resume the remix, but browsing, locks and playback do not.
-      const remixInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#enrich-style,#enrich-complexity,#enrich-depth,#enrich-motion";
+      const remixInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#enrich-style,#enrich-blend,#enrich-complexity,#enrich-depth,#enrich-motion";
       for(const event of ["input","change"])document.addEventListener(event,e=>{if(e.target.matches(remixInputs))exitOriginalPreview(false);},true);
       document.addEventListener("click",e=>{if(e.target.closest("[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong"))exitOriginalPreview(false);},true);
       document.addEventListener("pointerdown",e=>{if(e.target.closest("[data-pad]"))exitOriginalPreview(false);},true);
