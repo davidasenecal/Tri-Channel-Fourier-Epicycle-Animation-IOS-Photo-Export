@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Aetheric Loom — David A Senecal</title>
-  <meta name="loom-release" content="107" />
+  <meta name="loom-release" content="108" />
   <style>
     :root {
       --bg-root: #070b14;
@@ -1172,9 +1172,9 @@ body.pinned-stage .stage-column,body.creator-expanded.pinned-stage .stage-column
 #sliceAdjustDetails .slider-box{min-width:0}
 #sliceAdjustDetails .slider-top{gap:5px}
 #sliceAdjustDetails #btn-regen-cuts{min-height:38px}
-#sliceAdjustDetails .secondary-slice-options{margin:0}
-#sliceAdjustDetails .secondary-slice-options .row-flex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-#sliceAdjustDetails .secondary-slice-options .row-flex button{white-space:normal;min-height:40px}
+#gradeDetails .image-manipulation-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#gradeDetails .image-manipulation-actions button,#gradeDetails #btn-luma,#motionDetails #btn-pingpong{white-space:normal;min-height:40px}
+#gradeDetails .variation-control select{max-width:62%}
 
 .gallery-tools{margin:0}
 .gallery-tools .gallery-management{display:grid;grid-template-columns:1fr 1fr}
@@ -1485,7 +1485,7 @@ body :is(.loom-intent-control):hover{border-color:var(--border-strong,#71807d)}
 #padsDetails .dj-pad span,#padsDetails .dj-pad small{white-space:normal;text-align:center;overflow-wrap:anywhere}
 #padsDetails .live-effects-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #padsDetails .live-effects-tools button{min-height:40px;white-space:normal}
-#padsDetails #btn-luma{grid-column:1/-1}
+#padsDetails #btn-latch{grid-column:1/-1}
 #padsDetails #btn-unlock{grid-column:1/-1;color:#edb5ae;border-color:#98716b}
 @media(max-width:340px){#padsDetails .dj-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -1840,6 +1840,10 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
               <div class="slider-top"><label for="slider-bg-shade">BG Brightness / Darkness</label><span id="val-bg-shade" class="mono">0%</span></div>
               <input id="slider-bg-shade" type="range" min="-85" max="85" step="1" value="0" />
             </div>
+            <div class="slider-box" style="grid-column:1/-1">
+              <div class="slider-top"><label for="slider-slip">Texture Displacement</label><span id="val-slip" class="mono">0%</span></div>
+              <input id="slider-slip" type="range" min="0" max="100" value="0" />
+            </div>
           </div>
 
         <div class="quick-bg-blend-bar" aria-label="Background color and blend mode">
@@ -1849,6 +1853,14 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           <select id="blend-select-top" class="quick-blend-select" aria-label="Global Blend Mode"></select>
         </div>
         <div id="quick-swatch-strip" class="quick-swatch-strip" aria-label="Background color presets"></div>
+          <button id="btn-luma" title="Luma-key: make light areas transparent" class="pill-btn" type="button">Remove Light Background: OFF</button>
+          <label class="variation-control" for="slice-map">Source Pattern
+              <select id="slice-map"><option value="cycle">Alternating</option><option value="mosaic">Mosaic</option><option value="clusters">Clusters</option><option value="wave">Waves</option></select>
+            </label>
+            <div class="image-manipulation-actions">
+              <button id="btn-mirror-shards" class="pill-btn" type="button" style="flex:1;">Mirror Shards: OFF</button>
+              <button id="btn-zoom-step" class="pill-btn" type="button" style="flex:1;">Zoom Aperture: OFF</button>
+            </div>
 
           
           <button id="reset-scale" class="pill-btn" type="button">Reset Scale</button> <button id="reset-grade" class="pill-btn" type="button">Reset Color &amp; Contrast</button>
@@ -1881,7 +1893,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
                 </select>
               </div>
             </div>
-
+            <button id="btn-pingpong" class="pill-btn" type="button">Ping-Pong: OFF</button>
           </div></details>
         <details class="glass-group compact-disclosure" data-loom-task="color" id="slicePatternsDetails" hidden>
             <summary><span>Slice patterns</span><span id="slice-active-label" class="card-meta mono">OFF</span></summary>
@@ -1915,18 +1927,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
                 <button id="gutter-match-bg" class="pill-btn" type="button" aria-pressed="true">Match Background</button>
               </div>
             <button id="btn-regen-cuts" class="pill-btn active" type="button">↻ Regenerate Cuts</button>
-            <details class="glass-group compact-disclosure secondary-slice-options"><summary><span>More slice options</span></summary><div class="details-body">
-            <div class="slider-box">
-              <div class="slider-top"><span>Texture Displacement</span><span id="val-slip" class="mono">0%</span></div>
-              <input id="slider-slip" type="range" min="0" max="100" value="0" />
-            </div>
-            <label class="variation-control" for="slice-map">Source Pattern
-              <select id="slice-map"><option value="cycle">Alternating</option><option value="mosaic">Mosaic</option><option value="clusters">Clusters</option><option value="wave">Waves</option></select>
-            </label>
-            <div class="row-flex">
-              <button id="btn-mirror-shards" class="pill-btn" type="button" style="flex:1;">Mirror Shards: OFF</button>
-              <button id="btn-zoom-step" class="pill-btn" type="button" style="flex:1;">Zoom Aperture: OFF</button>
-            </div></div></details></div></details>
+            </div></details>
         <details id="roll-locks-panel" class="glass-group roll-lock-panel" data-loom-task="roll">
           <summary><span>Roll locks</span><span id="roll-lock-count" class="card-meta" aria-live="polite">0 of 5 locked</span></summary>
           <div class="details-body roll-lock-body">
@@ -2000,8 +2001,6 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
               <span id="latch-label" class="card-meta mono">OFF</span>
             </summary><div class="details-body">
             <div class="row-flex live-effects-tools">
-<button id="btn-luma" title="Luma-key: make light areas transparent" class="pill-btn" type="button">Remove Light Background: OFF</button>
-<button id="btn-pingpong" class="pill-btn" type="button">Ping-Pong: OFF</button>
 <button id="btn-latch" class="pill-btn" type="button">Latch Mode: OFF</button>
 <button id="btn-unlock" class="pill-btn" type="button" hidden>Clear All Effects</button>
 </div>
@@ -2184,7 +2183,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
 
       const ROLL_LOCK_KEY = "aetheric_loom_roll_locks_v1";
       const SLICE_MAPS=["cycle","mosaic","clusters","wave"];
-      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity","hueShift"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","gutterColor","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo","rotSpeed","scaleX","scaleY","scryAngle","scryHue"], enrichment:["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichMotion","enrichBlend","enrichAware","enrichSeed","auroraRecipe","fxVariationSeed"] };
+      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity","hueShift","globalLumaKey"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","gutterColor","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo","rotSpeed","scaleX","scaleY","scryAngle","scryHue","pingPong"], enrichment:["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichMotion","enrichBlend","enrichAware","enrichSeed","auroraRecipe","fxVariationSeed"] };
       const IMAGE_ROLL_GROUPS=["color","blend","slice","symmetry"];
       function loadRollLocks() {
         let saved = {};
@@ -6641,7 +6640,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         });
         syncHueSweepUI();syncAuroraUI();
         const lockedCount = Object.values(state.padLatched).filter(Boolean).length;
-        const activeCount=Object.values(state.pads).filter(Boolean).length+Number(state.globalLumaKey)+Number(state.pingPong)+Number(state.scryMarks.length>0)+Number(rippleEnabled);byId("btn-unlock").hidden=!activeCount;byId("padsDetails").classList.toggle("has-active-effects",activeCount>0);
+        const activeCount=Object.values(state.pads).filter(Boolean).length+Number(state.scryMarks.length>0)+Number(rippleEnabled);byId("btn-unlock").hidden=!activeCount;byId("padsDetails").classList.toggle("has-active-effects",activeCount>0);
         setText("latch-label", activeCount ? `${activeCount} ACTIVE` : state.latchMode ? "LATCH ON" : "OFF");
         const reverseNow = Boolean(state.pads.reverse);
         const reverseEnded = previousReverse && !reverseNow;
@@ -6703,7 +6702,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           state.padLatched[k] = false; state.pads[k] = false;
           delete lastPadTap[k]; delete activePointerByPad[k];
         });
-        state.globalLumaKey=false;state.pingPong=false;state.scryMarks=[];scryEnabled=false;rippleEnabled=false;rippleWaves=[];syncResetEffectsUI();toast("Live Effects cleared");
+        state.scryMarks=[];scryEnabled=false;rippleEnabled=false;rippleWaves=[];syncResetEffectsUI();toast("Live Effects cleared");
       });
       on("btn-pingpong", "click", (e) => {
         state.pingPong = !state.pingPong;
