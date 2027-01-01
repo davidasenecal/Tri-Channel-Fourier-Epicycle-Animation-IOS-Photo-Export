@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Aetheric Loom — David A Senecal</title>
-  <meta name="loom-release" content="96" />
+  <meta name="loom-release" content="102" />
   <style>
     :root {
       --bg-root: #070b14;
@@ -1782,7 +1782,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         <p id="preview-removal-hint" class="ui-guidance" hidden>Drag a thumbnail sideways out of the preview to remove it. You can also use source options.</p>
         <div class="loom-intent-control"><span>I want to…</span>
           <select id="loomTask" data-grouped-task aria-label="I want to">
-<optgroup label="Create &amp; Refine" data-tone="create"><option value="sigilFavorites" selected>Add Content</option><option value="roll">Remix &amp; Adjust</option><option value="color">Adjust Image</option><option value="enrich">Enrich Design</option><option value="motion">Change Motion</option><option value="slice">Change Slice Pattern</option><option value="effects">Apply Live Effects</option><option value="sound">Adjust Sound</option></optgroup>
+<optgroup label="Create &amp; Refine" data-tone="create"><option value="sigilFavorites" selected>Add Content</option><option value="roll">Remix</option><option value="color">Adjust Image</option><option value="enrich">Enrich Design</option><option value="motion">Change Motion</option><option value="effects">Apply Live Effects</option><option value="sound">Adjust Sound</option></optgroup>
 <optgroup label="Revisit" data-tone="neutral"><option value="history">View Favorites &amp; History</option><option value="sources">View Imported Content</option></optgroup>
 <optgroup label="Share &amp; Export" data-tone="share"><option value="record">Record a Video</option><option value="export">Save &amp; Back Up</option></optgroup>
 </select></div>
@@ -1808,13 +1808,6 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       <input id="multi-file-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" multiple />
       <input id="single-slot-input" class="sr-file-input" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm,.ogv,.heic" />
         <h2 id="loomTaskHeading" class="active-task-heading" data-tone="create" aria-live="polite" aria-atomic="true">Add Content Below</h2>
-        <!-- Dedicated slice pattern chooser -->
-        <section class="tab-panel" id="panel-slice">
-          <details class="glass-group compact-disclosure" id="slicePatternsDetails" open>
-            <summary><span>Slice patterns</span><span id="slice-active-label" class="card-meta mono">OFF</span></summary>
-            <div class="details-body"><div id="slice-mode-grid" class="row-grid-2"></div></div>
-          </details>
-        </section>
         <details class="glass-group compact-disclosure" data-loom-task="enrich" id="enrichDetails" hidden open>
 <summary><span>Enrichment Options</span><span class="card-meta mono" id="enrich-status">OFF</span></summary>
 <div class="details-body enrich-controls">
@@ -1827,7 +1820,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
 <label class="enrich-check"><input id="enrich-aware" type="checkbox" checked> Content-aware enrichment</label>
 <button id="btn-enrich-remove" class="btn-act" type="button" disabled>Remove Enrichment</button>
 </div></details>
-<details class="glass-group remix-grade compact-disclosure" data-loom-task="roll color" id="gradeDetails"><summary><span>Image Adjustments</span></summary><div class="details-body">
+<details class="glass-group remix-grade compact-disclosure" data-loom-task="color" id="gradeDetails"><summary><span>Image Adjustments</span></summary><div class="details-body">
           <div class="slider-grid">
             <div class="slider-box"><div class="slider-top"><label for="slider-scale-x">Horizontal Scale</label><span id="val-scale-x" class="mono">100%</span></div><input id="slider-scale-x" type="range" min="25" max="200" value="100"></div>
             <div class="slider-box"><div class="slider-top"><label for="slider-scale-y">Vertical Scale</label><span id="val-scale-y" class="mono">100%</span></div><input id="slider-scale-y" type="range" min="25" max="200" value="100"></div>
@@ -1851,7 +1844,11 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           
           <button id="reset-scale" class="pill-btn" type="button">Reset Scale</button> <button id="reset-grade" class="pill-btn" type="button">Reset Color &amp; Contrast</button>
         </div></details>
-            <details class="glass-group compact-disclosure" data-loom-task="roll slice" id="sliceAdjustDetails"><summary><span>Slice adjustments</span></summary><div class="details-body"><div class="slider-grid">
+        <details class="glass-group compact-disclosure" data-loom-task="color" id="slicePatternsDetails" hidden>
+            <summary><span>Slice patterns</span><span id="slice-active-label" class="card-meta mono">OFF</span></summary>
+            <div class="details-body"><div id="slice-mode-grid" class="row-grid-2"></div></div>
+          </details>
+            <details class="glass-group compact-disclosure" data-loom-task="color" id="sliceAdjustDetails" open><summary><span>Slice adjustments</span></summary><div class="details-body"><div class="slider-grid">
               <div class="slider-box">
                 <div class="slider-top"><span>Slice Density</span><span id="val-scount" class="mono">24</span></div>
                 <input id="slider-scount" type="range" min="3" max="576" value="24" aria-label="Slice density (higher values create smaller slices)" />
@@ -3593,7 +3590,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       // overlays. Cached edge/ink masks recover fine geometry even on a nearly
       // monochrome sheet, and the moving field supplies depth between the lines.
       const auroraInkCache=new WeakMap();
-      let auroraMask=null,auroraTint=null,auroraRefreshAt=-Infinity,auroraRefreshCursor=0;
+      let auroraMask=null,auroraTint=null,auroraMorph=null,auroraRefreshAt=-Infinity,auroraRefreshCursor=0;
       function auroraSourceInk(slot,now,allowRefresh){
         const src=slot.mediaType==="image"?slot.imageEl:slot.videoEl||slot.demoCanvas;
         if(!src)return null;
@@ -3601,28 +3598,40 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         if(!dw||!dh)return null;
         const old=auroraInkCache.get(slot),revision=slot.mediaRevision||0,live=slot.mediaType==="video"||!slot.hasVideo;
         if(old&&old.src===src&&old.revision===revision&&(!live||!allowRefresh||now-old.at<750))return old;
-        const n=mobileBudget?384:512,w=Math.max(1,Math.round(dw/Math.max(dw,dh)*n)),h=Math.max(1,Math.round(dh/Math.max(dw,dh)*n));
+        const n=mobileBudget?512:768,w=Math.max(1,Math.round(dw/Math.max(dw,dh)*n)),h=Math.max(1,Math.round(dh/Math.max(dw,dh)*n));
         try{
           const canvas=old?.canvas||document.createElement("canvas");canvas.width=w;canvas.height=h;
           const c=canvas.getContext("2d",{willReadFrequently:true});c.drawImage(src,0,0,w,h);
           const im=c.getImageData(0,0,w,h),d=im.data,out=c.createImageData(w,h),p=out.data;
-          const bg=optimalEdgeColor(src),sigil=Boolean(slot.galleryId||/sigil-(favorite|core)/i.test(slot.name||"")),luma=new Float32Array(w*h);
+          const sigil=Boolean(slot.galleryId||/sigil-(favorite|core)/i.test(slot.name||"")),luma=new Float32Array(w*h);
           for(let i=0;i<luma.length;i++){let k=i*4;luma[i]=.2126*d[k]+.7152*d[k+1]+.0722*d[k+2];}
+          // Thin contour extraction: retain local gradient peaks instead of
+          // filling broad foreground regions or stacking thick outlines.
+          const strengths=new Float32Array(w*h),directions=new Uint8Array(w*h);
           for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
-            const i=y*w+x,k=i*4,alpha=d[k+3]/255;
-            if(alpha<.035)continue;
-            // Chromatic as well as luminance edges reveal colored pencil/ink.
-            const dx=Math.max(Math.abs(luma[i+1]-luma[i-1]),.68*Math.abs(d[k+4]-d[k-4]),.68*Math.abs(d[k+5]-d[k-3]),.68*Math.abs(d[k+6]-d[k-2]));
-            const dy=Math.max(Math.abs(luma[i+w]-luma[i-w]),.68*Math.abs(d[k+w*4]-d[k-w*4]),.68*Math.abs(d[k+w*4+1]-d[k-w*4+1]),.68*Math.abs(d[k+w*4+2]-d[k-w*4+2]));
-            const edge=Math.hypot(dx,dy);
-            const bgDiff=bg?Math.hypot(d[k]-bg[0],d[k+1]-bg[1],d[k+2]-bg[2]):128;
+            const i=y*w+x,k=i*4;
+            if(d[k+3]<9)continue;
+            let dx=luma[i+1]-luma[i-1],dy=luma[i+w]-luma[i-w];
+            for(let ch=0;ch<3;ch++){
+              const gx=.74*(d[k+4+ch]-d[k-4+ch]),gy=.74*(d[k+w*4+ch]-d[k-w*4+ch]);
+              if(Math.abs(gx)>Math.abs(dx))dx=gx;if(Math.abs(gy)>Math.abs(dy))dy=gy;
+            }
+            strengths[i]=Math.hypot(dx,dy);
+            const ax=Math.abs(dx),ay=Math.abs(dy);
+            directions[i]=ay<ax*.45?0:ax<ay*.45?1:dx*dy>=0?2:3;
+          }
+          for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+            const i=y*w+x,k=i*4,edge=strengths[i],alpha=d[k+3]/255;
+            if(edge<3.8||alpha<.035)continue;
+            const offset=[1,w,w+1,w-1][directions[i]];
+            const peak=edge>=strengths[i-offset]&&edge>strengths[i+offset];
+            // Keep a narrow antialiased shoulder, but never a solid ink fill.
+            const shoulder=!peak&&edge>Math.max(strengths[i-offset],strengths[i+offset])*.78;
+            if(!peak&&!shoulder)continue;
             const boundary=Math.min(1,x/(w*.045),(w-1-x)/(w*.045),y/(h*.045),(h-1-y)/(h*.045));
-            // Only foreground detail survives; solid background contributes no light.
-            const ink=bg?Math.max(0,Math.min(185,(edge-2.5)*5.1)+Math.min(90,Math.max(0,bgDiff-17)*1.3)):Math.max(95,Math.min(255,edge*4+100));
-            // De-emphasize the instrument annotation at the lower-left of
-            // recognized engine sheets, without cropping the artwork.
-            const annotation=sigil&&x<w*.29&&y>h*.77?.33:1;
-            p[k]=p[k+1]=p[k+2]=255;p[k+3]=Math.min(255,ink*alpha*boundary*annotation);
+            const annotation=sigil&&x<w*.29&&y>h*.77?.26:1;
+            const ink=Math.min(255,Math.max(0,(edge-3.8)*7.2))*(peak?1:.20);
+            p[k]=p[k+1]=p[k+2]=255;p[k+3]=ink*alpha*boundary*annotation;
           }
           c.putImageData(out,0,0);
           const item={canvas,src,revision,at:now,w,h};auroraInkCache.set(slot,item);return item;
@@ -3630,8 +3639,8 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       }
       function drawAuroraSourceField(s,t,hues,seed,variant){
         const slots=remixSlots(),now=performance.now(),n=Math.min(s,mobileBudget?512:720);
-        if(!auroraMask){auroraMask=document.createElement("canvas");auroraTint=document.createElement("canvas");}
-        if(auroraMask.width!==n||auroraMask.height!==n){auroraMask.width=auroraMask.height=auroraTint.width=auroraTint.height=n;}
+        if(!auroraMask){auroraMask=document.createElement("canvas");auroraTint=document.createElement("canvas");auroraMorph=document.createElement("canvas");}
+        if(auroraMask.width!==n||auroraMask.height!==n){auroraMask.width=auroraMask.height=auroraTint.width=auroraTint.height=auroraMorph.width=auroraMorph.height=n;}
         const m=auroraMask.getContext("2d"),a=auroraTint.getContext("2d");
         m.clearRect(0,0,n,n);
         const refresh=now-auroraRefreshAt>180;if(refresh){auroraRefreshAt=now;auroraRefreshCursor=(auroraRefreshCursor+1)%Math.max(1,slots.length);}
@@ -3643,10 +3652,12 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           // Keep the primary source readable; additional sources orbit it
           // instead of standing in exactly the same place.
           const varied=state.auroraRecipe>=0,v=varied?mulberry32((seed+state.auroraRecipe*1789+i*731)>>>0):null;
-          const fit=Math.min(n/item.w,n/item.h)*(varied?.87+v()*.36:slots.length===1?1.03:1.05),w=item.w*fit,h=item.h*fit;
-          m.save();m.translate(n*(.5+(i?Math.sin(phase)*.11:0)),n*(.5+(i?Math.cos(phase)*.10:0)));
-          m.rotate((i?phase*.35:0)+Math.sin(t*.22+i)*.10+(varied?(v()-.5)*1.2:0));
-          m.globalAlpha=slots.length>4?.76:.95;m.drawImage(item.canvas,-w/2,-h/2,w,h);m.restore();
+          const fit=Math.min(n/item.w,n/item.h)*(varied?.86+v()*.22:slots.length===1?.96:1.02),w=item.w*fit,h=item.h*fit;
+          m.save();m.translate(n*(.5+Math.sin(phase*.83)*(i?.11:.035)),n*(.5+Math.cos(phase*.69)*(i?.10:.028)));
+          m.rotate((i?phase*.28:0)+Math.sin(t*.32+i)*.26+(varied?(v()-.5)*.85:0));
+          m.transform(1,.12*Math.sin(t*.33+i),.16*Math.cos(t*.26-i),1,0,0);
+          m.scale(1+.13*Math.sin(t*.37+i),1+.12*Math.cos(t*.31+i));
+          m.globalAlpha=slots.length>4?.60:.90;m.drawImage(item.canvas,-w/2,-h/2,w,h);m.restore();
         }
         a.clearRect(0,0,n,n);a.drawImage(auroraMask,0,0);
         a.globalCompositeOperation="source-in";
@@ -3654,18 +3665,28 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         const g=state.auroraRecipe>=0?a.createLinearGradient(n*(.5-.7*Math.cos(angle)),n*(.5-.7*Math.sin(angle)),n*(.5+.7*Math.cos(angle)),n*(.5+.7*Math.sin(angle))):a.createLinearGradient(0,0,n,n);
         hues.forEach((h,i)=>g.addColorStop(i/(hues.length-1),`hsl(${h+18*Math.sin(t*.22+i)},100%,71%)`));
         a.fillStyle=g;a.fillRect(0,0,n,n);a.globalCompositeOperation="source-over";
-        // The chromatic echoes are copies of the actual linework, not synthetic
-        // rays. A sharp, anchored copy remains on top of the shifting echoes.
-        const c=mainCtx;c.save();c.globalCompositeOperation="screen";
-        for(let i=0;i<(state.auroraRecipe>=0?2+variant%4:3);i++){
-          const p=t*.19+i*2.094,zoom=state.auroraRecipe>=0?1.02+i*(.055+(seed%7)*.015):1.04+i*.09;c.save();
-          c.translate(s*(.5+.035*Math.sin(p)),s*(.5+.035*Math.cos(p)));c.rotate(.10*Math.sin(p)+(i-1)*.11);
-          c.globalAlpha=(variant===1||variant===2?.16:.22)+i*.055;c.drawImage(auroraTint,-s*zoom/2,-s*zoom/2,s*zoom,s*zoom);c.restore();
+        // Continuously deform the source with a smooth traveling wave. Each
+        // strip uses a common boundary mapping, keeping fine lines connected.
+        const morph=auroraMorph.getContext("2d"),rows=mobileBudget?48:72;
+        morph.clearRect(0,0,n,n);
+        const phase=t*.67+seed*.013,amp=n*(.035+.017*Math.sin(t*.25+variant)),
+          wave=y=>amp*(Math.sin(y/n*6.4+phase)+.38*Math.cos(y/n*12.8-phase*.71));
+        for(let j=0;j<rows;j++){
+          const y=Math.floor(j*n/rows),end=Math.floor((j+1)*n/rows),h=end-y;
+          if(h<=0)continue;
+          const x=wave(y),shear=(wave(end)-x)/h;
+          morph.save();morph.transform(1,0,shear,1,x-shear*y,0);
+          morph.drawImage(auroraTint,0,y,n,h,0,y,n,h);morph.restore();
         }
-        c.globalAlpha=variant===1||variant===2?.75:.92;c.drawImage(auroraTint,0,0,s,s);c.restore();
+        const c=mainCtx;c.save();c.globalCompositeOperation="screen";
+        // One almost transparent chromatic echo, never a bright rigid stack.
+        c.save();c.translate(s*(.5+.014*Math.sin(t*.41)),s*(.5+.014*Math.cos(t*.37)));
+        c.rotate(.045*Math.sin(t*.28));c.globalAlpha=.045+.035*(.5+.5*Math.sin(t*.61));
+        c.drawImage(auroraMorph,-s*.507,-s*.507,s*1.014,s*1.014);c.restore();
+        c.globalAlpha=.73+.095*Math.sin(t*.43+variant);c.drawImage(auroraMorph,0,0,s,s);c.restore();
       }
       // Variation recipes are persisted separately from legacy enrichment seeds.
-      // Existing saved Eternal Aurora designs (recipe -1) keep their renderer.
+      // Existing saved Eternal Aurora designs (recipe -1) keep their atmospheric family; all share the refined source contour.
       const AURORA_FAMILIES=["Nebular Veil","Interference Web","Chromatic Flux","Astral Orbit","Biomorphic Membrane","Circuit Labyrinth","Prism Cathedral","Event Horizon","Signal Cascade","Polar Filaments","Neural Vortex","Deep Field"];
       const AURORA_PALETTES=[
         [184,282,326,135,217],[141,191,315,278,45],[188,44,302,158,230],
@@ -3678,12 +3699,12 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       function applyAuroraVariation(s,t,recipe){
         const {family,palette}=auroraRecipeInfo(recipe),c=mainCtx,seed=Number(state.enrichSeed)||0;
         const rnd=mulberry32((seed+recipe*9973)>>>0),theta=rnd()*Math.PI*2,orientation=(rnd()-.5)*1.35,drift=.68+rnd()*.48;
-        t*=clamp(Number(state.enrichMotion??50)/50,0,2)*drift;
+        t*=clamp(Number(state.enrichMotion??50)/50,.20,2)*drift;
         const phase=t*.46+theta,amount=clamp((state.enrichComplexity||70)/100,.45,1),depth=clamp((state.enrichDepth||50)/100,.3,1);
         const hues=AURORA_PALETTES[palette].map((h,i)=>(h+38*Math.sin(t*.13+i*.5)+360)%360);
         const haze=[0,3,7,11].includes(family),n=Math.round((mobileBudget?43:62)*amount)+(haze?7:20),steps=mobileBudget?40:64;
         c.save();c.setTransform(1,0,0,1,0,0);
-        c.globalCompositeOperation="multiply";c.fillStyle=haze?"rgba(5,10,22,.80)":"rgba(8,12,23,.73)";c.fillRect(0,0,s,s);
+        c.globalCompositeOperation="multiply";c.fillStyle=haze?"rgba(5,10,22,.86)":"rgba(8,12,23,.83)";c.fillRect(0,0,s,s);
         c.globalCompositeOperation="screen";
         // Vary the center, radius, hue and movement of every luminous field.
         for(let i=0;i<4;i++){
@@ -3756,7 +3777,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       function applyEternalAurora(s,t){
         if(Number.isInteger(state.auroraRecipe)&&state.auroraRecipe>=0){applyAuroraVariation(s,t,state.auroraRecipe);return;}
         const c=mainCtx,seed=Number(state.enrichSeed)||0,variant=seed%5;
-        t*=clamp(Number(state.enrichMotion??50)/50,0,2);
+        t*=clamp(Number(state.enrichMotion??50)/50,.20,2);
         const phase=t*.52+(seed%197)*.08;
         const palettes=[[184,282,326,135,217],[141,191,315,278,45],[188,44,302,158,230],[259,326,176,205,90],[167,225,302,338,48]];
         const shift=(seed%23)-11+39*Math.sin(t*.13),hues=palettes[variant].map(h=>(h+shift+360)%360);
@@ -3764,7 +3785,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         c.save();c.setTransform(1,0,0,1,0,0);
         // Preserve the complex slice image below the aurora, but prevent
         // full-screen near-white or pastel washes on light/flat source media.
-        c.globalCompositeOperation="multiply";c.fillStyle="rgba(8,13,25,.78)";c.fillRect(0,0,s,s);
+        c.globalCompositeOperation="multiply";c.fillStyle="rgba(8,13,25,.85)";c.fillRect(0,0,s,s);
         c.globalCompositeOperation="screen";
         const nebula=variant===0||variant===3;
         // Broad moving bands with dark negative space between them.
@@ -4636,7 +4657,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       }
 
       /* Event Wiring */
-      const LOOM_TASKS=["roll","sources","sigilFavorites","color","enrich","motion","slice","effects","sound","history","record","save","presets","export"];
+      const LOOM_TASKS=["roll","sources","sigilFavorites","color","enrich","motion","effects","sound","history","record","save","presets","export"];
       function mediaAvailable(){return state.slots.some(s=>s.hasVideo)||demosAvailable();}
       function syncMediaTaskUI(){
         const available=mediaAvailable(),recording=byId("btn-rec").classList.contains("recording");
@@ -4707,7 +4728,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       }
       function setLoomTask(task,force=false){
         const select=byId("loomTask");
-        if(task==="fx")task="sources";
+        if(task==="fx")task="sources";if(task==="slice")task="color";
         if(task==="save")task="export";if(task==="presets")task="sigilFavorites";
         if(!LOOM_TASKS.includes(task))task="roll";
         if(!mediaAvailable()&&["roll","motion","color","enrich","slice","effects","record"].includes(task)&&!byId("btn-rec").classList.contains("recording"))task="sigilFavorites";
@@ -4716,7 +4737,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         }
         const previous=state.tab;
         state.tab=task;select.value=task;document.body.dataset.loomTask=task;const heading=document.getElementById('loomTaskHeading'),option=select.selectedOptions[0];if(heading&&option){heading.textContent=option.textContent.trim()+' Below';heading.dataset.tone=option.parentElement.dataset.tone||'neutral';}
-        const panels=["motion","effects","sound"].includes(task)?["fx"]:task==="slice"?["slice"]:["record","save","presets","export"].includes(task)?["export"]:[];
+        const panels=["motion","effects","sound"].includes(task)?["fx"]:["record","save","presets","export"].includes(task)?["export"]:[];
         document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",panels.includes(p.id.slice(6))));
         document.querySelectorAll("[data-loom-task]").forEach(el=>{el.hidden=!el.dataset.loomTask.split(" ").includes(task);});
         layoutLoomTask(task);
@@ -4733,7 +4754,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           if(task==="enrich")byId("enrichDetails").open=true;
           if(task==="motion")byId("motionDetails").open=true;
           if(task==="effects")byId("padsDetails").open=true;
-          if(task==="slice"&&previous!=="slice"&&!byId("slicePatternsDetails").open&&!byId("sliceAdjustDetails").open)byId("sliceAdjustDetails").open=true;
+
         }
       }
       on("loomTask","change",e=>setLoomTask(e.target.value));
