@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Aetheric Loom — David A Senecal</title>
-  <meta name="loom-release" content="106" />
+  <meta name="loom-release" content="107" />
   <style>
     :root {
       --bg-root: #070b14;
@@ -1685,6 +1685,9 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
 #gradeDetails .hue-control-top{gap:6px;align-items:center}
 #gradeDetails .hue-sweep-toggle{display:inline-flex;align-items:center;gap:5px;font-size:.9em;white-space:nowrap;color:var(--text);margin-inline:auto}
 #gradeDetails .hue-sweep-toggle input{width:18px;height:18px;accent-color:var(--gold);margin:0;flex:none}
+body .panels-column #btn-lock-image-adjustments{width:100%;min-height:40px;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #a58c65;border-radius:7px;color:var(--gold);background:var(--bg-input);font-weight:650;font-size:var(--studio-control-type,13px)}
+body .panels-column #btn-lock-image-adjustments[aria-pressed="true"]{background:#3b3328;border-color:#dcb477;color:#f2d4a1}
+body .panels-column #btn-lock-image-adjustments[hidden]{display:none!important}
 #gradeDetails .scale-lock-row{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;gap:7px;min-height:30px;font-size:.9em;color:var(--text);cursor:pointer}
 #gradeDetails .scale-lock-row input{width:18px;height:18px;accent-color:var(--gold);margin:0;flex:none}
 #gradeDetails #slider-hue-shift:disabled{opacity:.82;cursor:default}
@@ -1823,6 +1826,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
 <label class="enrich-check"><input id="enrich-aware" type="checkbox" checked> Content-aware enrichment</label>
 <button id="btn-enrich-remove" class="btn-act" type="button" disabled>Remove Enrichment</button>
 </div></details>
+<button id="btn-lock-image-adjustments" data-loom-task="color" class="pill-btn" type="button" aria-pressed="false" title="Preserve image, blend, motion, scale and slice settings during Roll. Enrichment and effects may still vary." hidden><span aria-hidden="true">◇</span><span id="image-lock-label">Lock All Image Adjustments</span></button>
 <details class="glass-group remix-grade compact-disclosure" data-loom-task="color" id="gradeDetails"><summary><span>Image Adjustments</span></summary><div class="details-body">
           <div class="slider-grid">
             <div class="slider-box"><div class="slider-top"><label for="slider-scale-x">Horizontal Scale</label><span id="val-scale-x" class="mono">100%</span></div><input id="slider-scale-x" type="range" min="25" max="200" value="100"></div>
@@ -2180,7 +2184,8 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
 
       const ROLL_LOCK_KEY = "aetheric_loom_roll_locks_v1";
       const SLICE_MAPS=["cycle","mosaic","clusters","wave"];
-      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity","hueShift"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","gutterColor","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo","scaleX","scaleY","scryAngle","scryHue"], enrichment:["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichMotion","enrichBlend","enrichAware","enrichSeed","auroraRecipe","fxVariationSeed"] };
+      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity","hueShift"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","gutterColor","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo","rotSpeed","scaleX","scaleY","scryAngle","scryHue"], enrichment:["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichMotion","enrichBlend","enrichAware","enrichSeed","auroraRecipe","fxVariationSeed"] };
+      const IMAGE_ROLL_GROUPS=["color","blend","slice","symmetry"];
       function loadRollLocks() {
         let saved = {};
         try { saved = JSON.parse(localStorage.getItem(ROLL_LOCK_KEY) || "{}") || {}; } catch (_) {}
@@ -6055,6 +6060,11 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       }
 
       let suspendedRollLocks=null;try{suspendedRollLocks=JSON.parse(localStorage.getItem("aetheric_loom_suspended_locks_v1")||"null");}catch(_){}
+      function setImageRollLocks(locks){
+        const enable=!IMAGE_ROLL_GROUPS.every(k=>locks[k]===true);
+        for(const key of IMAGE_ROLL_GROUPS)locks[key]=enable;
+        return enable;
+      }
       function renderRollLocks() {
         let n = 0;
         document.querySelectorAll("[data-roll-lock]").forEach(btn => {
@@ -6063,6 +6073,12 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           btn.querySelector(".lock-status").textContent = locked ? "Locked" : "Unlocked";
           if (locked) n++;
         });
+        const imageCount=IMAGE_ROLL_GROUPS.filter(k=>state.rollLocks[k]===true).length;
+        const imageAll=imageCount===IMAGE_ROLL_GROUPS.length;
+        const imageButton=byId("btn-lock-image-adjustments");
+        imageButton.setAttribute("aria-pressed",String(imageAll));
+        imageButton.firstElementChild.textContent=imageAll?"◆":"◇";
+        setText("image-lock-label",imageAll?"Unlock Image Adjustments":imageCount?"Lock All Image Adjustments ("+imageCount+"/4)":"Lock All Image Adjustments");
         setText("roll-lock-count", n + " of 5 locked");
         byId("roll-locks-panel").classList.toggle("has-locks", n > 0);
         byId("btn-clear-roll-locks").hidden = n === 0;
@@ -6078,6 +6094,12 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         persistRollLocks();
       });
 
+      on("btn-lock-image-adjustments","click",()=>{
+        const enabled=setImageRollLocks(state.rollLocks);
+        suspendedRollLocks=null;try{localStorage.removeItem("aetheric_loom_suspended_locks_v1");}catch(_){}
+        persistRollLocks();
+        toast(enabled?"Image adjustments locked · Roll varies unlocked enrichment and effects":"Image adjustments unlocked");
+      });
       function persistRollLocks() {
         try { localStorage.setItem(ROLL_LOCK_KEY, JSON.stringify(state.rollLocks)); } catch (_) {}
         renderRollLocks();
@@ -6165,7 +6187,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         const sources = remixSlots().filter(slot => getSlotDrawable(slot));
         if (!sources.length) { toast("Load or enable a source before rolling."); return; }
         let groups = Object.keys(ROLL_GROUPS).filter(key => !state.rollLocks[key]);
-        if (!groups.length) { toast("All Roll settings locked · tap View locks to unlock."); return; }
+        if (!groups.length) { toast("All Roll settings locked · use Remove Locks to unlock."); return; }
         const guided=requestedLevel===4&&inspired.length>0;
         // No saved design yet? Use Balanced rather than invent preferences.
         const intensity=requestedLevel===4?(guided&&Math.random()<.52?3:2):requestedLevel;
@@ -6395,7 +6417,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         const sources=remixSlots().filter(slot=>getSlotDrawable(slot));
         if(!sources.length){toast("Load or enable a source before rolling.");return;}
         const groups=Object.keys(ROLL_GROUPS).filter(k=>!state.rollLocks[k]);
-        if(!groups.length){toast("All Roll settings locked · tap View locks to unlock.");return;}
+        if(!groups.length){toast("All Roll settings locked · use Remove Locks to unlock.");return;}
         setLoomPlayback(true);
         // Sample original frames (not the luma-keyed composites), including
         // disabled imported sources, since their backgrounds belong to the set.
@@ -6456,7 +6478,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           state.enrichSeed=next;state.auroraRecipe=palette*12+variant;newFxVariationSeed();
           // Eternal Aurora is opt-in, even on Optimal. Keep the user's
           // effect selection and update the recipe for use if they enable it.
-          state.padLatched=normalizePads({...state.padLatched,huesweep:true});
+          state.padLatched=normalizePads({...state.padLatched,huesweep:state.rollLocks.color?state.padLatched.huesweep:true});
           state.pads={...state.padLatched};invalidateEnrichment();syncPadUI();
         }
         syncRollSettings();renderComposite();
