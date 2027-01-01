@@ -1698,6 +1698,21 @@ body .loom-task-primary #btn-enrich:not(:disabled){background:#dcb477!important;
 #scry-snap{color:#e0c18d;border-color:#a78856}
 #scry-clear{color:#e1a9a0;border-color:#886462}
 #scry-ink{min-height:32px;width:100%;margin-top:4px}
+
+/* Export viewport hotfix: prevent iOS form-focus zoom and intrinsic-width overflow.
+   Native pinch-to-zoom remains available. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (pointer:coarse){
+ body input:is([type="text"],[type="search"],[type="email"],[type="url"],[type="tel"],[type="number"],[type="password"]),body input:not([type]),body textarea,body #panel-export select{font-size:16px!important}
+}
+.favorites-export-status,#shelf-backup-status{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+body .app-shell,body .workbench,body .stage-column,body .panels-column,body .tab-panel{min-width:0;max-width:100%}
+body #panel-export,body #panel-export :is(.glass-group,.details-body,.preset-name-row){min-width:0;max-width:100%;width:100%}
+body #panel-export .preset-name-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+body #panel-export #preset-name{width:100%;min-width:0;max-width:100%}
+body #panel-export :is(button,.download-link),body [data-ready-backup]{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-height:1.25}
+@media(max-width:340px){body #panel-export .preset-name-row{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body class="creator-expanded">
