@@ -4237,7 +4237,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
               if(!s.hasVideo||(s.mediaRevision||0)!==rev)return;
               rememberRemovedSource(s);revokeSlotMedia(s);Object.assign(s,{hasVideo:false,enabled:true,name:"",mediaType:null,ext:""});
               state.sourcePreview=(state.sourcePreview||[]).filter(label=>label!==s.label);
-              renderSlots();scheduleLoomSessionSave();renderComposite();
+              if(!openSigilLibraryAfterRemoval())renderSlots();scheduleLoomSessionSave();renderComposite();
             });
             footer.append(menu);commands.append(preview,replace,remove);card.append(commands);
           }
@@ -4380,6 +4380,31 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           // other intentional tasks. Set state before rendering to avoid recursion.
           state.tab="sigilFavorites";setLoomTask("sigilFavorites",true);
         }
+      }
+      // Explicitly removing the last source opens the actual Sigil library.
+      // Do not redirect ordinary source toggles, initial restores or replacements.
+      function openSigilLibraryAfterRemoval(){
+        if(mediaAvailable()||byId("btn-rec").classList.contains("recording"))return false;
+        const gallery=byId("transferred-favorites");
+        gallery.open=true;
+        setLoomTask("sigilFavorites");
+        favoritesStatus("");
+        const summary=gallery.querySelector("summary");
+        requestAnimationFrame(()=>{
+          if(state.tab!=="sigilFavorites"||!gallery.open||mediaAvailable())return;
+          // Keep the gallery entrance visible below the pinned preview on phones.
+          const stage=document.querySelector(".stage-wrap"),r=stage?.getBoundingClientRect(),g=summary.getBoundingClientRect();
+          const overlap=r&&r.right>g.left&&r.left<g.right;
+          const margin=state.pinned&&overlap?Math.min(Math.max(0,r.height)+12,Math.max(0,window.innerHeight-130)):12;
+          const previous=summary.style.scrollMarginTop;summary.style.scrollMarginTop=margin+"px";
+          summary.scrollIntoView({block:"start",behavior:"auto"});summary.style.scrollMarginTop=previous;
+        });
+        // An empty local gallery may still have favorites in the companion
+        // engine. Fetch once using its existing safe, deduplicating gallery path.
+        ensureGallery().then(()=>{
+          if(state.tab==="sigilFavorites"&&gallery.open&&!mediaAvailable()&&galleryReady&&!transferredFavorites.length)fetchSigilCollection("favorites");
+        });
+        return true;
       }
       // Move the real actions (not duplicates) so keyboard and visual order agree.
       let loomTaskHomes=null;
@@ -5326,8 +5351,8 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         if(!slot.hasVideo||(slot.mediaRevision||0)!==revision)return;
         rememberRemovedSource(slot);revokeSlotMedia(slot);Object.assign(slot,{hasVideo:false,enabled:true,name:"",mediaType:null,ext:""});
         state.sourcePreview=(state.sourcePreview||[]).filter(label=>label!==slot.label);
-        renderSlots();scheduleLoomSessionSave();renderComposite();
-        toast("Source "+slot.label+" removed · Undo available");
+        const opened=openSigilLibraryAfterRemoval();if(!opened)renderSlots();scheduleLoomSessionSave();renderComposite();
+        toast(opened?"Mix empty · Choose a Sigil · Undo available":"Source "+slot.label+" removed · Undo available");
       }
       function previewOutside(e){
         const r=canvasFrame.getBoundingClientRect(),margin=4;
@@ -5385,7 +5410,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         state.sourcePreview=[];
         state.showDemos=false;
         const demo=byId("btn-demos");demo.textContent="Demos: OFF";demo.setAttribute("aria-pressed","false");demo.classList.remove("active-emerald");
-        renderSlots();if(state.tab==="sources")setLoomTask("sigilFavorites");scheduleLoomSessionSave();renderComposite();toast(occupied.length?"Imported content cleared":"Demos cleared");
+        const opened=openSigilLibraryAfterRemoval();if(!opened)renderSlots();scheduleLoomSessionSave();renderComposite();toast(opened?"Mix empty · Choose a Sigil":occupied.length?"Imported content cleared":"Demos cleared");
       });
 
       // Sample small, aspect-correct current frames only when Roll is pressed.
