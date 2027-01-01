@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Celestial & Atomic Sigil" />
   <title>Celestial &amp; Atomic Schematic Sigil Engine — David A Senecal</title>
-  <meta name="sigil-release" content="90" />
+  <meta name="sigil-release" content="95" />
   <style>
     /* =====================================================================
        RESET & 4 ATMOSPHERIC GRADIENT SKINS (TEAL DEFAULT)
@@ -2211,6 +2211,13 @@ body :is(#explorerPanel,#adeptWorkspace)[data-task="load"]>.tab-panels{margin:0;
 body #explorerPanel[data-task="load"]>[data-intent="load"]{grid-template-columns:1fr}
 body #explorerPanel[data-task="load"]>[data-intent="load"] #explorerLoadSettings{width:100%}
 
+
+#shelf-gallery-frame .shelf-item{position:relative}
+#shelf-gallery-frame .shelf-check{display:flex;align-items:center;gap:6px;justify-content:center;min-height:40px;border:1px solid #648ba7;border-radius:7px;color:#c2dcef;background:#203343;font-size:13px;font-weight:650;cursor:pointer}
+#shelf-gallery-frame .shelf-check input{width:19px;height:19px;accent-color:#a9c9ed;margin:0}
+#shelf-gallery-frame .is-selected-for-loom .shelf-restore{outline:2px solid #a9c9ed;outline-offset:-2px}
+#shelf-gallery-frame .is-selected-for-loom .shelf-check{background:#a9c9ed;color:#142b3e}
+#shelf-send-selected{width:100%;min-height:44px}
 </style>
 </head>
 <body data-skin="gallery" class="mode-chooser">
@@ -2310,8 +2317,9 @@ body #explorerPanel[data-task="load"]>[data-intent="load"] #explorerLoadSettings
           <p id="shelf-backup-status" role="status" aria-live="polite" hidden></p></div></details>
         </div>
         <div id="shelf-gallery-frame" class="shelf-gallery-frame" data-collection="favorites">
-          <div class="shelf-select-controls"><button id="shelf-select-mode" type="button" aria-pressed="false">Select Multiple</button><button id="shelf-clear-selection" type="button" hidden>Clear Selection</button></div>
-          <p id="shelf-selection-hint" class="ui-guidance" role="status" hidden></p>
+          <div class="shelf-select-controls"><button id="shelf-select-mode" type="button">Select All</button><button id="shelf-clear-selection" type="button">Clear Selection</button></div>
+          <p id="shelf-selection-hint" class="ui-guidance" role="status"></p>
+          <button id="shelf-send-selected" class="favorite-send-all" type="button" disabled>Send Selected (0) to Aetheric Loom</button>
           <button id="shelf-send-collection" class="favorite-send-all" type="button" disabled>Send All Favorites to Aetheric Loom</button>
           <p id="shelf-transfer-status" class="ui-guidance" role="status" hidden></p>
           <div id="shelf-grid" class="shelf-grid" aria-live="polite"></div>
@@ -11052,7 +11060,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
   const LOOM_TAB_NAME = 'AethericLoomCompanion';
   let loomWindow = null;
   var pendingLoomTransfer = null;
-  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=94';
+  const LOOM_RESUME_URL=LOOM_PAGE+'?resume=1&fromSigil=1&v=95';
   const SIGIL_SESSION_KEY='sigil-engine-roundtrip-v43';
   function rememberSigilComposition(){try{sessionStorage.setItem(SIGIL_SESSION_KEY,JSON.stringify({entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused}));}catch(_) {}}
   function goToLoom(){rememberSigilComposition();location.assign(LOOM_RESUME_URL);}
@@ -11064,7 +11072,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
     const tab=window.open('',LOOM_TAB_NAME);
     if(!tab)return null;
     loomWindow=tab;
-    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=94');}catch(_){}
+    try{if(tab.location.href==='about:blank')tab.location.replace(LOOM_PAGE+'?resume=1&v=95');}catch(_){}
     return tab;
   }
 
@@ -11188,7 +11196,7 @@ B0540+23,J0543+2329,0.245975,*,77.70,7.8,22.5,29,11,1.56,SNR`;
       const main={entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':document.body.classList.contains('mode-chooser')?'chooser':'creator',paused:isPaused};
       const tiles=fromQuad?(chosen?chosen.map(i=>quadTiles[i]):count===4?quadTiles.slice():[quadTiles[quadSelected]]):[];
       const id=newLoomId(),packet={version:1,id,count,main};
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=94');
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=95');
       if(location.origin===LOOM_ORIGIN&&window.indexedDB){
         const surfaces=fromQuad?tiles.map(t=>t.api.canvas):[canvas];
         packet.pngs=await bounded(Promise.all(surfaces.map(capturePng)),15000,'Image preparation took too long. Please retry.');
@@ -11241,30 +11249,27 @@ function confirmDestructive(title,message,confirmLabel='Remove'){
 function makeCompositionShelf(opts){
   const el=id=>document.getElementById(id);
   let dbPromise,queue=Promise.resolve(),showFavorites=true, lastKey=null, restoreBusy=false, failed=false, viewToken=0;
-  let selecting=false, visibleCardCount=0;
+  let visibleCardCount=0, visibleCards=[];
   const selectedIds=new Set(), TRANSFER_LIMIT=24;
   function syncSelectionControls(){
-    const toggle=el('shelf-select-mode'),clear=el('shelf-clear-selection'),hint=el('shelf-selection-hint'),send=el('shelf-send-collection');
+    const toggle=el('shelf-select-mode'),clear=el('shelf-clear-selection'),hint=el('shelf-selection-hint'),send=el('shelf-send-collection'),selected=el('shelf-send-selected');
     const busy=archiveBusy||favoritesSending;
-    el('shelf-gallery-frame').dataset.selecting=String(selecting);
-    toggle.textContent=selecting?'Cancel Selection':'Select Multiple';
-    toggle.setAttribute('aria-pressed',String(selecting));toggle.disabled=busy||(!selecting&&!visibleCardCount);
-    clear.hidden=!selecting;clear.disabled=busy||!selectedIds.size;
-    hint.hidden=!selecting;hint.textContent=selectedIds.size+' of '+TRANSFER_LIMIT+' selected · Tap thumbnails to select or deselect. Switch tabs to choose from both collections.';
-    send.textContent=selecting?'Send Selected ('+selectedIds.size+') to Aetheric Loom':showFavorites?'Send All Favorites to Aetheric Loom':'Send All Recent to Aetheric Loom';
-    send.disabled=busy||(selecting?!selectedIds.size:!visibleCardCount);
+    toggle.disabled=busy||!visibleCardCount||visibleCards.every(c=>selectedIds.has(c.id));
+    clear.disabled=busy||!selectedIds.size;
+    hint.textContent=selectedIds.size+' selected · Check designs to send. Tap artwork to restore.';
+    selected.textContent='Send Selected ('+selectedIds.size+') to Aetheric Loom';
+    selected.disabled=busy||!selectedIds.size;
+    send.textContent=showFavorites?'Send All Favorites to Aetheric Loom':'Send All Recent to Aetheric Loom';
+    send.disabled=busy||!visibleCardCount;
   }
   function updateCardSelection(button,card){
-    if(selecting){
-      const on=selectedIds.has(card.id);
-      button.setAttribute('aria-pressed',String(on));button.title=(on?'Deselect ':'Select ')+card.label;
-      button.setAttribute('aria-label',(on?'Deselect ':'Select ')+card.label);
-    }else{button.removeAttribute('aria-pressed');button.title='Restore '+card.label;button.setAttribute('aria-label','Restore '+card.label);}
+    const on=selectedIds.has(card.id);
+    button.checked=on;button.closest('.shelf-item').classList.toggle('is-selected-for-loom',on);
   }
   function toggleCardSelection(button,card){
-    if(archiveBusy||favoritesSending)return;
-    if(selectedIds.has(card.id))selectedIds.delete(card.id);
-    else if(selectedIds.size>=TRANSFER_LIMIT){opts.notify('Select up to 24 designs per transfer.');return;}
+    if(archiveBusy||favoritesSending){updateCardSelection(button,card);return;}
+    if(!button.checked)selectedIds.delete(card.id);
+    else if(selectedIds.size>=TRANSFER_LIMIT){opts.notify('Select up to 24 designs per transfer.');}
     else selectedIds.add(card.id);
     updateCardSelection(button,card);syncSelectionControls();
   }
@@ -11324,7 +11329,7 @@ function makeCompositionShelf(opts){
     return signature;
   }
   async function duplicateFavorite(signature,cards,exceptId=null){
-    for(const card of cards)if(card.favorite&&card.id!==exceptId&&await savedFavoriteSignature(card)===signature)return true;
+    for(const card of cards){if(!card.favorite||card.id===exceptId)continue;try{if(await savedFavoriteSignature(card)===signature)return true;}catch(err){console.warn("Skipped unreadable older favorite",card.id,err?.name);}}
     return false;
   }
   function capture(favorite=false,provided=null){
@@ -11332,23 +11337,23 @@ function makeCompositionShelf(opts){
     let item;try{item=provided||opts.capture();if(!item)return Promise.resolve(false);const key=item.key;if(!favorite&&key===lastKey)return Promise.resolve(false);lastKey=key;item.thumb=thumbnail(item.canvas);}catch(e){if(favorite)opts.notify('Could not capture composition.');return Promise.resolve(false);}
     return enqueue(async()=>{
       const all=await read('cards');
-      const signature=await favoriteSignature(item.payload);
-      const already=await duplicateFavorite(signature,all);
+      let signature=null;try{signature=await favoriteSignature(item.payload);}catch(err){console.warn('Current fingerprint unavailable',err?.name);}
+      const already=signature!==null&&await duplicateFavorite(signature,all);
       if(!provided)opts.favoriteStatus?.(already);
       if(favorite&&already){opts.notify('Already in Favorites');return false;}
       if(favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Send all to Aetheric Loom or back up the gallery before removing favorites.');showFavorites=true;await refresh();return false;}
       const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),card={id,thumb:item.thumb,label:item.label,created:Date.now(),favorite};
       const drop=all.filter(c=>!c.favorite).sort((a,b)=>b.created-a.created).slice(favorite?12:11).map(c=>c.id);
       await write(card,item.payload,drop);
-      if(favorite){favoriteSignatures.set(card.id,{created:card.created,signature});if(!provided)opts.favoriteStatus?.(true);opts.notify('Saved to Favorites');showFavorites=true;}
-      await refresh();return true;
+      if(favorite){if(signature!==null)favoriteSignatures.set(card.id,{created:card.created,signature});if(!provided)opts.favoriteStatus?.(true);opts.notify('Saved to Favorites');showFavorites=true;}
+      await refreshSafe();return true;
     },favorite);
   }
   async function refresh(){
     const token=++viewToken,all=await read('cards');if(token!==viewToken)return;
     const fav=all.filter(c=>c.favorite).length,rec=all.length-fav;
     const liveIds=new Set(all.map(c=>c.id));for(const id of selectedIds)if(!liveIds.has(id))selectedIds.delete(id);
-    visibleCardCount=showFavorites?fav:rec;
+    visibleCards=all.filter(c=>c.favorite===showFavorites).sort((a,b)=>b.created-a.created);visibleCardCount=visibleCards.length;
     el('shelf-count').textContent=rec+' recent · '+fav+' saved';
     for(const b of document.querySelectorAll('[data-send-all-favorites]'))b.disabled=fav===0||archiveBusy||favoritesSending;
     for(const row of document.querySelectorAll('[data-favorite-shortcut]'))row.hidden=false;
@@ -11366,19 +11371,20 @@ function makeCompositionShelf(opts){
     el('shelf-import-all').disabled=archiveBusy;
     el('shelf-recent').setAttribute('aria-pressed',String(!showFavorites));el('shelf-favorites').setAttribute('aria-pressed',String(showFavorites));
     const grid=el('shelf-grid');grid.replaceChildren();
-    const cards=all.filter(c=>c.favorite===showFavorites).sort((a,b)=>b.created-a.created);
+    const cards=visibleCards;
     if(!cards.length){const msg=document.createElement('div');msg.className='shelf-empty';msg.textContent=showFavorites?'Save a favorite to keep it here.':'Your recent creative variations will appear here.';grid.append(msg);return;}
     for(const card of cards){
       const tile=document.createElement('div');tile.className='shelf-item';
-      const b=document.createElement('button');b.type='button';b.className='shelf-restore';b.title='Restore '+card.label;b.setAttribute('aria-label','Restore '+card.label);updateCardSelection(b,card);
+      const b=document.createElement('button');b.type='button';b.className='shelf-restore';b.title='Restore '+card.label;b.setAttribute('aria-label','Restore '+card.label);
       const img=document.createElement('img');img.src=card.thumb;img.alt='';img.loading='lazy';const caption=document.createElement('span');caption.textContent=card.label;b.append(img,caption);
-      b.addEventListener('click',async()=>{if(selecting){toggleCardSelection(b,card);return;}if(restoreBusy)return;const previous=capture(false);restoreBusy=true;b.disabled=true;try{await previous;const p=await read('payloads',card.id);if(p===undefined||await opts.restore(p)===false)throw Error('Restore failed');lastKey=null;opts.notify('Composition restored');}catch(_){opts.notify('Could not restore this composition.');}finally{restoreBusy=false;b.disabled=false;}});
+      b.addEventListener('click',async()=>{if(restoreBusy)return;const previous=capture(false);restoreBusy=true;b.disabled=true;try{await previous;const p=await read('payloads',card.id);if(p===undefined||await opts.restore(p)===false)throw Error('Restore failed');lastKey=null;opts.notify('Composition restored');}catch(_){opts.notify('Could not restore this composition.');}finally{restoreBusy=false;b.disabled=false;}});
       const star=document.createElement('button');star.type='button';star.className='shelf-star'+(card.favorite?' is-removal':'');star.textContent=card.favorite?'Remove':'☆ Favorite';star.setAttribute('aria-label',(card.favorite?'Remove favorite ':'Favorite ')+card.label);
       star.addEventListener('click',async()=>{
         if(card.favorite&&!await confirmDestructive('Remove favorite?','This design will move to Recent history and will no longer be protected as a favorite.'))return;
         enqueue(async()=>{const all=await read('cards');const fresh=all.find(c=>c.id===card.id);if(!fresh||fresh.favorite!==card.favorite)return;if(!fresh.favorite&&await duplicateFavorite(await savedFavoriteSignature(fresh),all,fresh.id)){opts.notify('Already in Favorites');return;}if(!fresh.favorite&&all.filter(c=>c.favorite).length>=24){opts.notify('Favorites are full. Export All Favorites, then purge or remove some favorites.');return;}fresh.favorite=!fresh.favorite;const recent=all.filter(c=>c.id!==fresh.id&&!c.favorite);if(!fresh.favorite){fresh.created=Date.now();recent.push(fresh);}const drop=recent.sort((a,b)=>b.created-a.created).slice(12).map(c=>c.id);await write(fresh,undefined,drop);if(!fresh.favorite)opts.notify('Removed from Favorites · kept in Recent');await refresh();},true);
       });
       tile.append(b);
+      const selection=document.createElement("label");selection.className="shelf-check";const check=document.createElement("input");check.type="checkbox";check.setAttribute("aria-label","Select "+card.label+" for Aetheric Loom");check.disabled=archiveBusy||favoritesSending;selection.append(check,document.createTextNode("Select"));tile.append(selection);updateCardSelection(check,card);check.addEventListener("change",()=>toggleCardSelection(check,card));
       {
         const send=document.createElement('button');send.type='button';send.className='favorite-single-send';send.textContent='Send to Aetheric Loom';send.setAttribute('aria-label','Send saved design '+card.label+' to Aetheric Loom');send.disabled=archiveBusy||favoritesSending;
         send.addEventListener('click',()=>sendFavoriteToLoom(card.id));tile.append(send);
@@ -11611,9 +11617,10 @@ function makeCompositionShelf(opts){
   const favoritesObserver=new MutationObserver(syncFavoritesToggle);
   for(const id of ['explorerPanel','adeptWorkspace'])favoritesObserver.observe(el(id),{attributes:true,attributeFilter:['data-task']});
   for(const button of document.querySelectorAll('[data-open-favorites]'))button.addEventListener('click',openFavorites);
-  el('shelf-select-mode').addEventListener('click',()=>{if(archiveBusy||favoritesSending)return;selecting=!selecting;selectedIds.clear();refreshSafe();});
+  el('shelf-select-mode').addEventListener('click',()=>{if(archiveBusy||favoritesSending)return;for(const card of visibleCards){if(selectedIds.size>=TRANSFER_LIMIT)break;selectedIds.add(card.id);}refreshSafe();});
   el('shelf-clear-selection').addEventListener('click',()=>{if(archiveBusy||favoritesSending)return;selectedIds.clear();refreshSafe();});
-  el('shelf-send-collection').addEventListener('click',()=>{if(archiveBusy||favoritesSending)return;sendCollectionToLoom(showFavorites?'favorites':'recent',selecting?[...selectedIds]:null);});
+  el('shelf-send-collection').addEventListener('click',()=>{if(archiveBusy||favoritesSending)return;sendCollectionToLoom(showFavorites?'favorites':'recent');});
+  el('shelf-send-selected').addEventListener('click',()=>{if(archiveBusy||favoritesSending||!selectedIds.size)return;sendCollectionToLoom(showFavorites?'favorites':'recent',[...selectedIds]);});
   refreshSafe();return {capture,level:()=>Number(level.value)||2,refresh:refreshSafe,listSaved};
 }
 
@@ -11651,7 +11658,7 @@ function makeCompositionShelf(opts){
   async function sendCollectionToLoom(collection,selectedIds=null){
     if(favoritesSending||pendingLoomTransfer||isRecordingVideo||quadRecording||!sigilShelf)return;
     favoritesSending=true;
-    const buttons=[...document.querySelectorAll('[data-send-all-favorites],.favorite-single-send,#shelf-send-collection,#shelf-select-mode,#shelf-clear-selection')];
+    const buttons=[...document.querySelectorAll('[data-send-all-favorites],.favorite-single-send,#shelf-send-collection,#shelf-send-selected,#shelf-select-mode,#shelf-clear-selection')];
     const shelfStatus=$id('shelf-transfer-status');shelfStatus.hidden=false;
     const statuses=[...document.querySelectorAll('[data-send-favorites-count]'),shelfStatus];
     buttons.forEach(b=>b.disabled=true);statuses.forEach(n=>n.textContent=selectedIds?'Preparing '+selectedIds.length+' selected designs…':collection==='recent'?'Preparing recent designs…':'Preparing saved favorites…');
@@ -11662,7 +11669,7 @@ function makeCompositionShelf(opts){
       const id=newLoomId(),packet={version:1,id,kind:'favorites',collection:selectedIds?'selected':collection,favorites,main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Please retry.');
       rememberSigilComposition();
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=94');url.searchParams.set('packet',id);
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=95');url.searchParams.set('packet',id);
       statuses.forEach(n=>n.textContent='Opening Aetheric Loom…');location.assign(url.href);
     }catch(e){showToast(e.message||'Favorites could not be sent.');statuses.forEach(n=>n.textContent=e.message||'Transfer failed.');}
     finally{favoritesSending=false;sigilShelf.refresh();}
@@ -11670,13 +11677,13 @@ function makeCompositionShelf(opts){
   async function sendFavoriteToLoom(favoriteId){
     if(favoritesSending||pendingLoomTransfer||isRecordingVideo||quadRecording||!sigilShelf)return;
     favoritesSending=true;
-    const buttons=[...document.querySelectorAll('[data-send-all-favorites],.favorite-single-send,#shelf-send-collection')];buttons.forEach(b=>b.disabled=true);
+    const buttons=[...document.querySelectorAll('[data-send-all-favorites],.favorite-single-send,#shelf-send-collection,#shelf-send-selected')];buttons.forEach(b=>b.disabled=true);
     try{
       const [favorite]=await sigilShelf.listSaved(null,favoriteId);if(!favorite)throw Error('This saved design is no longer in the gallery.');
       const id=newLoomId(),packet={version:1,id,count:1,entries:[favorite.entry],galleryItems:[favorite],main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Please retry.');
       rememberSigilComposition();
-      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=94');url.searchParams.set('packet',id);
+      const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=95');url.searchParams.set('packet',id);
       showToast('Opening Aetheric Loom…');location.assign(url.href);
     }catch(e){showToast(e.message||'Could not send this favorite.');}
     finally{favoritesSending=false;sigilShelf.refresh();}
@@ -11693,7 +11700,7 @@ function makeCompositionShelf(opts){
       const video=new File([recordedVideoBlob],filename,{type:recordedVideoMime.toLowerCase().includes('webm')?'video/webm':'video/mp4'});
       const packet={version:1,id,count:1,kind:'video',video,main:{entry:historySnapshot(),mode:document.body.classList.contains('explorer-mode')?'explorer':'creator',paused:isPaused}};
       await bounded(writeLocalLoomPacket(packet),18000,'Local storage did not respond. Download the clip or retry.');
-      rememberSigilComposition();const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=94');url.searchParams.set('packet',id);location.assign(url.href);
+      rememberSigilComposition();const url=new URL(LOOM_PAGE+'?resume=1&handoff=1&v=95');url.searchParams.set('packet',id);location.assign(url.href);
     }catch(e){showToast(e.message||'Clip transfer failed. Your video remains available for download.');}
     finally{btn.disabled=false;favoritesSending=false;}
   });
