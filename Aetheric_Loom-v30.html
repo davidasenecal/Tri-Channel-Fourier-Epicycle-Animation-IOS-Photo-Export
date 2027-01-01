@@ -2037,6 +2037,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
               <button class="dj-pad" type="button" data-pad="photonicbloom"><span>Photonic Bloom</span><small>Luminous color fields</small></button>
               <button class="dj-pad" type="button" data-pad="holographicvortex"><span>Holographic Vortex</span><small>Layered optical rings</small></button>
               <button class="dj-pad" type="button" data-pad="datamosaic"><span>Data Mosaic</span><small>Prismatic signal tiles</small></button>
+              <button class="dj-pad" type="button" data-pad="eternalaurora"><span>Eternal Aurora</span><small>Living sigil filaments</small></button>
             </div>
             
           </div></details>
@@ -2187,7 +2188,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       const ENRICH_STYLES=["mixed","recursive","filigree","chromatic","fracture","interference","etched","nested","tracery","depth","grid","horizontal","vertical","diagonal","cyber","alien","neon","morpho","graphite","tension"];
       const ENRICH_DEFAULTS={enrichOn:false,enrichStyle:"mixed",enrichComplexity:65,enrichDepth:50,enrichMotion:45,enrichBlend:"auto",enrichAware:true,enrichSeed:137};
       function cleanEnrichment(p={}){return {enrichOn:p.enrichOn===true,enrichStyle:ENRICH_STYLES.includes(p.enrichStyle)?p.enrichStyle:"mixed",enrichComplexity:Number.isFinite(p.enrichComplexity)?clamp(p.enrichComplexity,0,100):65,enrichDepth:Number.isFinite(p.enrichDepth)?clamp(p.enrichDepth,0,100):50,enrichMotion:Number.isFinite(p.enrichMotion)?clamp(p.enrichMotion,0,100):45,enrichBlend:["auto","multiply","screen","overlay","difference","soft-light","source-over"].includes(p.enrichBlend)?p.enrichBlend:"auto",enrichAware:p.enrichAware!==false,enrichSeed:Number.isFinite(p.enrichSeed)?Math.floor(clamp(p.enrichSeed,0,1e9)):137};}
-      const PAD_KEYS=["aurora","mirror","uvjolt","slotwhip","chromatic","reverse","prism","huesweep","negative","ripple","echo","orbit","lens","silk","halo","tunnel","crystal","moire","solar","chiral","inkwash","rift","eclipse","vitrail","compass","horizon","stardust","alchemy","mobius","nebuladrift","spectralweave","signaldrift","photonicbloom","holographicvortex","datamosaic"];
+      const PAD_KEYS=["aurora","mirror","uvjolt","slotwhip","chromatic","reverse","prism","huesweep","negative","ripple","echo","orbit","lens","silk","halo","tunnel","crystal","moire","solar","chiral","inkwash","rift","eclipse","vitrail","compass","horizon","stardust","alchemy","mobius","nebuladrift","spectralweave","signaldrift","photonicbloom","holographicvortex","datamosaic","eternalaurora"];
       const normalizePads=(p={})=>Object.fromEntries(PAD_KEYS.map(k=>[k,Boolean(p?.[k])]));
       const state = {
         playing: true,
@@ -3588,6 +3589,154 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         }
         c.restore();
       }
+      // Eternal Aurora: an artwork-derived luminous field, not a stack of flat
+      // overlays. Cached edge/ink masks recover fine geometry even on a nearly
+      // monochrome sheet, and the moving field supplies depth between the lines.
+      const auroraInkCache=new WeakMap();
+      let auroraMask=null,auroraTint=null,auroraRefreshAt=-Infinity,auroraRefreshCursor=0;
+      function auroraSourceInk(slot,now,allowRefresh){
+        const src=slot.mediaType==="image"?slot.imageEl:slot.videoEl||slot.demoCanvas;
+        if(!src)return null;
+        const dw=src.videoWidth||src.naturalWidth||src.width,dh=src.videoHeight||src.naturalHeight||src.height;
+        if(!dw||!dh)return null;
+        const old=auroraInkCache.get(slot),revision=slot.mediaRevision||0,live=slot.mediaType==="video"||!slot.hasVideo;
+        if(old&&old.src===src&&old.revision===revision&&(!live||!allowRefresh||now-old.at<750))return old;
+        const n=mobileBudget?384:512,w=Math.max(1,Math.round(dw/Math.max(dw,dh)*n)),h=Math.max(1,Math.round(dh/Math.max(dw,dh)*n));
+        try{
+          const canvas=old?.canvas||document.createElement("canvas");canvas.width=w;canvas.height=h;
+          const c=canvas.getContext("2d",{willReadFrequently:true});c.drawImage(src,0,0,w,h);
+          const im=c.getImageData(0,0,w,h),d=im.data,out=c.createImageData(w,h),p=out.data;
+          const bg=optimalEdgeColor(src),sigil=Boolean(slot.galleryId||/sigil-(favorite|core)/i.test(slot.name||"")),luma=new Float32Array(w*h);
+          for(let i=0;i<luma.length;i++){let k=i*4;luma[i]=.2126*d[k]+.7152*d[k+1]+.0722*d[k+2];}
+          for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+            const i=y*w+x,k=i*4,alpha=d[k+3]/255;
+            if(alpha<.035)continue;
+            // Chromatic as well as luminance edges reveal colored pencil/ink.
+            const dx=Math.max(Math.abs(luma[i+1]-luma[i-1]),.68*Math.abs(d[k+4]-d[k-4]),.68*Math.abs(d[k+5]-d[k-3]),.68*Math.abs(d[k+6]-d[k-2]));
+            const dy=Math.max(Math.abs(luma[i+w]-luma[i-w]),.68*Math.abs(d[k+w*4]-d[k-w*4]),.68*Math.abs(d[k+w*4+1]-d[k-w*4+1]),.68*Math.abs(d[k+w*4+2]-d[k-w*4+2]));
+            const edge=Math.hypot(dx,dy);
+            const bgDiff=bg?Math.hypot(d[k]-bg[0],d[k+1]-bg[1],d[k+2]-bg[2]):128;
+            const boundary=Math.min(1,x/(w*.045),(w-1-x)/(w*.045),y/(h*.045),(h-1-y)/(h*.045));
+            // Only foreground detail survives; solid background contributes no light.
+            const ink=bg?Math.max(0,Math.min(185,(edge-2.5)*5.1)+Math.min(90,Math.max(0,bgDiff-17)*1.3)):Math.max(95,Math.min(255,edge*4+100));
+            // De-emphasize the instrument annotation at the lower-left of
+            // recognized engine sheets, without cropping the artwork.
+            const annotation=sigil&&x<w*.29&&y>h*.77?.33:1;
+            p[k]=p[k+1]=p[k+2]=255;p[k+3]=Math.min(255,ink*alpha*boundary*annotation);
+          }
+          c.putImageData(out,0,0);
+          const item={canvas,src,revision,at:now,w,h};auroraInkCache.set(slot,item);return item;
+        }catch(_){return old?.src===src?old:null;}
+      }
+      function drawAuroraSourceField(s,t,hues,seed,variant){
+        const slots=remixSlots(),now=performance.now(),n=Math.min(s,mobileBudget?512:720);
+        if(!auroraMask){auroraMask=document.createElement("canvas");auroraTint=document.createElement("canvas");}
+        if(auroraMask.width!==n||auroraMask.height!==n){auroraMask.width=auroraMask.height=auroraTint.width=auroraTint.height=n;}
+        const m=auroraMask.getContext("2d"),a=auroraTint.getContext("2d");
+        m.clearRect(0,0,n,n);
+        const refresh=now-auroraRefreshAt>180;if(refresh){auroraRefreshAt=now;auroraRefreshCursor=(auroraRefreshCursor+1)%Math.max(1,slots.length);}
+        let coldBudget=slots.length>4?2:slots.length;
+        for(let i=0;i<slots.length;i++){
+          const cached=auroraInkCache.get(slots[i]);if(!cached||cached.revision!==(slots[i].mediaRevision||0)){if(coldBudget<=0)continue;coldBudget--;}
+          const item=auroraSourceInk(slots[i],now,refresh&&i===auroraRefreshCursor);if(!item)continue;
+          const phase=i*2.399+(seed%97)*.03+t*.16;
+          // Keep the primary source readable; additional sources orbit it
+          // instead of standing in exactly the same place.
+          const fit=Math.min(n/item.w,n/item.h)*(slots.length===1?1.03:1.05),w=item.w*fit,h=item.h*fit;
+          m.save();m.translate(n*(.5+(i?Math.sin(phase)*.11:0)),n*(.5+(i?Math.cos(phase)*.10:0)));
+          m.rotate((i?phase*.35:0)+Math.sin(t*.22+i)*.10);
+          m.globalAlpha=slots.length>4?.76:.95;m.drawImage(item.canvas,-w/2,-h/2,w,h);m.restore();
+        }
+        a.clearRect(0,0,n,n);a.drawImage(auroraMask,0,0);
+        a.globalCompositeOperation="source-in";
+        const g=a.createLinearGradient(0,0,n,n);
+        hues.forEach((h,i)=>g.addColorStop(i/(hues.length-1),`hsl(${h+18*Math.sin(t*.22+i)},100%,71%)`));
+        a.fillStyle=g;a.fillRect(0,0,n,n);a.globalCompositeOperation="source-over";
+        // The chromatic echoes are copies of the actual linework, not synthetic
+        // rays. A sharp, anchored copy remains on top of the shifting echoes.
+        const c=mainCtx;c.save();c.globalCompositeOperation="screen";
+        for(let i=0;i<3;i++){
+          const p=t*.19+i*2.094,zoom=1.04+i*.09;c.save();
+          c.translate(s*(.5+.035*Math.sin(p)),s*(.5+.035*Math.cos(p)));c.rotate(.10*Math.sin(p)+(i-1)*.11);
+          c.globalAlpha=(variant===1||variant===2?.16:.22)+i*.055;c.drawImage(auroraTint,-s*zoom/2,-s*zoom/2,s*zoom,s*zoom);c.restore();
+        }
+        c.globalAlpha=variant===1||variant===2?.75:.92;c.drawImage(auroraTint,0,0,s,s);c.restore();
+      }
+      function applyEternalAurora(s,t){
+        const c=mainCtx,seed=Number(state.enrichSeed)||0,variant=seed%5;
+        t*=clamp(Number(state.enrichMotion??50)/50,0,2);
+        const phase=t*.52+(seed%197)*.08;
+        const palettes=[[184,282,326,135,217],[141,191,315,278,45],[188,44,302,158,230],[259,326,176,205,90],[167,225,302,338,48]];
+        const shift=(seed%23)-11+39*Math.sin(t*.13),hues=palettes[variant].map(h=>(h+shift+360)%360);
+        const complexity=clamp((state.enrichComplexity||70)/100,.45,1),depth=clamp((state.enrichDepth||50)/100,.3,1);
+        c.save();c.setTransform(1,0,0,1,0,0);
+        // Preserve the complex slice image below the aurora, but prevent
+        // full-screen near-white or pastel washes on light/flat source media.
+        c.globalCompositeOperation="multiply";c.fillStyle="rgba(8,13,25,.78)";c.fillRect(0,0,s,s);
+        c.globalCompositeOperation="screen";
+        const nebula=variant===0||variant===3;
+        // Broad moving bands with dark negative space between them.
+        for(let i=0;i<4;i++){
+          const p=phase*.48+i*1.65,x=s*(.50+.30*Math.sin(p)),y=s*(.48+.28*Math.cos(p*.86)),r=s*(.34+.12*Math.sin(p*.55+i));
+          const g=c.createRadialGradient(x,y,0,x,y,r);
+          g.addColorStop(0,`hsla(${hues[i]},100%,57%,${nebula?.31:.23})`);
+          g.addColorStop(.38,`hsla(${hues[i]},96%,45%,.16)`);g.addColorStop(1,`hsla(${hues[i]},96%,24%,0)`);
+          c.fillStyle=g;c.fillRect(0,0,s,s);
+        }
+        // Each variant has a different full-frame topology: living wave grid,
+        // twisted orbit, diagonal signal lattice, or quiet celestial curtains.
+        const count=Math.round((mobileBudget?45:64)*complexity)+(nebula?7:30),steps=mobileBudget?40:60;
+        const span=1.62,spectral=variant===1||variant===2||variant===4;
+        c.save();c.translate(s/2,s/2);c.rotate((variant===2?.79:variant===4?-.46:0)+.16*Math.sin(phase*.35));
+        c.lineCap="round";c.lineJoin="round";
+        if(variant===4){
+          // Off-axis drifting orbital filaments: distinct from linear grids.
+          for(let family=0;family<3;family++){
+            c.save();c.translate(Math.sin(phase*.37+family*2)*s*.17,Math.cos(phase*.32+family*2)*s*.15);c.rotate(family*.88+phase*.025);
+            for(let j=0;j<31;j++){
+              const rr=(.08+j*.022)*s;const hue=hues[(Math.floor(j/7)+family)%hues.length];c.beginPath();
+              for(let k=0;k<=72;k++){const a=k/72*Math.PI*2,r=rr*(1+.18*Math.sin(a*3+phase*.36+family)+.09*Math.cos(a*5-j*.09));const x=r*Math.cos(a),y=r*.72*Math.sin(a);k?c.lineTo(x,y):c.moveTo(x,y);}
+              c.closePath();c.strokeStyle=`hsla(${hue+12*Math.sin(phase*.22)},96%,64%,${.13+(j%5===0?.25:.09)})`;c.lineWidth=Math.max(.5,s*.001);c.stroke();
+            }c.restore();
+          }
+        }
+        for(let family=0;family<(variant===4?1:spectral?3:2);family++){
+          c.save();c.rotate(family*(variant===1?1.13:variant===4?.72:1.51)+.12*Math.sin(phase*.31+family));
+          for(let j=0;j<count;j++){
+            const y0=(j/(count-1)-.5)*span,p=phase*.65+family*1.8;
+            const hue=(hues[(Math.floor(j/(count/5))+family)%hues.length]+28*Math.sin(j*.14+phase*.25))%360;
+            c.beginPath();
+            for(let k=0;k<=steps;k++){
+              const x=(k/steps-.5)*span;
+              let y=y0;
+              if(variant===1)y+=.22*Math.sin(x*6+y0*4+p)+.095*Math.cos(x*11-y0*5-p*.67);
+              else if(variant===2)y+=.14*Math.sin(x*10+y0*11+p)+.058*Math.sin(x*19-y0*7-p);
+              else if(variant===4)y+=.24*Math.sin(x*4.4+y0*8+p)+.045*Math.cos(x*15+p*.8);
+              else y+=.16*Math.sin(x*5.3+y0*6+p)+.08*Math.sin(x*10.4-y0*3-p*.75);
+              if(k===0)c.moveTo(x*s,y*s);else c.lineTo(x*s,y*s);
+            }
+            const focus=.48+.52*Math.sin(j*.19+phase*.56+family)**2;
+            if(nebula&&j%8===0){
+              // Nested soft curtains: fine gradients emit light rather than a
+              // flat polygon fan. The glow is concentrated, leaving shadows.
+              for(let z=3;z>=0;z--){c.strokeStyle=`hsla(${hue},98%,${51+z*3}%,${(.028+.025*focus)*(1+z*.12)})`;c.lineWidth=s*(.035+z*.029);c.stroke();}
+            }
+            c.strokeStyle=`hsla(${hue},98%,${j%7===0?77:59}%,${(spectral?.48:.18)*focus*(.65+depth)})`;
+            c.lineWidth=Math.max(.48,s*(j%7===0?.0017:.00086));c.stroke();
+          }c.restore();
+        }c.restore();
+        drawAuroraSourceField(s,t,hues,seed,variant);
+        // Small moving stars / optical nodes add scale without flattening the
+        // artwork into a particle effect. Deterministic and temporally coherent.
+        if(nebula||variant===4){
+          const rnd=mulberry32((seed+38171)>>>0),countStars=mobileBudget?44:72;
+          c.globalCompositeOperation="screen";
+          for(let i=0;i<countStars;i++){const x=(rnd()+.012*Math.sin(t*.15+i))%1,y=(rnd()+.009*Math.cos(t*.10+i))%1,r=(.35+rnd()*1.15)*s/512;
+            c.globalAlpha=.20+.42*(.5+.5*Math.sin(t*.7+i*2));c.fillStyle=i%5===0?"#9dfde5":"#f5ebff";c.beginPath();c.arc((x+1)%1*s,(y+1)%1*s,r,0,Math.PI*2);c.fill();}
+        }
+        c.restore();
+      }
+
       function applyLiveEffects(s,t,activeSources){
         if(!activeSources)return;
         if(state.pads.uvjolt&&state.sliceMode==="off")applyGravityRipple(s,t,true);
@@ -3624,6 +3773,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         if(state.pads.photonicbloom)applyPhotonicBloom(s,t);
         if(state.pads.holographicvortex)applyHolographicVortex(s,t);
         if(state.pads.datamosaic)applyDataMosaic(s,t);
+        if(state.pads.eternalaurora)applyEternalAurora(s,t);
       }
       // Source-derived detail pass. Sample a tiny proxy rather than reading the
       // full canvas on each frame; the plan is seeded and stable between rolls.
@@ -5850,7 +6000,26 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           return {ref,score:.72*appearance+.28*inputs};
         }).sort((a,b)=>a.score-b.score||a.ref.n-b.ref.n);
       }
-      let lastOptimalReference=null,lastOptimalPalette="";
+      let lastOptimalReference=null,lastOptimalPalette="",lastOptimalVariant=-1;
+      const optimalQualityCanvas=document.createElement("canvas");optimalQualityCanvas.width=optimalQualityCanvas.height=96;
+      const optimalQualityCtx=optimalQualityCanvas.getContext("2d",{willReadFrequently:true});
+      function optimalOutputQuality(){
+        try{
+          const n=96,c=optimalQualityCtx;c.clearRect(0,0,n,n);c.drawImage(mainCanvas,0,0,n,n);
+          const d=c.getImageData(0,0,n,n).data,gray=new Float32Array(n*n);let sum=0,sq=0,edge=0,shadow=0;
+          for(let i=0;i<gray.length;i++){const k=i*4,l=.2126*d[k]+.7152*d[k+1]+.0722*d[k+2];gray[i]=l;sum+=l;sq+=l*l;if(l<52)shadow++;}
+          for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){const i=y*n+x;edge+=Math.abs(gray[i+1]-gray[i-1])+Math.abs(gray[i+n]-gray[i-n]);}
+          const rms=Math.sqrt(Math.max(0,sq/gray.length-(sum/gray.length)**2));
+          return {rms,edge:edge/(2*(n-2)**2),shadow:shadow/gray.length,good:rms>=20&&edge/(2*(n-2)**2)>=4&&shadow/gray.length>=.055};
+        }catch(_){return {good:true};}
+      }
+      const OPTIMAL_PATTERNS=[
+        ["flowing-ribbons","diagonal-ribbons","elliptic-contours"],
+        ["harmonic-wave","woven-lattice","concentric-rings"],
+        ["horizontal-strips","line-slice","chevron-loom","vertical-strips"],
+        ["elliptic-contours","flowing-ribbons","bsp-strips"],
+        ["voronoi","chevron-loom","harmonic-wave","woven-lattice"]
+      ];
       function doOptimalRoll(){
         if(sessionRestoring||loadingFavorites||busyRendering){toast("Please wait for the current media to finish loading.");return;}
         const sources=remixSlots().filter(slot=>getSlotDrawable(slot));
@@ -5864,13 +6033,16 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         const sampleSlots=loaded.length?loaded:sources;
         const colors=sampleSlots.map(s=>optimalEdgeColor(s.mediaType==="image"?s.imageEl:s.videoEl||s.demoCanvas)).filter(Boolean);
         const observed=colors.length?colors:[optimalHex(state.canvasBase)];
+        const profile=analyzeRollSources(sources);
         const ranked=rankOptimalReferences(observed),signature=observed.map(c=>c.map(v=>Math.round(v/24)).join(",")).sort().join("|");
         // Closest on first Roll; subsequent rolls explore very close matches
         // without letting a distant palette displace a good one.
         const close=ranked.filter(x=>x.score<=ranked[0].score+.035).slice(0,6);
         const idx=signature===lastOptimalPalette?close.findIndex(x=>x.ref.n===lastOptimalReference):-1;
         const ref=close[(idx+1)%close.length].ref,style=ref.style;
-        lastOptimalReference=ref.n;lastOptimalPalette=signature;
+        const startingVariant=ref.style.enrichStyle==="alien"?4:ref.pads.includes("moire")?1:ref.pads.includes("rift")?2:0;
+        const variant=lastOptimalVariant<0?startingVariant:(lastOptimalVariant+1)%5;
+        lastOptimalVariant=variant;lastOptimalReference=ref.n;lastOptimalPalette=signature;
         compositionShelf.capture();
         const snapshot={manualEdit:true,sourcePreview:[...(state.sourcePreview||[])]};
         for(const group of groups)for(const key of ROLL_GROUPS[group])snapshot[key]=Array.isArray(state[key])?[...state[key]]:state[key];
@@ -5879,36 +6051,52 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         for(const group of groups)for(const key of ROLL_GROUPS[group])if(Object.prototype.hasOwnProperty.call(style,key))state[key]=style[key];
         if(groups.includes("color")){
           // Keep the matched palette but strengthen dark/light separation.
-          state.contrast=clamp(Math.max(155,style.contrast||100),155,260);
-          state.colorIntensity=clamp(Math.max(112,style.colorIntensity||100),112,185);
+          // A moderate grade keeps fine, dark sigil lines from being clipped.
+          // The dedicated ink/aurora pass adds the deep optical contrast.
+          state.contrast=clamp(Math.max(profile.contrast<22?145:130,style.contrast||100),130,190);
+          state.colorIntensity=clamp(Math.max(112,style.colorIntensity||100),112,160);
         }
         if(groups.includes("slice")){
-          state.sliceOrder=flowSourceOrder(analyzeRollSources(sources),sources);
-          state.sliceCount=clamp(Math.max(sources.length,Math.round((style.sliceCount||12)*1.5)),12,72);
-          state.sliceLineWidth=clamp(Math.round((style.sliceLineWidth||.4)*10)/10,.2,.7);
-          state.sliceGap=0;state.sliceSeams=true;state.slipUv=clamp(Math.max(5,style.slipUv||0),5,30);
-          state.sliceScatter=clamp(state.sliceScatter,0,24);
+          const patterns=OPTIMAL_PATTERNS[variant],alternates=patterns.filter(p=>p!==snapshot.sliceMode);
+          state.sliceMode=alternates.includes(style.sliceMode)?style.sliceMode:alternates[(ref.n+variant)%alternates.length];
+          state.sliceOrder=flowSourceOrder(profile,sources);
+          state.sliceCount=clamp(Math.max(sources.length,Math.round((style.sliceCount||12)*2.1),variant===2?48:26),26,90);
+          state.sliceLineWidth=clamp(Math.round((style.sliceLineWidth||.4)*10)/10,.2,.65);
+          state.sliceGap=0;state.sliceSeams=false;state.slipUv=clamp(Math.max(8,style.slipUv||0),8,24);
+          state.sliceScatter=clamp(state.sliceScatter,0,12);state.sliceAngle=clamp(state.sliceAngle,-25,25);state.zoomAperture=false;
           rebuildCuts((state.sliceSeed+1+Math.floor(Math.random()*999999999))%1e9);
         }
         if(groups.includes("symmetry")){
-          state.tempo=clamp(style.tempo||.7,.4,1.1);
+          state.tempo=clamp(style.tempo||.7,.55,1.05);
+          state.kaleido=variant===4?4:variant===1?2:1;
+          // Do not introduce bars just because a reference was letterboxed.
+          state.scaleX=variant===2?112:100;state.scaleY=variant===3?112:100;
+          state.pulse=clamp(Math.max(8,style.pulse||0),8,22);
           if(state.scryMarks.length){state.scryAngle=((state.scryAngle+(Math.random()<.5?-.35:.35)+3*Math.PI)%(2*Math.PI))-Math.PI;state.scryHue=pickDifferent([-90,-45,0,45,90],state.scryHue);}
           applyTempoToVideos();
         }
         if(groups.includes("enrichment")){
           state.enrichOn=true;state.enrichAware=true;
-          state.enrichComplexity=clamp(Math.max(65,style.enrichComplexity||0),65,82);
-          state.enrichDepth=clamp(Math.max(43,style.enrichDepth||0),43,64);
-          state.enrichMotion=clamp(Math.max(44,style.enrichMotion||0),44,65);
+          state.enrichComplexity=clamp(Math.max(76,style.enrichComplexity||0),76,88);
+          state.enrichDepth=clamp(Math.max(58,style.enrichDepth||0),58,75);
+          state.enrichMotion=clamp(Math.max(44,style.enrichMotion||0),44,64);
           state.enrichBlend="auto";
-          state.enrichSeed=(state.enrichSeed+1+Math.floor(Math.random()*999999999))%1e9;
-          // Keep the moving aurora and chromatic detail present in every recipe;
-          // choose one reference-compatible motion pass to avoid excessive blur.
-          const accent=ref.pads.includes("moire")?"spectralweave":ref.pads.includes("lens")?"silk":ref.pads.includes("rift")?"signaldrift":ref.pads.includes("halo")?"halo":"nebuladrift";
-          state.padLatched=normalizePads({aurora:true,huesweep:true,chromatic:true,[accent]:true});
+          const next=(state.enrichSeed+1+Math.floor(Math.random()*999999990))%999999990;
+          state.enrichSeed=next-next%5+variant;
+          // Single coordinated pass preserves the source; stacking several
+          // independently bright overlays was washing it out.
+          state.padLatched=normalizePads({eternalaurora:true,huesweep:true});
           state.pads={...state.padLatched};invalidateEnrichment();syncPadUI();
         }
-        syncRollSettings();renderComposite();scheduleLoomSessionSave();compositionShelf.capture();
+        syncRollSettings();renderComposite();
+        // A cheap single-frame guard, only on Roll. Give unusually flat
+        // results a denser optical mesh, rather than repeatedly randomizing.
+        if(groups.includes("enrichment")&&!optimalOutputQuality().good){
+          state.enrichComplexity=88;state.enrichDepth=78;
+          state.enrichSeed=state.enrichSeed-state.enrichSeed%5+1;
+          invalidateEnrichment();syncEnrichUI();renderComposite();
+        }
+        scheduleLoomSessionSave();compositionShelf.capture();
         toast("Optimal · "+state.sliceMode.replaceAll("-"," ")+" · "+(colors.length?colors.length+" background"+(colors.length===1?"":"s")+" matched":"transparent sources · canvas color matched"));
       }
 
@@ -6405,7 +6593,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       function loop(ts) {
         requestAnimationFrame(loop);
         const occupied=state.slots.reduce((n,s)=>n+(s.hasVideo&&s.enabled?1:0),0);
-        const galleryCount=["nebuladrift","spectralweave","signaldrift","photonicbloom","holographicvortex","datamosaic"].filter(k=>state.pads[k]).length;
+        const galleryCount=["nebuladrift","spectralweave","signaldrift","photonicbloom","holographicvortex","datamosaic","eternalaurora"].filter(k=>state.pads[k]).length;
         const baseFps=mobileBudget?Math.min(occupied>8?20:occupied>4?24:30,galleryCount>=3?15:galleryCount===2?20:galleryCount===1?24:30):60;
         const maxFps=mobileBudget&&state.sliceMode!=="off"&&state.sliceCount>64?Math.min(baseFps,state.sliceCount>400?12:state.sliceCount>256?15:state.sliceCount>144?18:state.sliceCount>96?20:24):baseFps;
         const capFps=previewQuality==="economy"?Math.min(maxFps,20):maxFps;const interval=1000/(state.playing||mr&&mr.state==="recording"?capFps:12);
