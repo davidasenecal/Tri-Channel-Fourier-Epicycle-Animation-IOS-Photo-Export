@@ -2173,7 +2173,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
 
       const ROLL_LOCK_KEY = "aetheric_loom_roll_locks_v1";
       const SLICE_MAPS=["cycle","mosaic","clusters","wave"];
-      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity","hueShift"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","gutterColor","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo","scaleX","scaleY","scryAngle","scryHue"], enrichment:["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichMotion","enrichBlend","enrichAware","enrichSeed"] };
+      const ROLL_GROUPS = { color: ["canvasBase","bgShade","contrast","colorIntensity","hueShift"], blend: ["globalBlend"], slice: ["sliceMode","sliceSeed","sliceCount","sliceGap","gutterColor","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture"], symmetry: ["kaleido","pulse","tempo","scaleX","scaleY","scryAngle","scryHue"], enrichment:["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichMotion","enrichBlend","enrichAware","enrichSeed","auroraRecipe","fxVariationSeed"] };
       function loadRollLocks() {
         let saved = {};
         try { saved = JSON.parse(localStorage.getItem(ROLL_LOCK_KEY) || "{}") || {}; } catch (_) {}
@@ -2186,8 +2186,8 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         return {scaleX:number(p.scaleX,100,25,200),scaleY:number(p.scaleY,100,25,200),scryMarks:marks,scryAngle:number(p.scryAngle,0,-Math.PI,Math.PI),scryHue:number(p.scryHue,0,-180,180)};
       }
       const ENRICH_STYLES=["mixed","recursive","filigree","chromatic","fracture","interference","etched","nested","tracery","depth","grid","horizontal","vertical","diagonal","cyber","alien","neon","morpho","graphite","tension"];
-      const ENRICH_DEFAULTS={enrichOn:false,enrichStyle:"mixed",enrichComplexity:65,enrichDepth:50,enrichMotion:45,enrichBlend:"auto",enrichAware:true,enrichSeed:137};
-      function cleanEnrichment(p={}){return {enrichOn:p.enrichOn===true,enrichStyle:ENRICH_STYLES.includes(p.enrichStyle)?p.enrichStyle:"mixed",enrichComplexity:Number.isFinite(p.enrichComplexity)?clamp(p.enrichComplexity,0,100):65,enrichDepth:Number.isFinite(p.enrichDepth)?clamp(p.enrichDepth,0,100):50,enrichMotion:Number.isFinite(p.enrichMotion)?clamp(p.enrichMotion,0,100):45,enrichBlend:["auto","multiply","screen","overlay","difference","soft-light","source-over"].includes(p.enrichBlend)?p.enrichBlend:"auto",enrichAware:p.enrichAware!==false,enrichSeed:Number.isFinite(p.enrichSeed)?Math.floor(clamp(p.enrichSeed,0,1e9)):137};}
+      const ENRICH_DEFAULTS={enrichOn:false,enrichStyle:"mixed",enrichComplexity:65,enrichDepth:50,enrichMotion:45,enrichBlend:"auto",enrichAware:true,enrichSeed:137,auroraRecipe:-1,fxVariationSeed:0};
+      function cleanEnrichment(p={}){return {enrichOn:p.enrichOn===true,enrichStyle:ENRICH_STYLES.includes(p.enrichStyle)?p.enrichStyle:"mixed",enrichComplexity:Number.isFinite(p.enrichComplexity)?clamp(p.enrichComplexity,0,100):65,enrichDepth:Number.isFinite(p.enrichDepth)?clamp(p.enrichDepth,0,100):50,enrichMotion:Number.isFinite(p.enrichMotion)?clamp(p.enrichMotion,0,100):45,enrichBlend:["auto","multiply","screen","overlay","difference","soft-light","source-over"].includes(p.enrichBlend)?p.enrichBlend:"auto",enrichAware:p.enrichAware!==false,enrichSeed:Number.isFinite(p.enrichSeed)?Math.floor(clamp(p.enrichSeed,0,1e9)):137,auroraRecipe:Number.isInteger(p.auroraRecipe)?clamp(p.auroraRecipe,-1,143):-1,fxVariationSeed:Number.isFinite(p.fxVariationSeed)?Math.floor(clamp(p.fxVariationSeed,0,1e9)):0};}
       const PAD_KEYS=["aurora","mirror","uvjolt","slotwhip","chromatic","reverse","prism","huesweep","negative","ripple","echo","orbit","lens","silk","halo","tunnel","crystal","moire","solar","chiral","inkwash","rift","eclipse","vitrail","compass","horizon","stardust","alchemy","mobius","nebuladrift","spectralweave","signaldrift","photonicbloom","holographicvortex","datamosaic","eternalaurora"];
       const normalizePads=(p={})=>Object.fromEntries(PAD_KEYS.map(k=>[k,Boolean(p?.[k])]));
       const state = {
@@ -2676,7 +2676,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           : Math.max(w / dw, h / dh) * (opts.scale || 1.08) * stepZoom;
 
         const scatterAmt = isDemo ? 0 : (state.sliceScatter / 100) * 0.22;
-        const uvAmt = isDemo ? 0 : (state.pads.uvjolt ? 0.40 : (state.slipUv / 100) * 0.24);
+        const uvAmt = isDemo ? 0 : (state.pads.uvjolt ? 0.40*fxAmount("uvjolt") : (state.slipUv / 100) * 0.24);
         const ang = i * 2.399 + t * 0.3;
 
         ctx.save();
@@ -2758,7 +2758,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           ctx.restore();
         }
         // Cycle through larger source sets even when the pattern has fewer regions than sources.
-        const whip = state.pads.slotwhip ? Math.floor(state.globalTime * 7) : act.length>4 ? Math.floor(state.globalTime*0.8) : 0;
+        const whip = state.pads.slotwhip ? Math.floor(state.globalTime * 7*fxAmount("slotwhip")) : act.length>4 ? Math.floor(state.globalTime*0.8) : 0;
         const pick = (i) => act[sliceSourceIndex(i,act.length,state.sliceSeed,state.sliceMap,whip)];
         const pulse = 1 + Math.sin(state.globalTime * 2.1) * ((state.pulse / 100) * 0.14);
         const t = state.globalTime * 0.8;
@@ -3099,7 +3099,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       function advanceHueSweep(dt){
         if(!state.pads.huesweep)return;
         effectiveHue();
-        hueSweepPhase=(hueSweepPhase+dt*Math.PI*2/40)%(Math.PI*2);
+        hueSweepPhase=(hueSweepPhase+dt*Math.PI*2/(state.fxVariationSeed?26+fxVariationValue("huesweep")*36:40))%(Math.PI*2);
         hueSweepAngle=180*Math.sin(hueSweepPhase);
         syncHueSweepUI();
       }
@@ -3214,7 +3214,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       }
       function applyGravityRipple(s,t,strong=false){
         copyEffectFrame(s);
-        const c=mainCtx,bands=strong?30:42,amp=s*(strong?.15:.105),overscan=amp+2;
+        const c=mainCtx,bands=Math.round((strong?30:42)*fxAmount("rippleBands")),amp=s*(strong?.15:.105)*fxAmount("rippleAmp"),overscan=amp+2;
         c.save();c.globalCompositeOperation="source-over";c.globalAlpha=1;
         for(let i=0;i<bands;i++){
           const y=i*s/bands,h=(i+1)*s/bands-y;
@@ -3228,7 +3228,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         copyEffectFrame(s);const c=mainCtx;
         c.save();c.globalCompositeOperation="source-over";
         for(let i=3;i>=1;i--){
-          const a=t*.72+i*2.1,offset=s*(.05+i*.043),zoom=1+i*.075;
+          const a=t*.72+i*2.1,offset=s*(.05+i*.043)*fxAmount("echoOffset"),zoom=1+i*.075*fxAmount("echoZoom");
           c.save();c.translate(s/2+Math.cos(a)*offset,s/2+Math.sin(a)*offset);
           c.rotate(Math.sin(a)*.045*i);c.globalAlpha=.20+i*.065;
           c.drawImage(chromaCanvas,-s*zoom/2,-s*zoom/2,s*zoom,s*zoom);c.restore();
@@ -3236,7 +3236,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         c.restore();
       }
       function applyOrbitFold(s,t){
-        copyEffectFrame(s);const c=mainCtx,center=s/2,folds=12,step=Math.PI*2/folds,rad=Math.hypot(center,center)+2;
+        copyEffectFrame(s);const c=mainCtx,center=s/2,folds=state.fxVariationSeed?[6,8,10,12,16,20][Math.floor(fxVariationValue("orbitFolds")*6)]:12,step=Math.PI*2/folds,rad=Math.hypot(center,center)+2;
         c.save();c.globalCompositeOperation="source-over";
         for(let i=0;i<folds;i++){
           c.save();c.translate(center,center);c.rotate(i*step+t*.16);
@@ -3248,7 +3248,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         c.restore();
       }
       function applyLiquidGlass(s,t){
-        const c=mainCtx,n=36,span=s/n,travel=s*.115,zoom=s/(s-2*travel);
+        const c=mainCtx,n=Math.round(36*fxAmount("glassBands")),span=s/n,travel=s*.115*fxAmount("glassTravel"),zoom=s/(s-2*travel);
         // Piecewise affine refraction keeps neighboring strips aligned and avoids
         // visible stair steps. Overscan always samples inside the source frame.
         const waveX=u=>travel*(.76*Math.sin(u*Math.PI*4+t*1.15)+.24*Math.sin(u*Math.PI*9-t*.71));
@@ -3282,7 +3282,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         c.globalCompositeOperation="screen";c.fillStyle=g;c.fillRect(0,0,s,s);c.restore();
       }
       function applyRGBSplit(s,t){
-        copyEffectFrame(s);const c=mainCtx,w=workCtx,shift=s*(.035+.025*(.5+.5*Math.sin(t*1.9))),a=t*.9;
+        copyEffectFrame(s);const c=mainCtx,w=workCtx,shift=s*(.035+.025*(.5+.5*Math.sin(t*1.9)))*fxAmount("rgbShift"),a=t*.9;
         c.save();c.globalCompositeOperation="source-over";c.globalAlpha=1;c.fillStyle="#000";c.fillRect(0,0,s,s);
         c.globalCompositeOperation="screen";
         for(const [i,color] of ["#ff0000","#00ff00","#0000ff"].entries()){
@@ -3410,7 +3410,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       }
       function applyStardust(s,t){
         const c=mainCtx;c.save();c.globalCompositeOperation="screen";
-        for(let i=0;i<100;i++){
+        for(let i=0;i<Math.round(100*fxAmount("stardustCount"));i++){
           const x=((i*.61803398875+t*(.012+(i%3)*.003))%1+1)%1*s;
           const y=((i*.41421356237+.024*Math.sin(t*.7+i))%1+1)%1*s;
           const a=.20+.65*(.5+.5*Math.sin(t*1.1+i*2.1)),r=s*(.0018+(i%5)*.0009);
@@ -3642,27 +3642,119 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           const phase=i*2.399+(seed%97)*.03+t*.16;
           // Keep the primary source readable; additional sources orbit it
           // instead of standing in exactly the same place.
-          const fit=Math.min(n/item.w,n/item.h)*(slots.length===1?1.03:1.05),w=item.w*fit,h=item.h*fit;
+          const varied=state.auroraRecipe>=0,v=varied?mulberry32((seed+state.auroraRecipe*1789+i*731)>>>0):null;
+          const fit=Math.min(n/item.w,n/item.h)*(varied?.87+v()*.36:slots.length===1?1.03:1.05),w=item.w*fit,h=item.h*fit;
           m.save();m.translate(n*(.5+(i?Math.sin(phase)*.11:0)),n*(.5+(i?Math.cos(phase)*.10:0)));
-          m.rotate((i?phase*.35:0)+Math.sin(t*.22+i)*.10);
+          m.rotate((i?phase*.35:0)+Math.sin(t*.22+i)*.10+(varied?(v()-.5)*1.2:0));
           m.globalAlpha=slots.length>4?.76:.95;m.drawImage(item.canvas,-w/2,-h/2,w,h);m.restore();
         }
         a.clearRect(0,0,n,n);a.drawImage(auroraMask,0,0);
         a.globalCompositeOperation="source-in";
-        const g=a.createLinearGradient(0,0,n,n);
+        const angle=state.auroraRecipe>=0?(seed%360)*Math.PI/180:Math.PI/4;
+        const g=state.auroraRecipe>=0?a.createLinearGradient(n*(.5-.7*Math.cos(angle)),n*(.5-.7*Math.sin(angle)),n*(.5+.7*Math.cos(angle)),n*(.5+.7*Math.sin(angle))):a.createLinearGradient(0,0,n,n);
         hues.forEach((h,i)=>g.addColorStop(i/(hues.length-1),`hsl(${h+18*Math.sin(t*.22+i)},100%,71%)`));
         a.fillStyle=g;a.fillRect(0,0,n,n);a.globalCompositeOperation="source-over";
         // The chromatic echoes are copies of the actual linework, not synthetic
         // rays. A sharp, anchored copy remains on top of the shifting echoes.
         const c=mainCtx;c.save();c.globalCompositeOperation="screen";
-        for(let i=0;i<3;i++){
-          const p=t*.19+i*2.094,zoom=1.04+i*.09;c.save();
+        for(let i=0;i<(state.auroraRecipe>=0?2+variant%4:3);i++){
+          const p=t*.19+i*2.094,zoom=state.auroraRecipe>=0?1.02+i*(.055+(seed%7)*.015):1.04+i*.09;c.save();
           c.translate(s*(.5+.035*Math.sin(p)),s*(.5+.035*Math.cos(p)));c.rotate(.10*Math.sin(p)+(i-1)*.11);
           c.globalAlpha=(variant===1||variant===2?.16:.22)+i*.055;c.drawImage(auroraTint,-s*zoom/2,-s*zoom/2,s*zoom,s*zoom);c.restore();
         }
         c.globalAlpha=variant===1||variant===2?.75:.92;c.drawImage(auroraTint,0,0,s,s);c.restore();
       }
+      // Variation recipes are persisted separately from legacy enrichment seeds.
+      // Existing saved Eternal Aurora designs (recipe -1) keep their renderer.
+      const AURORA_FAMILIES=["Nebular Veil","Interference Web","Chromatic Flux","Astral Orbit","Biomorphic Membrane","Circuit Labyrinth","Prism Cathedral","Event Horizon","Signal Cascade","Polar Filaments","Neural Vortex","Deep Field"];
+      const AURORA_PALETTES=[
+        [184,282,326,135,217],[141,191,315,278,45],[188,44,302,158,230],
+        [259,326,176,205,90],[167,225,302,338,48],[352,22,48,191,258],
+        [110,154,184,230,286],[206,229,267,305,171],[34,49,156,215,349],
+        [287,319,344,192,63],[12,181,202,267,324],[75,119,197,305,260]
+      ];
+      const AURORA_ANCHORS=["#59c4ce","#73bf78","#e4b6cb","#5d568d","#359f8c","#b6454b","#527b35","#244b80","#d6b475","#9d4589","#7662ad","#859b3f"];
+      function auroraRecipeInfo(recipe){const n=Math.floor(clamp(recipe,0,143));return {family:n%12,palette:Math.floor(n/12)};}
+      function applyAuroraVariation(s,t,recipe){
+        const {family,palette}=auroraRecipeInfo(recipe),c=mainCtx,seed=Number(state.enrichSeed)||0;
+        const rnd=mulberry32((seed+recipe*9973)>>>0),theta=rnd()*Math.PI*2,orientation=(rnd()-.5)*1.35,drift=.68+rnd()*.48;
+        t*=clamp(Number(state.enrichMotion??50)/50,0,2)*drift;
+        const phase=t*.46+theta,amount=clamp((state.enrichComplexity||70)/100,.45,1),depth=clamp((state.enrichDepth||50)/100,.3,1);
+        const hues=AURORA_PALETTES[palette].map((h,i)=>(h+38*Math.sin(t*.13+i*.5)+360)%360);
+        const haze=[0,3,7,11].includes(family),n=Math.round((mobileBudget?43:62)*amount)+(haze?7:20),steps=mobileBudget?40:64;
+        c.save();c.setTransform(1,0,0,1,0,0);
+        c.globalCompositeOperation="multiply";c.fillStyle=haze?"rgba(5,10,22,.80)":"rgba(8,12,23,.73)";c.fillRect(0,0,s,s);
+        c.globalCompositeOperation="screen";
+        // Vary the center, radius, hue and movement of every luminous field.
+        for(let i=0;i<4;i++){
+          const p=phase*.42+i*1.64,x=s*(.5+.34*Math.sin(p+theta)),y=s*(.5+.32*Math.cos(p*.87)),r=s*(.31+.16*Math.sin(p*.55+i));
+          const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`hsla(${hues[i]},98%,57%,${haze?.33:.23})`);
+          g.addColorStop(.36,`hsla(${hues[i]},97%,47%,.16)`);g.addColorStop(1,`hsla(${hues[i]},97%,20%,0)`);c.fillStyle=g;c.fillRect(0,0,s,s);
+        }
+        c.save();c.translate(s/2,s/2);c.rotate(orientation+.11*Math.sin(phase*.37));c.lineCap="round";c.lineJoin="round";
+        const stroke=(h,j,glow=false)=>{
+          const focus=.50+.50*Math.sin(j*.21+phase*.65)**2;
+          if(glow&&j%7===0){
+            for(let k=2;k>=0;k--){c.strokeStyle=`hsla(${h},98%,58%,${(.028+.025*focus)*(1+k*.15)})`;c.lineWidth=s*(.021+k*.025);c.stroke();}
+          }
+          c.strokeStyle=`hsla(${h},97%,${j%7===0?76:57}%,${(haze?.22:.46)*focus*(.75+depth*.65)})`;
+          c.lineWidth=Math.max(.45,s*(j%7===0?.00165:.00085));c.stroke();
+        };
+        if([3,4,6,7,11].includes(family)){
+          // Orbitals, membranes, cathedral polygons, spiral event horizons,
+          // and a sparse deep-field of eccentric nested structures.
+          const layers=family===11?2:3,lines=family===11?18:Math.round(n*.72);
+          for(let f=0;f<layers;f++){
+            c.save();c.translate(s*.12*Math.sin(theta+f*2.1),s*.13*Math.cos(theta+f*2.1));c.rotate(f*1.01+phase*.043);
+            for(let j=0;j<lines;j++){
+              const rr=(.06+j/lines*.81)*s,hue=hues[(Math.floor(j/(lines/5))+f)%5],twist=phase*.4+f*.9;
+              const kmax=family===6?12:steps+12;c.beginPath();
+              for(let k=0;k<=kmax;k++){
+                const a=k/kmax*Math.PI*(family===7?3.8:2);
+                let r=rr,ang=a;
+                if(family===3)r*=1+.12*Math.sin(a*3+twist)+.04*Math.cos(a*7-j*.08);
+                if(family===4)r*=1+.24*Math.sin(a*5+twist)+.08*Math.cos(a*9+j*.07);
+                if(family===6){ang=a+Math.PI/4;const lobes=3+f;r*=.72+.28*Math.cos(lobes*a);}
+                if(family===7){r*=.18+.88*k/kmax;ang+=j*.08+twist;}
+                if(family===11)r*=1+.08*Math.sin(a*2+twist);
+                const x=r*Math.cos(ang),y=r*Math.sin(ang)*(family===6?1:family===4?.68: .82);
+                k?c.lineTo(x,y):c.moveTo(x,y);
+              }
+              if(family!==7)c.closePath();stroke(hue,j,family===7||family===11);
+            }c.restore();
+          }
+        }else{
+          const layers=family===2||family===8?2:3;
+          for(let f=0;f<layers;f++){
+            c.save();c.rotate(f*(family===5?Math.PI/2:family===2?.24:family===8?.44:1.03)+.13*Math.sin(phase*.27+f));
+            for(let j=0;j<n;j++){
+              const y0=(j/(n-1)-.5)*1.8,p=phase*.67+f*1.7,hue=hues[(Math.floor(j/(n/5))+f)%5]+20*Math.sin(j*.12+phase*.3);
+              c.beginPath();
+              for(let k=0;k<=steps;k++){
+                const x=(k/steps-.5)*1.8;let y=y0;
+                if(family===0)y+=.23*Math.sin(x*4.8+y0*5+p)+.09*Math.sin(x*12-y0*2-p*.6);
+                else if(family===1)y+=.22*Math.sin(x*6+y0*4+p)+.095*Math.cos(x*11-y0*5-p*.67);
+                else if(family===2)y+=.15*Math.sin(x*9+y0*9+p)+.065*Math.sin(x*18-y0*6-p);
+                else if(family===5){const u=Math.round((x+.9)*10)/10;y+=.09*Math.round(Math.sin(u*7+y0*8+p)*3)/3;}
+                else if(family===8)y+=.12*Math.sin(x*14+y0*13+p)+.028*Math.sin(x*29+p*.7);
+                else if(family===9)y+=.33*Math.sin(x*2.8+p)*Math.cos(y0*4+p*.22)+.04*Math.cos(x*14+y0*3);
+                else y+=.18*Math.sin(x*7+y0*7+p)+.11*Math.cos(x*13-y0*10-p*.8);
+                k?c.lineTo(x*s,y*s):c.moveTo(x*s,y*s);
+              }stroke(hue,j,haze||family===9);
+            }c.restore();
+          }
+        }c.restore();
+        drawAuroraSourceField(s,t,hues,seed,family);
+        // Atmospheric nodes in three families, kept subtle and reproducible.
+        if(haze||family===10){
+          const rng=mulberry32((seed+38171)>>>0),stars=family===11?92:mobileBudget?36:56;
+          for(let i=0;i<stars;i++){const x=(rng()+.012*Math.sin(t*.16+i))%1,y=(rng()+.01*Math.cos(t*.11+i))%1,r=(.3+rng()*1.25)*s/512;c.globalAlpha=.18+.42*(.5+.5*Math.sin(t*.7+i*2));c.fillStyle=i%4===0?"#9dfde5":"#f5ebff";c.beginPath();c.arc((x+1)%1*s,(y+1)%1*s,r,0,Math.PI*2);c.fill();}
+        }
+        c.restore();
+      }
+
       function applyEternalAurora(s,t){
+        if(Number.isInteger(state.auroraRecipe)&&state.auroraRecipe>=0){applyAuroraVariation(s,t,state.auroraRecipe);return;}
         const c=mainCtx,seed=Number(state.enrichSeed)||0,variant=seed%5;
         t*=clamp(Number(state.enrichMotion??50)/50,0,2);
         const phase=t*.52+(seed%197)*.08;
@@ -3737,43 +3829,72 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         c.restore();
       }
 
+      function fxVariationValue(k){
+        const seed=Number(state.fxVariationSeed)||0;if(!seed)return null;
+        let h=seed;for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619);
+        h=Math.imul(h^(h>>>16),0x45d9f3b);return ((h^(h>>>16))>>>0)/4294967296;
+      }
+      function variedFxTime(k,t){const v=fxVariationValue(k);return v===null?t:t*(.65+v*1.05)+v*31;}
+      function fxAmount(k){const v=fxVariationValue(k);return v===null?1:.65+v*.85;}
+      let fxOriginalBuffer=null,fxResultBuffer=null;
+      function beginFxVariation(s){
+        if(!state.fxVariationSeed||!PAD_KEYS.some(k=>!["eternalaurora","huesweep","mirror","reverse"].includes(k)&&state.pads[k]))return null;
+        if(!fxOriginalBuffer){fxOriginalBuffer=document.createElement("canvas");fxResultBuffer=document.createElement("canvas");}
+        if(fxOriginalBuffer.width!==s||fxOriginalBuffer.height!==s){fxOriginalBuffer.width=fxOriginalBuffer.height=fxResultBuffer.width=fxResultBuffer.height=s;}
+        const orig=fxOriginalBuffer.getContext("2d"),c=mainCtx;
+        orig.globalCompositeOperation="copy";orig.drawImage(mainCanvas,0,0,s,s);
+        const a=(Math.floor(fxVariationValue("orientation")*4))*Math.PI/2,flip=fxVariationValue("reflection")>.5?-1:1;
+        c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation="copy";
+        c.translate(s/2,s/2);c.rotate(a);c.scale(flip,1);c.drawImage(fxOriginalBuffer,-s/2,-s/2,s,s);c.restore();
+        return {a,flip};
+      }
+      function endFxVariation(s,variation){
+        if(!variation)return;
+        const {a,flip}=variation,copy=fxResultBuffer.getContext("2d"),c=mainCtx;
+        copy.globalCompositeOperation="copy";copy.drawImage(mainCanvas,0,0,s,s);
+        c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation="copy";
+        c.translate(s/2,s/2);c.scale(flip,1);c.rotate(-a);c.drawImage(fxResultBuffer,-s/2,-s/2,s,s);c.restore();
+        c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation="source-over";c.globalAlpha=.035+.16*fxVariationValue("effectMix");c.drawImage(fxOriginalBuffer,0,0,s,s);c.restore();
+      }
       function applyLiveEffects(s,t,activeSources){
         if(!activeSources)return;
-        if(state.pads.uvjolt&&state.sliceMode==="off")applyGravityRipple(s,t,true);
-        if(state.pads.slotwhip&&(state.sliceMode==="off"||activeSources===1))applyGhostEcho(s,t*2.3);
-        if(state.pads.ripple)applyGravityRipple(s,t);
-        if(state.pads.orbit)applyOrbitFold(s,t);
-        if(state.pads.echo)applyGhostEcho(s,t);
-        if(state.pads.lens)applyLiquidGlass(s,t);
-        if(state.pads.chromatic)applyRGBSplit(s,t);
-        if(state.pads.negative)applyNegativeDream(s,t);
-        if(state.pads.prism)applyColorCycle(s,t);
-        if(state.pads.aurora)applyAuroraShimmer(s,t);if(state.pads.silk)applySilkCurrent(s,t);if(state.pads.halo)applyPrismaticHalo(s,t);
-        if(state.pads.tunnel)applyAstralTunnel(s,t);
-        if(state.pads.crystal)applyCrystalDrift(s,t);
-        if(state.pads.moire)applyMoireVeil(s,t);
-        if(state.pads.solar)applySolarBloom(s,t);
-        if(state.pads.chiral)applyChiralBloom(s,t);
-        if(state.pads.inkwash)applySpectralInk(s,t);
-        if(state.pads.rift)applyRiftWalk(s,t);
-        if(state.pads.eclipse)applyLunarEclipse(s,t);
-        if(state.pads.vitrail)applyStainedGlass(s,t);
-        if(state.pads.compass)applyCelestialCompass(s,t);
-        if(state.pads.horizon)applyFoldedHorizon(s,t);
-        if(state.pads.stardust)applyStardust(s,t);
-        if(state.pads.alchemy)applyGoldAlchemy(s,t);
-        if(state.pads.mobius)applyMobiusTwist(s,t);
+        const variation=beginFxVariation(s);
+        if(state.pads.uvjolt&&state.sliceMode==="off")applyGravityRipple(s,variedFxTime("applyGravityRipple",t),true);
+        if(state.pads.slotwhip&&(state.sliceMode==="off"||activeSources===1))applyGhostEcho(s,variedFxTime("applyGhostEcho",t)*2.3);
+        if(state.pads.ripple)applyGravityRipple(s,variedFxTime("applyGravityRipple",t));
+        if(state.pads.orbit)applyOrbitFold(s,variedFxTime("applyOrbitFold",t));
+        if(state.pads.echo)applyGhostEcho(s,variedFxTime("applyGhostEcho",t));
+        if(state.pads.lens)applyLiquidGlass(s,variedFxTime("applyLiquidGlass",t));
+        if(state.pads.chromatic)applyRGBSplit(s,variedFxTime("applyRGBSplit",t));
+        if(state.pads.negative)applyNegativeDream(s,variedFxTime("applyNegativeDream",t));
+        if(state.pads.prism)applyColorCycle(s,variedFxTime("applyColorCycle",t));
+        if(state.pads.aurora)applyAuroraShimmer(s,variedFxTime("applyAuroraShimmer",t));if(state.pads.silk)applySilkCurrent(s,variedFxTime("applySilkCurrent",t));if(state.pads.halo)applyPrismaticHalo(s,variedFxTime("applyPrismaticHalo",t));
+        if(state.pads.tunnel)applyAstralTunnel(s,variedFxTime("applyAstralTunnel",t));
+        if(state.pads.crystal)applyCrystalDrift(s,variedFxTime("applyCrystalDrift",t));
+        if(state.pads.moire)applyMoireVeil(s,variedFxTime("applyMoireVeil",t));
+        if(state.pads.solar)applySolarBloom(s,variedFxTime("applySolarBloom",t));
+        if(state.pads.chiral)applyChiralBloom(s,variedFxTime("applyChiralBloom",t));
+        if(state.pads.inkwash)applySpectralInk(s,variedFxTime("applySpectralInk",t));
+        if(state.pads.rift)applyRiftWalk(s,variedFxTime("applyRiftWalk",t));
+        if(state.pads.eclipse)applyLunarEclipse(s,variedFxTime("applyLunarEclipse",t));
+        if(state.pads.vitrail)applyStainedGlass(s,variedFxTime("applyStainedGlass",t));
+        if(state.pads.compass)applyCelestialCompass(s,variedFxTime("applyCelestialCompass",t));
+        if(state.pads.horizon)applyFoldedHorizon(s,variedFxTime("applyFoldedHorizon",t));
+        if(state.pads.stardust)applyStardust(s,variedFxTime("applyStardust",t));
+        if(state.pads.alchemy)applyGoldAlchemy(s,variedFxTime("applyGoldAlchemy",t));
+        if(state.pads.mobius)applyMobiusTwist(s,variedFxTime("applyMobiusTwist",t));
         // A shared chromatic echo foundation recreates the reference gallery's
         // characteristic color separation without stacking duplicate passes.
-        if((state.pads.spectralweave||state.pads.signaldrift||state.pads.holographicvortex)&&!state.pads.chromatic)applyRGBSplit(s,t*.48);
-        if(state.pads.nebuladrift&&!state.pads.echo)applyGhostEcho(s,t*.58);
-        if(state.pads.nebuladrift)applyNebulaDrift(s,t);
-        if(state.pads.spectralweave)applySpectralWeave(s,t);
-        if(state.pads.signaldrift)applySignalDrift(s,t);
-        if(state.pads.photonicbloom)applyPhotonicBloom(s,t);
-        if(state.pads.holographicvortex)applyHolographicVortex(s,t);
-        if(state.pads.datamosaic)applyDataMosaic(s,t);
-        if(state.pads.eternalaurora)applyEternalAurora(s,t);
+        if((state.pads.spectralweave||state.pads.signaldrift||state.pads.holographicvortex)&&!state.pads.chromatic)applyRGBSplit(s,variedFxTime("applyRGBSplit",t)*.48);
+        if(state.pads.nebuladrift&&!state.pads.echo)applyGhostEcho(s,variedFxTime("applyGhostEcho",t)*.58);
+        if(state.pads.nebuladrift)applyNebulaDrift(s,variedFxTime("applyNebulaDrift",t));
+        if(state.pads.spectralweave)applySpectralWeave(s,variedFxTime("applySpectralWeave",t));
+        if(state.pads.signaldrift)applySignalDrift(s,variedFxTime("applySignalDrift",t));
+        if(state.pads.photonicbloom)applyPhotonicBloom(s,variedFxTime("applyPhotonicBloom",t));
+        if(state.pads.holographicvortex)applyHolographicVortex(s,variedFxTime("applyHolographicVortex",t));
+        if(state.pads.datamosaic)applyDataMosaic(s,variedFxTime("applyDataMosaic",t));
+        endFxVariation(s,variation);
+        if(state.pads.eternalaurora)applyEternalAurora(s,variedFxTime("applyEternalAurora",t));
       }
       // Source-derived detail pass. Sample a tiny proxy rather than reading the
       // full canvas on each frame; the plan is seeded and stable between rolls.
@@ -5957,6 +6078,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           state.enrichBlend="auto";state.enrichMotion=inspiredNumber(inspired,"enrichMotion",intensity===1?35:architectural?45:Math.round(50+Math.random()*40),15,100,15);state.enrichAware=true;state.enrichSeed=(state.enrichSeed+1+Math.floor(Math.random()*999999999))%1e9;
         }
         if(guided)applyInspiredTraits(inspired,groups,profile,sources);
+        if(groups.includes("enrichment"))rollActiveEffectVariations();
         // A still-image mix with all three animated offsets at zero can look
         // frozen even while its clock advances. Give new, unlocked slices a
         // gentle source drift in that case without changing any locked property.
@@ -6046,12 +6168,38 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         }catch(_){return {good:true};}
       }
       const OPTIMAL_PATTERNS=[
-        ["flowing-ribbons","diagonal-ribbons","elliptic-contours"],
-        ["harmonic-wave","woven-lattice","concentric-rings"],
-        ["horizontal-strips","line-slice","chevron-loom","vertical-strips"],
-        ["elliptic-contours","flowing-ribbons","bsp-strips"],
-        ["voronoi","chevron-loom","harmonic-wave","woven-lattice"]
+        ["flowing-ribbons","diagonal-ribbons","elliptic-contours"],["harmonic-wave","woven-lattice","concentric-rings"],
+        ["horizontal-strips","line-slice","chevron-loom"],["astrolabe-rings","spiral-blades","concentric-rings"],
+        ["voronoi","harmonic-wave","woven-lattice"],["grid-checker","offset-masonry","vertical-strips"],
+        ["hex-tess","triangular-mosaic","chevron-loom"],["spiral-blades","elliptic-contours","aperture-blades"],
+        ["vertical-strips","bsp-strips","venetian-tilt"],["flowing-ribbons","diagonal-ribbons","stepped-terraces"],
+        ["quadtree-pulse","asymmetric-panels","voronoi"],["concentric-rings","elliptic-contours","woven-lattice"]
       ];
+      let auroraFamilyBag=[],recentAuroraPalettes=[];
+      function nextAuroraFamily(){
+        const previous=state.auroraRecipe>=0?auroraRecipeInfo(state.auroraRecipe).family:-1;
+        if(!auroraFamilyBag.length){auroraFamilyBag=AURORA_FAMILIES.map((_,i)=>i);for(let i=auroraFamilyBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[auroraFamilyBag[i],auroraFamilyBag[j]]=[auroraFamilyBag[j],auroraFamilyBag[i]];}}
+        const i=auroraFamilyBag.findIndex(x=>x!==previous);
+        if(i<0){auroraFamilyBag=[];return nextAuroraFamily();}
+        return auroraFamilyBag.splice(i,1)[0];
+      }
+      function chooseAuroraPalette(observed){
+        const colors=observed.map(optimalLab),previous=state.auroraRecipe>=0?auroraRecipeInfo(state.auroraRecipe).palette:-1;
+        const ranked=AURORA_ANCHORS.map((anchor,i)=>({i,score:colors.reduce((sum,c)=>sum+optimalDistance(c,optimalLab(optimalHex(anchor))),0)/colors.length})).sort((a,b)=>a.score-b.score);
+        const choices=ranked.slice(0,8).filter(x=>x.i!==previous&&!recentAuroraPalettes.includes(x.i));
+        const selected=(choices[0]||ranked.find(x=>x.i!==previous)||ranked[0]).i;
+        recentAuroraPalettes=[...recentAuroraPalettes,selected].slice(-5);return selected;
+      }
+      function newFxVariationSeed(){state.fxVariationSeed=(state.fxVariationSeed+1+Math.floor(Math.random()*999999998))%999999999+1;}
+      function rollActiveEffectVariations(){
+        if(!Object.values(state.pads).some(Boolean))return;
+        newFxVariationSeed();
+        if(state.pads.eternalaurora){
+          const colors=remixSlots().map(x=>optimalEdgeColor(x.mediaType==="image"?x.imageEl:x.videoEl||x.demoCanvas)).filter(Boolean);
+          const palette=chooseAuroraPalette(colors.length?colors:[optimalHex(state.canvasBase)]);
+          state.auroraRecipe=palette*12+nextAuroraFamily();
+        }
+      }
       function doOptimalRoll(){
         if(sessionRestoring||loadingFavorites||busyRendering){toast("Please wait for the current media to finish loading.");return;}
         const sources=remixSlots().filter(slot=>getSlotDrawable(slot));
@@ -6072,9 +6220,8 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         const close=ranked.filter(x=>x.score<=ranked[0].score+.035).slice(0,6);
         const idx=signature===lastOptimalPalette?close.findIndex(x=>x.ref.n===lastOptimalReference):-1;
         const ref=close[(idx+1)%close.length].ref,style=ref.style;
-        const startingVariant=ref.style.enrichStyle==="alien"?4:ref.pads.includes("moire")?1:ref.pads.includes("rift")?2:0;
-        const variant=lastOptimalVariant<0?startingVariant:(lastOptimalVariant+1)%5;
-        lastOptimalVariant=variant;lastOptimalReference=ref.n;lastOptimalPalette=signature;
+        const variant=groups.includes("enrichment")?nextAuroraFamily():state.auroraRecipe>=0?auroraRecipeInfo(state.auroraRecipe).family:Math.floor(Math.random()*12);
+        const palette=groups.includes("enrichment")?chooseAuroraPalette(observed):0;lastOptimalReference=ref.n;lastOptimalPalette=signature;
         compositionShelf.capture();
         const snapshot={manualEdit:true,sourcePreview:[...(state.sourcePreview||[])]};
         for(const group of groups)for(const key of ROLL_GROUPS[group])snapshot[key]=Array.isArray(state[key])?[...state[key]]:state[key];
@@ -6090,31 +6237,33 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         }
         if(groups.includes("slice")){
           const patterns=OPTIMAL_PATTERNS[variant],alternates=patterns.filter(p=>p!==snapshot.sliceMode);
-          state.sliceMode=alternates.includes(style.sliceMode)?style.sliceMode:alternates[(ref.n+variant)%alternates.length];
+          state.sliceMode=alternates[Math.floor(Math.random()*alternates.length)];
           state.sliceOrder=flowSourceOrder(profile,sources);
-          state.sliceCount=clamp(Math.max(sources.length,Math.round((style.sliceCount||12)*2.1),variant===2?48:26),26,90);
-          state.sliceLineWidth=clamp(Math.round((style.sliceLineWidth||.4)*10)/10,.2,.65);
+          state.sliceCount=clamp(Math.max(sources.length,[26,36,48,64,82][Math.floor(Math.random()*5)]),26,90);
+          state.sliceMap=["cycle","mosaic","clusters","wave"][Math.floor(Math.random()*4)];
+          state.sliceLineWidth=.2+Math.round(Math.random()*5)/10;
           state.sliceGap=0;state.sliceSeams=false;state.slipUv=clamp(Math.max(8,style.slipUv||0),8,24);
-          state.sliceScatter=clamp(state.sliceScatter,0,12);state.sliceAngle=clamp(state.sliceAngle,-25,25);state.zoomAperture=false;
+          state.sliceScatter=Math.floor(Math.random()*17);state.sliceAngle=[-45,-24,0,18,45][Math.floor(Math.random()*5)];state.zoomAperture=false;
           rebuildCuts((state.sliceSeed+1+Math.floor(Math.random()*999999999))%1e9);
         }
         if(groups.includes("symmetry")){
-          state.tempo=clamp(style.tempo||.7,.55,1.05);
-          state.kaleido=variant===4?4:variant===1?2:1;
+          state.tempo=.55+Math.random()*.65;
+          state.kaleido=[1,2,1,2,4,1,6,2,1,1,2,1][variant];
           // Do not introduce bars just because a reference was letterboxed.
-          state.scaleX=variant===2?112:100;state.scaleY=variant===3?112:100;
+          state.scaleX=100+Math.round(Math.random()*22);state.scaleY=100+Math.round(Math.random()*22);
           state.pulse=clamp(Math.max(8,style.pulse||0),8,22);
           if(state.scryMarks.length){state.scryAngle=((state.scryAngle+(Math.random()<.5?-.35:.35)+3*Math.PI)%(2*Math.PI))-Math.PI;state.scryHue=pickDifferent([-90,-45,0,45,90],state.scryHue);}
           applyTempoToVideos();
         }
         if(groups.includes("enrichment")){
           state.enrichOn=true;state.enrichAware=true;
-          state.enrichComplexity=clamp(Math.max(76,style.enrichComplexity||0),76,88);
-          state.enrichDepth=clamp(Math.max(58,style.enrichDepth||0),58,75);
-          state.enrichMotion=clamp(Math.max(44,style.enrichMotion||0),44,64);
+          state.enrichStyle=["mixed","interference","chromatic","nested","alien","cyber","filigree","depth","horizontal","diagonal","tracery","etched"][variant];
+          state.enrichComplexity=68+Math.round(Math.random()*22);
+          state.enrichDepth=52+Math.round(Math.random()*25);
+          state.enrichMotion=38+Math.round(Math.random()*34);
           state.enrichBlend="auto";
           const next=(state.enrichSeed+1+Math.floor(Math.random()*999999990))%999999990;
-          state.enrichSeed=next-next%5+variant;
+          state.enrichSeed=next;state.auroraRecipe=palette*12+variant;newFxVariationSeed();
           // Single coordinated pass preserves the source; stacking several
           // independently bright overlays was washing it out.
           state.padLatched=normalizePads({eternalaurora:true,huesweep:true});
@@ -6125,11 +6274,11 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         // results a denser optical mesh, rather than repeatedly randomizing.
         if(groups.includes("enrichment")&&!optimalOutputQuality().good){
           state.enrichComplexity=88;state.enrichDepth=78;
-          state.enrichSeed=state.enrichSeed-state.enrichSeed%5+1;
+          // Keep the selected recipe, even when strengthening contrast.
           invalidateEnrichment();syncEnrichUI();renderComposite();
         }
         scheduleLoomSessionSave();compositionShelf.capture();
-        toast("Optimal · "+state.sliceMode.replaceAll("-"," ")+" · "+(colors.length?colors.length+" background"+(colors.length===1?"":"s")+" matched":"transparent sources · canvas color matched"));
+        toast("Optimal · "+(state.auroraRecipe>=0?AURORA_FAMILIES[auroraRecipeInfo(state.auroraRecipe).family]:state.sliceMode.replaceAll("-"," "))+" · "+(colors.length?colors.length+" background"+(colors.length===1?"":"s")+" matched":"transparent sources · canvas color matched"));
       }
 
       let guidedRollPending=false;
@@ -6821,6 +6970,8 @@ function makeCompositionShelf(opts){
     const settings={...payload.settings};
     Object.assign(settings,cleanScry(settings));for(const k of ["scaleX","scaleY","scryAngle","scryHue"])if(settings[k]===SCRY_DEFAULTS[k])delete settings[k];if(!settings.scryMarks.length)delete settings.scryMarks;
     if(!settings.enrichOn){for(const k of ["enrichOn","enrichStyle","enrichComplexity","enrichDepth","enrichMotion","enrichBlend","enrichAware","enrichSeed"])delete settings[k];}else{if(!Number.isFinite(settings.enrichMotion))settings.enrichMotion=45;if(!settings.enrichBlend)settings.enrichBlend="auto";}
+    if(!Number.isInteger(settings.auroraRecipe)||settings.auroraRecipe<0||!settings.padLatched?.eternalaurora)delete settings.auroraRecipe;
+    if(!settings.fxVariationSeed||!Object.values(settings.padLatched||{}).some(Boolean))delete settings.fxVariationSeed;
     for(const k of ["globalTime","rotation","rollHistory","tab","creatorExpanded","pinned","playing","cutLines","swapTarget"])delete settings[k];
     const slots=[];
     for(const slot of payload.slots)slots.push([slot.enabled!==false,await favoriteMediaHash(slot.file)]);while(slots.length<12)slots.push([true,null]);
