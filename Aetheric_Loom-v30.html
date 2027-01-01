@@ -1795,7 +1795,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           <button id="favorite-current" class="tab-btn quick-favorite" type="button">☆ Favorite</button>
           <button id="btn-undo" class="tab-btn" type="button" disabled>Undo</button>
           <button id="btn-roll-nav" class="tab-btn roll-tab" type="button">Roll</button>
-          <label class="variation-control roll-mode-control" for="variation-level">Roll Mode <select id="variation-level" aria-label="Roll mode"><option value="1">Subtle</option><option value="2" selected>Balanced</option><option value="3">Radical</option><option value="4">Favorite-Inspired</option></select></label>
+          <label class="variation-control roll-mode-control" for="variation-level">Roll Mode <select id="variation-level" aria-label="Roll mode"><option value="1">Subtle</option><option value="2" selected>Balanced</option><option value="3">Radical</option><option value="4">Favorite-Inspired</option><option value="5">Optimal</option></select></label>
           <button id="btn-favorites-shortcut" class="tab-btn" type="button" aria-controls="composition-shelf" aria-expanded="false" data-count="0/24">View Favorites (0/24)</button>
           <button id="btn-reset-sigil" class="tab-btn" type="button" title="Reset all visual and motion effects without removing imported media" disabled>Reset Remix</button>
           <button id="btn-roll-locks" class="tab-btn" type="button" aria-pressed="false" hidden>Remove Locks</button>
@@ -1898,7 +1898,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
               <button class="roll-lock-btn" data-roll-lock="color" type="button" aria-pressed="false"><span>Color &amp; shade</span><span class="lock-status">Unlocked</span></button>
               <button class="roll-lock-btn" data-roll-lock="blend" type="button" aria-pressed="false"><span>Blend mode</span><span class="lock-status">Unlocked</span></button>
               <button class="roll-lock-btn" data-roll-lock="slice" type="button" aria-pressed="false"><span>Slice pattern</span><span class="lock-status">Unlocked</span></button>
-              <button class="roll-lock-btn" data-roll-lock="symmetry" type="button" aria-pressed="false"><span>Symmetry &amp; motion</span><span class="lock-status">Unlocked</span></button><button class="roll-lock-btn" data-roll-lock="enrichment" type="button" aria-pressed="false"><span>Enrichment</span><span class="lock-status">Unlocked</span></button>
+              <button class="roll-lock-btn" data-roll-lock="symmetry" type="button" aria-pressed="false"><span>Symmetry &amp; motion</span><span class="lock-status">Unlocked</span></button><button class="roll-lock-btn" data-roll-lock="enrichment" type="button" aria-pressed="false"><span>Enrichment &amp; effects</span><span class="lock-status">Unlocked</span></button>
             </div>
             <div class="roll-lock-footer"><span class="ui-guidance">Balanced follows source palette and flow. Radical explores bold transformations. Favorite-Inspired learns from your saved remixes while exploring new designs. Locks preserve settings.</span><button class="roll-lock-clear" id="btn-clear-roll-locks" type="button" hidden>Clear locks</button></div>
           </div>
@@ -5786,10 +5786,112 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         }
         renderSwatches();renderSliceModes();
       }
+      // Optimal: reference-derived style recipes, not embedded source artwork.
+      // Only numeric edge colors and design settings from the 21 supplied favorites.
+      const OPTIMAL_REFERENCES=[{"n":1,"source":[[36,186,161],[46,148,34]],"output":[62,50,51],"style":{"canvasBase":"#402e30","bgShade":0,"contrast":117,"colorIntensity":108,"hueShift":23,"globalBlend":"source-over","sliceMode":"wedges","sliceCount":20,"sliceGap":0,"gutterColor":null,"sliceScatter":4,"sliceAngle":0,"sliceMap":"cycle","sliceSeams":false,"sliceLineWidth":0.8,"slipUv":5,"mirrorShards":false,"zoomAperture":false,"kaleido":2,"pulse":0,"tempo":1,"scaleX":115,"scaleY":85,"enrichStyle":"horizontal","enrichComplexity":40,"enrichDepth":35,"enrichMotion":35,"enrichBlend":"auto"},"pads":["aurora","uvjolt","chromatic","huesweep","echo","stardust"]},{"n":2,"source":[[36,186,161],[46,148,34]],"output":[64,44,45],"style":{"canvasBase":"#402e30","bgShade":0,"contrast":117,"colorIntensity":108,"hueShift":23,"globalBlend":"source-over","sliceMode":"flowing-ribbons","sliceCount":8,"sliceGap":0,"gutterColor":null,"sliceScatter":6,"sliceAngle":0,"sliceMap":"cycle","sliceSeams":false,"sliceLineWidth":0.6,"slipUv":8,"mirrorShards":true,"zoomAperture":false,"kaleido":4,"pulse":8,"tempo":0.4,"scaleX":115,"scaleY":85,"enrichStyle":"neon","enrichComplexity":40,"enrichDepth":35,"enrichMotion":35,"enrichBlend":"auto"},"pads":["aurora","uvjolt","chromatic","huesweep","echo"]},{"n":3,"source":[[36,186,161],[46,148,34]],"output":[76,63,73],"style":{"canvasBase":"#402e30","bgShade":0,"contrast":117,"colorIntensity":108,"hueShift":23,"globalBlend":"source-over","sliceMode":"bsp-strips","sliceCount":8,"sliceGap":0,"gutterColor":null,"sliceScatter":6,"sliceAngle":0,"sliceMap":"cycle","sliceSeams":true,"sliceLineWidth":0.7,"slipUv":12,"mirrorShards":false,"zoomAperture":false,"kaleido":2,"pulse":25,"tempo":1.4,"scaleX":95,"scaleY":95,"enrichStyle":"mixed","enrichComplexity":40,"enrichDepth":35,"enrichMotion":35,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","echo","moire"]},{"n":4,"source":[[36,186,161],[46,148,34]],"output":[79,77,51],"style":{"canvasBase":"#402e30","bgShade":0,"contrast":117,"colorIntensity":108,"hueShift":23,"globalBlend":"source-over","sliceMode":"vertical-strips","sliceCount":10,"sliceGap":0,"gutterColor":null,"sliceScatter":4,"sliceAngle":0,"sliceMap":"cycle","sliceSeams":false,"sliceLineWidth":0.7,"slipUv":12,"mirrorShards":true,"zoomAperture":false,"kaleido":1,"pulse":25,"tempo":1,"scaleX":115,"scaleY":105,"enrichStyle":"mixed","enrichComplexity":40,"enrichDepth":35,"enrichMotion":35,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","echo","moire"]},{"n":5,"source":[[36,186,161],[46,148,34]],"output":[65,46,48],"style":{"canvasBase":"#402e30","bgShade":0,"contrast":117,"colorIntensity":108,"hueShift":23,"globalBlend":"source-over","sliceMode":"concentric-rings","sliceCount":21,"sliceGap":0,"gutterColor":null,"sliceScatter":6,"sliceAngle":46,"sliceMap":"wave","sliceSeams":true,"sliceLineWidth":0.2,"slipUv":51,"mirrorShards":true,"zoomAperture":false,"kaleido":1,"pulse":24,"tempo":1.35,"scaleX":50,"scaleY":70,"enrichStyle":"alien","enrichComplexity":37,"enrichDepth":35,"enrichMotion":34,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","echo","moire"]},{"n":6,"source":[[36,186,161],[46,148,34]],"output":[87,208,195],"style":{"canvasBase":"#51cecf","bgShade":0,"contrast":135,"colorIntensity":100,"hueShift":0,"globalBlend":"source-over","sliceMode":"harmonic-wave","sliceCount":12,"sliceGap":0,"gutterColor":null,"sliceScatter":2,"sliceAngle":0,"sliceMap":"cycle","sliceSeams":false,"sliceLineWidth":1,"slipUv":12,"mirrorShards":false,"zoomAperture":false,"kaleido":1,"pulse":8,"tempo":0.4,"scaleX":90,"scaleY":100,"enrichStyle":"neon","enrichComplexity":48,"enrichDepth":35,"enrichMotion":45,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","echo","moire"]},{"n":7,"source":[[36,186,161],[46,148,34]],"output":[216,22,82],"style":{"canvasBase":"#da1450","bgShade":0,"contrast":135,"colorIntensity":105,"hueShift":0,"globalBlend":"source-over","sliceMode":"chevron-loom","sliceCount":8,"sliceGap":0,"gutterColor":null,"sliceScatter":6,"sliceAngle":15,"sliceMap":"cycle","sliceSeams":false,"sliceLineWidth":0.8,"slipUv":5,"mirrorShards":true,"zoomAperture":false,"kaleido":4,"pulse":0,"tempo":0.7,"scaleX":90,"scaleY":80,"enrichStyle":"neon","enrichComplexity":48,"enrichDepth":35,"enrichMotion":45,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","echo","moire"]},{"n":8,"source":[[36,186,161],[46,148,34]],"output":[245,228,239],"style":{"canvasBase":"#f1e1bb","bgShade":0,"contrast":145,"colorIntensity":105,"hueShift":0,"globalBlend":"source-over","sliceMode":"asymmetric-panels","sliceCount":8,"sliceGap":0,"gutterColor":null,"sliceScatter":6,"sliceAngle":0,"sliceMap":"cycle","sliceSeams":true,"sliceLineWidth":0.7,"slipUv":3,"mirrorShards":true,"zoomAperture":false,"kaleido":1,"pulse":8,"tempo":1.4,"scaleX":100,"scaleY":115,"enrichStyle":"grid","enrichComplexity":48,"enrichDepth":35,"enrichMotion":45,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","echo","moire"]},{"n":9,"source":[[36,186,161],[46,148,34]],"output":[239,224,243],"style":{"canvasBase":"#f1e1bb","bgShade":0,"contrast":145,"colorIntensity":105,"hueShift":0,"globalBlend":"source-over","sliceMode":"horizontal-strips","sliceCount":8,"sliceGap":0,"gutterColor":null,"sliceScatter":6,"sliceAngle":0,"sliceMap":"cycle","sliceSeams":true,"sliceLineWidth":0.7,"slipUv":3,"mirrorShards":true,"zoomAperture":false,"kaleido":1,"pulse":8,"tempo":1.4,"scaleX":100,"scaleY":115,"enrichStyle":"grid","enrichComplexity":48,"enrichDepth":35,"enrichMotion":45,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","echo","moire"]},{"n":10,"source":[[36,186,161],[46,148,34]],"output":[243,234,212],"style":{"canvasBase":"#f5e9cd","bgShade":0,"contrast":135,"colorIntensity":100,"hueShift":0,"globalBlend":"source-over","sliceMode":"line-slice","sliceCount":36,"sliceGap":0,"gutterColor":null,"sliceScatter":4,"sliceAngle":0,"sliceMap":"cycle","sliceSeams":false,"sliceLineWidth":0.6,"slipUv":5,"mirrorShards":false,"zoomAperture":false,"kaleido":1,"pulse":0,"tempo":0.4,"scaleX":135,"scaleY":80,"enrichStyle":"alien","enrichComplexity":48,"enrichDepth":35,"enrichMotion":45,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","echo","moire"]},{"n":11,"source":[[36,186,161],[46,148,34]],"output":[63,47,49],"style":{"canvasBase":"#402e30","bgShade":0,"contrast":125,"colorIntensity":90,"hueShift":0,"globalBlend":"source-over","sliceMode":"flowing-ribbons","sliceCount":10,"sliceGap":0,"gutterColor":null,"sliceScatter":1,"sliceAngle":30,"sliceMap":"cycle","sliceSeams":false,"sliceLineWidth":0.35,"slipUv":3,"mirrorShards":true,"zoomAperture":false,"kaleido":2,"pulse":15,"tempo":1,"scaleX":102,"scaleY":30,"enrichStyle":"morpho","enrichComplexity":48,"enrichDepth":35,"enrichMotion":45,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","echo","moire"]},{"n":12,"source":[[36,186,161]],"output":[13,9,13],"style":{"canvasBase":"#0b0003","bgShade":0,"contrast":115,"colorIntensity":90,"hueShift":0,"globalBlend":"source-over","sliceMode":"voronoi","sliceCount":12,"sliceGap":0,"gutterColor":null,"sliceScatter":4,"sliceAngle":0,"sliceMap":"cycle","sliceSeams":false,"sliceLineWidth":1.2,"slipUv":5,"mirrorShards":false,"zoomAperture":false,"kaleido":1,"pulse":15,"tempo":0.4,"scaleX":135,"scaleY":90,"enrichStyle":"recursive","enrichComplexity":48,"enrichDepth":35,"enrichMotion":45,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","echo","moire"]},{"n":13,"source":[[36,186,161]],"output":[32,42,60],"style":{"canvasBase":"#1e293b","bgShade":0,"contrast":145,"colorIntensity":105,"hueShift":0,"globalBlend":"source-over","sliceMode":"horizontal-strips","sliceCount":20,"sliceGap":0,"gutterColor":null,"sliceScatter":4,"sliceAngle":0,"sliceMap":"cycle","sliceSeams":false,"sliceLineWidth":0.8,"slipUv":3,"mirrorShards":false,"zoomAperture":false,"kaleido":1,"pulse":8,"tempo":1.4,"scaleX":89,"scaleY":66,"enrichStyle":"chromatic","enrichComplexity":48,"enrichDepth":35,"enrichMotion":45,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","echo","orbit","moire","inkwash"]},{"n":14,"source":[[36,186,161]],"output":[32,42,58],"style":{"canvasBase":"#1e293b","bgShade":0,"contrast":145,"colorIntensity":105,"hueShift":0,"globalBlend":"source-over","sliceMode":"horizontal-strips","sliceCount":20,"sliceGap":0,"gutterColor":null,"sliceScatter":4,"sliceAngle":0,"sliceMap":"cycle","sliceSeams":false,"sliceLineWidth":0.8,"slipUv":3,"mirrorShards":false,"zoomAperture":false,"kaleido":1,"pulse":8,"tempo":1.4,"scaleX":89,"scaleY":66,"enrichStyle":"chromatic","enrichComplexity":48,"enrichDepth":35,"enrichMotion":45,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","echo","inkwash"]},{"n":15,"source":[[36,186,161]],"output":[33,42,59],"style":{"canvasBase":"#1e293b","bgShade":0,"contrast":145,"colorIntensity":105,"hueShift":0,"globalBlend":"source-over","sliceMode":"horizontal-strips","sliceCount":20,"sliceGap":0,"gutterColor":null,"sliceScatter":4,"sliceAngle":0,"sliceMap":"cycle","sliceSeams":false,"sliceLineWidth":0.8,"slipUv":3,"mirrorShards":false,"zoomAperture":false,"kaleido":1,"pulse":8,"tempo":1.4,"scaleX":89,"scaleY":66,"enrichStyle":"chromatic","enrichComplexity":48,"enrichDepth":35,"enrichMotion":45,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","echo","rift"]},{"n":16,"source":[[36,186,161]],"output":[32,42,60],"style":{"canvasBase":"#1e293b","bgShade":0,"contrast":145,"colorIntensity":105,"hueShift":0,"globalBlend":"source-over","sliceMode":"horizontal-strips","sliceCount":20,"sliceGap":0,"gutterColor":null,"sliceScatter":4,"sliceAngle":0,"sliceMap":"cycle","sliceSeams":false,"sliceLineWidth":0.8,"slipUv":3,"mirrorShards":false,"zoomAperture":false,"kaleido":1,"pulse":8,"tempo":1.4,"scaleX":89,"scaleY":66,"enrichStyle":"chromatic","enrichComplexity":48,"enrichDepth":35,"enrichMotion":45,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","ripple","echo"]},{"n":17,"source":[[36,186,161]],"output":[33,43,58],"style":{"canvasBase":"#1e293b","bgShade":0,"contrast":145,"colorIntensity":105,"hueShift":0,"globalBlend":"source-over","sliceMode":"horizontal-strips","sliceCount":20,"sliceGap":0,"gutterColor":null,"sliceScatter":4,"sliceAngle":0,"sliceMap":"cycle","sliceSeams":false,"sliceLineWidth":0.8,"slipUv":3,"mirrorShards":false,"zoomAperture":false,"kaleido":1,"pulse":8,"tempo":1.4,"scaleX":89,"scaleY":66,"enrichStyle":"chromatic","enrichComplexity":48,"enrichDepth":35,"enrichMotion":45,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","echo"]},{"n":18,"source":[[36,186,161]],"output":[35,41,58],"style":{"canvasBase":"#1e293b","bgShade":0,"contrast":145,"colorIntensity":105,"hueShift":0,"globalBlend":"source-over","sliceMode":"horizontal-strips","sliceCount":20,"sliceGap":0,"gutterColor":null,"sliceScatter":4,"sliceAngle":0,"sliceMap":"cycle","sliceSeams":false,"sliceLineWidth":0.8,"slipUv":3,"mirrorShards":false,"zoomAperture":false,"kaleido":1,"pulse":8,"tempo":1.4,"scaleX":115,"scaleY":80,"enrichStyle":"chromatic","enrichComplexity":48,"enrichDepth":35,"enrichMotion":45,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","echo"]},{"n":19,"source":[[36,186,161]],"output":[236,224,216],"style":{"canvasBase":"#ede4d3","bgShade":0,"contrast":260,"colorIntensity":80,"hueShift":0,"globalBlend":"source-over","sliceMode":"stepped-terraces","sliceCount":10,"sliceGap":0,"gutterColor":null,"sliceScatter":1,"sliceAngle":0,"sliceMap":"cycle","sliceSeams":false,"sliceLineWidth":0.5,"slipUv":8,"mirrorShards":false,"zoomAperture":false,"kaleido":1,"pulse":25,"tempo":0.4,"scaleX":89,"scaleY":88,"enrichStyle":"alien","enrichComplexity":48,"enrichDepth":35,"enrichMotion":45,"enrichBlend":"auto"},"pads":["uvjolt","chromatic","huesweep","echo"]},{"n":20,"source":[[36,186,161]],"output":[145,186,186],"style":{"canvasBase":"#4cc9bc","bgShade":0,"contrast":115,"colorIntensity":105,"hueShift":0,"globalBlend":"source-over","sliceMode":"asymmetric-panels","sliceCount":16,"sliceGap":0,"gutterColor":null,"sliceScatter":6,"sliceAngle":30,"sliceMap":"cycle","sliceSeams":false,"sliceLineWidth":1.2,"slipUv":12,"mirrorShards":false,"zoomAperture":false,"kaleido":1,"pulse":8,"tempo":1.4,"scaleX":90,"scaleY":90,"enrichStyle":"interference","enrichComplexity":48,"enrichDepth":35,"enrichMotion":45,"enrichBlend":"auto"},"pads":["huesweep","halo"]},{"n":21,"source":[[26,119,59],[155,137,26],[124,39,103]],"output":[111,163,243],"style":{"canvasBase":"#ebc08f","bgShade":0,"contrast":175,"colorIntensity":180,"hueShift":0,"globalBlend":"difference","sliceMode":"aperture-blades","sliceCount":24,"sliceGap":0,"gutterColor":null,"sliceScatter":32,"sliceAngle":106,"sliceMap":"wave","sliceSeams":true,"sliceLineWidth":0,"slipUv":75,"mirrorShards":true,"zoomAperture":true,"kaleido":8,"pulse":0,"tempo":0.25,"enrichStyle":"cyber","enrichComplexity":58,"enrichDepth":63,"enrichMotion":65,"enrichBlend":"auto"},"pads":["huesweep","lens","silk"]}];
+      const optimalProbe=document.createElement("canvas");optimalProbe.width=optimalProbe.height=32;
+      const optimalCtx=optimalProbe.getContext("2d",{willReadFrequently:true});
+      function optimalEdgeColor(src){
+        try{
+          optimalCtx.clearRect(0,0,32,32);optimalCtx.drawImage(src,0,0,32,32);
+          const data=optimalCtx.getImageData(0,0,32,32).data,bins=new Map(),pixels=[];
+          for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+            if(x>=3&&x<29&&y>=3&&y<29)continue;
+            const i=(y*32+x)*4;if(data[i+3]<128)continue;
+            const rgb=[data[i],data[i+1],data[i+2]],k=rgb.map(v=>v>>5).join(",");
+            pixels.push(rgb);bins.set(k,(bins.get(k)||0)+1);
+          }
+          if(!pixels.length)return null;
+          const center=[...bins].sort((a,b)=>b[1]-a[1])[0][0].split(",").map(v=>Number(v)*32+15.5);
+          const cluster=pixels.filter(p=>p.reduce((s,v,i)=>s+(v-center[i])**2,0)<=4096);
+          return center.map((_,i)=>cluster.reduce((s,p)=>s+p[i],0)/cluster.length);
+        }catch(_){return null;}
+      }
+      // OKLab makes perceptual differences in lightness and chroma comparable.
+      function optimalLab(rgb){
+        const [r,g,b]=rgb.map(v=>{v=v/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});
+        const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+        return [.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s];
+      }
+      const optimalHex=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+      const optimalDistance=(a,b)=>Math.hypot((a[0]-b[0])*1.2,(a[1]-b[1])*1.5,(a[2]-b[2])*1.5);
+      function rankOptimalReferences(colors){
+        const observed=colors.map(optimalLab);
+        const avg=xs=>xs.reduce((s,x)=>s+x,0)/xs.length;
+        return OPTIMAL_REFERENCES.map(ref=>{
+          const palette=ref.source.map(optimalLab),out=optimalLab(ref.output||optimalHex(ref.style.canvasBase)),base=optimalLab(optimalHex(ref.style.canvasBase));
+          const appearance=avg(observed.map(c=>.65*optimalDistance(c,out)+.35*optimalDistance(c,base)));
+          const inputs=palette.length?avg(observed.map(c=>Math.min(...palette.map(p=>optimalDistance(c,p))))):appearance;
+          return {ref,score:.72*appearance+.28*inputs};
+        }).sort((a,b)=>a.score-b.score||a.ref.n-b.ref.n);
+      }
+      let lastOptimalReference=null,lastOptimalPalette="";
+      function doOptimalRoll(){
+        if(sessionRestoring||loadingFavorites||busyRendering){toast("Please wait for the current media to finish loading.");return;}
+        const sources=remixSlots().filter(slot=>getSlotDrawable(slot));
+        if(!sources.length){toast("Load or enable a source before rolling.");return;}
+        const groups=Object.keys(ROLL_GROUPS).filter(k=>!state.rollLocks[k]);
+        if(!groups.length){toast("All Roll settings locked · tap View locks to unlock.");return;}
+        setLoomPlayback(true);
+        // Sample original frames (not the luma-keyed composites), including
+        // disabled imported sources, since their backgrounds belong to the set.
+        const loaded=state.slots.filter(s=>s.hasVideo);
+        const sampleSlots=loaded.length?loaded:sources;
+        const colors=sampleSlots.map(s=>optimalEdgeColor(s.mediaType==="image"?s.imageEl:s.videoEl||s.demoCanvas)).filter(Boolean);
+        const observed=colors.length?colors:[optimalHex(state.canvasBase)];
+        const ranked=rankOptimalReferences(observed),signature=observed.map(c=>c.map(v=>Math.round(v/24)).join(",")).sort().join("|");
+        // Closest on first Roll; subsequent rolls explore very close matches
+        // without letting a distant palette displace a good one.
+        const close=ranked.filter(x=>x.score<=ranked[0].score+.035).slice(0,6);
+        const idx=signature===lastOptimalPalette?close.findIndex(x=>x.ref.n===lastOptimalReference):-1;
+        const ref=close[(idx+1)%close.length].ref,style=ref.style;
+        lastOptimalReference=ref.n;lastOptimalPalette=signature;
+        compositionShelf.capture();
+        const snapshot={manualEdit:true,sourcePreview:[...(state.sourcePreview||[])]};
+        for(const group of groups)for(const key of ROLL_GROUPS[group])snapshot[key]=Array.isArray(state[key])?[...state[key]]:state[key];
+        if(groups.includes("enrichment")){snapshot.padLatched={...state.padLatched};snapshot.pads={...state.pads};}
+        pushRollHistory(snapshot);exitOriginalPreview(false);
+        for(const group of groups)for(const key of ROLL_GROUPS[group])if(Object.prototype.hasOwnProperty.call(style,key))state[key]=style[key];
+        if(groups.includes("color")){
+          // Keep the matched palette but strengthen dark/light separation.
+          state.contrast=clamp(Math.max(155,style.contrast||100),155,260);
+          state.colorIntensity=clamp(Math.max(112,style.colorIntensity||100),112,185);
+        }
+        if(groups.includes("slice")){
+          state.sliceOrder=flowSourceOrder(analyzeRollSources(sources),sources);
+          state.sliceCount=clamp(Math.max(sources.length,Math.round((style.sliceCount||12)*1.5)),12,72);
+          state.sliceLineWidth=clamp(Math.round((style.sliceLineWidth||.4)*10)/10,.2,.7);
+          state.sliceGap=0;state.sliceSeams=true;state.slipUv=clamp(Math.max(5,style.slipUv||0),5,30);
+          state.sliceScatter=clamp(state.sliceScatter,0,24);
+          rebuildCuts((state.sliceSeed+1+Math.floor(Math.random()*999999999))%1e9);
+        }
+        if(groups.includes("symmetry")){
+          state.tempo=clamp(style.tempo||.7,.4,1.1);
+          if(state.scryMarks.length){state.scryAngle=((state.scryAngle+(Math.random()<.5?-.35:.35)+3*Math.PI)%(2*Math.PI))-Math.PI;state.scryHue=pickDifferent([-90,-45,0,45,90],state.scryHue);}
+          applyTempoToVideos();
+        }
+        if(groups.includes("enrichment")){
+          state.enrichOn=true;state.enrichAware=true;
+          state.enrichComplexity=clamp(Math.max(65,style.enrichComplexity||0),65,82);
+          state.enrichDepth=clamp(Math.max(43,style.enrichDepth||0),43,64);
+          state.enrichMotion=clamp(Math.max(44,style.enrichMotion||0),44,65);
+          state.enrichBlend="auto";
+          state.enrichSeed=(state.enrichSeed+1+Math.floor(Math.random()*999999999))%1e9;
+          // Keep the moving aurora and chromatic detail present in every recipe;
+          // choose one reference-compatible motion pass to avoid excessive blur.
+          const accent=ref.pads.includes("moire")?"spectralweave":ref.pads.includes("lens")?"silk":ref.pads.includes("rift")?"signaldrift":ref.pads.includes("halo")?"halo":"nebuladrift";
+          state.padLatched=normalizePads({aurora:true,huesweep:true,chromatic:true,[accent]:true});
+          state.pads={...state.padLatched};invalidateEnrichment();syncPadUI();
+        }
+        syncRollSettings();renderComposite();scheduleLoomSessionSave();compositionShelf.capture();
+        toast("Optimal · "+state.sliceMode.replaceAll("-"," ")+" · "+(colors.length?colors.length+" background"+(colors.length===1?"":"s")+" matched":"transparent sources · canvas color matched"));
+      }
+
       let guidedRollPending=false;
       async function requestRoll(){
         if(guidedRollPending)return;
         try{
+          if(compositionShelf.level()===5){doOptimalRoll();return;}
           if(compositionShelf.level()!==4){doRoll();return;}
           if(sessionRestoring||loadingFavorites||busyRendering||!mediaAvailable()){doRoll([],4);return;}
           // Resume synchronously in the user's click before the storage read.
@@ -6330,7 +6432,7 @@ function makeCompositionShelf(opts){
   const el=id=>document.getElementById(id);
   let dbPromise,queue=Promise.resolve(),showFavorites=true, lastKey=null, restoreBusy=false, failed=false, viewToken=0;
   const levelKey=opts.key+'-variation';
-  const getLevel=()=>{try{return [1,2,3,4].includes(Number(localStorage.getItem(levelKey)))?Number(localStorage.getItem(levelKey)):2;}catch(_){return 2;}};
+  const getLevel=()=>{try{return [1,2,3,4,5].includes(Number(localStorage.getItem(levelKey)))?Number(localStorage.getItem(levelKey)):2;}catch(_){return 2;}};
   const level=el('variation-level');
   level.value=String(getLevel());
   level.addEventListener('change',()=>{try{localStorage.setItem(levelKey,level.value);}catch(_){} if(opts.onLevel)opts.onLevel(Number(level.value));});
