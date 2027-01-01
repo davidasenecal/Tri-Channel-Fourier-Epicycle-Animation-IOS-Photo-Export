@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Aetheric Loom — David A Senecal</title>
-  <meta name="loom-release" content="108" />
+  <meta name="loom-release" content="109" />
   <style>
     :root {
       --bg-root: #070b14;
@@ -2045,6 +2045,10 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
               <button class="dj-pad" type="button" data-pad="datamosaic"><span>Data Mosaic</span><small>Prismatic signal tiles</small></button>
               <button class="dj-pad" type="button" data-pad="eternalaurora"><span>Eternal Aurora</span><small>Living sigil filaments</small></button>
             </div>
+            <div class="aurora-controls" role="group" aria-label="Data Mosaic controls">
+              <div class="slider-box"><div class="slider-top"><label for="mosaic-tile-size">Data Mosaic Tile Size</label><span id="mosaic-tile-size-val" class="mono">20 × 20</span></div><input id="mosaic-tile-size" type="range" min="2.5" max="25" step="0.5" value="5" aria-describedby="mosaic-size-help"></div>
+              <span id="mosaic-size-help" hidden>Move left for smaller squares, right for larger squares. The value shows the number of squares across and down.</span>
+            </div>
             <div class="aurora-controls" role="group" aria-label="Eternal Aurora controls">
               <div class="slider-box"><div class="slider-top"><label for="aurora-opacity">Eternal Aurora Opacity</label><span id="aurora-opacity-val" class="mono">100%</span></div><input id="aurora-opacity" type="range" min="0" max="100" step="1" value="100"></div>
               <label class="enrich-check aurora-rotate-control"><input id="aurora-auto-rotate" type="checkbox"> Auto Rotate</label>
@@ -2199,8 +2203,8 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         return {scaleX,scaleY,scaleLocked,scaleLockRatio:ratio,scryMarks:marks,scryAngle:number(p.scryAngle,0,-Math.PI,Math.PI),scryHue:number(p.scryHue,0,-180,180)};
       }
       const ENRICH_STYLES=["mixed","recursive","filigree","chromatic","fracture","interference","etched","nested","tracery","depth","grid","horizontal","vertical","diagonal","cyber","alien","neon","morpho","graphite","tension"];
-      const ENRICH_DEFAULTS={enrichOn:false,enrichStyle:"mixed",enrichComplexity:65,enrichDepth:50,enrichMotion:45,enrichBlend:"auto",enrichAware:true,enrichSeed:137,auroraRecipe:-1,fxVariationSeed:0,auroraOpacity:100,auroraAutoRotate:false,auroraRotation:0};
-      function cleanEnrichment(p={}){return {enrichOn:p.enrichOn===true,enrichStyle:ENRICH_STYLES.includes(p.enrichStyle)?p.enrichStyle:"mixed",enrichComplexity:Number.isFinite(p.enrichComplexity)?clamp(p.enrichComplexity,0,100):65,enrichDepth:Number.isFinite(p.enrichDepth)?clamp(p.enrichDepth,0,100):50,enrichMotion:Number.isFinite(p.enrichMotion)?clamp(p.enrichMotion,0,100):45,enrichBlend:["auto","multiply","screen","overlay","difference","soft-light","source-over"].includes(p.enrichBlend)?p.enrichBlend:"auto",enrichAware:p.enrichAware!==false,enrichSeed:Number.isFinite(p.enrichSeed)?Math.floor(clamp(p.enrichSeed,0,1e9)):137,auroraRecipe:Number.isInteger(p.auroraRecipe)?clamp(p.auroraRecipe,-1,143):-1,fxVariationSeed:Number.isFinite(p.fxVariationSeed)?Math.floor(clamp(p.fxVariationSeed,0,1e9)):0,auroraOpacity:Number.isFinite(p.auroraOpacity)?clamp(p.auroraOpacity,0,100):100,auroraAutoRotate:p.auroraAutoRotate===true,auroraRotation:Number.isFinite(p.auroraRotation)?p.auroraRotation%(Math.PI*2):0};}
+      const ENRICH_DEFAULTS={enrichOn:false,enrichStyle:"mixed",enrichComplexity:65,enrichDepth:50,enrichMotion:45,enrichBlend:"auto",enrichAware:true,enrichSeed:137,auroraRecipe:-1,fxVariationSeed:0,auroraOpacity:100,auroraAutoRotate:false,auroraRotation:0,mosaicTileSize:5};
+      function cleanEnrichment(p={}){return {enrichOn:p.enrichOn===true,enrichStyle:ENRICH_STYLES.includes(p.enrichStyle)?p.enrichStyle:"mixed",enrichComplexity:Number.isFinite(p.enrichComplexity)?clamp(p.enrichComplexity,0,100):65,enrichDepth:Number.isFinite(p.enrichDepth)?clamp(p.enrichDepth,0,100):50,enrichMotion:Number.isFinite(p.enrichMotion)?clamp(p.enrichMotion,0,100):45,enrichBlend:["auto","multiply","screen","overlay","difference","soft-light","source-over"].includes(p.enrichBlend)?p.enrichBlend:"auto",enrichAware:p.enrichAware!==false,enrichSeed:Number.isFinite(p.enrichSeed)?Math.floor(clamp(p.enrichSeed,0,1e9)):137,auroraRecipe:Number.isInteger(p.auroraRecipe)?clamp(p.auroraRecipe,-1,143):-1,fxVariationSeed:Number.isFinite(p.fxVariationSeed)?Math.floor(clamp(p.fxVariationSeed,0,1e9)):0,auroraOpacity:Number.isFinite(p.auroraOpacity)?clamp(p.auroraOpacity,0,100):100,auroraAutoRotate:p.auroraAutoRotate===true,auroraRotation:Number.isFinite(p.auroraRotation)?p.auroraRotation%(Math.PI*2):0,mosaicTileSize:cleanMosaicTileSize(p.mosaicTileSize)};}
       const PAD_KEYS=["aurora","mirror","uvjolt","slotwhip","chromatic","reverse","prism","huesweep","negative","ripple","echo","orbit","lens","silk","halo","tunnel","crystal","moire","solar","chiral","inkwash","rift","eclipse","vitrail","compass","horizon","stardust","alchemy","mobius","nebuladrift","spectralweave","signaldrift","photonicbloom","holographicvortex","datamosaic","eternalaurora"];
       const normalizePads=(p={})=>Object.fromEntries(PAD_KEYS.map(k=>[k,Boolean(p?.[k])]));
       const state = {
@@ -3602,16 +3606,27 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         }
         c.restore();gallerySpectrum(s,t,[325,50,172,247,315],.72);
       }
+      function cleanMosaicTileSize(v){return Number.isFinite(v)?Math.round(clamp(v,2.5,25)*2)/2:5;}
+      function mosaicTileCount(v){return Math.round(100/cleanMosaicTileSize(v));}
       function applyDataMosaic(s,t){
-        t=galleryPhase(t);copyEffectFrame(s);const c=mainCtx,n=mobileBudget?7:10,w=s/n;
+        t=galleryPhase(t);copyEffectFrame(s);const c=mainCtx,n=mosaicTileCount(state.mosaicTileSize),w=s/n;
+        // Crop the source directly instead of clipping a full-frame draw for
+        // each tile. Keep displacement relative to the tile size, so the
+        // finest grid preserves the underlying sigil's delicate linework.
+        const ax=Math.min(s*.075,w*.8),ay=Math.min(s*.045,w*.6);
+        const pad=Math.max(ax,ay)+1,zoom=1+2*pad/s;
         c.save();c.globalCompositeOperation="source-over";
+        const edges=Array.from({length:n+1},(_,i)=>Math.round(i*s/n));
         for(let row=0;row<n;row++)for(let col=0;col<n;col++){
-          const x=col*w,y=row*w,phase=t*.45+col*1.33+row*.79;
-          const dx=Math.sin(phase)*s*.075,dy=Math.cos(phase*.8)*s*.045;
-          c.save();c.beginPath();c.rect(x,y,w+.5,w+.5);c.clip();
-          c.drawImage(chromaCanvas,dx-s*.11,dy-s*.11,s*1.22,s*1.22);
-          c.globalCompositeOperation="color";c.fillStyle=`hsla(${(row*31+col*64+t*19)%360},96%,57%,.81)`;c.fillRect(x,y,w+.5,w+.5);
-          c.restore();
+          const x=edges[col],y=edges[row],tw=edges[col+1]-x,th=edges[row+1]-y,phase=t*.45+col*1.33+row*.79;
+          if(!tw||!th)continue;
+          const dx=Math.sin(phase)*ax,dy=Math.cos(phase*.8)*ay;
+          c.drawImage(chromaCanvas,(x+pad-dx)/zoom,(y+pad-dy)/zoom,tw/zoom,th/zoom,x,y,tw,th);
+        }
+        c.globalCompositeOperation="color";
+        for(let row=0;row<n;row++)for(let col=0;col<n;col++){
+          const x=edges[col],y=edges[row];
+          c.fillStyle=`hsla(${(row*31+col*64+t*19)%360},96%,57%,.81)`;c.fillRect(x,y,edges[col+1]-x,edges[row+1]-y);
         }
         c.globalCompositeOperation="screen";c.lineWidth=Math.max(.6,s*.0012);
         for(let i=0;i<36;i++){
@@ -6623,6 +6638,13 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       const lastPadTap = {};
       const activePointerByPad = {};
       let previousReverse = false;
+      function syncMosaicUI(){
+        const size=cleanMosaicTileSize(state.mosaicTileSize),n=mosaicTileCount(size);
+        const slider=byId("mosaic-tile-size");slider.value=String(size);slider.setAttribute("aria-valuetext",n+" by "+n+" tiles");
+        setText("mosaic-tile-size-val",n+" × "+n);
+      }
+      on("mosaic-tile-size","input",e=>{state.mosaicTileSize=cleanMosaicTileSize(Number(e.target.value));syncMosaicUI();renderComposite();scheduleLoomSessionSave();});
+      on("mosaic-tile-size","change",()=>{scheduleLoomSessionSave();scheduleCompositionCapture();});
       function syncAuroraUI(){
         byId("aurora-opacity").value=String(state.auroraOpacity);setText("aurora-opacity-val",state.auroraOpacity+"%");
         byId("aurora-auto-rotate").checked=Boolean(state.auroraAutoRotate);
@@ -6638,7 +6660,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           p.classList.toggle("latched", Boolean(state.padLatched[k]));
           p.setAttribute("aria-pressed", String(Boolean(state.pads[k])));
         });
-        syncHueSweepUI();syncAuroraUI();
+        syncHueSweepUI();syncAuroraUI();syncMosaicUI();
         const lockedCount = Object.values(state.padLatched).filter(Boolean).length;
         const activeCount=Object.values(state.pads).filter(Boolean).length+Number(state.scryMarks.length>0)+Number(rippleEnabled);byId("btn-unlock").hidden=!activeCount;byId("padsDetails").classList.toggle("has-active-effects",activeCount>0);
         setText("latch-label", activeCount ? `${activeCount} ACTIVE` : state.latchMode ? "LATCH ON" : "OFF");
@@ -6994,7 +7016,8 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         const occupied=state.slots.reduce((n,s)=>n+(s.hasVideo&&s.enabled?1:0),0);
         const galleryCount=["nebuladrift","spectralweave","signaldrift","photonicbloom","holographicvortex","datamosaic","eternalaurora"].filter(k=>state.pads[k]).length;
         const baseFps=mobileBudget?Math.min(occupied>8?20:occupied>4?24:30,galleryCount>=3?15:galleryCount===2?20:galleryCount===1?24:30):60;
-        const maxFps=mobileBudget&&state.sliceMode!=="off"&&state.sliceCount>64?Math.min(baseFps,state.sliceCount>400?12:state.sliceCount>256?15:state.sliceCount>144?18:state.sliceCount>96?20:24):baseFps;
+        const mosaicFps=mobileBudget&&state.pads.datamosaic&&mosaicTileCount(state.mosaicTileSize)>=32?Math.min(baseFps,20):baseFps;
+        const maxFps=mobileBudget&&state.sliceMode!=="off"&&state.sliceCount>64?Math.min(mosaicFps,state.sliceCount>400?12:state.sliceCount>256?15:state.sliceCount>144?18:state.sliceCount>96?20:24):mosaicFps;
         const capFps=previewQuality==="economy"?Math.min(maxFps,20):maxFps;const interval=1000/(state.playing||mr&&mr.state==="recording"?capFps:12);
         if(document.hidden||busyRendering||loadingFavorites||sessionRestoring||storageMaintenance){lastTs=ts;return;}
         if(ts-lastTs<interval-2)return;
@@ -7194,6 +7217,7 @@ function makeCompositionShelf(opts){
     if(!settings.padLatched?.eternalaurora||settings.auroraOpacity===100||!Number.isFinite(settings.auroraOpacity))delete settings.auroraOpacity;
     if(!settings.padLatched?.eternalaurora||settings.auroraAutoRotate!==true)delete settings.auroraAutoRotate;
     delete settings.auroraRotation;
+    if(!settings.padLatched?.datamosaic||cleanMosaicTileSize(settings.mosaicTileSize)===5)delete settings.mosaicTileSize;else settings.mosaicTileSize=cleanMosaicTileSize(settings.mosaicTileSize);
     for(const k of ["globalTime","rotation","rollHistory","tab","creatorExpanded","pinned","playing","cutLines","swapTarget"])delete settings[k];
     const slots=[];
     for(const slot of payload.slots)slots.push([slot.enabled!==false,await favoriteMediaHash(slot.file)]);while(slots.length<12)slots.push([true,null]);
@@ -7585,7 +7609,7 @@ function makeCompositionShelf(opts){
       let compositionCaptureTimer=0;
       function scheduleCompositionCapture(){if(document.body.classList.contains('exhibition-mode'))return;byId('favorite-current').textContent='☆ Favorite';byId('favorite-current').setAttribute('aria-label','Favorite current design');const quick=byId('preview-favorite');quick.textContent='☆ Favorite';quick.setAttribute('aria-label','Favorite current design');quick.title='Favorite current design';clearTimeout(compositionCaptureTimer);compositionCaptureTimer=setTimeout(()=>compositionShelf.capture(),350);}
       // Capture manual visual adjustments as undoable user gestures, not animation frames.
-      const manualInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#slider-scale-x,#slider-scale-y,#enrich-style,#enrich-blend,#enrich-complexity,#enrich-depth,#enrich-motion,#aurora-opacity,#aurora-auto-rotate,#scale-lock";
+      const manualInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#slider-scale-x,#slider-scale-y,#enrich-style,#enrich-blend,#enrich-complexity,#enrich-depth,#enrich-motion,#aurora-opacity,#aurora-auto-rotate,#scale-lock,#mosaic-tile-size";
       const manualButtons="#reset-scale,#scry-clear,[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong,#reset-grade,#btn-latch,#btn-unlock,#hue-sweep-check,#btn-enrich,#btn-enrich-remove,#enrich-aware,#slot-grid .source-thumb";
       const manualKeys=[...Object.keys(ENRICH_DEFAULTS).filter(k=>k!=="auroraRotation"),...Object.keys(SCRY_DEFAULTS),"sourcePreview","globalBlend","canvasBase","bgShade","contrast","colorIntensity","hueShift","globalLumaKey","sliceMode","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture","sliceSeed","rotSpeed","tempo","kaleido","pulse","pingPong","gutterColor","latchMode","padLatched"];
       function manualSnapshot(){const v={manualEdit:true,sourceEnabled:state.slots.map(s=>s.enabled)};for(const k of manualKeys)v[k]=JSON.parse(JSON.stringify(state[k]??null));return v;}
