@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Aetheric Loom — David A Senecal</title>
-  <meta name="loom-release" content="114" />
+  <meta name="loom-release" content="115" />
   <style>
     :root {
       --bg-root: #070b14;
@@ -1199,7 +1199,17 @@ body.no-remix-media .roll-quick-actions,body.no-remix-media #gradeDetails,body.n
 #transferred-favorites:not([open]) #transferred-count{display:none}
 .transferred-card .gallery-loaded-badge{display:block;color:#a4d4c9;background:#29483e;border-radius:4px;padding:3px 5px;font-size:10px;white-space:nowrap}
 #padsDetails.has-active-effects>summary{color:var(--gold)}
-.aurora-controls[hidden]{display:none!important}.aurora-controls{margin-top:9px;padding:9px 7px;border:1px solid var(--border);border-radius:7px;display:grid;gap:7px}.aurora-rotate-control{display:flex;align-items:center;gap:8px;min-height:38px;padding:3px 2px}.aurora-rotate-control input{width:20px;height:20px;accent-color:var(--gold)}
+.aurora-controls[hidden],[data-effect-controls][hidden],#effect-adjustments[hidden]{display:none!important}
+#effect-adjustments{display:grid;gap:6px;margin-top:6px}
+.effect-controls{border:1px solid var(--border);border-radius:8px;background:var(--bg-input);min-width:0}
+.effect-controls>summary{cursor:pointer;padding:10px 8px;color:var(--gold);font-size:13px;font-weight:650}
+.effect-controls-body{padding:7px;display:grid;gap:8px}
+.effect-controls-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.effect-controls-grid .slider-box{min-width:0}
+.effect-controls-grid select{width:100%;min-width:0}
+.effect-controls .aurora-controls{border:0;padding:0;margin:0}
+.effect-controls .slider-top label{white-space:normal}
+.aurora-controls{margin-top:9px;padding:9px 7px;border:1px solid var(--border);border-radius:7px;display:grid;gap:7px}.aurora-rotate-control{display:flex;align-items:center;gap:8px;min-height:38px;padding:3px 2px}.aurora-rotate-control input{width:20px;height:20px;accent-color:var(--gold)}
 #slice-mode-grid .slice-choice{display:flex;align-items:center;gap:7px;text-align:left;min-height:46px;padding:4px 5px;white-space:normal;text-transform:capitalize}
 .slice-choice canvas{width:50px;height:29px;flex:0 0 50px;border-radius:4px}
 .slice-choice span{min-width:0;line-height:1.15}
@@ -2028,7 +2038,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
               <button class="dj-pad" type="button" data-pad="uvjolt"><span>UV Warp</span><small>Shift &amp; scramble</small></button>
               <button class="dj-pad" type="button" data-pad="slotwhip"><span>Slot Whip</span><small>Whip &amp; weave</small></button>
               <button class="dj-pad" type="button" data-pad="chromatic"><span>RGB Split</span><small>Color separation</small></button>
-              <button class="dj-pad" type="button" data-pad="reverse"><span>Reverse</span><small>-3x motion</small></button>
+              <button class="dj-pad" type="button" data-pad="reverse"><span>Reverse</span><small>Reverse motion</small></button>
               <button class="dj-pad" type="button" data-pad="prism"><span>Color Cycle</span><small>Prismatic hues</small></button>
               <button class="dj-pad" type="button" data-pad="huesweep"><span>Hue Sweep</span><small>Slow hue oscillation</small></button>
               <button class="dj-pad" type="button" data-pad="negative"><span>Negative Dream</span><small>Color inversion</small></button>
@@ -2061,19 +2071,14 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
               <button class="dj-pad" type="button" data-pad="datamosaic"><span>Data Mosaic</span><small>Prismatic signal tiles</small></button>
               <button class="dj-pad" type="button" data-pad="eternalaurora"><span>Eternal Aurora</span><small>Living sigil filaments</small></button>
             </div>
-            <div class="aurora-controls" data-effect-controls="signaldrift" role="group" aria-label="Signal Drift controls" hidden>
-              <div class="slider-box"><div class="slider-top"><label for="signal-opacity">Signal Drift Opacity</label><span id="signal-opacity-val" class="mono">100%</span></div><input id="signal-opacity" type="range" min="0" max="100" step="1" value="100"></div>
-              <label class="variation-control" for="signal-blend">Signal Drift Blend <select id="signal-blend"><option value="source-over">Normal</option><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option><option value="soft-light">Soft Light</option><option value="hard-light">Hard Light</option><option value="darken">Darken</option><option value="lighten">Lighten</option><option value="color-dodge">Color Dodge</option><option value="color-burn">Color Burn</option><option value="difference">Difference</option><option value="exclusion">Exclusion</option><option value="color">Color</option><option value="luminosity">Luminosity</option></select></label>
-            </div>
-            <div class="aurora-controls" data-effect-controls="datamosaic" role="group" aria-label="Data Mosaic controls" hidden>
-              <div class="slider-box"><div class="slider-top"><label for="mosaic-tile-size">Data Mosaic Tile Size</label><span id="mosaic-tile-size-val" class="mono">20 × 20</span></div><input id="mosaic-tile-size" type="range" min="2.5" max="25" step="0.5" value="5" aria-describedby="mosaic-size-help"></div>
+            <div id="effect-adjustments" hidden></div>
+            <div class="aurora-controls" id="mosaic-extra" hidden>
+              <div class="slider-box"><div class="slider-top"><label for="mosaic-tile-size">Tile Size</label><span id="mosaic-tile-size-val" class="mono">20 × 20</span></div><input id="mosaic-tile-size" type="range" min="2.5" max="25" step="0.5" value="5" aria-describedby="mosaic-size-help"></div>
               <span id="mosaic-size-help" hidden>Move left for smaller squares, right for larger squares. The value shows the number of squares across and down.</span>
             </div>
-            <div class="aurora-controls" data-effect-controls="eternalaurora" role="group" aria-label="Eternal Aurora controls" hidden>
-              <div class="slider-box"><div class="slider-top"><label for="aurora-opacity">Eternal Aurora Opacity</label><span id="aurora-opacity-val" class="mono">100%</span></div><input id="aurora-opacity" type="range" min="0" max="100" step="1" value="100"></div>
+            <div class="aurora-controls" id="aurora-extra" hidden>
               <label class="enrich-check aurora-rotate-control"><input id="aurora-auto-rotate" type="checkbox"> Auto Rotate</label>
             </div>
-            
           </div></details>
 
           <!-- Collapsible Sound synthesis -->
@@ -2226,10 +2231,47 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         return {scaleX,scaleY,scaleLocked,scaleLockRatio:ratio,scryMarks:marks,scryAngle:number(p.scryAngle,0,-Math.PI,Math.PI),scryHue:number(p.scryHue,0,-180,180)};
       }
       const ENRICH_STYLES=["mixed","recursive","filigree","chromatic","fracture","interference","etched","nested","tracery","depth","grid","horizontal","vertical","diagonal","cyber","alien","neon","morpho","graphite","tension"];
-      const ENRICH_DEFAULTS={enrichOn:false,enrichStyle:"mixed",enrichComplexity:65,enrichDepth:50,enrichMotion:45,enrichBlend:"auto",enrichAware:true,enrichSeed:137,auroraRecipe:-1,fxVariationSeed:0,auroraOpacity:100,auroraAutoRotate:false,auroraRotation:0,mosaicTileSize:5,signalOpacity:100,signalBlend:"source-over"};
-      function cleanEnrichment(p={}){return {enrichOn:p.enrichOn===true,enrichStyle:ENRICH_STYLES.includes(p.enrichStyle)?p.enrichStyle:"mixed",enrichComplexity:Number.isFinite(p.enrichComplexity)?clamp(p.enrichComplexity,0,100):65,enrichDepth:Number.isFinite(p.enrichDepth)?clamp(p.enrichDepth,0,100):50,enrichMotion:Number.isFinite(p.enrichMotion)?clamp(p.enrichMotion,0,100):45,enrichBlend:["auto","multiply","screen","overlay","difference","soft-light","source-over"].includes(p.enrichBlend)?p.enrichBlend:"auto",enrichAware:p.enrichAware!==false,enrichSeed:Number.isFinite(p.enrichSeed)?Math.floor(clamp(p.enrichSeed,0,1e9)):137,auroraRecipe:Number.isInteger(p.auroraRecipe)?clamp(p.auroraRecipe,-1,143):-1,fxVariationSeed:Number.isFinite(p.fxVariationSeed)?Math.floor(clamp(p.fxVariationSeed,0,1e9)):0,auroraOpacity:Number.isFinite(p.auroraOpacity)?clamp(p.auroraOpacity,0,100):100,auroraAutoRotate:p.auroraAutoRotate===true,auroraRotation:Number.isFinite(p.auroraRotation)?p.auroraRotation%(Math.PI*2):0,mosaicTileSize:cleanMosaicTileSize(p.mosaicTileSize),signalOpacity:cleanSignalOpacity(p.signalOpacity),signalBlend:cleanSignalBlend(p.signalBlend)};}
+      const ENRICH_DEFAULTS={enrichOn:false,enrichStyle:"mixed",enrichComplexity:65,enrichDepth:50,enrichMotion:45,enrichBlend:"auto",enrichAware:true,enrichSeed:137,auroraRecipe:-1,fxVariationSeed:0,auroraOpacity:100,auroraAutoRotate:false,auroraRotation:0,mosaicTileSize:5,signalOpacity:100,signalBlend:"source-over",filterSettings:{}};
+      function cleanEnrichment(p={}){return {enrichOn:p.enrichOn===true,enrichStyle:ENRICH_STYLES.includes(p.enrichStyle)?p.enrichStyle:"mixed",enrichComplexity:Number.isFinite(p.enrichComplexity)?clamp(p.enrichComplexity,0,100):65,enrichDepth:Number.isFinite(p.enrichDepth)?clamp(p.enrichDepth,0,100):50,enrichMotion:Number.isFinite(p.enrichMotion)?clamp(p.enrichMotion,0,100):45,enrichBlend:["auto","multiply","screen","overlay","difference","soft-light","source-over"].includes(p.enrichBlend)?p.enrichBlend:"auto",enrichAware:p.enrichAware!==false,enrichSeed:Number.isFinite(p.enrichSeed)?Math.floor(clamp(p.enrichSeed,0,1e9)):137,auroraRecipe:Number.isInteger(p.auroraRecipe)?clamp(p.auroraRecipe,-1,143):-1,fxVariationSeed:Number.isFinite(p.fxVariationSeed)?Math.floor(clamp(p.fxVariationSeed,0,1e9)):0,auroraOpacity:Number.isFinite(p.auroraOpacity)?clamp(p.auroraOpacity,0,100):100,auroraAutoRotate:p.auroraAutoRotate===true,auroraRotation:Number.isFinite(p.auroraRotation)?p.auroraRotation%(Math.PI*2):0,mosaicTileSize:cleanMosaicTileSize(p.mosaicTileSize),signalOpacity:cleanSignalOpacity(p.signalOpacity),signalBlend:cleanSignalBlend(p.signalBlend),filterSettings:cleanFilterSettings(p.filterSettings)};}
       const PAD_KEYS=["aurora","mirror","uvjolt","slotwhip","chromatic","reverse","prism","huesweep","negative","ripple","echo","orbit","lens","silk","halo","tunnel","crystal","moire","solar","chiral","inkwash","rift","eclipse","vitrail","compass","horizon","stardust","alchemy","mobius","nebuladrift","spectralweave","signaldrift","photonicbloom","holographicvortex","datamosaic","eternalaurora"];
       const normalizePads=(p={})=>Object.fromEntries(PAD_KEYS.map(k=>[k,Boolean(p?.[k])]));
+      function defaultFilterSpeed(k){return k==="mirror"?0:1;}
+      function cleanFilterSettings(raw){
+        const out={};
+        for(const k of PAD_KEYS){
+          const v=raw?.[k];if(!v||typeof v!=="object")continue;
+          const p={},opacity=Number.isFinite(v.opacity)?Math.round(clamp(v.opacity,0,100)):100;
+          const blend=cleanSignalBlend(v.blend),rotation=Number.isFinite(v.rotation)?Math.round(clamp(v.rotation,-180,180)):0;
+          const speed=Number.isFinite(v.speed)?Math.round(clamp(v.speed,0,4)*20)/20:defaultFilterSpeed(k);
+          if(k!=="reverse"){
+            if(k!=="signaldrift"&&k!=="eternalaurora"&&opacity!==100)p.opacity=opacity;
+            if(k!=="signaldrift"&&blend!=="source-over")p.blend=blend;
+            if(rotation!==0)p.rotation=rotation;
+          }
+          if(speed!==defaultFilterSpeed(k))p.speed=speed;
+          if(Object.keys(p).length)out[k]=p;
+        }return out;
+      }
+      function filterOptions(k){
+        const v=state.filterSettings?.[k]||{};
+        return {opacity:k==="signaldrift"?cleanSignalOpacity(state.signalOpacity):k==="eternalaurora"?cleanSignalOpacity(state.auroraOpacity):v.opacity??100,
+          blend:k==="signaldrift"?cleanSignalBlend(state.signalBlend):v.blend??"source-over",rotation:v.rotation??0,speed:v.speed??defaultFilterSpeed(k)};
+      }
+      function filterActive(k){return Boolean(state.pads[k])&&filterOptions(k).opacity>0;}
+      function setFilterOption(k,key,value){
+        if(!PAD_KEYS.includes(k))return;
+        if(key==="opacity"&&k==="signaldrift")state.signalOpacity=cleanSignalOpacity(value);
+        else if(key==="opacity"&&k==="eternalaurora")state.auroraOpacity=cleanSignalOpacity(value);
+        else if(key==="blend"&&k==="signaldrift")state.signalBlend=cleanSignalBlend(value);
+        else state.filterSettings=cleanFilterSettings({...state.filterSettings,[k]:{...state.filterSettings?.[k],[key]:value}});
+      }
+      const filterClocks=new Map();
+      function filterPhase(k,t){
+        const speed=filterOptions(k).speed,old=filterClocks.get(k);
+        const phase=old?old.phase+(t-old.t)*speed:t*speed;
+        filterClocks.set(k,{t,phase});return phase;
+      }
+
       const state = {
         playing: true,
         showDemos: false,
@@ -2749,7 +2791,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           : Math.max(w / dw, h / dh) * (opts.scale || 1.08) * stepZoom;
 
         const scatterAmt = isDemo ? 0 : (state.sliceScatter / 100) * 0.22;
-        const uvAmt = isDemo ? 0 : (state.pads.uvjolt ? 0.075*fxAmount("uvjolt") : (state.slipUv / 100) * 0.24);
+        const uvAmt = isDemo ? 0 : (state.slipUv / 100) * 0.24;
         const ang = i * 2.399 + t * 0.3;
 
         ctx.save();
@@ -2831,7 +2873,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           ctx.restore();
         }
         // Cycle through larger source sets even when the pattern has fewer regions than sources.
-        const whip = state.pads.slotwhip ? Math.floor(state.globalTime * 7*fxAmount("slotwhip")) : act.length>4 ? Math.floor(state.globalTime*0.8) : 0;
+        const whip = act.length>4 ? Math.floor(state.globalTime*0.8) : 0;
         const pick = (i) => act[sliceSourceIndex(i,act.length,state.sliceSeed,state.sliceMap,whip)];
         const pulse = 1 + Math.sin(state.globalTime * 2.1) * ((state.pulse / 100) * 0.14);
         const t = state.globalTime * 0.8;
@@ -3172,7 +3214,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       function advanceHueSweep(dt){
         if(!state.pads.huesweep)return;
         effectiveHue();
-        hueSweepPhase=(hueSweepPhase+dt*Math.PI*2/(state.fxVariationSeed?26+fxVariationValue("huesweep")*36:40))%(Math.PI*2);
+        hueSweepPhase=(hueSweepPhase+dt*filterOptions("huesweep").speed*Math.PI*2/(state.fxVariationSeed?26+fxVariationValue("huesweep")*36:40))%(Math.PI*2);
         hueSweepAngle=180*Math.sin(hueSweepPhase);
         syncHueSweepUI();
       }
@@ -3651,26 +3693,6 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         }
         c.restore();gallerySpectrum(s,t,[15,270,80,189,328,24,155],.78,"horizontal");
       }
-      let signalBaseBuffer=null;
-      function applySignalDriftLayer(s,t,rgbTime=null){
-        const opacity=cleanSignalOpacity(state.signalOpacity)/100,blend=cleanSignalBlend(state.signalBlend);
-        if(opacity===0)return;
-        // Capture the actual incoming composition so both the scanlines and
-        // Signal Drift's private color-separation pass obey the same opacity.
-        const direct=opacity===1&&blend==="source-over";
-        if(!direct){
-          signalBaseBuffer=canvasSized(signalBaseBuffer,s);
-          const b=signalBaseBuffer.getContext("2d");b.save();b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompositeOperation="copy";b.drawImage(mainCanvas,0,0,s,s);b.restore();
-        }
-        if(rgbTime!==null)applyRGBSplit(s,rgbTime);
-        applySignalDrift(s,t);
-        if(direct)return;
-        // Blend the finished signal field over its unfiltered input. Reuse
-        // the chroma buffer for the result; no per-frame pixel readback.
-        copyEffectFrame(s);
-        mainCtx.save();mainCtx.setTransform(1,0,0,1,0,0);mainCtx.globalAlpha=1;mainCtx.globalCompositeOperation="copy";mainCtx.drawImage(signalBaseBuffer,0,0,s,s);
-        mainCtx.globalCompositeOperation=blend;mainCtx.globalAlpha=opacity;mainCtx.drawImage(chromaCanvas,0,0,s,s);mainCtx.restore();
-      }
       function applyPhotonicBloom(s,t){
         t=galleryPhase(t);copyEffectFrame(s);const c=mainCtx,r=s/2;
         c.save();c.globalCompositeOperation="screen";
@@ -3875,7 +3897,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         if(angle!==0){c.translate(s/2,s/2);c.rotate(angle);c.translate(-s/2,-s/2);}
       }
       function advanceAuroraRotation(dt){
-        if(state.pads.eternalaurora&&state.auroraAutoRotate)state.auroraRotation=((Number(state.auroraRotation)||0)+dt*Math.PI/21)%(Math.PI*2);
+        if(filterActive("eternalaurora")&&state.auroraAutoRotate)state.auroraRotation=((Number(state.auroraRotation)||0)+dt*filterOptions("eternalaurora").speed*Math.PI/21)%(Math.PI*2);
       }
       function drawAuroraSourceField(s,t,hues,seed,variant){
         const slots=focusedRemixSlots(),now=performance.now(),count=slots.length;
@@ -4115,7 +4137,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       function fxAmount(k){const v=fxVariationValue(k);return v===null?1:.65+v*.85;}
       let fxOriginalBuffer=null,fxResultBuffer=null;
       function beginFxVariation(s){
-        if(!state.fxVariationSeed||!PAD_KEYS.some(k=>!["eternalaurora","huesweep","mirror","reverse"].includes(k)&&state.pads[k]&&(k!=="signaldrift"||cleanSignalOpacity(state.signalOpacity)>0)))return null;
+        if(!state.fxVariationSeed||!PAD_KEYS.some(k=>!["eternalaurora","huesweep","mirror","reverse"].includes(k)&&filterActive(k)))return null;
         if(!fxOriginalBuffer){fxOriginalBuffer=document.createElement("canvas");fxResultBuffer=document.createElement("canvas");}
         if(fxOriginalBuffer.width!==s||fxOriginalBuffer.height!==s){fxOriginalBuffer.width=fxOriginalBuffer.height=fxResultBuffer.width=fxResultBuffer.height=s;}
         const orig=fxOriginalBuffer.getContext("2d"),c=mainCtx;
@@ -4134,21 +4156,22 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation="source-over";c.globalAlpha=.035+.16*fxVariationValue("effectMix");c.drawImage(fxOriginalBuffer,0,0,s,s);c.restore();
       }
       function hasVisibleAurora(activeSources){return activeSources>0&&state.pads.eternalaurora&&state.auroraOpacity!==0;}
-      let auroraOpacityBuffer=null;
-      function applyAuroraLayer(s,t){
-        const opacity=clamp(Number.isFinite(state.auroraOpacity)?state.auroraOpacity:100,0,100)/100;
-        if(opacity===0)return;
-        if(opacity<1){
-          auroraOpacityBuffer=canvasSized(auroraOpacityBuffer,s);
-          const b=auroraOpacityBuffer.getContext("2d");b.save();b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompositeOperation="copy";b.drawImage(mainCanvas,0,0,s,s);b.restore();
-        }
-        applyEternalAurora(s,t);
-        // Fold the completed Aurora geometry before blending over the base,
-        // so opacity zero preserves the base and live animation remains intact.
-        foldSliceComposite(s,state.kaleido);
-        if(opacity<1){
-          mainCtx.save();mainCtx.setTransform(1,0,0,1,0,0);mainCtx.globalCompositeOperation="source-over";mainCtx.globalAlpha=1-opacity;mainCtx.drawImage(auroraOpacityBuffer,0,0,s,s);mainCtx.restore();
-        }
+      // Each non-default visual layer is composited independently over its
+      // incoming frame. Default settings use the original zero-copy path.
+      let filterBaseBuffer=null;
+      function applyFilterLayer(s,k,draw,extraAngle=0){
+        if(!filterActive(k))return;
+        const {opacity,blend,rotation}=filterOptions(k),angle=rotation*Math.PI/180+extraAngle;
+        if(opacity===100&&blend==="source-over"&&Math.abs(angle)<1e-8){draw();return;}
+        filterBaseBuffer=canvasSized(filterBaseBuffer,s);
+        const b=filterBaseBuffer.getContext("2d"),c=mainCtx;
+        b.save();b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompositeOperation="copy";b.drawImage(mainCanvas,0,0,s,s);b.restore();
+        draw();copyEffectFrame(s);
+        c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation="copy";c.drawImage(filterBaseBuffer,0,0,s,s);
+        c.globalCompositeOperation=blend;c.globalAlpha=opacity/100;
+        // Cover every corner at any orientation; never expose a rotated square.
+        const r=s/2,z=Math.abs(Math.cos(angle))+Math.abs(Math.sin(angle));
+        c.translate(r,r);c.rotate(angle);c.drawImage(chromaCanvas,-r*z,-r*z,s*z,s*z);c.restore();
       }
       function applyMirrorEffect(s){
           const h = Math.ceil(s / 2);
@@ -4161,49 +4184,56 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
 
       function applyLiveEffects(s,t,activeSources){
         if(!activeSources)return;
-        const auroraVisible=hasVisibleAurora(activeSources);
-        if(auroraVisible){
-          // Generate the Aurora before downstream live filters so all of them
-          // affect its filaments, gradients, rotating geometry and depth layers.
-          applyAuroraLayer(s,variedFxTime("applyEternalAurora",t));
-          if(state.pads.mirror)applyMirrorEffect(s);
-          if(state.pads.huesweep)applyRemixGrade(s,1,1,effectiveHue());
+        // Independent animation clocks keep a speed adjustment from jumping
+        // to a different animation phase. Inactive effects pause their clocks.
+        for(const k of PAD_KEYS)if(!filterActive(k))filterClocks.delete(k);
+        const run=(k,fn,timeKey,extra=1)=>{
+          if(!filterActive(k))return;
+          const phase=variedFxTime(timeKey||fn.name,filterPhase(k,t));
+          applyFilterLayer(s,k,()=>fn(s,phase*extra));
+        };
+        if(hasVisibleAurora(activeSources)){
+          run("eternalaurora",(s,phase)=>{applyEternalAurora(s,phase);foldSliceComposite(s,state.kaleido);},"applyEternalAurora");
         }
+        if(filterActive("mirror")){
+          const phase=filterPhase("mirror",t);
+          applyFilterLayer(s,"mirror",()=>applyMirrorEffect(s),phase*.18);
+        }
+        if(filterActive("huesweep"))applyFilterLayer(s,"huesweep",()=>applyRemixGrade(s,1,1,effectiveHue()-state.hueShift));
         const variation=beginFxVariation(s);
-        if(state.pads.uvjolt&&(state.sliceMode==="off"||auroraVisible))applyUVWarp(s,variedFxTime("applyUVWarp",t));
-        if(state.pads.slotwhip&&(state.sliceMode==="off"||activeSources===1||auroraVisible))applyGhostEcho(s,variedFxTime("applyGhostEcho",t)*2.3);
-        if(state.pads.ripple)applyGravityRipple(s,variedFxTime("applyGravityRipple",t));
-        if(state.pads.orbit)applyOrbitFold(s,variedFxTime("applyOrbitFold",t));
-        if(state.pads.echo)applyGhostEcho(s,variedFxTime("applyGhostEcho",t));
-        if(state.pads.lens)applyLiquidGlass(s,variedFxTime("applyLiquidGlass",t));
-        if(state.pads.chromatic)applyRGBSplit(s,variedFxTime("applyRGBSplit",t));
-        if(state.pads.negative)applyNegativeDream(s,variedFxTime("applyNegativeDream",t));
-        if(state.pads.prism)applyColorCycle(s,variedFxTime("applyColorCycle",t));
-        if(state.pads.aurora)applyAuroraShimmer(s,variedFxTime("applyAuroraShimmer",t));if(state.pads.silk)applySilkCurrent(s,variedFxTime("applySilkCurrent",t));if(state.pads.halo)applyPrismaticHalo(s,variedFxTime("applyPrismaticHalo",t));
-        if(state.pads.tunnel)applyAstralTunnel(s,variedFxTime("applyAstralTunnel",t));
-        if(state.pads.crystal)applyCrystalDrift(s,variedFxTime("applyCrystalDrift",t));
-        if(state.pads.moire)applyMoireVeil(s,variedFxTime("applyMoireVeil",t));
-        if(state.pads.solar)applySolarBloom(s,variedFxTime("applySolarBloom",t));
-        if(state.pads.chiral)applyChiralBloom(s,variedFxTime("applyChiralBloom",t));
-        if(state.pads.inkwash)applySpectralInk(s,variedFxTime("applySpectralInk",t));
-        if(state.pads.rift)applyRiftWalk(s,variedFxTime("applyRiftWalk",t));
-        if(state.pads.eclipse)applyLunarEclipse(s,variedFxTime("applyLunarEclipse",t));
-        if(state.pads.vitrail)applyStainedGlass(s,variedFxTime("applyStainedGlass",t));
-        if(state.pads.compass)applyCelestialCompass(s,variedFxTime("applyCelestialCompass",t));
-        if(state.pads.horizon)applyFoldedHorizon(s,variedFxTime("applyFoldedHorizon",t));
-        if(state.pads.stardust)applyStardust(s,variedFxTime("applyStardust",t));
-        if(state.pads.alchemy)applyGoldAlchemy(s,variedFxTime("applyGoldAlchemy",t));
-        if(state.pads.mobius)applyMobiusTwist(s,variedFxTime("applyMobiusTwist",t));
-        // A shared chromatic echo foundation recreates the reference gallery's
-        // characteristic color separation without stacking duplicate passes.
-        const sharedGalleryRGB=state.pads.spectralweave||state.pads.holographicvortex;
-        if(sharedGalleryRGB&&!state.pads.chromatic)applyRGBSplit(s,variedFxTime("applyRGBSplit",t)*.48);
-        if(state.pads.nebuladrift)applyNebulaDrift(s,variedFxTime("applyNebulaDrift",t));
-        if(state.pads.spectralweave)applySpectralWeave(s,variedFxTime("applySpectralWeave",t));
-        if(state.pads.signaldrift)applySignalDriftLayer(s,variedFxTime("applySignalDrift",t),!state.pads.chromatic&&!sharedGalleryRGB?variedFxTime("applyRGBSplit",t)*.48:null);
-        if(state.pads.photonicbloom)applyPhotonicBloom(s,variedFxTime("applyPhotonicBloom",t));
-        if(state.pads.holographicvortex)applyHolographicVortex(s,variedFxTime("applyHolographicVortex",t));
-        if(state.pads.datamosaic)applyDataMosaic(s,variedFxTime("applyDataMosaic",t));
+        run("uvjolt",applyUVWarp);
+        run("slotwhip",applyGhostEcho,"applyGhostEcho",2.3);
+        run("ripple",applyGravityRipple);
+        run("orbit",applyOrbitFold);
+        run("echo",applyGhostEcho);
+        run("lens",applyLiquidGlass);
+        run("chromatic",applyRGBSplit);
+        run("negative",applyNegativeDream);
+        run("prism",applyColorCycle);
+        run("aurora",applyAuroraShimmer);
+        run("silk",applySilkCurrent);
+        run("halo",applyPrismaticHalo);
+        run("tunnel",applyAstralTunnel);
+        run("crystal",applyCrystalDrift);
+        run("moire",applyMoireVeil);
+        run("solar",applySolarBloom);
+        run("chiral",applyChiralBloom);
+        run("inkwash",applySpectralInk);
+        run("rift",applyRiftWalk);
+        run("eclipse",applyLunarEclipse);
+        run("vitrail",applyStainedGlass);
+        run("compass",applyCelestialCompass);
+        run("horizon",applyFoldedHorizon);
+        run("stardust",applyStardust);
+        run("alchemy",applyGoldAlchemy);
+        run("mobius",applyMobiusTwist);
+        const sharedGalleryRGB=filterActive("spectralweave")||filterActive("holographicvortex");
+        run("nebuladrift",applyNebulaDrift);
+        run("spectralweave",(s,p)=>{if(!filterActive("chromatic"))applyRGBSplit(s,p*.48);applySpectralWeave(s,p);},"applySpectralWeave");
+        run("signaldrift",(s,p)=>{if(!filterActive("chromatic")&&!sharedGalleryRGB)applyRGBSplit(s,p*.48);applySignalDrift(s,p);},"applySignalDrift");
+        run("photonicbloom",applyPhotonicBloom);
+        run("holographicvortex",(s,p)=>{if(!filterActive("chromatic")&&!filterActive("spectralweave"))applyRGBSplit(s,p*.48);applyHolographicVortex(s,p);},"applyHolographicVortex");
+        run("datamosaic",applyDataMosaic);
         endFxVariation(s,variation);
       }
       // Source-derived detail pass. Sample a tiny proxy rather than reading the
@@ -4652,19 +4682,18 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         }
 
         const activeSourceCount=remixSlots().length,auroraVisible=hasVisibleAurora(activeSourceCount);
-        if(state.pads.mirror&&!auroraVisible)applyMirrorEffect(s);
         mainCtx.restore();
-        applyRemixGrade(s,undefined,undefined,auroraVisible&&state.pads.huesweep?0:effectiveHue());
+        applyRemixGrade(s,undefined,undefined,state.hueShift);
         if(state.enrichOn&&activeSourceCount)drawEnrichment(s);
         // These treatments describe the whole frame, including any space
         // created by intentionally reducing horizontal/vertical image scale.
-        const fluidFullFrame=activeSourceCount&&(state.pads.nebuladrift||state.pads.solar||state.pads.tunnel);
+        const fluidFullFrame=activeSourceCount&&(filterActive("nebuladrift")||filterActive("solar")||filterActive("tunnel"));
         if(fluidFullFrame){renderScry(s);applyArtworkScale(s,effBg);}
         applyLiveEffects(s,state.globalTime,activeSourceCount);
         if(!fluidFullFrame){renderScry(s);applyArtworkScale(s,effBg);}
         renderTouchRipples(s);
         const activeFX=PAD_KEYS.filter(k=>state.pads[k]&&k!=="reverse").length;
-        const revTag = (activeFX ? " · "+activeFX+" FX" : "") + (state.pads.reverse ? " · REV -3×" : "");
+        const revTag = (activeFX ? " · "+activeFX+" FX" : "") + (state.pads.reverse ? " · REV "+(-3*filterOptions("reverse").speed).toFixed(1)+"×" : "");
         setText("diag-summary", `C2D · ${state.globalBlend} · ${state.sliceMode} · ${state.tempo.toFixed(2)}×${revTag}`);
       }
 
@@ -5300,7 +5329,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         input("slice-map",state.sliceMap);input("synth-scale",state.synthScale);input("synth-timbre",state.synthTimbre);input("synth-arp",state.synthArp);
         byId("btn-undo").disabled=!state.rollHistory.length;
         setLoomTask(state.tab,true);
-        state.padLatched=normalizePads(state.padLatched);
+        state.padLatched=normalizePads(state.padLatched);filterClocks.clear();
         state.pads={...state.padLatched}; syncPadUI(); applyTempoToVideos();
         rebuildCuts(state.sliceSeed);renderSlots();renderSwatches();renderSliceModes();resizeCanvas();
       }
@@ -6623,7 +6652,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         return {family:recipe?.family??-1,palette:recipe?.palette??-1,slice:state.sliceMode,detail:state.enrichStyle,blend:state.globalBlend,density:Math.round(state.sliceCount/20),contrast:Math.round(state.contrast/25),fold:state.kaleido,focus:state.focusRegions?.length||0};
       }
       function tasteKey(){
-        return JSON.stringify([tasteTraits(),state.sliceSeed,state.enrichSeed,state.fxVariationSeed,state.canvasBase,state.hueShift,state.colorIntensity,state.bgShade,state.sliceLineWidth,state.sliceScatter,state.sliceAngle,state.slipUv,state.scaleX,state.scaleY,state.tempo,state.pulse,state.padLatched,state.focusRegions,remixSlots().map(s=>[s.label,focusIdentity(s)])]);
+        return JSON.stringify([tasteTraits(),state.sliceSeed,state.enrichSeed,state.fxVariationSeed,state.canvasBase,state.hueShift,state.colorIntensity,state.bgShade,state.sliceLineWidth,state.sliceScatter,state.sliceAngle,state.slipUv,state.scaleX,state.scaleY,state.tempo,state.pulse,state.padLatched,state.filterSettings,state.signalOpacity,state.signalBlend,state.auroraOpacity,state.focusRegions,remixSlots().map(s=>[s.label,focusIdentity(s)])]);
       }
       function tasteWeight(traits){
         let signed=0,total=0;
@@ -6896,14 +6925,6 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       const lastPadTap = {};
       const activePointerByPad = {};
       let previousReverse = false;
-      function syncSignalUI(){
-        const opacity=cleanSignalOpacity(state.signalOpacity);
-        byId("signal-opacity").value=String(opacity);setText("signal-opacity-val",opacity+"%");
-        byId("signal-blend").value=cleanSignalBlend(state.signalBlend);
-      }
-      on("signal-opacity","input",e=>{state.signalOpacity=cleanSignalOpacity(Number(e.target.value));syncSignalUI();renderComposite();scheduleLoomSessionSave();});
-      on("signal-opacity","change",()=>{scheduleLoomSessionSave();scheduleCompositionCapture();});
-      on("signal-blend","change",e=>{state.signalBlend=cleanSignalBlend(e.target.value);syncSignalUI();renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();});
       function syncMosaicUI(){
         const size=cleanMosaicTileSize(state.mosaicTileSize),n=mosaicTileCount(size);
         const slider=byId("mosaic-tile-size");slider.value=String(size);slider.setAttribute("aria-valuetext",n+" by "+n+" tiles");
@@ -6912,16 +6933,61 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
       on("mosaic-tile-size","input",e=>{state.mosaicTileSize=cleanMosaicTileSize(Number(e.target.value));syncMosaicUI();renderComposite();scheduleLoomSessionSave();});
       on("mosaic-tile-size","change",()=>{scheduleLoomSessionSave();scheduleCompositionCapture();});
       function syncAuroraUI(){
-        byId("aurora-opacity").value=String(state.auroraOpacity);setText("aurora-opacity-val",state.auroraOpacity+"%");
         byId("aurora-auto-rotate").checked=Boolean(state.auroraAutoRotate);
       }
-      on("aurora-opacity","input",e=>{state.auroraOpacity=clamp(Number(e.target.value),0,100);syncAuroraUI();renderComposite();scheduleLoomSessionSave();});
-      on("aurora-opacity","change",()=>{scheduleLoomSessionSave();scheduleCompositionCapture();});
       on("aurora-auto-rotate","change",e=>{state.auroraAutoRotate=e.target.checked;syncAuroraUI();renderComposite();scheduleLoomSessionSave();scheduleCompositionCapture();});
+      const effectControlGroups=new Map();
+      function formatFilterValue(k,field,value){
+        if(field==="opacity")return value+"%";
+        if(field==="rotation")return value+"°";
+        if(field==="speed")return (k==="reverse"?-3*value:value).toFixed(2)+"×";
+        return value;
+      }
+      function initEffectControls(){
+        const root=byId("effect-adjustments");
+        for(const pad of document.querySelectorAll(".dj-pad[data-pad]")){
+          const k=pad.dataset.pad,title=pad.querySelector("span").textContent.trim().replace(/^❖\s*/,"");
+          const group=document.createElement("details");group.className="effect-controls";group.dataset.effectControls=k;group.hidden=true;group.open=true;
+          const summary=document.createElement("summary");summary.textContent=title;group.append(summary);
+          const body=document.createElement("div");body.className="effect-controls-body";group.append(body);
+          const grid=document.createElement("div");grid.className="effect-controls-grid";body.append(grid);
+          const controls={};
+          const add=(field,label,min,max,step)=>{
+            const box=document.createElement("div");box.className="slider-box";
+            const top=document.createElement("div");top.className="slider-top";
+            const input=document.createElement(field==="blend"?"select":"input");const id="fx-"+k+"-"+field;input.id=id;input.dataset.filterOption=field;
+            const lab=document.createElement("label");lab.htmlFor=id;lab.textContent=label;top.append(lab);
+            const value=document.createElement("span");value.className="mono";
+            if(field==="blend"){
+              for(const blend of SIGNAL_BLENDS){const option=document.createElement("option");option.value=blend;option.textContent=blend==="source-over"?"Normal":blend.split("-").map(w=>w[0].toUpperCase()+w.slice(1)).join(" ");input.append(option);}
+            }else{
+              input.type="range";input.min=String(min);input.max=String(max);input.step=String(step);top.append(value);
+            }
+            box.append(top,input);grid.append(box);controls[field]={input,value};
+            const update=()=>{setFilterOption(k,field,field==="blend"?input.value:Number(input.value));const v=filterOptions(k)[field];value.textContent=formatFilterValue(k,field,v);if(field!=="blend")input.setAttribute("aria-valuetext",value.textContent);exitOriginalPreview(false);renderComposite();scheduleLoomSessionSave();};
+            if(field!=="blend")input.addEventListener("input",update);
+            input.addEventListener("change",()=>{update();scheduleCompositionCapture();});
+          };
+          if(k!=="reverse"){add("opacity","Opacity",0,100,1);add("blend","Blend Mode");add("rotation","Rotation",-180,180,1);}
+          add("speed",k==="reverse"?"Reverse Speed":"Speed",0,4,.05);
+          if(k==="datamosaic"){const extra=byId("mosaic-extra");extra.hidden=false;body.append(extra);}
+          if(k==="eternalaurora"){const extra=byId("aurora-extra");extra.hidden=false;body.append(extra);}
+          root.append(group);effectControlGroups.set(k,{group,controls});
+        }
+      }
+      initEffectControls();
       function syncEffectControls(){
-        document.querySelectorAll("[data-effect-controls]").forEach(group=>{
-          group.hidden=!Boolean(state.pads[group.dataset.effectControls]);
-        });
+        let count=0;
+        for(const [k,{group,controls}] of effectControlGroups){
+          const active=Boolean(state.pads[k]);group.hidden=!active;
+          if(!active)continue;count++;
+          const opts=filterOptions(k);
+          for(const [field,{input,value}] of Object.entries(controls)){
+            input.value=String(opts[field]);
+            if(field!=="blend"){value.textContent=formatFilterValue(k,field,opts[field]);input.setAttribute("aria-valuetext",value.textContent);}
+          }
+        }
+        byId("effect-adjustments").hidden=!count;
       }
       function syncPadUI() {
         state.pads=normalizePads(state.pads);state.padLatched=normalizePads(state.padLatched);
@@ -6931,7 +6997,7 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           p.classList.toggle("latched", Boolean(state.padLatched[k]));
           p.setAttribute("aria-pressed", String(Boolean(state.pads[k])));
         });
-        syncHueSweepUI();syncAuroraUI();syncMosaicUI();syncSignalUI();syncEffectControls();
+        syncHueSweepUI();syncAuroraUI();syncMosaicUI();syncEffectControls();
         const lockedCount = Object.values(state.padLatched).filter(Boolean).length;
         const activeCount=Object.values(state.pads).filter(Boolean).length+Number(state.scryMarks.length>0)+Number(rippleEnabled);byId("btn-unlock").hidden=!activeCount;byId("padsDetails").classList.toggle("has-active-effects",activeCount>0);
         setText("latch-label", activeCount ? `${activeCount} ACTIVE` : state.latchMode ? "LATCH ON" : "OFF");
@@ -7287,7 +7353,8 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         requestAnimationFrame(loop);
         const occupied=state.slots.reduce((n,s)=>n+(s.hasVideo&&s.enabled?1:0),0);
         const galleryCount=["nebuladrift","spectralweave","signaldrift","photonicbloom","holographicvortex","datamosaic","eternalaurora"].filter(k=>state.pads[k]).length;
-        const baseFps=mobileBudget?Math.min(occupied>8?20:occupied>4?24:30,galleryCount>=3?15:galleryCount===2?20:galleryCount===1?24:30):60;
+        const adjustedCount=mobileBudget?PAD_KEYS.filter(k=>filterActive(k)&&k!=="reverse"&&(()=>{const p=filterOptions(k);return p.opacity!==100||p.blend!=="source-over"||p.rotation!==0||(k==="mirror"&&p.speed!==0);})()).length:0;
+        const baseFps=mobileBudget?Math.min(occupied>8?20:occupied>4?24:30,galleryCount>=3?15:galleryCount===2?20:galleryCount===1?24:30,adjustedCount>=4?15:adjustedCount>=2?20:30):60;
         const mosaicFps=mobileBudget&&state.pads.datamosaic&&mosaicTileCount(state.mosaicTileSize)>=32?Math.min(baseFps,20):baseFps;
         const maxFps=mobileBudget&&state.sliceMode!=="off"&&state.sliceCount>64?Math.min(mosaicFps,state.sliceCount>400?12:state.sliceCount>256?15:state.sliceCount>144?18:state.sliceCount>96?20:24):mosaicFps;
         const capFps=previewQuality==="economy"?Math.min(maxFps,20):maxFps;const interval=1000/(state.playing||mr&&mr.state==="recording"?capFps:12);
@@ -7298,11 +7365,11 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         if (ts - fpsLast >= 500) { setText("diag-fps", `${Math.round((frames * 1000) / (ts - fpsLast))} FPS`); frames = 0; fpsLast = ts; }
         if (state.playing) {
           advanceHueSweep(dt);
-          const rev = state.pads.reverse ? -3.0 : 1.0;
+          const rev = state.pads.reverse ? -3.0*filterOptions("reverse").speed : 1.0;
           const tDt = dt * state.tempo;
           state.globalTime += tDt * rev;
           advanceAuroraRotation(tDt*rev);
-          state.rotation += (rev < 0 ? -2.4 : state.rotSpeed) * tDt;
+          state.rotation += (state.pads.reverse ? -2.4*filterOptions("reverse").speed : state.rotSpeed) * tDt;
           state.slots.forEach((s) => {
             if (!s.enabled&&!isOriginalPreviewSlot(s)) return;
             if (!s.hasVideo && demosAvailable() && s.id<DEMO_SLOTS) {
@@ -7493,6 +7560,7 @@ function makeCompositionShelf(opts){
     if(!settings.padLatched?.signaldrift||cleanSignalOpacity(settings.signalOpacity)===100)delete settings.signalOpacity;else settings.signalOpacity=cleanSignalOpacity(settings.signalOpacity);
     if(!settings.padLatched?.signaldrift||cleanSignalBlend(settings.signalBlend)==="source-over")delete settings.signalBlend;else settings.signalBlend=cleanSignalBlend(settings.signalBlend);
     if(!settings.padLatched?.datamosaic||cleanMosaicTileSize(settings.mosaicTileSize)===5)delete settings.mosaicTileSize;else settings.mosaicTileSize=cleanMosaicTileSize(settings.mosaicTileSize);
+    settings.filterSettings=cleanFilterSettings(settings.filterSettings);for(const k of Object.keys(settings.filterSettings))if(!settings.padLatched?.[k])delete settings.filterSettings[k];if(!Object.keys(settings.filterSettings).length)delete settings.filterSettings;
     for(const k of ["globalTime","rotation","rollHistory","tab","creatorExpanded","pinned","playing","cutLines","swapTarget"])delete settings[k];
     const slots=[];
     for(const slot of payload.slots)slots.push([slot.enabled!==false,await favoriteMediaHash(slot.file)]);while(slots.length<12)slots.push([true,null]);
@@ -7884,7 +7952,7 @@ function makeCompositionShelf(opts){
       let compositionCaptureTimer=0;
       function scheduleCompositionCapture(){if(document.body.classList.contains('exhibition-mode'))return;byId('favorite-current').textContent='☆ Favorite';byId('favorite-current').setAttribute('aria-label','Favorite current design');const quick=byId('preview-favorite');quick.textContent='☆ Favorite';quick.setAttribute('aria-label','Favorite current design');quick.title='Favorite current design';clearTimeout(compositionCaptureTimer);compositionCaptureTimer=setTimeout(()=>compositionShelf.capture(),350);}
       // Capture manual visual adjustments as undoable user gestures, not animation frames.
-      const manualInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#slider-scale-x,#slider-scale-y,#enrich-style,#enrich-blend,#enrich-complexity,#enrich-depth,#enrich-motion,#aurora-opacity,#aurora-auto-rotate,#scale-lock,#mosaic-tile-size,#signal-opacity,#signal-blend";
+      const manualInputs="#blend-select-top,#bg-picker,#fold-select,#slider-tempo,#slider-rot,#slider-pulse,#slider-bg-shade,#slice-map,#slider-scount,#slider-sgap,#slider-line-thickness,#slider-sscatter,#slider-sangle,#slider-slip,#slider-contrast,#slider-color-intensity,#slider-hue-shift,#slider-scale-x,#slider-scale-y,#enrich-style,#enrich-blend,#enrich-complexity,#enrich-depth,#enrich-motion,#aurora-opacity,#aurora-auto-rotate,#scale-lock,#mosaic-tile-size,[data-filter-option]";
       const manualButtons="#reset-scale,#scry-clear,[data-bg],[data-sm],#quick-bg-chip,#btn-match-bg-top,#btn-mirror-shards,#btn-zoom-step,#btn-luma,#btn-pingpong,#reset-grade,#btn-latch,#btn-unlock,#hue-sweep-check,#btn-enrich,#btn-enrich-remove,#enrich-aware,#slot-grid .source-thumb";
       const manualKeys=[...Object.keys(ENRICH_DEFAULTS).filter(k=>k!=="auroraRotation"),...Object.keys(SCRY_DEFAULTS),"sourcePreview","globalBlend","canvasBase","bgShade","contrast","colorIntensity","hueShift","globalLumaKey","sliceMode","sliceCount","sliceGap","sliceScatter","sliceAngle","sliceOrder","sliceMap","sliceSeams","sliceLineWidth","slipUv","mirrorShards","zoomAperture","sliceSeed","rotSpeed","tempo","kaleido","pulse","pingPong","gutterColor","latchMode","padLatched"];
       function manualSnapshot(){const v={manualEdit:true,sourceEnabled:state.slots.map(s=>s.enabled)};for(const k of manualKeys)v[k]=JSON.parse(JSON.stringify(state[k]??null));return v;}
