@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Aetheric Loom — David A Senecal</title>
-  <meta name="loom-release" content="111" />
+  <meta name="loom-release" content="112" />
   <style>
     :root {
       --bg-root: #070b14;
@@ -1101,7 +1101,15 @@ button.favorites-export-shortcut{width:100%;min-height:40px;white-space:nowrap;b
 .transferred-import #get-sigil-recent:not(:disabled):hover{filter:brightness(1.08)}
 .gallery-management{display:grid;grid-template-columns:1.25fr 1fr;gap:7px;align-items:center}
 .gallery-management button{min-width:0;min-height:38px;padding:6px 4px;font-size:clamp(10px,2.8vw,12px);white-space:nowrap}
-#clear-sigil-gallery{background:transparent;border-color:#735851;color:#dab1a5;font-weight:500}
+#clear-sigil-gallery,#remove-selected-transferred{background:transparent;border-color:#735851;color:#dab1a5;font-weight:500}
+.gallery-selection-actions{display:grid;grid-template-columns:1.2fr 1fr;gap:6px}
+.gallery-selection-actions[hidden]{display:none!important}
+.gallery-selection-actions button{min-width:0;min-height:44px;padding:6px 4px;font-size:clamp(11px,3.1vw,14px);white-space:nowrap}
+.gallery-tile{position:relative;min-width:0}
+.gallery-tile .transferred-card{width:100%;height:100%}
+body .gallery-tile button.gallery-remove{position:absolute;top:6px;left:6px;width:32px;height:32px;min-height:32px;min-width:32px;padding:0;border:1px solid #9c786e;border-radius:50%;background:#222729e8;color:#f1c2b7;display:grid;place-items:center;font-size:19px;line-height:1;z-index:2;touch-action:manipulation}
+.gallery-remove:disabled{opacity:.45}
+.gallery-remove svg{width:15px;height:15px;pointer-events:none}
 #clear-sigil-gallery:disabled{opacity:.45}
 #clear-sigil-gallery[hidden]{display:none!important}
 .transferred-actions[hidden],#load-transferred[hidden]{display:none!important}
@@ -1958,8 +1966,8 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           <p class="ui-guidance" id="transferred-help">Tap to select · Double-tap to load into the viewer.</p>
           <div class="transferred-actions transferred-import"><button id="get-sigil-recent" class="pill-btn" type="button">Get Recent</button><button id="get-sigil-favorites" class="pill-btn" type="button">Get Favorites</button></div>
           <div class="transferred-actions" id="transferred-selection-tools" hidden><button id="select-all-transferred" class="pill-btn" type="button">Select All (up to 12)</button><button id="clear-transferred-selection" class="pill-btn" type="button">Clear Selection</button></div>
-          <button id="load-transferred" class="btn-export primary" type="button" disabled hidden>Add Selected to Remix</button>
-          <details class="glass-group compact-disclosure gallery-tools"><summary>Manage gallery</summary><div class="details-body gallery-management"><button id="btn-view-active" class="pill-btn" type="button">View Imported Content</button><button id="clear-sigil-gallery" class="pill-btn" type="button" disabled>Clear Gallery…</button></div></details>
+          <div class="gallery-selection-actions" id="gallery-selection-actions" hidden><button id="load-transferred" class="btn-export primary" type="button" disabled hidden>Add Selected</button><button id="remove-selected-transferred" class="pill-btn" type="button" disabled>Remove Selected</button></div>
+          <details class="glass-group compact-disclosure gallery-tools"><summary>Manage gallery</summary><div class="details-body gallery-management"><button id="btn-view-active" class="pill-btn" type="button">View Imported Content</button><button id="clear-sigil-gallery" class="pill-btn" type="button" disabled>Remove All…</button></div></details>
           <p id="transferred-status" role="status" aria-live="polite" hidden></p>
           <div id="transferred-gallery" class="transferred-gallery" aria-label="Transferred Sigil thumbnails"></div>
           </div>
@@ -5618,6 +5626,45 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           try{transferredFavorites=await readTransferredFavorites();}catch(_){}
         }finally{clearingGallery=false;renderTransferredFavorites();}
       });
+      // Remove only the chosen local gallery records. Preserve simultaneous
+      // additions from other tabs, every imported slot, and the original SE shelf.
+      function galleryWithoutItems(previous,expected){
+        const targets=new Map(expected.map(item=>[item.id,item.created]));
+        if(!expected.every(item=>previous.some(current=>current.id===item.id&&current.created===item.created&&galleryDesignKey(current)===galleryDesignKey(item))))
+          throw Error("The gallery changed. Reopen it and confirm again.");
+        return previous.filter(item=>!targets.has(item.id)||targets.get(item.id)!==item.created);
+      }
+      async function removeTransferredGalleryItems(expected){
+        const db=await openSessionDB();
+        return new Promise((resolve,reject)=>{
+          const tx=db.transaction("session","readwrite"),store=tx.objectStore("session"),req=store.get(TRANSFERRED_KEY);
+          let result=[],failure;
+          req.onsuccess=()=>{
+            try{const previous=Array.isArray(req.result)?req.result.filter(validTransferredFavorite):[];result=galleryWithoutItems(previous,expected);store.put(result,TRANSFERRED_KEY);}
+            catch(e){failure=e;tx.abort();}
+          };
+          tx.oncomplete=()=>resolve(result);
+          tx.onerror=tx.onabort=()=>reject(failure||tx.error||Error("Could not remove the selected designs."));
+        });
+      }
+      async function removeGallerySelection(ids){
+        if(clearingGallery||loadingFavorites||fetchingGallery||recovering||!galleryReady)return;
+        const expected=transferredFavorites.filter(item=>ids.includes(item.id));
+        if(!expected.length)return;
+        clearingGallery=true;lastGalleryTap=null;renderTransferredFavorites();
+        const n=expected.length,description=n===1?"this design":n+" selected designs";
+        try{
+          if(!await confirmDestructive("Remove "+description+"?","Remove "+description+" from this Loom gallery only. Imported content and original Sigil Engine designs remain unchanged.","Remove"))return;
+          transferredFavorites=await removeTransferredGalleryItems(expected);
+          for(const item of expected)selectedFavorites.delete(item.id);
+          galleryReady=true;favoritesStatus(n+" design"+(n===1?"":"s")+" removed from the gallery. Original designs are safe.");
+          toast(n+" gallery design"+(n===1?"":"s")+" removed");
+        }catch(e){
+          favoritesStatus(e.message||"Could not remove the selected designs.");
+          try{transferredFavorites=await readTransferredFavorites();}catch(_){}
+        }finally{clearingGallery=false;renderTransferredFavorites();}
+      }
+      on("remove-selected-transferred","click",()=>void removeGallerySelection([...selectedFavorites]));
       // Both production apps share the same origin and local IndexedDB. Read the
       // existing Sigil shelf without editing or deleting its original records.
       function readSigilCollection(collection){
@@ -5678,21 +5725,25 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
         const grid=byId("transferred-gallery");if(!grid||state.tab!=="sigilFavorites"||!byId("transferred-favorites").open)return;
         selectedFavorites=new Set([...selectedFavorites].filter(id=>transferredFavorites.some(item=>item.id===id)&&!galleryLoadedSlots(id).length));
         setText("transferred-count",selectedFavorites.size+" / "+MAX_SLOTS+" selected");
-        setText("load-transferred",selectedFavorites.size?"Add "+selectedFavorites.size+" Sigil"+(selectedFavorites.size===1?"":"s")+" to Remix":"Add Selected to Remix");
+        setText("load-transferred",selectedFavorites.size?"Add "+selectedFavorites.size+" to Remix":"Add Selected");
+        setText("remove-selected-transferred",selectedFavorites.size?"Remove Selected ("+selectedFavorites.size+")":"Remove Selected");
         const busy=loadingFavorites||fetchingGallery||clearingGallery;
         byId("get-sigil-favorites").disabled=busy||recovering;
         byId("get-sigil-recent").disabled=busy||recovering;
         byId("clear-sigil-gallery").disabled=busy||recovering||!galleryReady||!transferredFavorites.length;
         byId("transferred-selection-tools").hidden=!transferredFavorites.length;
         byId("load-transferred").hidden=!transferredFavorites.length;
+        byId("gallery-selection-actions").hidden=!transferredFavorites.length;
+        byId("remove-selected-transferred").disabled=busy||recovering||!galleryReady||!selectedFavorites.size;
         const free=state.slots.filter(s=>!s.hasVideo).length;
-        byId("transferred-help").textContent=transferredFavorites.length?free+" of 12 slots available. Tap to select; double-tap to load into the viewer.":"Get Recent or Get Favorites from Sigil Engine, then choose designs to load.";
+        byId("transferred-help").textContent=transferredFavorites.length?free+" of 12 slots available. Tap to select; double-tap to load. × removes a design.":"Get Recent or Get Favorites from Sigil Engine, then choose designs to load.";
         byId("load-transferred").disabled=busy||!selectedFavorites.size;
         byId("select-all-transferred").disabled=busy||!transferredFavorites.length;
         byId("clear-transferred-selection").disabled=busy||!selectedFavorites.size;
         const cards=[...grid.querySelectorAll(".transferred-card")];
         if(galleryReady&&cards.length===transferredFavorites.length&&cards.length&&cards.every((card,i)=>card.dataset.favoriteId===transferredFavorites[i].id)){
           cards.forEach(card=>{card.disabled=busy||recovering;card.setAttribute("aria-pressed",String(selectedFavorites.has(card.dataset.favoriteId)));updateGalleryCardLoaded(card);});
+          grid.querySelectorAll(".gallery-remove").forEach(button=>button.disabled=busy||recovering);
           return;
         }
         grid.replaceChildren();
@@ -5720,7 +5771,12 @@ body [data-ready-backup]{box-sizing:border-box;width:100%;min-height:44px;line-h
           });
           button.addEventListener("keydown",e=>{
             if(e.key==="Enter"&&e.shiftKey&&!e.repeat){e.preventDefault();lastGalleryTap=null;void quickLoadGalleryItem(item.id);}
-          });grid.append(button);
+          });
+          const tile=document.createElement("div");tile.className="gallery-tile";
+          const remove=document.createElement("button");remove.type="button";remove.className="gallery-remove";remove.disabled=busy||recovering;
+          remove.setAttribute("aria-label","Remove "+item.label+" from Loom gallery");remove.title="Remove from gallery";remove.textContent="×";
+          remove.addEventListener("click",()=>void removeGallerySelection([item.id]));
+          tile.append(button,remove);grid.append(tile);
         }
       }
       on("select-all-transferred","click",()=>{if(clearingGallery)return;selectedFavorites=new Set(transferredFavorites.filter(item=>!galleryLoadedSlots(item.id).length).slice(0,MAX_SLOTS).map(item=>item.id));favoritesStatus("");renderTransferredFavorites();});
